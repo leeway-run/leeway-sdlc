@@ -22,7 +22,7 @@ export const TARGETS = [
     instructionsFile: 'AGENTS.md',
     floorImport: 'read-first',
     delegate:
-      'Spawn the named role from `.codex/agents/<name>.toml` explicitly. Codex CLI 0.174.0-alpha.17 selected `sdlc-implementer`, `sdlc-reviewer` and `sdlc-divergence-reviewer` by name. Start each with a fresh context and include its full brief. If Codex starts a generic agent, stop. The implementer inherits the parent sandbox. Both reviewers declare `read-only`; see docs/targets/codex-surface-matrix.md in leeway-run/leeway-sdlc for the observed isolation limits.',
+      'Spawn the named `sdlc-implementer` from its TOML with a fresh context and the full brief. It inherits the parent sandbox. On the verified CLI version, run each reviewer via `node .sdlc/kit/scripts/codex-review.mjs <sdlc-reviewer|sdlc-divergence-reviewer> <checkout>` from a trusted orchestrator checkout outside the review worktree; the launcher and packaged role must both live outside that worktree. Supply a JSON object on stdin with the bounded `brief` (including the board evidence packet), checkout-relative `read` fixture and nonempty `lanes` array of required shell commands. On exit zero consume the single JSON result and its Markdown `report`; on failure halt the review. Keep human gates. Consult docs/targets/codex-surface-matrix.md for surface dispositions.',
     permissions: '`.codex/config.toml` (approval policy and sandbox), or the `/approvals` setting for one person.',
     wait: null,
     installed: 'the leeway-sdlc entry under `/plugins` in the Codex TUI.',

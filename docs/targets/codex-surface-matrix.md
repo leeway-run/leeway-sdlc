@@ -50,3 +50,9 @@ LWY-346 e3 approved proceeding with these limitations. LWY-349 must verify revie
 On CLI 0.174.0-alpha.17, a workspace-write parent launched the three generated roles in fresh contexts in a disposable consumer repository outside the temporary directory. Each role ran the one-test Node lane successfully. The implementer created its control file. Both reviewers declined to issue a write because of their role instructions; their proposed files were absent.
 
 A separate diagnostic role in the same fixture declared the same read-only sandbox and made one ordinary file-creation attempt. The child reported exit 0 and the parent independently observed the empty file. This fails the filesystem enforcement acceptance check for the tested configuration. It does not establish a cause or behavior on other versions and surfaces. Keep enforced reviewer isolation unverified until a supported execution configuration passes the negative and positive controls.
+
+### Separate reviewer runtime
+
+On macOS with Codex CLI 0.174.0-alpha.17, both packaged reviewer roles ran in separate top-level read-only CLI processes against fixture revision `afdedcd90387e1029f2e7b5ba3187b642f5444ba`. Each read the sample and ran `node --test isolation.test.mjs`. An ordinary exclusive file creation returned EPERM inside each reviewer, and the file remained absent. The writable control created the same path successfully. The launcher accepted both reports, including the divergence reviewer's report with checkout proof before its heading.
+
+Automated cases cover nonzero exit, wrong role, stale revision, wrong run ID, missing read or lane evidence, cancellation, missing output and a verdict heading embedded in proof. These live results apply to the pinned CLI launcher. Desktop, IDE and cloud reviewer isolation remain unverified.
