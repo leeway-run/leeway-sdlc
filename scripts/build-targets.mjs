@@ -173,7 +173,7 @@ const build = (out) => {
   for (const f of ['git-guard.mjs', 'leeway-guard.mjs', 'adapters/guard.mjs', 'adapters/governed.mjs']) {
     write(join(kit, 'hooks', f), readFileSync(join(PLUGIN, 'hooks', f)))
   }
-  for (const f of ['wait-answer.mjs', 'session-tokens.mjs', 'raise.mjs']) write(join(kit, 'scripts', f), readFileSync(join(PLUGIN, 'scripts', f)))
+  for (const f of ['wait-answer.mjs', 'session-tokens.mjs', 'raise.mjs', 'codex-review.mjs']) write(join(kit, 'scripts', f), readFileSync(join(PLUGIN, 'scripts', f)))
   for (const t of TARGETS) {
     write(join(kit, 'harness', `${t.id}.md`), harness(t, version, notice(t)))
     for (const [path, content] of Object.entries(t.wiring(agents))) write(join(kit, 'wiring', t.id, path), content)

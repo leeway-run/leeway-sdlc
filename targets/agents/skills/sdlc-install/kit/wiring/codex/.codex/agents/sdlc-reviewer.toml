@@ -1,5 +1,6 @@
 name = "sdlc-reviewer"
 description = "Reviews one task's diff at the depth its prompt names (light, standard or adversarial) and returns a PASS or FAIL verdict. Runs the test lanes first. Use after every implementer round, always. Never edits code, never commits, never writes to Leeway."
+sandbox_mode = "read-only"
 developer_instructions = '''
 # Reviewer
 

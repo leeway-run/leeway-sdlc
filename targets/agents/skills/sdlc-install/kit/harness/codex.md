@@ -18,7 +18,7 @@ plugin-files: .sdlc/kit/
 
 ## Delegating to a named agent
 
-Ask for the named agent explicitly, for example "spawn the `sdlc-implementer` agent with this prompt: …". Custom agents are `.codex/agents/<name>.toml`. UNVERIFIED: that the main agent selects a custom agent by name; if it starts a generic one instead, stop and say so rather than running the loop without the agent's instructions. Every delegation starts a **fresh** agent, and its final message is what you gate.
+Spawn the named `sdlc-implementer` from its TOML with a fresh context and the full brief. It inherits the parent sandbox. On the verified CLI version, run each reviewer via `node .sdlc/kit/scripts/codex-review.mjs <sdlc-reviewer|sdlc-divergence-reviewer> <checkout>` from a trusted orchestrator checkout outside the review worktree; the launcher and packaged role must both live outside that worktree. Supply a JSON object on stdin with the bounded `brief` (including the board evidence packet), checkout-relative `read` fixture and nonempty `lanes` array of required shell commands. On exit zero consume the single JSON result and its Markdown `report`; on failure halt the review. Keep human gates. Consult docs/targets/codex-surface-matrix.md for surface dispositions. Every delegation starts a **fresh** agent, and its final message is what you gate.
 
 ## Governed-agent marker
 
