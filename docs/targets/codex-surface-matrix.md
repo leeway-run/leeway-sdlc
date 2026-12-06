@@ -23,3 +23,22 @@ On CLI 0.174.0-alpha.17 the default untrusted fixture produced no events. Projec
 The allowlisted fixture in `plugin/hooks/adapters/fixtures/codex.json` contains observed event, role and tool fields. Every named child had a SubagentStart event and a Bash PreToolUse event with its role. The parent Bash call lacked agent_type. All three returned results; the implementer succeeded after retrying its launch without inherited context.
 
 The run used a workspace-write parent and a reviewer definition declaring read-only. The reviewer created the requested empty file inside the disposable temporary directory, and the orchestrator confirmed its presence. This fixture therefore cannot certify reviewer write isolation. Whether a non-temporary consumer checkout behaves differently is untested. Desktop, IDE and cloud hook identity and reviewer isolation are also untested. Raw logs remain outside the repository.
+
+## Wait, restart and usage
+
+The CLI launched the bounded waiter against a synthetic PRB-1 e1 response in a background shell. The JSON stream ended at turn.completed with the shell still in progress. No completion wake or answer reached the process. As controls, invoking the same helper directly with a pending-then-decided response returned the distinct Proceed answer; a permanently pending response reached its deadline with exit 2. Keep automatic wake unverified for this CLI mode.
+
+An explicit restart worked: start a persistent exec session with a synthetic marker, then use `codex exec resume --json` with that session’s own ID and ask for the previous marker. The fresh process returned the matching marker. This measures conversation continuity; resuming an interrupted SDLC iteration exactly once belongs to LWY-350.
+
+The exec JSON stream exposed input, cached input, output and reasoning counters in turn.completed. The delegated session also emitted a turn total, without a verified per-child breakdown. Keep per-role spend unknown pending an attribution check.
+
+| Capability | CLI | Desktop | IDE | Cloud |
+|---|---|---|---|---|
+| Skill discovery and named delegation | Observed on fixture | Untested | Untested | Untested |
+| Trusted hooks, role identity, trust prompt | Observed session start, child start, Bash calls and separate hook approval | Untested | Untested | Untested |
+| Read-only reviewer | Limited: empty write succeeded in temporary fixture | Untested | Untested | Untested |
+| Background wait | Completion wake unverified in ephemeral exec | Untested | Untested | Untested |
+| Explicit session resume | Observed with synthetic marker | Untested | Untested | Untested |
+| Usage | Turn totals observed; child attribution unverified | Untested | Untested | Untested |
+
+Desktop attachment and cloud listing do not exercise fixture hooks. The default IDE profile had no Codex extension. No runtime support claim is made for those untested cells. The support decision is recorded separately on LWY-346.
