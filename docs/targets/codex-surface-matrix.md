@@ -42,3 +42,5 @@ The exec JSON stream exposed input, cached input, output and reasoning counters 
 | Usage | Turn totals observed; child attribution unverified | Untested | Untested | Untested |
 
 Desktop attachment and cloud listing do not exercise fixture hooks. The default IDE profile had no Codex extension. No runtime support claim is made for those untested cells. The support decision is recorded separately on LWY-346.
+
+LWY-346 e3 approved proceeding with these limitations. LWY-349 must verify reviewer isolation in a non-temporary checkout. LWY-350 owns wake verification and usage attribution. Keep desktop, IDE and cloud runtime claims unverified pending per-surface evidence.
