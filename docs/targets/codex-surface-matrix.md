@@ -15,3 +15,11 @@ Probe fixture: leeway-run/leeway-sdlc revision `38735a8`. LWY-347.1 records entr
 - Desktop: from the Leeway planning chat, attach the existing task worktree using the desktop worktree attachment action. The attachment returned `attached`. The chat read `docs/targets/README.md` from the plugin checkout. This observation covers attachment and file access.
 - IDE: `code --version` reported Visual Studio Code 1.110.0 (arm64). The default profile's `code --list-extensions --show-versions` output contained no OpenAI or Codex match.
 - Cloud: run `codex cloud list --limit 1 --json` using the signed-in CLI. The response parsed as a JSON object. No hosted environment was selected by this command.
+
+## CLI live hook and delegation results
+
+On CLI 0.174.0-alpha.17 the default untrusted fixture produced no events. Project trust alone did not activate its hooks. In the interactive hooks screen the three diagnostic hooks needed review. Trusting those hooks enabled capture on the next ephemeral session. The fixture skill returned the expected initial branch line.
+
+The allowlisted fixture in `plugin/hooks/adapters/fixtures/codex.json` contains observed event, role and tool fields. Every named child had a SubagentStart event and a Bash PreToolUse event with its role. The parent Bash call lacked agent_type. All three returned results; the implementer succeeded after retrying its launch without inherited context.
+
+The run used a workspace-write parent and a reviewer definition declaring read-only. The reviewer created the requested empty file inside the disposable temporary directory, and the orchestrator confirmed its presence. This fixture therefore cannot certify reviewer write isolation. Whether a non-temporary consumer checkout behaves differently is untested. Desktop, IDE and cloud hook identity and reviewer isolation are also untested. Raw logs remain outside the repository.

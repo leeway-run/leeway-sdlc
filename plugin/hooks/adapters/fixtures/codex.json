@@ -1,0 +1,36 @@
+[
+  {
+    "hook_event_name": "SessionStart"
+  },
+  {
+    "hook_event_name": "PreToolUse",
+    "tool_name": "Bash"
+  },
+  {
+    "hook_event_name": "SubagentStart",
+    "agent_type": "sdlc-reviewer"
+  },
+  {
+    "hook_event_name": "PreToolUse",
+    "agent_type": "sdlc-reviewer",
+    "tool_name": "Bash"
+  },
+  {
+    "hook_event_name": "SubagentStart",
+    "agent_type": "sdlc-divergence-reviewer"
+  },
+  {
+    "hook_event_name": "SubagentStart",
+    "agent_type": "sdlc-implementer"
+  },
+  {
+    "hook_event_name": "PreToolUse",
+    "agent_type": "sdlc-divergence-reviewer",
+    "tool_name": "Bash"
+  },
+  {
+    "hook_event_name": "PreToolUse",
+    "agent_type": "sdlc-implementer",
+    "tool_name": "Bash"
+  }
+]
