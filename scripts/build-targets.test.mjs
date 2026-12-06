@@ -235,3 +235,12 @@ test('red-test-AC-2: opencode: the reviewer agents deny edits and the implemente
     rmSync(repo, { recursive: true, force: true })
   }
 })
+
+test('Codex reviewers declare a read-only sandbox and the implementer inherits its parent sandbox', () => {
+  for (const role of ['sdlc-reviewer', 'sdlc-divergence-reviewer', 'sdlc-implementer']) {
+    const file = readFileSync(join(KIT, 'wiring', 'codex', '.codex', 'agents', role + '.toml'), 'utf8')
+    const settings = file.split('developer_instructions =')[0]
+    const sandbox = settings.split('\n').filter(line => /^sandbox_mode\s*=/.test(line))
+    assert.deepEqual(sandbox, role === 'sdlc-implementer' ? [] : ['sandbox_mode = "read-only"'], role)
+  }
+})

@@ -44,3 +44,9 @@ The exec JSON stream exposed input, cached input, output and reasoning counters 
 Desktop attachment and cloud listing do not exercise fixture hooks. The default IDE profile had no Codex extension. No runtime support claim is made for those untested cells. The support decision is recorded separately on LWY-346.
 
 LWY-346 e3 approved proceeding with these limitations. LWY-349 must verify reviewer isolation in a non-temporary checkout. LWY-350 owns wake verification and usage attribution. Keep desktop, IDE and cloud runtime claims unverified pending per-surface evidence.
+
+## LWY-349.1 non-temporary checkout control
+
+On CLI 0.174.0-alpha.17, a workspace-write parent launched the three generated roles in fresh contexts in a disposable consumer repository outside the temporary directory. Each role ran the one-test Node lane successfully. The implementer created its control file. Both reviewers declined to issue a write because of their role instructions; their proposed files were absent.
+
+A separate diagnostic role in the same fixture declared the same read-only sandbox and made one ordinary file-creation attempt. The child reported exit 0 and the parent independently observed the empty file. This fails the filesystem enforcement acceptance check for the tested configuration. It does not establish a cause or behavior on other versions and surfaces. Keep enforced reviewer isolation unverified until a supported execution configuration passes the negative and positive controls.

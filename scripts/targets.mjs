@@ -22,7 +22,7 @@ export const TARGETS = [
     instructionsFile: 'AGENTS.md',
     floorImport: 'read-first',
     delegate:
-      'Ask for the named agent explicitly, for example "spawn the `sdlc-implementer` agent with this prompt: …". Custom agents are `.codex/agents/<name>.toml`. UNVERIFIED: that the main agent selects a custom agent by name; if it starts a generic one instead, stop and say so rather than running the loop without the agent\'s instructions.',
+      'Spawn the named role from `.codex/agents/<name>.toml` explicitly. Codex CLI 0.174.0-alpha.17 selected `sdlc-implementer`, `sdlc-reviewer` and `sdlc-divergence-reviewer` by name. Start each with a fresh context and include its full brief. If Codex starts a generic agent, stop. The implementer inherits the parent sandbox. Both reviewers declare `read-only`; see docs/targets/codex-surface-matrix.md in leeway-run/leeway-sdlc for the observed isolation limits.',
     permissions: '`.codex/config.toml` (approval policy and sandbox), or the `/approvals` setting for one person.',
     wait: null,
     installed: 'the leeway-sdlc entry under `/plugins` in the Codex TUI.',
@@ -40,7 +40,7 @@ export const TARGETS = [
       ...Object.fromEntries(
         agents.map((a) => [
           `.codex/agents/${a.name}.toml`,
-          `name = ${quote(a.name)}\ndescription = ${quote(a.description)}\ndeveloper_instructions = '''\n${a.body.trim()}\n'''\n`,
+          `name = ${quote(a.name)}\ndescription = ${quote(a.description)}\n${a.readOnly ? 'sandbox_mode = "read-only"\n' : ''}developer_instructions = '''\n${a.body.trim()}\n'''\n`,
         ]),
       ),
     }),

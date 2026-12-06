@@ -18,7 +18,7 @@ plugin-files: .sdlc/kit/
 
 ## Delegating to a named agent
 
-Ask for the named agent explicitly, for example "spawn the `sdlc-implementer` agent with this prompt: …". Custom agents are `.codex/agents/<name>.toml`. UNVERIFIED: that the main agent selects a custom agent by name; if it starts a generic one instead, stop and say so rather than running the loop without the agent's instructions. Every delegation starts a **fresh** agent, and its final message is what you gate.
+Spawn the named role from `.codex/agents/<name>.toml` explicitly. Codex CLI 0.174.0-alpha.17 selected `sdlc-implementer`, `sdlc-reviewer` and `sdlc-divergence-reviewer` by name. Start each with a fresh context and include its full brief. If Codex starts a generic agent, stop. The implementer inherits the parent sandbox. Both reviewers declare `read-only`; see docs/targets/codex-surface-matrix.md in leeway-run/leeway-sdlc for the observed isolation limits. Every delegation starts a **fresh** agent, and its final message is what you gate.
 
 ## Governed-agent marker
 
