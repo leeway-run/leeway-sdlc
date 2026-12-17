@@ -37,7 +37,7 @@ Tell the user to run `/reload-plugins`.
 - `codex plugin marketplace add leeway-run/leeway-sdlc`
 - In Codex, open `/plugins` and install **leeway-sdlc-agents**.
 
-After step 4: Open `/hooks` and trust the leeway-sdlc hook in `.codex/hooks.json`: Codex does not run a project hook until you do.
+After step 4: On each workstation, from the trusted installed sdlc-install skill outside the consumer checkout, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with a trusted Node executable. This provisions the guard in the operating-system account’s `~/.codex/leeway-sdlc/guards/` for the installed version. Repeat when syncing a changed Codex hook. Open `/hooks` and trust the leeway-sdlc hook in `.codex/hooks.json`: Codex does not run a project hook until you do.
 
 ### GitHub Copilot (CLI and VS Code agent mode)
 - Copilot CLI: `copilot plugin install leeway-run/leeway-sdlc:targets/agents`

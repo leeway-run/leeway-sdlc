@@ -102,7 +102,7 @@ test("the generated harness's pickup line states the mechanism the page records,
   assert.ok(flat(openHarness).includes(flat(opencode.after)), "the generated harness does not carry the row's after text");
 });
 
-test('only OpenCode\'s harness takes the wait, marker and verified banner; the other five are untouched', () => {
+test('only OpenCode\'s harness takes the wait and verified banner; Codex also uses measured hook identity', () => {
   const preview =
     '> **Tested with Claude Code only.** Support for other agents is built in but has not been verified yet. ' +
     'Verified support will come later. If you run into an issue, let us know: https://github.com/leeway-run/leeway-sdlc/issues';
@@ -114,7 +114,7 @@ test('only OpenCode\'s harness takes the wait, marker and verified banner; the o
       assert.match(under(text, 'Waiting for an answer'), /wait: background/);
     } else {
       assert.ok(text.includes(preview), `${t.id}'s harness banner is not the preview notice, byte for byte`);
-      assert.match(under(text, 'Governed-agent marker'), /governed-marker: required/);
+      assert.match(under(text, 'Governed-agent marker'), t.id === 'codex' ? /governed-marker: not used/ : /governed-marker: required/);
       assert.match(under(text, 'Waiting for an answer'), /wait: stop/);
       assert.equal(t.wait, null, `${t.id} gained a wait`);
     }
