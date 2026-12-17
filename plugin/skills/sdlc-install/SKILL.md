@@ -367,7 +367,8 @@ Those three ship as stubs. The others are filled from detection:
   other skill finds the plugin's files and this harness there. **It is committed**: a teammate who installs
   the skills gets the loop from the repo. Then write the agent's **wiring**: every file under
   `kit/wiring/<agent>/` to the same path from the repo root (the subagents and the hook that runs
-  `.sdlc/kit/hooks/adapters/guard.mjs`). A wiring file that already exists is a merge, never an overwrite: for
+  the guard). For Codex, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with trusted Node
+  from the installed sdlc-install skill outside the consumer checkout before the human trusts the hook. A wiring file that already exists is a merge, never an overwrite: for
   JSON, add the `leeway-sdlc` entries and keep the rest; for anything else, show the diff and ask.
   `HARNESS.md`, "Wiring", lists anything the agent needs the human to do after (trusting hooks, a restart).
 - `.sdlc/templates/STORY.md` and `.sdlc/templates/TASK.md`, a byte copy of each checked-out file in

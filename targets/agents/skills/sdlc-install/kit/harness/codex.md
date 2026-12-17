@@ -22,19 +22,9 @@ Spawn the named `sdlc-implementer` from its TOML with a fresh context and the fu
 
 ## Governed-agent marker
 
-governed-marker: required
+governed-marker: not used
 
-The guards cannot yet tell a subagent's shell call from yours in OpenAI Codex CLI (docs/targets/codex.md records what
-its hooks send). So mark the window: immediately before each delegation, from the repo root,
-
-    node .sdlc/kit/hooks/adapters/governed.mjs on <task-ref>
-
-and as soon as the agent returns, **however it returns**,
-
-    node .sdlc/kit/hooks/adapters/governed.mjs off <task-ref>
-
-While the marker is live every shell call is judged as the subagent's, yours included, so never commit, push or
-write to Leeway with it on. It expires on its own after two hours, so a crashed run cannot lock you out for longer.
+Codex CLI 0.174.0-alpha.17 supplies `agent_type` on a named child’s Bash PreToolUse events and omits it on the orchestrator’s. The trusted project hook uses that identity to apply the shared Git and Leeway guards to the child. Before delegating, verify the CLI version and provision the guard from the trusted installed kit as described under Wiring. Keep the guard installation, its resolved Node executable and the hook configuration outside every child-writable root. Confirm the checkout’s `.codex/hooks.json` is protected under the effective sandbox. Then trust the installed hook in `/hooks`. If hook trust or this CLI configuration is unavailable, stop delegated implementation and report the limitation. Each reviewer uses the separate read-only launcher described above.
 
 ## Waiting for an answer
 
@@ -76,7 +66,7 @@ sdlc-install writes these from `kit/wiring/codex/`, and sync-repo keeps them cur
 - `.codex/hooks.json`
 - `.codex/agents/<agent>.toml`
 
-After writing them: Open `/hooks` and trust the leeway-sdlc hook in `.codex/hooks.json`: Codex does not run a project hook until you do.
+After writing them: On each workstation, from the trusted installed sdlc-install skill outside the consumer checkout, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with a trusted Node executable. This provisions the guard in the operating-system account’s `~/.codex/leeway-sdlc/guards/` for the installed version. Repeat when syncing a changed Codex hook. Open `/hooks` and trust the leeway-sdlc hook in `.codex/hooks.json`: Codex does not run a project hook until you do.
 
 ## Permissions for an unattended run
 

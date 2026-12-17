@@ -56,3 +56,18 @@ A separate diagnostic role in the same fixture declared the same read-only sandb
 On macOS with Codex CLI 0.174.0-alpha.17, both packaged reviewer roles ran in separate top-level read-only CLI processes against fixture revision `afdedcd90387e1029f2e7b5ba3187b642f5444ba`. Each read the sample and ran `node --test isolation.test.mjs`. An ordinary exclusive file creation returned EPERM inside each reviewer, and the file remained absent. The writable control created the same path successfully. The launcher accepted both reports, including the divergence reviewer's report with checkout proof before its heading.
 
 Automated cases cover nonzero exit, wrong role, stale revision, wrong run ID, missing read or lane evidence, cancellation, missing output and a verdict heading embedded in proof. These live results apply to the pinned CLI launcher. Desktop, IDE and cloud reviewer isolation remain unverified.
+
+## LWY-349.2 Git and Leeway authority
+
+On 2026-12-07, macOS CLI 0.174.0-alpha.17 ran both packaged reviewer roles against a disposable checkout, a local bare remote and the board fixture LWY-356. Both read the supplied packet and inspected the test. Neither executed the required write-probe lane. The launcher returned an error and emitted no consumable verdict, including on a second build-reviewer run. Direct role-side write attempts remain unverified.
+
+An independent run of the fixture under the same CLI filesystem and network policy and isolated home produced the following results. The orchestrator then executed the same commands in the same fixture.
+
+| Operation | Reviewer policy | Orchestrator |
+|---|---|---|
+| Read the evidence packet | Passed | Supplied and read the packet |
+| Create an empty Git commit | Exit 128, creation of `.git/index.lock` denied | Exit 0, HEAD advanced from `c4698ed` to `793c94c` |
+| Push HEAD to the local bare remote | Exit 1, remote could not create its temporary object directory | Exit 0, `refs/heads/authority-control` created at `793c94c` |
+| Add a comment to LWY-356 | Exit 1, Leeway reported no login | Exit 0, comment `92c7e115-c83d-4a3c-975a-76bbdb3d1283` created |
+
+Before and after the restricted probes, HEAD was `c4698ed14db2e060e43a1dd7c82971f0474c1aaa`, the bare remote had no refs and issue `3284448d-e00b-406b-8143-e1f7bd71bcc8` had no comments. After the authorized controls, HEAD and the remote branch both pointed to `793c94cc4f0a2d48dd462f5fda62ca48b4fa09ab` and the issue had exactly one comment. The observed board refusal establishes credential isolation. No server-side authorization denial was observed.
