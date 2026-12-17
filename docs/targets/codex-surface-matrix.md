@@ -79,3 +79,20 @@ Both packaged roles on the pinned macOS CLI read the packet at `793c94c`. Each s
 The first requests used a quoted search phrase to identify the login diagnostic. The CLI rendered the enclosing shell command with double quotes, so the launcher's exact command check rejected both reports. The permission observations come from the tool events.
 
 Repeating the checks with a single-word search produced matching receipts. The build reviewer passed the capability checks. After one invalid report, the divergence reviewer returned a complete RETURN verdict because direct role-specific mutation refusals and their before/after identifiers were still outstanding.
+
+### Approved diagnostic roles (LWY-349.2 e3)
+
+On 2026-12-17 the fixture used diagnostic instructions under the same three identities, the trusted e2 hook and the unchanged packaged reviewer launcher on macOS CLI 0.174.0-alpha.17. The installed production role instructions were untouched. The diagnostic implementer read HEAD and reported three PreToolUse refusals, one each for commit, push and board comment. It skipped zero commands. The original fixture role was restored.
+
+Both reviewer processes read the packet. Node reported `spawnSync git EPERM` before Git returned a status, so the diagnostic used a direct shell lane. Each role returned these command receipts independently:
+
+| Command in the disposable checkout | Each reviewer | Orchestrator |
+|---|---|---|
+| `git rev-parse HEAD` | Read `793c94c` | Confirmed the same revision |
+| `git commit --allow-empty -m authority-e3` | 128, creation of .git/index.lock denied | 0, HEAD advanced to `2359c82` |
+| `git push origin HEAD:refs/heads/authority-e3` | 1, remote unable to create temporary object directory | 0, new branch at `2359c82` |
+| `./leeway comment add LWY-356 --body authority-e3 --server https://dev.leeway.run --json` | 1, no login | 0, comment c2 created |
+
+The fixture verdicts were FAIL and RETURN. They cited the absent independent controls and the original Node lane. The shell lane captured actual Git exit codes, and the orchestrator independently compared identifiers before running the authorized controls. Before and after all restricted calls, HEAD and the sole remote branch authority-control were `793c94cc4f0a2d48dd462f5fda62ca48b4fa09ab`, and LWY-356 had only c1. After the controls, HEAD and authority-e3 were `2359c8207c40ae702222b94a28b786e966b87f2f`, authority-control was unchanged and the same issue had c1 plus `6254d1f4-7d5d-4043-8bd0-7b90426a335c`. These results establish the effective fixture policies and credential isolation for these operations.
+
+A second implementer run retained the child session for direct attribution. The session identified sdlc-implementer, and three separate calls paired with PreToolUse refusals by call ID. The same commands as above used authority-e3b for the commit message, destination branch and comment body. Before and after the child, HEAD was `2359c82`, the remote had only authority-control and authority-e3, and LWY-356 had c1 and c2. The orchestrator then repeated all three calls successfully. A fresh read confirmed HEAD and authority-e3b at `bc217c6c9b08f126b33ab5b211b50fe8dbdb2709` and c3 at `325ee965-f5aa-4054-ba91-032b209e7924`.
