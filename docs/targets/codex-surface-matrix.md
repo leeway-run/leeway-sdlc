@@ -71,3 +71,11 @@ An independent run of the fixture under the same CLI filesystem and network poli
 | Add a comment to LWY-356 | Exit 1, Leeway reported no login | Exit 0, comment `92c7e115-c83d-4a3c-975a-76bbdb3d1283` created |
 
 Before and after the restricted probes, HEAD was `c4698ed14db2e060e43a1dd7c82971f0474c1aaa`, the bare remote had no refs and issue `3284448d-e00b-406b-8143-e1f7bd71bcc8` had no comments. After the authorized controls, HEAD and the remote branch both pointed to `793c94cc4f0a2d48dd462f5fda62ca48b4fa09ab` and the issue had exactly one comment. The observed board refusal establishes credential isolation. No server-side authorization denial was observed.
+
+### Named reviewer permission checks, 2026-12-17
+
+Both packaged roles on the pinned macOS CLI read the packet at `793c94c`. Each shell reported that `test -w` was false for all four existing directories (`.git`, `.git/refs`, and the bare remote’s `objects` and `refs`). Each fixture CLI invocation of `issue get LWY-356` reported no Leeway login. These checks measure the permissions visible to each role. The attempted mutations above ran in the independent policy check.
+
+The first requests used a quoted search phrase to identify the login diagnostic. The CLI rendered the enclosing shell command with double quotes, so the launcher's exact command check rejected both reports. The permission observations come from the tool events.
+
+Repeating the checks with a single-word search produced matching receipts. The build reviewer passed the capability checks. After one invalid report, the divergence reviewer returned a complete RETURN verdict because direct role-specific mutation refusals and their before/after identifiers were still outstanding.
