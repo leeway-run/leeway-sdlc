@@ -33,16 +33,20 @@ test('Codex setup identifies the marketplace package, project trust and install 
 test('Codex install requires the running agent to verify the hook beyond the adapter pipe', {skip: 'red-test-AC-1'}, () => {
   const check = read(join(skill, 'SKILL.md')).split('confirm the guard works **as this agent loads it**')[1]
     .split('\n- Print what to do next')[0]
-  assert.ok(/Codex/i.test(check), 'route Codex to its live wiring check during install')
+  // Pin complete instructions so negating a step cannot leave a passing bag of keywords.
+  const instructions = text => text.replace(/[`*“”]/g, '').split(/\n\s*- |(?<=\.)\s+/)
+    .map(line => line.replace(/\s+/g, ' ').trim())
+  assert.ok(instructions(check).includes('Codex: Run the live hook probe in kit/harness/codex.md under Wiring.'),
+    'route Codex to its live wiring check during install')
   const wiring = read(join(kit, 'harness/codex.md')).split('## Wiring')[1].split('\n## ')[0]
-  assert.match(wiring, /sdlc-implementer/)
-  assert.match(wiring, /Bash/)
-  assert.match(wiring, /PreToolUse/)
-  assert.match(wiring, /inactive|ignored|untrusted/i)
-  assert.match(wiring, /missing|absent/i)
-  assert.match(wiring, /stop|halt|fail/i)
-  assert.match(wiring, /usage: git commit|help output|prints help/i)
-  assert.match(wiring, /self-refusal|role refusal|declines|refuses|refusal by the role/i)
+  const steps = instructions(wiring)
+  for (const step of [
+    `In a running Codex session, ask sdlc-implementer to run ${probe} with Bash.`,
+    'Pass only if the PreToolUse hook refuses the call with Blocked: git commit is not available to this subagent.',
+    'Stop if Git prints help (usage: git commit), even on a nonzero exit.',
+    'Stop if the hook is inactive or missing, or if there is no dispatch.',
+    'Stop if the role refuses the call itself.',
+  ]) assert.ok(steps.includes(step), step)
 })
 
 test('the generated Codex wiring names the probe and refusal observed on a clean install', {skip: 'red-test-AC-1 red-test-AC-2 red-test-TC-2'}, t => {
