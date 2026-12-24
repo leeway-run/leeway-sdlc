@@ -23,7 +23,9 @@ it supports (`codex`, `copilot`, `gemini`, `cursor`, `opencode`, `grok`). Then a
 you are running in: "This repo will be worked in `<agent>`. Right?" (Another agent later is another install
 run: the wiring of each is additive.) From here on, **`HARNESS.md` means `kit/harness/<agent>.md`**: it gives
 the instructions file, the local-notes file, how the floor is imported, and the wiring to write. A repo used
-from Claude Code and another agent gets both: the plugin for Claude Code, this kit for the other. You are about to make claims in `.sdlc/CONFIG.md` that the loop will trust
+from Claude Code and another agent gets both: the plugin for Claude Code, this kit for the other. **Until step 6 has copied the kit**, an
+agent other than Claude Code runs `<raise>` and the wait from this skill's own `kit/scripts/raise.mjs` and `kit/scripts/wait-answer.mjs`, by absolute path: `.sdlc/kit/`
+may not exist yet, and an older kit already in the repo is not used either, since it may lack them. You are about to make claims in `.sdlc/CONFIG.md` that the loop will trust
 absolutely.
 
 **Everything goes through the `leeway` CLI**, never an MCP server and never a hand-made HTTP call. Below,

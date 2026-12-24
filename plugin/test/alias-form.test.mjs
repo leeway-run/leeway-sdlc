@@ -107,3 +107,15 @@ test('each skill says which project it reads, or that it has none', () => {
     assert.match(flat(read(join(plugin, 'skills', name, 'SKILL.md'))), pattern, name);
   }
 });
+
+test('each skill that has a project in hand says to read it, and the contract covers a project with no issue (LWY-187)', () => {
+  const reads = {
+    'plan-implementation': /against the `activeAgents` of the story's project \(`project\.id`, from `issue get` in the next item\) and the story's `agents`/,
+    'shape-feature': /against the `activeAgents` of the issue's project \(`project\.id`, from `issue get` in the next item\) and the issue's `agents`/,
+    'sdlc-install': /The install's issue, when one is named, gives the project to read for it \(`issue get`: `project\.id`\)/,
+    'sdlc-tune': /`issue get <ref>`'s `project\.id`/,
+  };
+  for (const [name, pattern] of Object.entries(reads)) assert.match(flat(read(join(plugin, 'skills', name, 'SKILL.md'))), pattern, name);
+  assert.match(flat(cast()), /those that acted in the last 24 hours, at most 50\)/);
+  assert.match(flat(cast()), /Given a project and no issue, `activeAgents` is the only check\./);
+});

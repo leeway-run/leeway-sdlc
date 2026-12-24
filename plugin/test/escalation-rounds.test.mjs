@@ -75,7 +75,7 @@ test('a stop or a resume in run carries every escalation of the round, not one',
   const text = skill('run');
   assert.doesNotMatch(text, /stop's one escalation/);
   assert.match(text, /\*\*Work held on a round carries on only when every escalation of the round is answered, with all the answers reaching it\*\*/);
-  assert.match(text, /read each stop the brief raised \(`escalations\[\]\.answer`\); a continued block's escalation is not read here and holds nothing\. A stop still open and no answer ended the work: wait on it, and start no round\. All answered:/);
+  assert.match(text, /read each stop the brief raised \(`escalations\[\]\.answer`\); a continued block's escalation is not read here and holds nothing\. A stop still open and no answer ended the work: wait on it, and start no round\. All answered, and none ended the work:/);
   assert.match(text, /run the next round with all the answers pasted into the prompt/);
   assert.match(text, /PASS or FAIL handling until every stop is answered/);
   assert.match(text, /a second block on one finding gets a comment of its own/);
@@ -123,7 +123,7 @@ test('sdlc-tune holds a request behind the new flow only when that answer change
   assert.match(text, /A request on any other type depends on no open answer: its question goes out in the same round/);
   assert.match(text, /each with its own noted id/);
   assert.match(text, /each yes is written in turn, from a fresh Step 1 read\./);
-  assert.match(text, /A yes the fresh read already carries is not written again; one it does not carry is\./);
+  assert.match(text, /A yes the fresh read already carries is not written again; one it does not carry is, unless the person took it back/);
   assert.match(text, /\*\*retry the write once, rebuilt from a fresh Step 1 read\*\* \(a new `before\.json` and `after\.json`/);
 });
 

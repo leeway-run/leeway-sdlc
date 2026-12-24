@@ -1,5 +1,18 @@
 # Release notes
 
+## Unreleased
+
+- **A coverage report's QUESTION carries the reviewer's own options (LWY-161).** `sdlc-divergence-reviewer` now writes the
+  options, its pick and why for each QUESTION, and `plan-implementation` raises them as written. Before, the planner chose
+  them for a question about its own plan. It may still add its view, named as the planner's.
+- **Baseline, landing and gate spend is counted (LWY-178).** `run` timed those spans inside one tool call, which holds no
+  model call, so they recorded 0 tokens. It now stamps a span in the call before the work and the call after its result.
+- **The raise script's edges (LWY-182).** A CLI that cannot be started exits 127 or 126, not 2, so an agent is not sent to
+  fix a correct fields file. The Leeway guard also catches the script run by a relative or doubled path. Outside Claude
+  Code, `sdlc-install` runs its own copy of the raise and wait scripts until the kit is in the repo.
+- **Carried wording and test pins (LWY-187).** A resumed `run` starts no round with an answer that ended the work, and
+  `sdlc-tune` does not write again a yes you took back. The release workflow's checks are pinned step by step.
+
 ## 0.3.1
 
 - **Round 0's tests are type-checked before they are frozen (LWY-295).** A test runner can pass a file that does not

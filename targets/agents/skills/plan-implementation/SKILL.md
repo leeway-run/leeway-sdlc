@@ -102,7 +102,7 @@ whatever happened.
    where planning the story has stopped. The context is the specific thing behind the question, in plain lines from
    the comment it is tied to: for a QUESTION, the QUESTION itself and the findings it rests on; for the product gaps,
    each gap in a line of its own; never only "see cN". **Your pick comes first and is marked `"suggested": true`**,
-   and Advice says why. The options a step below names are the choices, not their order. Where you truly have no
+   and Advice says why (a QUESTION's pick is the report's: step 8). The options a step below names are the choices, not their order. Where you truly have no
    pick, invent none: no option is suggested, and Advice says there is no pick and why. **Every escalation this skill raises is waited on**, as "Wait,
    then read" (under "The developer interview") says, with its exits and the answer to a question asked of you. The
    interview's questions and step 5's floor and repository questions are waited on where they are raised, since the
@@ -696,8 +696,11 @@ or none, say where each story is, at `ready` or at the plan gate. A round trip s
 A verdict of PASS WITH DECISIONS has QUESTIONs only a human can answer. Post each QUESTION as **its own top-level
 comment** on the story, as `<alias>/planner` (`comment add <story> --stdin body`), with a body opening
 `# QUESTION <n> of c<report>`, where `c<report>` is the report's first comment. Then raise its escalation with
-`"comment"` set to that QUESTION comment's `cN` (the options the report gives, 2 to 5, your pick first; the context
-the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone). A comment holds one open
+`"comment"` set to that QUESTION comment's `cN` (the options, the pick and the advice are the report's, as written: an independent
+reviewer asks this about your plan, so you do not choose for it; the context
+the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone). You may add your own view at the end of
+the context, named as the planner's. A report that gives no options for a QUESTION: write 2 to 5 yourself, mark none, and say in Advice that the
+reviewer gave none. A comment holds one open
 escalation, and a reply has no `cN`, so each QUESTION needs a top-level comment of its own. They are questions about
 the plan, not the gate decision.
 

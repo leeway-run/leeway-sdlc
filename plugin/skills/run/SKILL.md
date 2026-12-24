@@ -342,7 +342,9 @@ back from prose.
 
 - **Time is measured, never estimated.** Take `node -e 'console.log(Date.now())'` when a span starts and again when
   it ends; its minutes are the difference in whole minutes, rounded to the nearest
-  (`$(( (end - start + 30000) / 60000 ))`). **A wait ends a span**: record what came before it, and start a new span
+  (`$(( (end - start + 30000) / 60000 ))`). **Never stamp both ends in one tool call**: a span of your own takes
+  its start in a call before the one that begins the work, its end in a call after the one whose result ends it. A window inside one call
+  holds no model call, so it would count 0 tokens, though you spent some composing the work and reading it. **A wait ends a span**: record what came before it, and start a new span
   once the answer arrives. Time waiting on a person is never in a
   record; Leeway counts it from the escalations. A round whose start this session did not see (resumed from an
   earlier session) has no minutes: its iteration leaves `--minutes` and `--testMinutes` out, and Leeway marks the
@@ -388,7 +390,7 @@ back from prose.
   BLOCKED, nothing staged>"`, before its escalation, `--tokens` the implementer's, from its transcript. Its
   orchestration follows it as above, its span ending at that record.
 - **The run's own time**, on the story: `leeway spend record <story> <minutes> --as <alias>/agent --json [--tokens
-  <N>] --note "<what>"`, `--tokens` from your transcript over the span, one record per span: the baseline ("Story start", step 3), landing each task (from "Land the
+  <N>] --note "<what>"`, `--tokens` from your transcript over the span, one record per span, each stamped as "Time is measured" says: the baseline ("Story start", step 3), landing each task (from "Land the
   task", step 1, through the lanes run after it lands), and the story gate (from its step 1 to the story read back at
   its step 5, adding the count from the transcript of a reviewer pass at its step 3, and leaving `--tokens` out if
   either cannot be counted). The moments between spans, posting records and
@@ -699,7 +701,7 @@ An implementer that returns `Status: BLOCKED` has stopped on a decision for the 
 
 On resume, whether the wait answered or `run` was invoked again, read each stop the brief raised (`escalations[].answer`); a continued block's
 escalation is not read here and holds nothing. A stop still
-open and no answer ended the work: wait on it, and start no round. All answered: set the
+open and no answer ended the work: wait on it, and start no round. All answered, and none ended the work: set the
 step back to the stage the thread shows (`--step red-tests` or `--step implementing`), and run the next round with
 all the answers pasted into the prompt.
 
