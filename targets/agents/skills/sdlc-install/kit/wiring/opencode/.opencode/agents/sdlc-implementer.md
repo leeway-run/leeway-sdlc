@@ -142,7 +142,9 @@ it.
   beside the failure, so the brief shows the test can pass. Delete the stand-in and re-skip each test before you stage,
   and never stage or commit the stand-in. A stub the stand-in was written over goes back to a bare
   signature. Where no stand-in can be written for a test, say why for that test in the
-  brief.
+  brief. Then run the repo's typecheck lane over the tests as you will stage them, since a test runner can pass a file
+  that does not type-check. Fix a type error now: once the round passes, the tests are frozen. Paste the result in the
+  brief, which says "no typecheck lane" where the repo has none.
 
 ## Frozen tests
 
