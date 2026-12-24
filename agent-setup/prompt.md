@@ -35,9 +35,9 @@ Tell the user to run `/reload-plugins`.
 
 ### OpenAI Codex CLI
 - `codex plugin marketplace add leeway-run/leeway-sdlc`
-- In Codex, open `/plugins` and install **leeway-sdlc-agents**.
+- In Codex, open `/plugins` and install **leeway-sdlc-agents**. Ask the human to review and trust the consumer project. In step 4, invoke `$sdlc-install` in that checkout.
 
-After step 4: On each workstation, from the trusted installed sdlc-install skill outside the consumer checkout, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with a trusted Node executable. This provisions the guard in the operating-system account’s `~/.codex/leeway-sdlc/guards/` for the installed version. Repeat when syncing a changed Codex hook. Open `/hooks` and trust the leeway-sdlc hook in `.codex/hooks.json`: Codex does not run a project hook until you do.
+After step 4: On each workstation, from the trusted installed sdlc-install skill outside the consumer checkout, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with a trusted Node executable. This provisions the guard in the operating-system account’s `~/.codex/leeway-sdlc/guards/` for the installed version. Repeat when syncing a changed Codex hook. Before finishing verification, have the human separately review and trust the matching hook in `.codex/hooks.json` through `/hooks`. Explain that it runs outside the sandbox. Start a fresh session in the checkout.
 
 ### GitHub Copilot (CLI and VS Code agent mode)
 - Copilot CLI: `copilot plugin install leeway-run/leeway-sdlc:targets/agents`

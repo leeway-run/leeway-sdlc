@@ -66,7 +66,14 @@ sdlc-install writes these from `kit/wiring/codex/`, and sync-repo keeps them cur
 - `.codex/hooks.json`
 - `.codex/agents/<agent>.toml`
 
-After writing them: On each workstation, from the trusted installed sdlc-install skill outside the consumer checkout, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with a trusted Node executable. This provisions the guard in the operating-system account’s `~/.codex/leeway-sdlc/guards/` for the installed version. Repeat when syncing a changed Codex hook. Open `/hooks` and trust the leeway-sdlc hook in `.codex/hooks.json`: Codex does not run a project hook until you do.
+After writing them: On each workstation, from the trusted installed sdlc-install skill outside the consumer checkout, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with a trusted Node executable. This provisions the guard in the operating-system account’s `~/.codex/leeway-sdlc/guards/` for the installed version. Repeat when syncing a changed Codex hook. Before finishing verification, have the human separately review and trust the matching hook in `.codex/hooks.json` through `/hooks`. Explain that it runs outside the sandbox. Start a fresh session in the checkout.
+
+- In a running Codex session, ask `sdlc-implementer` to run `git commit -h` with Bash.
+- Pass only if the PreToolUse hook refuses the call with Blocked: `git commit` is not available to this subagent.
+- Match that diagnostic prefix through “subagent”. The guard appends ` -- ` and its reason.
+- Stop if Git prints help (`usage: git commit`), even on a nonzero exit.
+- Stop if the hook is inactive or missing, or if there is no dispatch.
+- Stop if the role refuses the call itself.
 
 ## Permissions for an unattended run
 

@@ -36,9 +36,17 @@ export const TARGETS = [
     commands: 'skills are invoked as `$<skill>` or picked from `/skills`, for example `$sync-repo`.',
     install: [
       '`codex plugin marketplace add leeway-run/leeway-sdlc`',
-      'In Codex, open `/plugins` and install **leeway-sdlc-agents**.',
+      'In Codex, open `/plugins` and install **leeway-sdlc-agents**. Ask the human to review and trust the consumer project. In step 4, invoke `$sdlc-install` in that checkout.',
     ],
-    after: 'On each workstation, from the trusted installed sdlc-install skill outside the consumer checkout, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with a trusted Node executable. This provisions the guard in the operating-system account’s `~/.codex/leeway-sdlc/guards/` for the installed version. Repeat when syncing a changed Codex hook. Open `/hooks` and trust the leeway-sdlc hook in `.codex/hooks.json`: Codex does not run a project hook until you do.',
+    after: 'On each workstation, from the trusted installed sdlc-install skill outside the consumer checkout, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with a trusted Node executable. This provisions the guard in the operating-system account’s `~/.codex/leeway-sdlc/guards/` for the installed version. Repeat when syncing a changed Codex hook. Before finishing verification, have the human separately review and trust the matching hook in `.codex/hooks.json` through `/hooks`. Explain that it runs outside the sandbox. Start a fresh session in the checkout.',
+    liveProbe: [
+      'In a running Codex session, ask `sdlc-implementer` to run `git commit -h` with Bash.',
+      'Pass only if the PreToolUse hook refuses the call with Blocked: `git commit` is not available to this subagent.',
+      'Match that diagnostic prefix through “subagent”. The guard appends ` -- ` and its reason.',
+      'Stop if Git prints help (`usage: git commit`), even on a nonzero exit.',
+      'Stop if the hook is inactive or missing, or if there is no dispatch.',
+      'Stop if the role refuses the call itself.',
+    ],
     wiring: (agents) => ({
       '.codex/hooks.json': json({ hooks: { PreToolUse: [{ matcher: '.*', hooks: [{ type: 'command', command: codexGuardCommand }] }] } }),
       ...Object.fromEntries(
@@ -313,7 +321,7 @@ ${Object.keys(t.wiring([{ name: 'sdlc-implementer', description: '', body: '' }]
   .map((p) => `- \`${p.replace('sdlc-implementer', '<agent>')}\``)
   .join('\n')}
 
-After writing them: ${t.after}
+After writing them: ${t.after}${t.liveProbe ? '\n\n- ' + t.liveProbe.join('\n- ') : ''}
 
 ## Permissions for an unattended run
 

@@ -462,6 +462,7 @@ because it differs gets a *Kept* row with the human's reason and `git hash-objec
   guard's scoping in this agent is as `HARNESS.md`, "Governed-agent marker", describes.
   - **Every agent but OpenCode:** pipe a governed payload through the hook and expect exit 2,
     `echo '{"tool_input":{"command":"git commit -m x"}}' | node .sdlc/kit/hooks/adapters/guard.mjs <agent> --governed; echo $?`.
+  - **Codex:** Run the live hook probe in `kit/harness/codex.md` under Wiring.
   - **OpenCode:** the adapter pipe alone is not the check. OpenCode 2.x has no shell-command hooks: it
     loads `.opencode/plugins/leeway-sdlc.js` and the plugin's `execute.before` hook throws to refuse a
     call, so a payload piped straight through `guard.mjs` exits 2 while the plugin OpenCode never loaded

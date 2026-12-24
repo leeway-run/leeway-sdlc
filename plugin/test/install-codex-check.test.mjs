@@ -18,7 +18,7 @@ const skill = join(distribution, 'skills/sdlc-install')
 const kit = join(skill, 'kit')
 const probe = 'git commit -h'
 
-test('Codex setup identifies the marketplace package, project trust and install invocation', {skip: 'red-test-AC-1'}, () => {
+test('Codex setup identifies the marketplace package, project trust and install invocation', () => {
   assert.equal(json(join(distribution, 'plugin.json')).name, entry.name)
   assert.match(read(join(skill, 'SKILL.md')), /^name: sdlc-install$/m)
   const setup = read(join(root, 'agent-setup/prompt.md')).split('### OpenAI Codex CLI')[1].split('\n### ')[0]
@@ -30,7 +30,7 @@ test('Codex setup identifies the marketplace package, project trust and install 
   assert.ok(setup.includes('$sdlc-install'), 'show the Codex install skill invocation')
 })
 
-test('Codex install requires the running agent to verify the hook beyond the adapter pipe', {skip: 'red-test-AC-1'}, () => {
+test('Codex install requires the running agent to verify the hook beyond the adapter pipe', () => {
   const check = read(join(skill, 'SKILL.md')).split('confirm the guard works **as this agent loads it**')[1]
     .split('\n- Print what to do next')[0]
   // Pin complete instructions so negating a step cannot leave a passing bag of keywords.
@@ -49,7 +49,7 @@ test('Codex install requires the running agent to verify the hook beyond the ada
   ]) assert.ok(steps.includes(step), step)
 })
 
-test('the generated Codex wiring names the probe and refusal observed on a clean install', {skip: 'red-test-AC-1 red-test-AC-2 red-test-TC-2'}, t => {
+test('the generated Codex wiring names the probe and refusal observed on a clean install', t => {
   const temp = mkdtempSync(join(tmpdir(), 'sdlc-install-codex-'))
   t.after(() => rmSync(temp, {recursive: true, force: true}))
   const repo = join(temp, 'consumer')
