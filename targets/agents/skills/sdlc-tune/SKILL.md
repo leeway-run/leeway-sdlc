@@ -4,7 +4,7 @@ description: Change the process of this repo's Leeway product in the human's wor
 ---
 
 > **leeway-sdlc for agents other than Claude Code.** This plugin's files (`PROCESS.md`, `HARNESS.md`, `craft/`,
-> `agents/`, `hooks/`, `scripts/` and the skills' own files) are in **`.sdlc/kit/`** at the repo root once `sdlc-install` has
+> `agents/`, `hooks/`, `scripts/` and `skills/`, not `harness/` or `wiring/`) are in **`.sdlc/kit/`** at the repo root once `sdlc-install` has
 > run: "in this plugin" below means there, except that `skills/<name>/SKILL.md` is the `<name>` skill itself
 > (load it as a skill; its other files are in `.sdlc/kit/skills/<name>/`). Read `.sdlc/kit/HARNESS.md` for how this agent delegates, marks a
 > subagent's run and updates. With no `.sdlc/kit/` yet, run `sdlc-install` first; it reads them from its own `kit/`.
@@ -40,8 +40,8 @@ The test is whether `.sdlc/leeway.md` exists in the repo you run in.
   with `<raise> --server <server> --as <alias>/agent <ref> <fields file> -- <cli>` (`<raise>` as `HARNESS.md`,
   "Running the plugin's scripts", names it) and **note the id it returns** (`escalation.escalation`:
   `e1`, `e2`, ...); an issue can hold several, and an earlier yes is not this one. Then **wait on it**, as `run`
-  does (`run`, "Wait, then carry on", with this skill in place of `run`), answering a question asked of you and
-  waiting again (exit 5); wait even with the person at the terminal, since only the escalation's answer is one. On
+  does: start one background wait per open escalation of the round, all together (`run`, "Wait, then carry on", with this
+  skill in place of `run`), answering a question asked of you and waiting again on that escalation only (exit 5); wait even with the person at the terminal, since only the escalation's answer is one. On
   its answer, or on resume, read `<cli> issue get <ref> --json`, find the entry of `escalations[]` whose `number`
   is the noted id without its `e` (`e3`: `number` 3), and read **that entry's** `answer.label`. Write only when it
   is the yes option, and go on from the step that asked. No answer there, or an answer only on another escalation,
@@ -77,7 +77,7 @@ asked for: Steps 3 to 6 run for it alone, with its own question. Offer it once p
 turned into an edit afterwards, from a fresh Step 1 read; on a no, leave it and go on to the request. In escalation
 mode that order holds only for a request on a type the new flow changes, whose before and after that answer changes.
 A request on any other type depends on no open answer: its question goes out in the same round, and each yes is
-written in turn, from a fresh Step 1 read. A yes the fresh read already carries is not written again; one it does not carry is. A type with no `shape` step (the `mvp` preset's, for one) is not on the old flow, and neither is one
+written in turn, from a fresh Step 1 read. A yes the fresh read already carries is not written again; one it does not carry is, unless the person took it back with "Leave it" at Step 5. A type with no `shape` step (the `mvp` preset's, for one) is not on the old flow, and neither is one
 that differs from the new flow only in its labels; neither is offered it. A relabel is an ordinary request.
 
 ## Step 2 - turn the request into an edit
@@ -102,7 +102,7 @@ Take the request in the human's words. It is one or more of these, and nothing e
   below (a step id `shaped` already in it, a third `gate`, more than 12 steps) is shown, naming the rule it
   breaks, and not offered.
 - **A build parameter** (red tests, review depth, caps, blocking rungs, the per-story budget) on that type's
-  `build` step. The `build` step's `params`: `redTests` boolean; `round0Cap` an integer 1 to 5; `roundCap` an
+  `build` step. The `build` step's `params`: `redTests` boolean; `round0Cap` an integer 1 to 10; `roundCap` an
   integer 1 to 10; `review` one of `light | standard | adversarial`; `blockingRungs` a list of at most 5 from `R1`
   to `R5`; `unattended` boolean; `budget`, optional, `{tokens, rounds, hours}`, each optional, `tokens` an integer
   1 to 1,000,000,000, `rounds` 1 to 500, `hours` 1 to 720, and a dimension left out is not limited. The `plan`

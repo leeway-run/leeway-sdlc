@@ -142,7 +142,7 @@ test('the round, its review, a round with no iteration and the run\'s own time e
   assert.equal(
     from(spend(), '- **The run\'s own time**'),
     "- **The run's own time**, on the story: `leeway spend record <story> <minutes> --as <alias>/agent --json [--tokens " +
-      '<N>] --note "<what>"`, `--tokens` from your transcript over the span, one record per span: the baseline ("Story start", step 3), landing each task (from "Land ' +
+      '<N>] --note "<what>"`, `--tokens` from your transcript over the span, one record per span, each stamped as "Time is measured" says: the baseline ("Story start", step 3), landing each task (from "Land ' +
       'the task", step 1, through the lanes run after it lands), and the story gate (from its step 1 to the story read ' +
       'back at its step 5, adding the count from the transcript of a reviewer pass at its step 3, and leaving `--tokens` ' +
       'out if either cannot be counted). The moments between spans, posting ' +
@@ -154,7 +154,10 @@ test('time is measured, and a wait is never in a record', () => {
   assert.equal(
     from(spend(), '- **Time is measured', '- **A token is a new token'),
     "- **Time is measured, never estimated.** Take `node -e 'console.log(Date.now())'` when a span starts and again when it ends; " +
-      'its minutes are the difference in whole minutes, rounded to the nearest (`$(( (end - start + 30000) / 60000 ))`). **A wait ends a ' +
+      'its minutes are the difference in whole minutes, rounded to the nearest (`$(( (end - start + 30000) / 60000 ))`). ' +
+      '**Never stamp both ends in one tool call**: a span of your own takes its start in a call before the one that begins the work, its end ' +
+      'in a call after the one whose result ends it. A window inside one call holds no model call, so it would count 0 tokens, though you ' +
+      'spent some composing the work and reading it. **A wait ends a ' +
       'span**: record what came before it, and start a new span once the answer arrives. Time waiting on a person is ' +
       'never in a record; Leeway counts it from the escalations. A round whose start this session did not see (resumed ' +
       'from an earlier session) has no minutes: its iteration leaves `--minutes` and `--testMinutes` out, and Leeway ' +
@@ -201,10 +204,11 @@ test('stop 9: a round with unreported tokens never counts as free', () => {
     from(under(skill, 'Hard stop conditions'), '- **9: check at round boundaries', '- **10:'),
     '- **9: check at round boundaries, never mid-subagent.** Killing a subagent loses a round that may have been ' +
       "real. Read the story's `totals` at each boundary (\"Start the budget\"). Tokens are new tokens, counted from " +
-      'the transcripts where the harness can ("Recording spend"). Stop when `totals.tokens` reaches the token ' +
-      'budget; while `tokensIncomplete` is true and that floor is under the budget, carry on, and every readout of it ' +
-      '(the status comment, the report to the user) says `at least <totals.tokens>, incomplete`. Rounds include ' +
-      'round-0 attempts. ',
+      'the transcripts where the harness can ("Recording spend"). Stop when a dimension reaches twice its budget: ' +
+      '`totals.tokens` twice `tokens`, `totals.rounds` twice `rounds`, `totals.minutes` twice `hours` × 60; while ' +
+      '`tokensIncomplete` is true and that floor is under twice the budget, carry on, and every readout of it (the ' +
+      'status comment, the report to the user) says `at least <totals.tokens>, incomplete`. A dimension that has only ' +
+      'reached its budget is the notice of "Start the budget", not this stop. Rounds include round-0 attempts. ',
   );
   assert.doesNotMatch(flat(skill), /that dimension is not enforced/);
   assert.equal(

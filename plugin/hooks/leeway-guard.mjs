@@ -187,8 +187,15 @@ const isLeeway = (word) => {
 }
 
 // This plugin's raise script runs `escalation raise` itself, so any call to it writes: `leeway-sdlc-raise` on the
-// PATH, or `scripts/raise.mjs` by path (`node .sdlc/kit/scripts/raise.mjs`).
+// PATH, or `scripts/raise.mjs` by path (`node .sdlc/kit/scripts/raise.mjs`). By any other path (`cd scripts && node ./raise.mjs`) the
+// file name alone says it, so that counts only where it is run: the command itself, or the script node is given.
 const isRaise = (word) => commandName(word) === 'leeway-sdlc-raise' || /(^|[\\/])scripts[\\/]raise\.mjs$/i.test(word)
+const runsRaise = (words, i) => {
+  if (commandName(words[i]) !== 'raise.mjs') return false
+  let j = i - 1
+  while (j >= 0 && words[j].startsWith('-')) j--
+  return i === 0 || (j >= 0 && commandName(words[j]) === 'node' && !words.slice(j + 1, i).includes('--test'))
+}
 
 // A POSIX shell with no `-c` and no script operand (or only a `<<<` / `<` redirection) reads its script from stdin.
 const readsStdin = (words, i) => {
@@ -216,7 +223,7 @@ const leewayInvocations = (command, depth = 0, budget = { left: MAX_SCRIPTS }) =
       if (script) found.push(...leewayInvocations(script, depth + 1, budget))
       if (readsStdin(words, i)) stdinShell = true
       if (isLeeway(words[i])) found.push({ args: words.slice(i + 1), fromXargs: xargsAt !== -1 && xargsAt < i })
-      if (isRaise(words[i])) found.push({ raise: true })
+      if (isRaise(words[i]) || runsRaise(words, i)) found.push({ raise: true })
     }
   }
   if (stdinShell) {

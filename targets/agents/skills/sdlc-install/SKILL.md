@@ -4,7 +4,7 @@ description: Set up this repo to use the leeway-sdlc loop - detect what is alrea
 ---
 
 > **leeway-sdlc for agents other than Claude Code.** This plugin's files (`PROCESS.md`, `HARNESS.md`, `craft/`,
-> `agents/`, `hooks/`, `scripts/` and the skills' own files) are in **`.sdlc/kit/`** at the repo root once `sdlc-install` has
+> `agents/`, `hooks/`, `scripts/` and `skills/`, not `harness/` or `wiring/`) are in **`.sdlc/kit/`** at the repo root once `sdlc-install` has
 > run: "in this plugin" below means there, except that `skills/<name>/SKILL.md` is the `<name>` skill itself
 > (load it as a skill; its other files are in `.sdlc/kit/skills/<name>/`). Read `.sdlc/kit/HARNESS.md` for how this agent delegates, marks a
 > subagent's run and updates. With no `.sdlc/kit/` yet, run `sdlc-install` first; it reads them from its own `kit/`.
@@ -23,7 +23,9 @@ it supports (`codex`, `copilot`, `gemini`, `cursor`, `opencode`, `grok`). Then a
 you are running in: "This repo will be worked in `<agent>`. Right?" (Another agent later is another install
 run: the wiring of each is additive.) From here on, **`HARNESS.md` means `kit/harness/<agent>.md`**: it gives
 the instructions file, the local-notes file, how the floor is imported, and the wiring to write. A repo used
-from Claude Code and another agent gets both: the plugin for Claude Code, this kit for the other. You are about to make claims in `.sdlc/CONFIG.md` that the loop will trust
+from Claude Code and another agent gets both: the plugin for Claude Code, this kit for the other. **Until step 6 has copied the kit**, an
+agent other than Claude Code runs `<raise>` and the wait from this skill's own `kit/scripts/raise.mjs` and `kit/scripts/wait-answer.mjs`, by absolute path: `.sdlc/kit/`
+may not exist yet, and an older kit already in the repo is not used either, since it may lack them. You are about to make claims in `.sdlc/CONFIG.md` that the loop will trust
 absolutely.
 
 **Everything goes through the `leeway` CLI**, never an MCP server and never a hand-made HTTP call. Below,
@@ -40,8 +42,8 @@ server secret is written to any file, and none is shown in the transcript.**
 does), do not prompt in the terminal: raise each interview question as an escalation on the install's issue
 (the ref the human gave when invoking this skill; with none, stop and say that an issue is needed), with the
 pre-filled answer as the first option and 2 to 5 options in all, and wait until the round is answered. Each is
-raised with `<raise>` (`escalation.escalation` in what it prints is the `eN`); wait on each open one in turn, as `run` does (`run`, "Wait, then
-carry on", for the wait and its exits; `PROCESS.md`, "Questions to the human are escalations"), answering a
+raised with `<raise>` (`escalation.escalation` in what it prints is the `eN`); wait on them as `run` does: start one background wait per open escalation of the round, all together (`run`, "Wait, then
+carry on", for the waits and their exits; `PROCESS.md`, "Questions to the human are escalations"), answering a
 question asked of you and waiting again (exit 5). Wait even when the person is at the terminal: they answer on the
 escalation, and a reply typed in the terminal is not an answer. **On every answer, carry on as the interview's order
 says**: raise the next round, the questions that waited on the answers now in ("Rounds", below), and once the
@@ -63,7 +65,7 @@ only a ref; `"tradeoff"` where the options cost something different; and `"advic
 which is your pick, marked `"suggested": true`. With no pre-filled
 answer, no option is marked, and Advice says there is no pick and why.
 
-- **Yes/no questions** (6, 7, 8, 10, 11, 13, 14, 15, 16, question 16's offer and any "Right?"): two options, the pre-filled one
+- **Yes/no questions** (6, 7, 8, 10, 11, 13, 14, 15, 16 and any "Right?"): two options, the pre-filled one
   first.
 - **Question 1** with more than five candidate products: the top four by match, plus "Another, named in the
   note" as the fifth.
@@ -73,7 +75,7 @@ answer, no option is marked, and Advice says there is no pick and why.
 - **Rounds** (`PROCESS.md`, "Questions to the human are escalations"): each round is every question not yet answered that waits on no open answer, raised
   together, not rationed. What waits: questions 2 and 12 on question 1 (the product they read); question 10 on which agent this is, where that is asked (it names its instructions file); question 13 on 10
   (a block handed over to paste is not there to replace what question 13 removes); question 3 on 2; question 4
-  on 3 (the types kept); question 5 on 4 (a `build` step removed or added changes its list); questions 14 and 15 on 2 to 5, or on 2 alone at (d); question 16 on the process read back; question 16's offer on 16;
+  on 3 (the types kept); question 5 on 4 (a `build` step removed or added changes its list); questions 14 and 15 on 2 to 5, or on 2 alone at (d); question 16 on the process read back;
   step 6's plan on all of them. Everything else goes in the first round. A question an answer settled is dropped, not
   asked again and not raised for confirmation: on (d), questions 3 to 5 are never raised.
 Anywhere else, ask in the terminal, one question at a time, pre-filled.
@@ -139,7 +141,8 @@ asked in step 5, once the process they compare with has been read.
 2. **What are we building here?**
    - (a) a quick MVP or prototype: speed first, light review, no red tests (`--preset mvp`);
    - (b) a maintained system people depend on: a feature goes shaping → shaped → planning → planned →
-     building → verify on dev, and waits at shaped and at planned for a person to move it on; red tests,
+     building → verify on dev, and running plan-implementation on a shaped story moves it to planning, and a PASS
+     moves it to ready; a RETURN or an open QUESTION waits at planned for a person; red tests,
      adversarial review (`--preset maintained`);
    - (c) start from (b) and relax it per type (`maintained`, then the adjustments below).
 
@@ -172,9 +175,9 @@ asked in step 5, once the process they compare with has been read.
     paste?" The file is `HARNESS.md`'s **instructions-file** (`CLAUDE.md`, `AGENTS.md` or `GEMINI.md`).
     Default to patch when it exists without the block, and to create it when there is none.
 11. **Filing work.** "Filing work in Leeway (an issue with sub-issues, several issues, anything touching the
-    schema, auth, a product rule or an ownership boundary) counts as planning: the agent invokes plan-project for it,
-    even while pairing. Or plan-project stays a manual opt-in?" Pre-filled `plan-project`, or with the
-    `filing-work:` line of an existing `.sdlc/leeway.md`. The answer is `plan-project` or `manual`.
+    schema, auth, a product rule or an ownership boundary) counts as planning: the agent invokes plan-implementation for it,
+    even while pairing. Or plan-implementation stays a manual opt-in?" Pre-filled `plan-implementation`, or with the
+    `filing-work:` line of an existing `.sdlc/leeway.md`. The answer is `plan-implementation` or `manual`.
 12. **Friction project.** "Friction (a tooling, test-data, local-setup or process gap that cost time) is
     filed as one `chore` issue per item in a project of the product. Use `<project>`, or create one?" Propose
     an existing project whose name says developer experience or friction (`<cli> project list <KEY>`);
@@ -200,51 +203,26 @@ asked in step 5, once the process they compare with has been read.
     the loop follows. Block at `<doc's>` (set the process for `<types whose set differs>`), or at `<process's>`
     (the doc's line is noted as superseded)?" When question 2 was (a), add that the doc's answer makes the mvp
     block at those rungs. Pre-filled with the doc's.
-16. **The unattended allow-list.** Asked in step 5, only when the process read back has a `build` step with
-    `unattended` true and detection ("An existing allow-list") found run's entries missing from the
-    place `HARNESS.md`, "Permissions for an unattended run", names, or ("A pre-push guard") no guard that counts. "`run` runs `<types>` unattended, and
-    every command it runs prompts until it is allowed. Add run's allow-list to `<that place>` now?"
-    Pre-filled yes. **Before the yes, tell the person what it approves and what it leaves open**, in plain words, by what detection
-    ("A pre-push guard") found:
-
-    - **A guard found:** what `HARNESS.md`, "Say before the yes", lists for this agent (on Claude Code, the fifteen startup warnings, what the git rules also
-      approve, that those rules let a push skip the pre-push guard, and why the rest adds little). The guard is per clone while the rule is tracked: `.git/hooks` and
-      the `core.hooksPath` setting stay in this clone, so another clone has the rule and no guard, and its pushes run with no prompt and nothing refusing them.
-    - **No guard found:** a yes brings the offer below. Without it, `git push` stays off the list, so every push prompts. A round always pushes, so **the run is attended**: it stops at
-      its first push until someone answers. Then what `HARNESS.md`, "Say before the yes", lists for this agent without a push rule (on Claude Code, the
-      fourteen startup warnings, what the git rules also approve, and why the rest adds little). What the person needs for a run with no push prompt: the guard the offer writes, or their own
-      pre-push guard in this repo, in `.git/hooks` or under `core.hooksPath` (a relative one: tracked and executable on the integration branch), deciding from the refs on its stdin, refusing the integration branch and a force
-      push, and then this install run again, which offers the `push` rule.
-    - **No guard found, and a push rule already there:** say this instead of the branch above. Detection reports the rule as too wide. While it stays, a push
-      runs with no prompt and nothing refuses it, so one wrong argument reaches the integration branch, and it is the person's to remove, or the offer below closes it. Then what
-      `HARNESS.md`, "Say before the yes", lists for this agent (on Claude Code, the fifteen startup warnings, what the git rules also approve, and why the rest adds little).
-
-    Then, either way, what no list closes. A rule stops the call an agent ordinarily writes, not a
-    determined one. `node -e` and the lane commands can run anything, including `leeway escalation answer`, and
-    `leeway-guard` does not govern the orchestrator, so an orchestrator could answer its own escalation without a prompt
-    that way: the skill's rule forbids it, and the list does not stop it. An improvised command off the list still prompts, so a
-    yes does not promise a run with no prompt. No real unattended run has yet tried this list on a fresh install.
-
-    **The offer, on a yes with no guard found.** Detection ("Whether the install can write a guard") says whether it can be made:
+16. **The pre-push guard.** Asked in step 5, only when the process read back has a `build` step with
+    `unattended` true and detection ("A pre-push guard") finds no guard that counts. With a guard that counts, nothing is asked
+    and nothing is written. Detection ("Whether the install can write a guard") says whether one can be made. Before the yes,
+    tell the person in plain words: `run` needs the guard for an unattended run, because a round always pushes and, with nothing
+    refusing the push to the integration branch, `run` stops; `--no-verify` and `-c core.hooksPath` skip it, so it stops the push an agent
+    ordinarily writes, not a determined one; and it stays in this clone, so another clone has no guard until this install runs there.
 
     - **Nothing in the way:** ask "Write a pre-push guard to `<the path detection printed>`? It refuses a push to `<integration branch>` and a force
-      push to any ref, and lets other pushes through, `run`'s `HEAD:<base>` to a plan branch included. `git push` then goes on the list, and pushes run with no prompt."
-      Pre-filled yes. Before the yes, say what the guard branch above says: on Claude Code the fifteen startup warnings; `--no-verify` and
-      `-c core.hooksPath` skip it and the push rule approves both, so it stops the push an agent ordinarily writes, not a determined one; and it
-      stays in this clone while the rule is tracked, so another clone has the rule and no guard until this install runs there. **A no leaves the outcome of no guard, and say it plainly:**
-      on Claude Code fourteen startup warnings, every push prompts, and the run is attended. With a push rule already there, a no leaves what that branch above says instead.
+      push to any ref, and lets other pushes through, `run`'s `HEAD:<base>` to a plan branch included."
+      Pre-filled yes. **A no leaves the outcome of no guard, and say it plainly:** no guard: an unattended run cannot start.
     - **A hook or `core.hooksPath` in the way:** make no offer. Never overwrite it and never chain to it silently. Say what is there and why it does not count, that the guard is theirs to
-      combine with it, and that `scaffold/hooks/pre-push.tmpl` in this skill is the script to combine. The outcome is that of no guard.
-    - **A `'` in the integration branch's name:** make no offer. Say why: the script holds the name in single quotes, so a `'` breaks it and it then refuses every push from this clone. The guard is theirs to write from that same script, and the outcome is that of no guard.
-
-    With every other entry already there, the offer is question 16 on its own: a repo at fourteen rules is asked only that. With something in the way as well, there is nothing to ask: say it.
+      combine with it, and that `scaffold/hooks/pre-push.tmpl` in this skill is the script to combine. The outcome is that of no guard: an unattended run cannot start.
+    - **A `'` in the integration branch's name:** make no offer. Say why: the script holds the name in single quotes, so a `'` breaks it and it then refuses every push from this clone. The guard is theirs to write from that same script, and the outcome is that of no guard: an unattended run cannot start.
 
 **Never asked, in either mode:** the ladder's structure, the filing bar, the roles, the templates (story and
 task shapes included). Those are the framework. Making them configurable is how a framework becomes a
 config format nobody tunes correctly.
 
 **Written without asking, with a preset only: the per-story budget** `{"tokens": 8000000, "rounds": 15,
-"hours": 4}` (8,000,000 tokens · 15 rounds · 4 h wall-clock, whichever comes first), as `params.budget`
+"hours": 4}` (8,000,000 tokens · 15 rounds · 4 h wall-clock: a `# Budget reached` notice at each one reached, and stop 9 at twice any of them), as `params.budget`
 on each `build` step that has none (step 5). No preset sets one, so the install does, as a default the human did
 not choose but can see in the process and change with `sdlc-tune`. With question 2 (d) the process is the human's
 and no budget is written. Step 7 says which `build` steps have one.
@@ -264,7 +242,7 @@ process step 3.4 read, make only the change their answers ask for (3), write no 
    - The definition is `{version: 1, defaultType, types: [{id, label, branchPrefix, steps}]}`. Step kinds are
      `shape | plan | gate | build | manual`; statuses `backlog | ready | in_progress | in_review`. A `build`
      step carries `params {redTests, round0Cap, roundCap, review: light|standard|adversarial, blockingRungs,
-     unattended, budget?}`; a `plan` step `params {designDoc}`.
+     unattended, budget?}`; a `plan` step `params {designDoc}`. `round0Cap` and `roundCap` are each an integer 1 to 10.
    - Question 3 adds or drops types (the `defaultType` stays a kept type). Question 4 adds, removes or
      reorders steps. Question 5 sets `unattended` on `build` steps. Question 14, answered with the repo's, sets
      `branchPrefix` on each type it named (a prefix outside `^[a-z][a-z0-9-]{0,15}$` cannot be set: say so,
@@ -283,9 +261,10 @@ process step 3.4 read, make only the change their answers ask for (3), write no 
 
 ## Step 6 — show the plan, then write
 
-Print every path with `create`, `map` or `patch` and **ask once**. `patch` is only ever the instructions file,
+Print every path with `create`, `map` or `patch` and **ask once**. Under the paths, name the commit and its branch
+(step 7, "Commit the setup"): the one yes covers both. `patch` is only ever the instructions file,
 `.gitignore`, an agent settings file the wiring merges into (`.gemini/settings.json`, `.cursor/hooks.json`,
-`opencode.json`), the allow-list's file on a yes to question 16, and an existing floor on question 14's
+`opencode.json`), and an existing floor on question 14's
 process answer, always as a marked block, appended lines or added entries, always shown as a diff first. The
 one removal is question 13's: the sections and the import it named, from the instructions file, on remove,
 shown as a diff first like every patch.
@@ -304,14 +283,7 @@ shown as a diff first like every patch.
 - **15, the process's**: the evidence row of `CONFIG.md`'s doc map says, in its *Notes*, that the doc's
   blocking line (quote it) is superseded by the process's `blockingRungs`, unless it says so already. The doc
   is not edited. The doc's answer was written in step 5.
-- **16, yes**: merge run's allow-list ("Unattended prerequisites", "A permission allow-list") into the
-  place `HARNESS.md` names, in the form it gives (for Claude Code, the rules of its table in
-  `permissions.allow` of `.claude/settings.json`, with `cli:` and `server:` from `.sdlc/leeway.md`, its `Read` rule as `HARNESS.md` says when `CLAUDE_CONFIG_DIR` is set), adding the
-  missing entries and keeping the rest. `git
-  push` is not added until the pre-push guard run names exists, and `gh pr merge` stays off it always (the
-  pre-push guard does not cover a merge through GitHub). A place outside the repo is not
-  written: print the entries for the human.
-- **16's offer, yes**: the hook's path goes in the plan as a `create`. Before writing, run detection's first and third commands again: if anything is now at
+- **16, yes**: the hook's path goes in the plan as a `create`. Before writing, run detection's first and third commands again: if anything is now at
   that path or `core.hooksPath` is set, write nothing, and it is the branch "A hook or `core.hooksPath` in the way". Otherwise create its directory, write
   `scaffold/hooks/pre-push.tmpl` in this skill to that path, with `{{INTEGRATION_BRANCH}}` filled from the integration branch, make it executable, and try it, which pushes nothing:
 
@@ -322,8 +294,8 @@ shown as a diff first like every patch.
   echo "HEAD 0 refs/heads/<any other branch> 0" | <that path>; echo $?     # 0
   ```
 
-  Say where you put it, and only then add `git push` to the allow-list. If the try prints anything else, delete the file this install just wrote and the push rule is not added: say what it printed.
-  If the write or the `chmod` is refused, tell the person what to do themselves, which is to put that same filled script, printed in full, at `<that path>` and make it executable, and that the push rule stays off until this install, run again, finds it there.
+  Say where you put it. If the try prints anything else, delete the file this install just wrote: say what it printed.
+  If the write or the `chmod` is refused, tell the person what to do themselves, which is to put that same filled script, printed in full, at `<that path>` and make it executable.
 
 ### Generate all seven contract docs, always
 
@@ -361,16 +333,20 @@ Those three ship as stubs. The others are filled from detection:
 - `.sdlc/CONFIG.md` from `scaffold/CONFIG.md.tmpl`, trimmed to repo facts. No `{{...}}` survives; a row that
   does not apply says `n/a` and why.
 - `.sdlc/leeway.md` from `scaffold/leeway.md.tmpl`: `server:`, `product:`, `cli:`, `friction-project:`
-  (question 12), `filing-work:` (question 11) and an empty nit-collector table that `plan-project` appends to. **Never a token, a password or a credential
+  (question 12), `filing-work:` (question 11) and an empty nit-collector table that `plan-implementation` appends to. **Never a token, a password or a credential
   file path.**
 - `ENGINEERING.md` from `scaffold/ENGINEERING.md.tmpl` (the floor), unless one exists: then map it.
 - The managed block from `scaffold/AGENT-BLOCK.md.tmpl` into the instructions file, between `leeway-sdlc:begin`
   and `leeway-sdlc:end`, `{{FILING_WORK_RULE}}` filled from the `filing-work:` just written. If the block is already there, show the diff and replace only the text between the
   markers; if the human chose to paste (question 10), print it and write nothing.
-- `.gitignore` lines `.worktrees/`, the local-notes file and `.sdlc/.governed/`, each only if absent.
+- `.gitignore` lines `.worktrees/`, the local-notes file, `.sdlc/.governed/` and the **skills-dir** path `HARNESS.md` names (exactly
+  that directory, never its parent and never a pattern), each only if absent; a skills-dir that is not `none` is added, and `none` adds nothing for it.
+  `skills-lock.json` stays committed: it is never ignored, moved or deleted.
 - **Where `HARNESS.md` says `plugin-files: .sdlc/kit/`** (every agent but Claude Code): copy this skill's `kit/`
-  directory to `.sdlc/kit/` whole, then copy `kit/harness/<agent>.md` over `.sdlc/kit/HARNESS.md`, so every
-  other skill finds the plugin's files and this harness there. **It is committed**: a teammate who installs
+  directory to `.sdlc/kit/` except `harness/` and `wiring/`, then copy `kit/harness/<agent>.md` over
+  `.sdlc/kit/HARNESS.md`, so every other skill finds the plugin's files and this harness there. The two
+  directories stay out because nothing reads them there, the wiring lives at its repo paths, and `sync-repo`
+  compares against the installed skill. **It is committed**: a teammate who installs
   the skills gets the loop from the repo. Then write the agent's **wiring**: every file under
   `kit/wiring/<agent>/` to the same path from the repo root (the subagents and the hook that runs
   `.sdlc/kit/hooks/adapters/guard.mjs`). A wiring file that already exists is a merge, never an overwrite: for
@@ -378,7 +354,7 @@ Those three ship as stubs. The others are filled from detection:
   `HARNESS.md`, "Wiring", lists anything the agent needs the human to do after (trusting hooks, a restart).
 - `.sdlc/templates/STORY.md` and `.sdlc/templates/TASK.md`, a byte copy of each checked-out file in
   `scaffold/templates/` (drop the `.tmpl`). The block above the rule, "Notes for the writer", is copied as
-  is and is never written to Leeway: `plan-project` strips it. The checked-out files may be CRLF where git stores
+  is and is never written to Leeway: `plan-implementation` strips it. The checked-out files may be CRLF where git stores
   LF; copy them as they are, since `sync-repo` normalises line endings in its compare. **If the
   directory exists, leave it alone** and show its diff against the plugin's copy: a team that edited its
   templates made a decision.
@@ -402,19 +378,19 @@ because it differs gets a *Kept* row with the human's reason and `git hash-objec
   the placeholder line, leave the table with no rows, and say so.
 - **`{{PLANS_DIR}}`** — an existing design-docs directory, else `docs/plans/`.
 - **`{{PLAN_BRANCH}}`** — `none: stories branch from <integration branch>`, unless detection found a plan-branch
-  convention in the history; `plan-project` reads this row.
+  convention in the history; `plan-implementation` reads this row.
 - **`{{FRICTION_PROJECT}}`** — a project id you have read back from Leeway (`<cli> project list <KEY>
   --json`). **Never invent one.** Creation is one write, only on the human's yes: `<cli> project create <KEY> --name
   "Developer experience" --as <alias>/agent`, then read its id back. No issue is created in it.
-- **`{{FILING_WORK}}`** — `plan-project` or `manual`, the answer to question 11. **Legacy value:** an existing
-  `filing-work: plan-work` line, written before the skill was renamed, is the same answer as `plan-project`.
-- **`{{FILING_WORK_RULE}}`** — from `filing-work:` in `.sdlc/leeway.md`. For `plan-project`, the placeholder
+- **`{{FILING_WORK}}`** — `plan-implementation` or `manual`, the answer to question 11. **Legacy value:** an existing
+  `filing-work: plan-project` or `filing-work: plan-work` line, written before the skill was renamed, is the same answer as `plan-implementation`.
+- **`{{FILING_WORK_RULE}}`** — from `filing-work:` in `.sdlc/leeway.md`. For `plan-implementation`, the placeholder
   is replaced by this paragraph, exactly as written here, without the indent:
 
   ```markdown
   **Filing work in Leeway is planning, even while pairing.** Before creating an issue with sub-issues, more
   than one issue, or anything touching the schema, auth, a product rule or an ownership boundary, invoke
-  `plan-project`. That includes adding to an existing project, and requests worded "file issues", "write this
+  `plan-implementation`. That includes adding to an existing project, and requests worded "file issues", "write this
   up", "break it down", "park it for later" or "turn this feedback into tickets". Only a single sub-issue for
   a one-file fix goes in directly. Running the loop (`run`, the reviewers, the merge gates) stays opt-in.
   ```
@@ -440,8 +416,8 @@ because it differs gets a *Kept* row with the human's reason and `git hash-objec
   `HARNESS.md` also names a settings entry (OpenCode's `instructions` in `opencode.json`), add the path there
   too.
 - **`{{LOCAL_NOTES_FILE}}`** — `HARNESS.md`'s **local-notes-file**. Run `git check-ignore -q <it> && echo
-  ignored || echo NOT ignored` after the `.gitignore` write and print the answer. Never claim it is ignored
-  when it is not.
+  ignored || echo NOT ignored` after the `.gitignore` write and print the answer. Do the same for the **skills-dir**
+  when it is not `none`. Never claim a path is ignored when it is not.
 
 ## Step 7 — verify, and say what you did not do
 
@@ -488,10 +464,32 @@ because it differs gets a *Kept* row with the human's reason and `git hash-objec
     Confirm at least that the file at `.opencode/plugins/leeway-sdlc.js` is the V2 shape (`Plugin.define`
     with a `setup`, not a function returning `tool.execute.before`): a V1 file is refused at load and the
     guards are absent.
-- Print what to do next: `shape-project` for a product owner to shape an issue (when the type has `shape`),
-  `plan-project` for work spanning more than one sub-issue, `run` for a single sub-issue, a planned issue
+- Print what to do next: `shape-feature` for a product owner to shape an issue (when the type has `shape`),
+  `plan-implementation` for work spanning more than one sub-issue, `run` for a single sub-issue, a planned issue
   unattended or a project, `sdlc-tune` to change the process later. Name each as `HARNESS.md`'s
-  **commands** spells it (`/leeway-sdlc:run` in Claude Code): a bare `run` can reach another skill of that name.
+  **commands** spells it (`/leeway-sdlc:run` in Claude Code): a bare `run` can reach another skill of that name. Start `run` in a fresh session:
+  this one holds the whole install, and every call of a run would reread it.
+
+### Commit the setup
+
+Once the checks above pass, commit what the install wrote, so the person does not finish with loose files. Story branches
+are cut from `<integration branch>`, so until the setup is merged there a run's worktree has none of it: say so, with the
+branch and the commit.
+
+1. **The branch.** `chore/leeway-sdlc-setup`, made with `git switch -c` from where the repo is (the repo's own prefix, where question 14
+   kept one), never on `<integration branch>` once it has a commit. Already on another branch: commit there. The name is taken: add `-2`.
+2. **The files.** `git add -- <path>` per path the plan listed as `create` or `patch`, never `git add -A`: what was in the
+   tree before is the person's. Leave out a path git ignores. Leave out a file that already had uncommitted changes when
+   the install began (`git status --porcelain`, read before step 6 writes), and name it: the person commits it with their own change.
+3. **The commit.** `git commit --only -m "chore: set up leeway-sdlc <version>" -- <those paths>`, so anything the person had
+   staged stays staged and out of it. The `Co-Authored-By:` trailer is the one your session's attribution names.
+4. Push nothing and open no pull request unless the person asks.
+
+- **No commits yet:** there is no branch to protect, so commit on the current one. **Not a git repository:** skip this, and
+  say the files are not committed.
+- **Nothing to commit:** a re-run that changed no file makes no branch and no commit. Say so.
+- **The commit is refused** (a hook, a missing git identity): show what git printed, leave the files staged, and say how to
+  finish. Set no identity, and never `--no-verify`.
 
 **Then state what this install did not settle**, as facts that need no decision: anything that needed one
 was a question above. Which docs are stubs, which CI claims are unverified, a claim in an existing doc that
@@ -501,9 +499,7 @@ cast"), from the process read back which types' `build` steps got the default pe
 which have none (a run of those is limited only by the round caps), and that `sdlc-tune` changes either, a preset
 the server refused in step 5 (the refs it named, and that neither the preset nor the default budget was applied), and
 what follows from an answer the
-human gave: an evidence directory question 8 kept although it is gitignored (proof written there is not committed, so it does not outlive the worktree), an allow-list
-declined (run prompts for every command), an allow-list added (the startup warnings at each session, and what question
-16 said it leaves open), an allow-list entry detection found out of date (which ones, and whether it is dead or too wide), an allow-list added without `git push` (each push prompts until a guard `run` names exists; a push rule already there stays, and pushes run with no prompt: see too wide), a pre-push guard written (where it is, and that another clone gets one by running this install there),
+human gave: an evidence directory question 8 kept although it is gitignored (proof written there is not committed, so it does not outlive the worktree), no guard (a guard declined, or none that counts: an unattended run cannot start), a pre-push guard written (where it is, and that another clone gets one by running this install there),
 a hook or `core.hooksPath` that kept the guard from being written (what is there, and that the guard is theirs to combine), a `'` in the integration branch's name that did (why, and that the guard is theirs to write), a guard the write or `chmod` was refused for (what the person is to put where). Leave out changes the human made before the
 install: they are theirs, not the install's.
 

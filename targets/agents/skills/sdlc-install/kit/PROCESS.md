@@ -1,8 +1,8 @@
 # The contract for delegated work
 
-**Status at this version.** `0.3.0` holds everything this file names: the hooks (`git-guard`, `leeway-guard`,
+**Status at this version.** `0.3.2` holds everything this file names: the hooks (`git-guard`, `leeway-guard`,
 `version-notice`, and the adapters that run the guards in other agents), the three agents, the templates and the
-skills (`sdlc-install`, `sdlc-tune`, `shape-project`, `plan-project`, `run`, `update`, `sync-repo`).
+skills (`sdlc-install`, `sdlc-tune`, `shape-feature`, `plan-implementation`, `run`, `update`, `sync-repo`).
 
 **This file is the same in every agent; `HARNESS.md` is not.** It sits beside this file and says how the agent
 running the loop delegates to a named agent, how the guards know a subagent's call from the orchestrator's,
@@ -67,8 +67,8 @@ role.
 status the issue is at: `issue update <ref> --step <id>` or `--status <status>`, as `<alias>/agent`, and then says
 which move it made, from where to where, and what it leaves unmet (an open or unapplied QUESTION, no coverage
 report, no tasks). No skill tells the person to make a move in the UI because the skill may
-not. What no skill does is move a story out of the shaped step or the plan gate on its own initiative: those moves
-are a person's, made by them or by a skill they asked.
+not. Only `plan-implementation` moves a story out of the shaped step or the plan gate on its own, on the conditions "Before the
+plan: shaping" and "The plan gate" give, and no other skill does: any other skill moves it only when a person asks.
 
 **Two invariants make it work.**
 
@@ -89,7 +89,7 @@ is not seen by it, and for that the invariant stays prose. A framework that clai
 not have is worse than one that admits the gap.
 
 A subagent has no user to ask. Where a paired session would stop and ask, a subagent writes the doubt
-under *Uncertainties* in its brief, or returns `BLOCKED` with a `## Question`. **Guessing silently is
+under *Uncertainties* in its brief, or, for the stop list only, returns `BLOCKED` with a `## Question` ("Decide it yourself"). **Guessing silently is
 the one failure that corrupts everything downstream.**
 
 ## How the plugin reaches Leeway
@@ -103,7 +103,7 @@ the one failure that corrupts everything downstream.**
 - **No token in any repo file.** `leeway login` keeps it on the machine. A subagent is never handed a
   token, and `leeway-guard` stops its writes.
 - **Verb first.** The plugin prints a call as `<cli> --server <server> <resource> <verb> <args> --as <alias>/<role> --json`,
-  because a permission rule matches the text before its first `*` as written (`run`, "Unattended prerequisites"). The CLI
+  because a harness that asks about a call matches it as written (`HARNESS.md`, "Permissions for an unattended run"). The CLI
   takes the flags on either side, so an attended skill that still prints them before the verb works: it only prompts.
 - Long bodies go in through `--stdin <field>`, so a brief or a verdict is not squeezed through a shell
   argument.
@@ -125,8 +125,8 @@ nothing else:
 
 | Step kind | What the plugin does for it |
 |---|---|
-| `shape` | The product owner shapes the story: scope, acceptance criteria (`AC-n`), design link, out of scope, the questions left for a developer. `shape-project` writes the body into the issue description. Nothing is coded. A type without `shape` skips this and `plan-project` takes the issue as written |
-| `plan` | The planner works the issue into tasks (sub-issues) with `dependency add` between them, writes the design doc when the step's `designDoc` param is true, and adds technical criteria (`TC-n`) to the story. When the type also has `shape`, a product check comes first: it reads the product owner's part, writes nothing to it and sends any gap back as one comment. Before the design doc it interviews the developer in rounds of escalations on the technical decisions the code leaves open (`plan-project`, "The developer interview") |
+| `shape` | The product owner shapes the story: scope, acceptance criteria (`AC-n`), design link, out of scope, the questions left for a developer. `shape-feature` writes the body into the issue description. Nothing is coded. A type without `shape` skips this and `plan-implementation` takes the issue as written |
+| `plan` | The planner works the issue into tasks (sub-issues) with `dependency add` between them, writes the design doc when the step's `designDoc` param is true, and adds technical criteria (`TC-n`) to the story. When the type also has `shape`, a product check comes first: it reads the product owner's part, writes nothing to it and sends any gap back as one comment. Before the design doc it interviews the developer in rounds of escalations on the technical decisions the code leaves open (`plan-implementation`, "The developer interview") |
 | `gate` | One of two, told apart by position, never by id. The **shaped step**, a `gate` between `shape` and `plan`: shaping ends there ("Before the plan: shaping"). The **plan gate**, the type's first `gate` after its `plan` step: planning ends there (below). A type without a plan gate goes from plan to ready with no gate |
 | `build` | The loop (below), run by `run` for each sub-issue, for a whole story and for a project. Its params set the rest: `redTests`, `round0Cap`, `roundCap`, `review`, `blockingRungs`, `unattended`, and the optional per-story `budget` |
 | `manual` | A human step: "try it", "verify on dev", "keep or drop". The plugin sets the step, says what it is waiting for and stops. It never does the work, and it moves the issue past it only when a person asks ("The cast") |
@@ -136,15 +136,15 @@ nothing else:
 **Statuses and steps are set, never inferred.** The plugin moves an issue only with an explicit
 `issue update <ref> --step <id>` or `--status <status>`. Setting a step also sets its status in the same
 write. No iteration, escalation or comment moves an issue; a lasting state is something a person or the
-orchestrator chose. A person passes the plan gate by moving the issue to `ready`; on a type without one,
-`plan-project` sets `--status ready`. `run` sets the build step when it starts, so an issue is never `in_progress` with nobody on it. Each sub-issue has two steps of
+orchestrator chose. `plan-implementation` moves a story from the plan gate to `ready` when its report passes; on a type without
+a plan gate, it sets `--status ready`. `run` sets the build step when it starts, so an issue is never `in_progress` with nobody on it. Each sub-issue has two steps of
 its own, `red-tests` and `implementing`, and is `in_review` while the reviewer has it.
 
 ## Before the plan: shaping
 
 A story is shaped before it is planned, and by someone else, when its type has a `shape` step. The
-**product owner** runs `shape-project` and writes the story body: scope, acceptance criteria, design link,
-out of scope, and the questions left for a developer. A developer then runs `plan-project`, whose first
+**product owner** runs `shape-feature` and writes the story body: scope, acceptance criteria, design link,
+out of scope, and the questions left for a developer. A developer then runs `plan-implementation`, whose first
 step is a **product check**. A story that passes gets its **technical criteria** (`TC-n`) from the
 developer, at the end of the same body, unless the change is small or trivial: the `AC-n` say what the
 user gets, the `TC-n` what the build must hold to. Together they are final, and the tasks, the red tests
@@ -154,23 +154,33 @@ it with the body.
 
 **Shaping ends at the shaped step**, the type's first `gate` step after `shape` with no `plan` step between them
 (`shaped` in the presets). Once every question is answered and no answer leaves something new unclear,
-`shape-project` writes the body, posts one comment of what it inferred beyond the answers, sets that step and
-stops. No escalation asks whether to write the body: the product owner's answers are the approval, and the story
-waits at the shaped step for them to move it on. Two stories keep an approval escalation before the write: one
+`shape-feature` writes the body, posts one comment of what it inferred beyond the answers, sets that step and
+stops. No escalation asks whether to write the body: the product owner's answers are the shaping, and the story
+waits at the shaped step until `plan-implementation` runs on it. Two stories keep an approval escalation before the write: one
 already planned, whose tasks were built against its criteria, and one whose type has no shaped step.
 
-**Planning starts at the plan step.** The product owner moving the story from the shaped step to the plan step is
-their approval of the body. `plan-project` starts only there, or where shaping ends on a type with no shaped step:
-from `shape` or from no step at `backlog`, setting the plan step itself, since the approval escalation was the
-approval. A type with no `shape` starts from no step at `backlog` the same way. On a story still at the shaped step
-it says the story waits on the product owner and stops, writing nothing. A story it sends gaps back on goes back
-to `shape`.
+**Planning starts at the plan step.** Running `plan-implementation` on a story at the shaped step, with no shaping escalation
+open, is the approval of the body: it moves the story to the plan step itself and posts `# Planning started`, saying
+the run was the approval. Where shaping ends on a type with no shaped step, it starts from `shape` or from no step at
+`backlog`, setting the plan step itself, since the approval escalation was the approval. A type with no `shape` starts
+from no step at `backlog` the same way. On a type with a shaped step, a story at `shape`, or one at the shaped step
+with a shaping escalation open, is not moved: `plan-implementation` says shaping is not finished and stops, writing nothing.
+A story `plan-implementation` sends gaps back on goes back to `shape`, and on *Hold* a round trip starts.
+
+**A round trip** is a story that planning sent back to the PO and shaping then takes up in the same session, with no
+second invocation. A story is in a round trip when its latest gap comment (the comment whose closing sentence begins *"Answer these with `shape-feature` on `<ref>`"*, or *"Answer these with `shape-project` on `<ref>`"* in a comment from before the rename) has its escalation answered *Hold*, and the story is at `shape`, the shaped step or the plan step. Its shaping half is done once a `# Planning started` follows that gap comment. Its four steps:
+1. `plan-implementation` raises its "how do we proceed?" escalation tied to the gap comment, and waits on it at once, beside its other waits.
+2. On *Hold*, `plan-implementation` posts `# Shaping started` naming the gap comment's `cN` and the escalation's `eN`, and hands the story over to `shape-feature` (`HARNESS.md`, "Handing over to a skill"). *Split* and *Accept* hand nothing over.
+3. In a round trip `shape-feature` writes the body from the PO's answers, sets the shaped step and hands the story back to `plan-implementation`.
+4. In a round trip `# Planning started` says the PO's answers to shaping were the approval of the body, and planning resumes.
+
+An answer is acted on under the skill whose role raised the escalation: `agent` for `shape-feature`, `planner` for `plan-implementation`, and for that story only. An answer to an escalation raised as `planner` is never acted on under `shape-feature`, nor one raised as `agent` under `plan-implementation`. Nothing counts round trips: a story goes back to shaping as often as planning needs the PO.
 
 | Part of the story | Owner | Written through |
 |---|---|---|
-| The body down to *Open questions for dev*: scope, `AC-n`, `OPEN:` lines | the product owner | `shape-project`, or by hand in the same shape |
-| *Technical criteria* (`TC-n`) | the planner | `plan-project`, after the product check |
-| The design doc, the tasks, the dependencies | the planner | `plan-project` |
+| The body down to *Open questions for dev*: scope, `AC-n`, `OPEN:` lines | the product owner | `shape-feature`, or by hand in the same shape |
+| *Technical criteria* (`TC-n`) | the planner | `plan-implementation`, after the product check |
+| The design doc, the tasks, the dependencies | the planner | `plan-implementation` |
 | A change to a frozen test | the criterion's owner: the product owner for an `AC-n`, the planner for a `TC-n` | the round record, then the body |
 
 **This does not break single-writer.** Shaping is not delegated work: no subagent runs. From the first
@@ -182,26 +192,31 @@ For a type that has a plan gate (a `gate` step after `plan`), planned work passe
 exists.
 
 1. The divergence reviewer gets the **refs and the doc map, never the planner's summary**, and reads the
-   plan, the stories and the tasks itself.
+   plan, the stories and the tasks itself. A re-review also gets the previous report (its `cN`): that is the reviewer's own
+   output, so it is not the planner's summary, and the planner's replies to a report are never passed.
 2. It returns a coverage table, findings tagged BLOCKER / QUESTION / NOTE, and a recommended verdict:
    PASS, PASS WITH DECISIONS, or RETURN. The orchestrator gates the reply like any other.
 3. The orchestrator posts the **full** report as a comment on the story, posts each QUESTION as its own top-level
    comment opening `# QUESTION <n> of c<report>` (`c<report>` the report's first comment) with one escalation on it,
-   waits on them, and stops with the story at the plan gate. A report's QUESTIONs are the escalations on those comments. A
-   QUESTION held for the next round goes out then, or never where an answer settled it (`plan-project`, "The QUESTIONs"). No
-   escalation asks for the gate decision: **the decision is a person's move.** Moving the story from the plan gate to
-   `ready` passes it; moving it back to the plan step returns it to planning. **No task starts before that move to
-   `ready`**, and no skill makes it on its own initiative, nor on a QUESTION's answer. With QUESTIONs, the order is:
-   answer them, let `plan-project` apply the answers (the session waiting on them does, or a re-invoke once it has
-   ended; it replies `# QUESTIONs applied` to the report and moves nothing), then move the story to `ready`. `run` reads the gate from the step and the record: it refuses a story with no coverage report, one still
+   and waits on them. A report's QUESTIONs are the escalations on those comments. A
+   QUESTION held for the next round goes out then, or never where an answer settled it (`plan-implementation`, "The QUESTIONs"). No
+   escalation asks for the gate decision: **the verdict decides, and `plan-implementation` makes the move, per story.**
+   `plan-implementation` moves the story from the plan gate to `ready` on a PASS, with a `# Moved to ready` comment naming the
+   report's `cN` and its verdict. A RETURN stays at the plan gate: moving it back to the plan step returns it to planning.
+   On a RETURN where every BLOCKER is a fix to existing items, plan-implementation fixes it, replies `# BLOCKERs fixed` and runs a re-review at most 2 times before the story stops at the plan gate.
+   On a type with `shape`, Three RETURNs go through the gap path of `plan-implementation` step 1: a gap comment, the story back at `shape` and the escalation tied to it.
+   **No task starts before the move to `ready`**, and an answer to a QUESTION is not that move. With QUESTIONs, the order
+   is: answer them, and `plan-implementation` applies the answers (the session waiting on them does, or a re-invoke once it has
+   ended; it replies `# QUESTIONs applied` to the report) and then moves the story to `ready` on PASS WITH DECISIONS,
+   with the same comment. `run` reads the gate from the step and the record: it refuses a story with no coverage report, one still
    at the plan gate, and one whose latest report has a QUESTION open, or answered and not applied.
 
 **Why.** An artifact cannot audit itself. The planner reads its own breakdown with the story it had in
 mind, not the story as written, and fills every gap from memory without seeing one. A fresh context with
 no memory of the decisions reads only what is on the items, which is all an implementer will ever see.
 The gap it finds costs one edit to a description; the same gap found in diff review costs a round, and
-found after release costs a story. The decision stays with a human because the reviewer only measures
-divergence: whether a divergence is a defect or a choice is a judgement about intent. **What is lost:**
+found after release costs a story. A decision stays with a human because the reviewer only measures
+divergence: whether a divergence is a defect or a choice is a judgement about intent, so a QUESTION or a BLOCKER that needs one goes to a person, and the story does not move until it is answered. **What is lost:**
 it checks the plan against the story, not the story against what anyone wanted. A criterion never
 written down cannot be found missing.
 
@@ -217,9 +232,11 @@ issue run refuses, and goes on.
 
 A task at evidence rung R1 or above, in a type whose `build` params say `redTests`, first runs
 **round 0**: the implementer writes only the failing tests its criteria call for, `AC-n` and `TC-n`
-alike, skipped with the criterion named, and a reviewer checks them against the criteria. Round 0 is
-capped by `round0Cap`. On a PASS the tests are **frozen**: later rounds turn them green by changing
-production code, and changing a frozen test is a spec amendment only the criterion's owner can make. A
+alike, skipped with the criterion named. Each is run un-skipped against a temporary stand-in, deleted
+before it is staged (or the brief says why none can be written), the tests are type-checked before they are committed, and a reviewer checks them against the
+criteria. Round 0 is capped by `round0Cap`. On a PASS the tests are **frozen**: later rounds turn them green by changing
+production code, and changing a frozen test is a spec amendment only the criterion's owner can make, except a mechanical fix the
+implementer names in the brief's `## Frozen test fix` section and the reviewer finds meets all three conditions. A
 task whose type says `redTests: false` goes straight to implementing.
 
 1. Delegate to the implementer. **Embed critical inputs; do not reference them.** A prompt carrying its
@@ -286,6 +303,23 @@ transcripts, and where it differs from the wording above, it wins. A repo may re
 committed durably in `.sdlc/CONFIG.md`. A claim about runtime behaviour is settled by running something,
 and the result is read from what it left behind.
 
+## Decide it yourself
+
+An implementer and a reviewer are asked only what they cannot sensibly decide. These are theirs to decide, never a question:
+
+- States that cannot happen: an unreachable branch or an impossible value. Pick the simplest handling and carry on.
+- Error wording: what an error message says, where the criteria are silent.
+- A choice between data sources that are equally good: take either, and name it.
+- A fix to test plumbing that leaves every assertion unchanged (a fixture, a query, a lookup); for a frozen test, report it in the brief's `## Frozen test fix` section.
+
+Other behaviour the criteria leave open: decide and continue. Only the stop list stops.
+
+Both agent definitions carry this list word for word, since an agent cannot read this file at run time. An implementer builds a
+question off the stop list with its pick and reports it in the brief's `## Decided and continued` section; `BLOCKED` with a
+`## Question` is for the stop list only. A reviewer's question off the stop list carries a *Test*, the test that would pin its
+suggested answer, for the next round to write, and is raised as an escalation that does not block ("Stop, or decide and
+continue", in `run`).
+
 ## Questions to the human are escalations
 
 **No agent asks the human a question in the terminal.** A question for the human is a Leeway escalation,
@@ -310,11 +344,11 @@ quote on, so the text would arrive cut or changed. The script reads the file and
 once, each field an argument of its own and none through a shell, so every field arrives as written. It prints what
 the CLI prints, the raised escalation as JSON (`escalation.escalation` is its `eN`), and exits with the CLI's code;
 for a file it cannot use (not JSON, a field missing or of the wrong kind, or one it does not know) it raises
-nothing and exits 2, with a line starting `raise:`: fix the file and raise again. An exit of 126 or 127 means it never
-ran (not executable, or not on the `PATH`): stop the turn and say so. Write the file as JSON with the `Write` tool: in `run`, where run's other bodies go (run, "Where `run`'s own files go"); in
+nothing and exits 2, with a line starting `raise:`: fix the file and raise again. An exit of 126 or 127 means the script, or the CLI
+it runs, could not be started (not executable, or not on the `PATH`): the file is not at fault, so stop the turn and say so. Write the file as JSON with the `Write` tool: in `run`, where run's other bodies go (run, "Where `run`'s own files go"); in
 any other skill, a file outside the repo, by absolute path. `"type"`, `"question"`, `"context"`, `"options"` and
 `"meanwhile"` always; `"tradeoff"`, `"advice"` and `"comment"` where the asker has them. The CLI's own raise, with
-the fields as flags, is off run's allow-list, so it prompts.
+the fields as flags, is not a call a run makes.
 
 An escalation is decided from what it carries, so a person can make the decision from the escalation alone, without
 opening the report behind it:
@@ -323,8 +357,10 @@ opening the report behind it:
   and cannot go on as planned until a person decides: a `BLOCKED` brief, a stalled round, a cap, a frozen test that
   needs a spec amendment, a stop of an issue run. `clarification`: a decision the plan or the operation needs from a
   person before the work it shapes, where nothing has failed: an op question, a plan-gate QUESTION, a shaping,
-  interview or floor question, an install, sync or tune question. Either kind holds the work that depends on it until
-  it is answered. `debt` for a debt proposal, `nit` for a friction proposal. Each skill names the type of each of its
+  interview or floor question, an install, sync or tune question. A stop holds the work that depends on it until it is
+  answered; anything else is decided and continued (`run`, "Stop, or decide and continue"). A block is a stop when going on would touch production, a merge into `main` or real data; involve a
+  secret; take the wider of two access options; or when it marks no option `(suggested)` (no sensible pick), or reports an action
+  the permission check refused. When the orchestrator cannot tell, it is a stop. `debt` for a debt proposal, `nit` for a friction proposal. Each skill names the type of each of its
   raises.
 - **`"context"`: the specific thing behind the question, in plain lines**, taken from the report, the brief or the
   code: each blocker, finding or question summarised in one line of its own, with what it is about. **Never only a
@@ -332,15 +368,21 @@ opening the report behind it:
   may follow a line as where the detail is, never stand in for it.
 - **`"tradeoff"`**: what the choice costs either way, where the asker can say it. **`"advice"`**: which option the
   asker picks and why, in a sentence or two, or that it has no pick and why. Left out where the asker has neither,
-  as `shape-project` is.
+  as `shape-feature` is.
 - **2 to 5 options**, each a `label` and an `argument` that says what happens if it is picked: what the agent does
   next, and what it costs. A question with one option is an instruction; a question with six has not been thought
   through.
 - **The pick comes first and is marked `"suggested": true`**, the only option so marked, and Advice says why. Where
   the agent truly has no pick it invents none: no option is suggested, and Advice says there is no pick and why. No
   argument repeats the pick: the recommendation is in Advice and on the option, nowhere else. An orchestrator
-  raising an implementer's `## Question` or a reviewer's `Escalates` block passes its fields through unchanged and
-  keeps its order and its pick. `shape-project` does not recommend: it puts the likeliest answer first, marks no
+  raising an implementer's `## Question` or a reviewer's `Escalates` block first does the triage (`run`, "Before raising a
+  block: do the criteria decide it?") and, for what it does not decide, passes its fields through unchanged and
+  keeps its order and its pick. One option that follows from the story's `AC-n` and `TC-n` while every other leaves one unmet or
+  contradicts one is decided, and nothing is raised. Always raised, unedited:
+  the criteria allow more than one answer; a product or scope choice;
+  a new op or whether something is an op; removing or renaming a response field; the schema; auth; an ownership boundary;
+  a rule in the intent doc.
+  A spec amendment never comes to the triage. `shape-feature` does not recommend: it puts the likeliest answer first, marks no
   option suggested, gives no Advice and takes the PO's answer as given.
 - **At most 1,000 characters** each in the question, the context, the trade-off, the advice and each argument; a
   label at most 60 and `"meanwhile"` at most 500. A context that would not fit lists the worst items, then says how
@@ -363,10 +405,10 @@ opening the report behind it:
   server older than LWY-159, which this plugin needs: raise nothing more and stop the turn, saying that the
   escalation was not raised because the server at `<server>` has no escalation type, context, trade-off or advice
   yet, and needs a Leeway with LWY-159.
-- **Then wait for the answer, in every skill that raises**: `run`, `plan-project`, `shape-project`, `sync-repo`,
-  `sdlc-install` and `sdlc-tune`. Say once what it waits on and until when, wait on `scripts/wait-answer.mjs` (as
-  `HARNESS.md`, "Waiting for an answer", says), act on its exit as run's "Wait, then carry on" does, and on an answer
-  carry on as a re-invoke of that skill would, writing nothing twice: each skill says where an answer takes it. An
+- **Then wait for the answer, in every skill that raises**: `run`, `plan-implementation`, `shape-feature`, `sync-repo`,
+  `sdlc-install` and `sdlc-tune`. Say once what it waits on and until when, start one background wait per open escalation of the round, all together, on
+  `scripts/wait-answer.mjs` (as `HARNESS.md`, "Waiting for an answer", says), act on each exit as run's "Wait, then carry on"
+  does, and on an answer, once every escalation of the round is answered, carry on as a re-invoke of that skill would, writing nothing twice: each skill says where an answer takes it. An
   answer that needs a person to act first is put to them as an escalation and waited on too (run's "Wait, then carry
   on"). Where `HARNESS.md` says `wait: stop`, no wait starts: act at once as for exit 2. A wait that holds work stops
   the turn only when:
@@ -376,9 +418,9 @@ opening the report behind it:
   - the answer to a question asked of the agent is not written (the next point);
   - or the answer ends the work.
 
-  A wait that blocks nothing (run's debt proposal once its task has landed, "Land the task", step 5) does not stop the
-  turn on exit 2, 3 or 4, nor on an answer that is not written: it says once that the escalation stays unanswered and
-  carries on. Either way, do not continue the work that depends on the answer, and do not ask again somewhere else.
+  A debt proposal is not waited on (run, "Reading the answers behind"): it is raised and the run carries on, and `run`
+  reads its answer at its next reading point. Where a wait stops the turn, do not continue the work that depends on the
+  answer, and do not ask again somewhere else.
   A question asked of the agent while it waits does not end the wait (the next point).
 - **A question asked of the agent is answered, then the wait starts again.** A person can ask the agent about an open
   escalation before deciding it, and the wait exits 5 on the question, printing
@@ -388,7 +430,7 @@ opening the report behind it:
      characters. An answer that changes the options or the advice says so in its text; the escalation itself is not
      changed.
   2. **Write it as the role that raised the escalation**: `<role>` is `by.actor.role` of the escalation's entry in
-     `escalations[]` of `leeway issue get <ref> --json` (the entry whose `ref` is `<ref>` and `number` is N), and
+     `escalations[]` of `leeway issue get <ref> --json` (the entry whose `ref` is `<ref>` and `number` is N; a null `by.actor.role` is answered as `<alias>/agent`), and
      `<ref>` and `<eN>` are those of the wait. The answer goes in from a file, never inline, since an answer drawn
      from the code can hold a backtick or a `$` the shell would run: in `run`, a file where run's other bodies go
      (run, "Where `run`'s own files go"); in any other skill, a file outside the repo, by absolute path.
@@ -402,8 +444,9 @@ opening the report behind it:
   4. **Wait again on the same escalation**, the same command, with 16 hours of its own.
 
   Nothing else is written: no second escalation and no comment for it. A question is not the answer: do no work
-  that depends on the escalation, and carry on only on exit 0. **If the answer is not written** (the CLI refuses
-  it, Leeway does not answer, or it asks for `leeway login`), do not wait again, because the question still open
+  that depends on the escalation, and carry on only on exit 0. A CLI refusal is not at once an outage: a refusal with `invalid_clarification_answer`
+  (an answer over 1,000 characters) is shortened and written once more, not treated as an outage; an empty answer refused the same way is written again with its text. **If the answer is not
+  written** (the CLI refuses it, Leeway does not answer, or it asks for `leeway login`), do not wait again, because the question still open
   would end the next wait at once: act as for exit 4 where the CLI asked for `leeway login`, and as for exit 3
   otherwise, naming the escalation and the question and saying what the CLI said. Where the wait holds work, that
   stops the turn, and a re-invoke waits again and meets the question again. Where it blocks nothing, say once in the
@@ -441,7 +484,8 @@ saying what the issue is and why, in plain words. An issue a skill adopts with a
 | spend outside a round | `spend record <ref> <minutes> [--tokens N] --note "…"`: a round's review, its orchestration, or a round that records no iteration, on its sub-issue, and the run's own time (the baseline, landing a task, the story gate) on the story; totals are read back from `issue get <ref>` (`totals`), never from a comment |
 | brief / finding / verdict | `comment add --stdin body --as <impl>/implementer` (opens `# Handoff brief — <ref> · round <N>`) / `comment add --anchor '{"iteration":N,"path":…,"start":s,"end":e}' --as <rev>/reviewer` / `comment add --kind review --iteration N --settles … --disputes … --raises … --as <rev>/reviewer` (opens `# Review verdict: PASS — <ref> · round <N>` or `# Review verdict: FAIL — <ref> · round <N>`) |
 | dispute needing a human; a hard stop of `run` on an issue | an escalation, raised by `<raise>` from a file of its fields: `type`, `question`, `context`, `tradeoff`, `advice`, `options`, `meanwhile` (Needs you is the one interrupt) |
-| plan gate | the coverage report as a comment per story by `<div>/reviewer` (`<div>` is the divergence reviewer's alias); each QUESTION in it a top-level comment of its own opening `# QUESTION <n> of c<report>` (`c<report>` the report's first comment), with one escalation tied to that comment with `--comment cN`, and the answers applied as a reply to it opening `# QUESTIONs applied`; the story at the plan gate step, and the decision a person's move: to `ready` passes it, back to the plan step returns it |
+| plan gate | the coverage report as a comment per story by `<div>/reviewer` (`<div>` is the divergence reviewer's alias); each QUESTION in it a top-level comment of its own opening `# QUESTION <n> of c<report>` (`c<report>` the report's first comment), with one escalation tied to that comment with `--comment cN`, and the answers applied as a reply to it opening `# QUESTIONs applied`; the story at the plan gate step, then `--status ready` by `plan-implementation` on a PASS (on PASS WITH DECISIONS after `# QUESTIONs applied`), with a comment opening `# Moved to ready` that names the report's `cN` and its verdict; a RETURN stays at the plan gate, and moving it back to the plan step returns it |
+| shaped step to plan step | `plan-implementation`'s move of the story from the shaped step to the plan step, with a comment opening `# Planning started` saying running it was the approval of the body |
 | technical criteria a story body points to | the comment opening `# Technical criteria`, latest wins |
 | nits / friction | comments on the project's nit collector / one issue of type chore per item in the product's friction project (`friction-project:` in `.sdlc/leeway.md`) |
 | status | always `issue update --step` or `--status`; never by iteration or escalation; a move the person asks for as `<alias>/agent`, named in the session ("The cast") |

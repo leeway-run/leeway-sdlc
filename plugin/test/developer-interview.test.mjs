@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const flat = (text) => text.replace(/\s+/g, ' ');
 const read = (path) => flat(readFileSync(join(root, path), 'utf8'));
-const raw = readFileSync(join(root, 'plugin/skills/plan-project/SKILL.md'), 'utf8');
+const raw = readFileSync(join(root, 'plugin/skills/plan-implementation/SKILL.md'), 'utf8');
 const skill = flat(raw);
 
 // The interview's own section, between its heading and step 3's.
@@ -61,7 +61,7 @@ test('AC-4: it waits with wait-answer.mjs and resumes from Leeway alone, wheneve
   assert.match(interview, /### Where it stands, from Leeway alone Every invocation starts here, after step 2, and takes nothing from an earlier session/);
   assert.match(interview, /A question's comment holding `Held on <ref> eN`, with none on it, has not been raised/);
   assert.match(interview, /node <plugin-files>\/scripts\/wait-answer\.mjs --server <server> <ref> <eN> -- <cli>/);
-  assert.match(interview, /\| 2 \| no answer by the deadline \| stop the turn, naming the escalations and the story: they stay, and re-invoking `plan-project` resumes/);
+  assert.match(interview, /\| 2 \| no answer by the deadline \| stop the turn, naming the escalations and the story: they stay, and re-invoking `plan-implementation` resumes/);
   assert.match(interview, /Where `HARNESS\.md` says `wait: stop`, skip the wait and act at once as for exit 2/);
   assert.match(interview, /A person can answer at once or days later: the answer is read the same way, and a re-invoke with one still open waits on it again, with no second comment or escalation/);
 });
@@ -128,14 +128,14 @@ test('skipping: nothing open is the one way past it, tied to "Does this need pla
 });
 
 test('the contract and the harnesses say the interview waits', () => {
-  assert.match(read('plugin/PROCESS.md'), /\*\*Then wait for the answer, in every skill that raises\*\*: `run`, `plan-project`, `shape-project`, `sync-repo`, `sdlc-install` and `sdlc-tune`\./);
+  assert.match(read('plugin/PROCESS.md'), /\*\*Then wait for the answer, in every skill that raises\*\*: `run`, `plan-implementation`, `shape-feature`, `sync-repo`, `sdlc-install` and `sdlc-tune`\./);
   assert.doesNotMatch(read('plugin/PROCESS.md'), /Every other skill stops the turn/);
   assert.match(read('plugin/PROCESS.md'), /Before the design doc it interviews the developer in rounds of escalations/);
-  assert.match(read('plugin/HARNESS.md'), /`plan-project`'s developer interview starts and reads its waits the same way; re-invoking `plan-project` resumes it\. Every other skill that raises an escalation starts and reads its waits the same way/);
-  assert.match(read('scripts/targets.mjs'), /plan-project\\`'s developer interview does not wait either/);
-  assert.match(read('targets/agents/skills/sdlc-install/kit/harness/codex.md'), /`plan-project`'s developer interview does not wait either/);
-  assert.match(read('docs/targets/README.md'), /`plan-project`'s developer interview uses the same script and follows the same line, and so does every other skill that raises an escalation \(`PROCESS\.md`, "Questions to the human are escalations"\)\. Where a skill stops instead of waiting, nobody is listening, so a question a person asks of the agent on that escalation is handed back to them after 30 minutes\./);
-  assert.match(read('targets/agents/HARNESS.md'), /`plan-project`'s developer interview stops the same way/);
+  assert.match(read('plugin/HARNESS.md'), /`plan-implementation`'s developer interview starts and reads its waits the same way; re-invoking `plan-implementation` resumes it\. Every other skill that raises an escalation starts and reads its waits the same way/);
+  assert.match(read('scripts/targets.mjs'), /plan-implementation\\`'s developer interview does not wait either/);
+  assert.match(read('targets/agents/skills/sdlc-install/kit/harness/codex.md'), /`plan-implementation`'s developer interview does not wait either/);
+  assert.match(read('docs/targets/README.md'), /`plan-implementation`'s developer interview uses the same script and follows the same line, and so does every other skill that raises an escalation \(`PROCESS\.md`, "Questions to the human are escalations"\)\. Where a skill stops instead of waiting, nobody is listening, so a question a person asks of the agent on that escalation is handed back to them after 30 minutes\./);
+  assert.match(read('targets/agents/HARNESS.md'), /`plan-implementation`'s developer interview stops the same way/);
 });
 
 test('the waiting probe in docs/targets/README.md gives its fake the ref wait-answer matches on', () => {
@@ -220,7 +220,7 @@ for (const [name, row, pattern] of rowPins) test(name, () => assert.match(resume
 
 const exitPins = [
   ['exit 0: reads every story this session plans again', '0', /\| answered \| read every story this session plans again\./],
-  ['exit 0: another open is waited on with its own ref and 16 hours', '0', /Another still open: wait on that one, with its `ref` and 16 hours of its own\./],
+  ['exit 0: another open is waited on with its own ref and 16 hours', '0', /Another still open: its wait keeps running, with its `ref` and 16 hours of its own, and this carries on only when every escalation of the round is answered\./],
   ['exit 0: none open goes back to the table', '0', /None: the table above/],
   ['exit 1: a bug in this run stops the turn', '1', /\| the call was wrong, or `<ref>` has no `eN` \| a bug in this run: stop the turn and say so \|/],
   ['exit 2: stops the turn', '2', /\| no answer by the deadline \| stop the turn/],
@@ -249,7 +249,7 @@ const partPins = [
   ['first round: --meanwhile says nothing moves until it closes', 'The first round', /`"meanwhile": "Nothing: no design doc, criteria or tasks until the interview closes\."`/],
   ['first round: held questions are posted, naming what they wait on with its ref', 'The first round', /Post the held ones' comments last, each holding `Held on <ref> eN`, the escalations it waits on, so a re-invoke finds them/],
   ['the wait: says once what it waits on', 'Wait, then read', /Say once what you wait on and until when/],
-  ['the wait: as run does, on the first open one, polling nothing', 'Wait, then read', /Then wait on the first open escalation, as `run` does \(`run`, "Wait, then carry on"\), started as `HARNESS\.md`, "Waiting for an answer", says, polling nothing and doing no other work of this plan/],
+  ['the wait: as run does, on every open one together, polling nothing', 'Wait, then read', /Then wait on the round as `run` does: start one background wait per open escalation of the round, all together \(`run`, "Wait, then carry on"\), each started as `HARNESS\.md`, "Waiting for an answer", says, polling nothing and doing no other work of this plan/],
   ['the wait uses the entry\'s own ref, the story, the Plan record or a sibling', 'Wait, then read', /`<ref>` is the entry's own `ref`, the story, the Plan record or a sibling story/],
   ['only the answer is an answer', 'Wait, then read', /Only the answer is an answer: a comment, a status change or an edited description is not/],
   ['next round: only with every escalation answered, reading each label and note', 'The next round', /With every escalation answered, read each `label` and `note`, then re-read what they touch/],

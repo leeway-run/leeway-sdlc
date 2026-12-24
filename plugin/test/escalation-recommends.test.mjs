@@ -8,14 +8,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const plugin = join(dirname(fileURLToPath(import.meta.url)), '..');
+const plugin = process.env.PLUGIN_DIR || join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(plugin, path), 'utf8').replace(/\r\n/g, '\n');
 const flat = (text) => text.replace(/\s+/g, ' ');
 
 const process_ = flat(read('PROCESS.md'));
-const plan = flat(read('skills/plan-project/SKILL.md'));
+const plan = flat(read('skills/plan-implementation/SKILL.md'));
 const run = flat(read('skills/run/SKILL.md'));
-const shape = flat(read('skills/shape-project/SKILL.md'));
+const shape = flat(read('skills/shape-feature/SKILL.md'));
 const sync = flat(read('skills/sync-repo/SKILL.md'));
 const install = flat(read('skills/sdlc-install/SKILL.md'));
 const tune = flat(read('skills/sdlc-tune/SKILL.md'));
@@ -57,16 +57,26 @@ test('c2: every raise is the raise script with a fields file, and no field goes 
     assert.doesNotMatch(text, /--stdin context|--(question|tradeoff|advice|meanwhile) "/, `${path}: a field as a flag`);
   }
   assert.match(process_, /\*\*Every field goes in the file, never on a command line\.\*\* A question, a context, an argument or a piece of advice is drawn from a report or the code, and holds backticks, `\$` and apostrophes that a shell would run, expand or end a quote on/);
-  assert.match(process_, /The CLI's own raise, with the fields as flags, is off run's allow-list, so it prompts\./);
+});
+
+// Replaces the check that PROCESS says the CLI's own raise "is off run's allow-list, so it prompts" (LWY-189.1).
+test('TC-1: the CLI\'s own raise, with the fields as flags, is not said to sit off a list', () => {
+  const raise = process_.match(/The CLI's own raise, with the fields as flags[^.]*\./);
+  assert.ok(raise, 'no sentence on the CLI\'s own raise');
+  const listed = [...raise[0].matchAll(/allow[- ]?list|allow[- ]rules?|permission rules?/gi)].filter(
+    (m) => !/\b(no|not|never|without)\s+((an?|the|any)\s+)?(permission\s+)?$/i.test(raise[0].slice(0, m.index)),
+  );
+  assert.deepEqual(listed.map((m) => m[0]), [], raise[0]);
+  assert.doesNotMatch(raise[0], /off run's/);
 });
 
 const TYPES = ['blocker', 'clarification', 'debt', 'nit'];
 
-test('TC-4: every fields file has a type, a question, a context, a trade-off, options and meanwhile; advice but in shape-project', () => {
+test('TC-4: every fields file has a type, a question, a context, a trade-off, options and meanwhile; advice but in shape-feature', () => {
   for (const [path, f] of fieldFiles) {
     for (const k of ['type', 'question', 'context', 'tradeoff', 'options', 'meanwhile']) assert.ok(k in f, `${path}: no "${k}"`);
     assert.ok(TYPES.includes(f.type) || /^<[Tt]ype>$/.test(f.type), `${path}: type ${f.type}`);
-    if (path === 'skills/shape-project/SKILL.md') assert.ok(!('advice' in f) && !f.options.some((o) => o.suggested), `${path}: shape-project advises`);
+    if (path === 'skills/shape-feature/SKILL.md') assert.ok(!('advice' in f) && !f.options.some((o) => o.suggested), `${path}: shape-feature advises`);
     else assert.ok('advice' in f, `${path}: no "advice"`);
   }
 });
@@ -91,12 +101,12 @@ test('TC-4, TC-5: the contract names the fields and where the pick goes', () => 
   assert.match(process_, /```json \{"type":"<type>","question":"…","context":"…","tradeoff":"…","advice":"…","options":\[\{"label":"…","argument":"…","suggested":true\},\{"label":"…","argument":"…"\}\],"meanwhile":"…","comment":"cN"\} ``` ```sh <raise> --server <server> --as <alias>\/<role> <ref> <fields file> -- <cli> ```/);
   assert.match(process_, /\*\*2 to 5 options\*\*, each a `label` and an `argument` that says what happens if it is picked/);
   assert.match(process_, /\*\*The pick comes first and is marked `"suggested": true`\*\*, the only option so marked, and Advice says why\. Where the agent truly has no pick it invents none: no option is suggested, and Advice says there is no pick and why\./);
-  assert.match(process_, /An orchestrator raising an implementer's `## Question` or a reviewer's `Escalates` block passes its fields through unchanged and keeps its order and its pick\./);
+  assert.match(process_, /An orchestrator raising an implementer's `## Question` or a reviewer's `Escalates` block first does the triage \(`run`, "Before raising a block: do the criteria decide it\?"\) and, for what it does not decide, passes its fields through unchanged and keeps its order and its pick\./);
 });
 
 // Round 1's c5: a type is a kind of question, not whether something has stopped yet.
 test('TC-4: the types are defined by what kind of question each is', () => {
-  assert.match(process_, /\*\*`"type"`, always, by what kind of question it is\.\*\* `blocker`: the work has stopped on a failure or a block, and cannot go on as planned until a person decides: a `BLOCKED` brief, a stalled round, a cap, a frozen test that needs a spec amendment, a stop of an issue run\. `clarification`: a decision the plan or the operation needs from a person before the work it shapes, where nothing has failed: an op question, a plan-gate QUESTION, a shaping, interview or floor question, an install, sync or tune question\. Either kind holds the work that depends on it until it is answered\. `debt` for a debt proposal, `nit` for a friction proposal\./);
+  assert.match(process_, /\*\*`"type"`, always, by what kind of question it is\.\*\* `blocker`: the work has stopped on a failure or a block, and cannot go on as planned until a person decides: a `BLOCKED` brief, a stalled round, a cap, a frozen test that needs a spec amendment, a stop of an issue run\. `clarification`: a decision the plan or the operation needs from a person before the work it shapes, where nothing has failed: an op question, a plan-gate QUESTION, a shaping, interview or floor question, an install, sync or tune question\. A stop holds the work that depends on it until it is answered; anything else is decided and continued \(`run`, "Stop, or decide and continue"\)\. A block is a stop when going on would touch production, a merge into `main` or real data; involve a secret; take the wider of two access options; or when it marks no option `\(suggested\)` \(no sensible pick\), or reports an action the permission check refused\. When the orchestrator cannot tell, it is a stop\. `debt` for a debt proposal, `nit` for a friction proposal\./);
   for (const [path, text] of docs) assert.doesNotMatch(text, /stops nothing yet/, path);
 });
 
@@ -130,7 +140,7 @@ test('TC-7: a server without the fields stops the raise with a line naming LWY-1
 
 test('TC-4: run names the type of each of its raises in its table', () => {
   assert.match(run, /\| a stalled round; a round cap or a round-0 cap; a frozen test that needs a spec amendment; a merge conflict at the story gate; an issue run's stop on the story \| `blocker` \|/);
-  assert.match(run, /\| a `BLOCKED` brief's `## Question`, a reviewer's `Escalates:` block \| the block's own `Type:` line, unedited \|/);
+  assert.match(run, /\| a `BLOCKED` brief's `## Question` or a reviewer's `Escalates:` block that is a stop, after the triage \("Before raising a block: do the criteria decide it\?"\) \| the block's own `Type:` line, unedited \|/);
   assert.match(run, /\| a debt proposal \("What a deferred finding becomes"\) \| `debt` \|/);
   assert.match(run, /\| a friction proposal \("Land the task", step 6; "The friction harvest"\) \| `nit` \|/);
 });
@@ -146,7 +156,7 @@ const PROSE_RAISES = [
   ['run: an issue run\'s stop', run, 'One the issue run raises is on the story, as `<alias>/agent`,', 'blocker'],
   ['run: the ask for the plan\'s pull request', run, 'Only with neither, raise an escalation on the nit collector', 'clarification'],
   ['run: a person asked to act first', run, '**An answer that needs a person to act first** is put to them as a new escalation,', 'clarification'],
-  ['plan-project: an interview question', plan, 'then raise it with `<raise>` as step 0 says,', 'clarification'],
+  ['plan-implementation: an interview question', plan, 'then raise it with `<raise>` as step 0 says,', 'clarification'],
   ['sync-repo: a differing copy', sync, 'then raise an escalation on `<issue>`,', 'clarification'],
   ['sdlc-install: an interview question', install, 'Each escalation carries the fields of `PROCESS.md`,', 'clarification', 420],
   ['sdlc-tune: a confirmation', tune, 'It carries the fields of `PROCESS.md`,', 'clarification', 420],
@@ -161,18 +171,18 @@ for (const [name, text, anchor, type, window = 260] of PROSE_RAISES) {
   });
 }
 
-test('TC-4: plan-project and shape-project name their types', () => {
+test('TC-4: plan-implementation and shape-feature name their types', () => {
   assert.match(plan, /The type is `clarification` for every question this skill asks \(the product gaps, the interview, the floor and repository questions, the plan gate's QUESTIONs\) and `blocker` for "Three RETURNs"/);
   assert.match(plan, /the context the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone/);
-  assert.equal(fieldFiles.find(([p]) => p === 'skills/shape-project/SKILL.md')[1].type, 'clarification');
+  assert.equal(fieldFiles.find(([p]) => p === 'skills/shape-feature/SKILL.md')[1].type, 'clarification');
 });
 
-test('TC-5: shape-project keeps the likeliest answer first, takes the PO\'s answer as given and marks no pick', () => {
+test('TC-5: shape-feature keeps the likeliest answer first, takes the PO\'s answer as given and marks no pick', () => {
   assert.match(shape, /2 to 5 options, the likeliest answer first/);
   assert.match(shape, /\*\*No pick:\*\* no `"advice"`, and no option is marked `"suggested"`, since the answer is the PO's to give\./);
   assert.match(shape, /Take the PO's answer as given; where they are unsure, it is an `OPEN:` line, not a nudge toward an answer/);
   assert.doesNotMatch(shape, /recommend/i);
-  assert.match(process_, /`shape-project` does not recommend: it puts the likeliest answer first, marks no option suggested, gives no Advice and takes the PO's answer as given\./);
+  assert.match(process_, /`shape-feature` does not recommend: it puts the likeliest answer first, marks no option suggested, gives no Advice and takes the PO's answer as given\./);
 });
 
 test('TC-5: the implementer\'s ## Question and the reviewer\'s Escalates carry the fields, in the agents and templates', () => {
@@ -186,8 +196,8 @@ test('TC-5: the implementer\'s ## Question and the reviewer\'s Escalates carry t
   assert.match(implementer, /its Type, the Context behind it in plain lines, the Trade-off and your Advice/);
   assert.match(implementer, /your pick first and marked `\(suggested\)`, or none marked and Advice saying why/);
   assert.match(reviewer, /\*\*Type\*\* .*\*\*Context\*\* \(the finding or dispute behind it in plain lines, never only its `F<n>` or `cN`\), \*\*Trade-off\*\*, \*\*Advice\*\*/);
-  assert.match(run, /Raise its `## Question` block \*\*unedited\*\*, as the implementer, tied to the brief, each line to its field: \*Type\*, \*Question\*, \*Context\*, \*Trade-off\*, \*Advice\* and \*Meanwhile\* copied into the fields file as written, backticks and all/);
-  assert.match(run, /Each line of the block goes to its field, unedited, backticks and all, and `"suggested": true` on the option it marks/);
+  assert.match(run, /Run the triage \("Before raising a block: do the criteria decide it\?"\) on each `## Question` block\..*a stop raises its `## Question` block \*\*unedited\*\*, as the implementer, tied to the brief, each line to its field: \*Type\*, \*Question\*, \*Context\*, \*Trade-off\*, \*Advice\* and \*Meanwhile\* copied into the fields file as written, backticks and all/);
+  assert.match(run, /run the triage first.*Each line of the block goes to its field, unedited, backticks and all, and `"suggested": true` on the option it marks/);
 });
 
 // The server's own rule (LWY-159, `onlyReference`): strip URLs, refs and the pointer words; nothing left is refused.

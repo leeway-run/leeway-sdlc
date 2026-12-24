@@ -15,7 +15,8 @@
 //
 // Exit codes: the CLI's own, with its stdout (the raised escalation as JSON) and its stderr passed through unchanged;
 // or 2 before anything is sent, with a line on stderr, for a wrong call or a fields file that is unreadable, not JSON,
-// missing a field or holding one it does not know.
+// missing a field or holding one it does not know; or 127 (not found) or 126 (any other reason) when the CLI could not be
+// started, as a shell says it: the fields file is not at fault.
 //
 // No dependencies. It writes nothing itself: its one write is the raise the CLI makes.
 
@@ -96,6 +97,9 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
     refuse(`cannot read ${o.file}: ${e.message}`)
   }
   const child = spawn(o.cli[0], argsFor(o, fields(text, o.file)), { stdio: ['ignore', 'inherit', 'inherit'] })
-  child.on('error', (e) => refuse(`cannot run ${o.cli[0]}: ${e.message}`))
+  child.on('error', (e) => {
+    process.stderr.write(`raise: cannot run ${o.cli[0]}: ${e.message}\nnothing was raised\n`)
+    process.exit(e.code === 'ENOENT' ? 127 : 126)
+  })
   child.on('close', (code) => process.exit(code ?? 1))
 }

@@ -1,10 +1,10 @@
 ---
 name: sync-repo
-description: Bring this repo's leeway-sdlc copies up to the plugin version this session runs - the ticket templates, the craft floor, the managed contract block in the agent's instructions file, the gitignore lines, and for agents other than Claude Code the kit in .sdlc/kit and the agent and hook files - one diff and one question per copy, the new shaping and planning flow offered to a product process still on the old one, and a run budget left in .sdlc/CONFIG.md offered a move into the process, then one branch and one pull request, with the decisions recorded in .sdlc/CONFIG.md. Run once per release per repo, by one person, after the update skill. Use when the session notice or update reports the repo's copies are behind, or the user asks to sync the repo with a new leeway-sdlc release.
+description: Bring this repo's leeway-sdlc copies up to the plugin version this session runs - the ticket templates, the craft floor, the managed contract block in the agent's instructions file, the gitignore lines (the skills directory too), and for agents other than Claude Code the kit in .sdlc/kit and the agent and hook files - one diff and one question per copy, the new shaping and planning flow offered to a product process still on the old one, and a run budget left in .sdlc/CONFIG.md offered a move into the process, then one branch and one pull request, with the decisions recorded in .sdlc/CONFIG.md. Run once per release per repo, by one person, after the update skill. Use when the session notice or update reports the repo's copies are behind, or the user asks to sync the repo with a new leeway-sdlc release.
 ---
 
 > **leeway-sdlc for agents other than Claude Code.** This plugin's files (`PROCESS.md`, `HARNESS.md`, `craft/`,
-> `agents/`, `hooks/`, `scripts/` and the skills' own files) are in **`.sdlc/kit/`** at the repo root once `sdlc-install` has
+> `agents/`, `hooks/`, `scripts/` and `skills/`, not `harness/` or `wiring/`) are in **`.sdlc/kit/`** at the repo root once `sdlc-install` has
 > run: "in this plugin" below means there, except that `skills/<name>/SKILL.md` is the `<name>` skill itself
 > (load it as a skill; its other files are in `.sdlc/kit/skills/<name>/`). Read `.sdlc/kit/HARNESS.md` for how this agent delegates, marks a
 > subagent's run and updates. With no `.sdlc/kit/` yet, run `sdlc-install` first; it reads them from its own `kit/`.
@@ -43,7 +43,7 @@ round drops what an answer settled.
    taking or keeping loses; `"advice"` your pick and why, that option first and marked `"suggested": true`, or no
    pick and why, with none marked. The other questions this skill asks are raised the same way.
 2. Raise every one of them in the same turn (`escalation.escalation` in what `<raise>` prints is the `eN`), then wait on
-   each open one in turn, as `run` does (`run`, "Wait, then carry on", with this skill in place of `run`;
+   them as `run` does: start one background wait per open escalation of the round, all together (`run`, "Wait, then carry on", with this skill in place of `run`;
    `PROCESS.md`, "Questions to the human are escalations"), answering a question asked of you and waiting again
    (exit 5). On every answer, carry on as "On resume" says, writing nothing twice. On any exit but 0 and 5, or where
    `HARNESS.md` says `wait: stop`, stop the turn as run's table says, naming the issue and the escalations:
@@ -67,7 +67,8 @@ flow (step 1), by `Sync process: to <this version>:`, and so is the budget move 
   **installed** command in `HARNESS.md` shows a newer `leeway-sdlc` installed, this session has not
   restarted since the update: say so and stop, or you would sync to the old release. (Where
   `HARNESS.md` says the plugin files are `.sdlc/kit/`, "this plugin" is the freshly installed
-  `sdlc-install` skill's `kit/` directory, and `.sdlc/kit/` is a copy being synced.)
+  `sdlc-install` skill's `kit/` directory, and `.sdlc/kit/` is a copy being synced, minus the
+  `harness/` and `wiring/` directories and `HARNESS.md`, which the kit row below compares apart.)
 - **Nobody is doing it already.** The Leeway CLI cannot list pull requests, so look in git:
   `git ls-remote --heads origin` for a branch named exactly as in step 4, and, where `gh` is
   installed (it is optional), `gh pr list --search "chore: sync leeway-sdlc"`. A branch whose
@@ -85,12 +86,12 @@ decided to keep. No such section: treat every copy as never synced, and add the 
 
 Then the `filing-work:` line of `.sdlc/leeway.md`, which step 2 needs to fill the contract block:
 
-- **The line is there** → it is settled; never ask it again. **Legacy value:** `filing-work: plan-work`, written
-  before the skill was renamed, is the same answer as `plan-project`; fill the block with it and leave the line as it is.
+- **The line is there** → it is settled; never ask it again. **Legacy value:** `filing-work: plan-project` or `filing-work: plan-work`, written
+  before the skill was renamed, is the same answer as `plan-implementation`; fill the block with it and leave the line as it is.
 - **No `.sdlc/leeway.md` at all** → use `manual` and ask nothing: a repo with no binding files no work
   in Leeway, and the `manual` fill is the block as it was before 0.3.0. Nothing is written.
 - **The file lacks the line** (a repo installed before 0.3.0) → the answer to sdlc-install's question 11,
-  `plan-project` (pre-filled) or `manual`. In the terminal, ask it. In escalation mode, first look on the
+  `plan-implementation` (pre-filled) or `manual`. In the terminal, ask it. In escalation mode, first look on the
   named issue (`issue get <issue> --json`) for an escalation whose question begins `Sync filing-work: to
   <this version>:`. Answered → use its answer. Open → leave it open and go on. None → raise it, with the others.
 
@@ -182,8 +183,9 @@ which and why in the summary, and the next release asks again. Like the new flow
 | `STORY.md`, `TASK.md` | the *Ticket templates* row of `.sdlc/CONFIG.md` | `skills/sdlc-install/scaffold/templates/STORY.md.tmpl`, `TASK.md.tmpl` |
 | the craft floor | the `@` import of `HOW-WE-CHANGE-CODE.md` in `ENGINEERING.md` | `craft/HOW-WE-CHANGE-CODE.md` |
 | the contract block | in the **instructions-file** `HARNESS.md` names (`CLAUDE.md`, `AGENTS.md` or `GEMINI.md`), from the line carrying `leeway-sdlc:begin` through the line carrying `leeway-sdlc:end`, **both marker lines included** | `skills/sdlc-install/scaffold/AGENT-BLOCK.md.tmpl`, the whole file, marker lines and their text included, filled in as sdlc-install fills it for this harness (`HARNESS.md`, "Instructions and local notes", and `{{RUN_SKILL}}` from its **commands**), `{{FILING_WORK_RULE}}` from the `filing-work:` line of `.sdlc/leeway.md`, and `{{IMPORT_FLOOR}}` as the read-first line when the instructions file already imports the floor outside the markers (sdlc-install, "Placeholders to fill with care") |
-| the `.gitignore` lines | `git check-ignore -q` on `.worktrees/`, on the **local-notes-file** `HARNESS.md` names, and on `.sdlc/.governed/`, one at a time | one line each in `.gitignore` |
-| the kit | `.sdlc/kit/`, only where `HARNESS.md` says `plugin-files: .sdlc/kit/` | the `kit/` directory of the `sdlc-install` skill; compare with `diff -ru --strip-trailing-cr`, and treat the kit as **one** copy (one question) |
+| the `.gitignore` lines | `git check-ignore -q` on `.worktrees/`, on the **local-notes-file** `HARNESS.md` names, on `.sdlc/.governed/`, and on the **skills-dir** path `HARNESS.md` names, when it is not `none`, one at a time | one line each in `.gitignore` |
+| run's 0.3.0 allow-list | `permissions.allow` of `.claude/settings.json` and of `.claude/settings.local.json`, where 0.3.0's `HARNESS.md` put it for Claude Code: the entries that are exactly one of the forms listed below, filled with the repo's `cli:` and `server:` from `.sdlc/leeway.md` | none: the forms are written in this skill, since the current `HARNESS.md` no longer lists them |
+| the kit | `.sdlc/kit/`, only where `HARNESS.md` says `plugin-files: .sdlc/kit/` | the `kit/` directory of the `sdlc-install` skill **minus `harness/`, `wiring/` and `HARNESS.md`**; compare with `diff -ru --strip-trailing-cr -x harness -x wiring -x HARNESS.md .sdlc/kit <the kit/ directory>`, whose three `-x` make the compare itself leave those out (each matches a file or directory by its basename, at any depth, and the built kit has no other path with one of those names), and compare `.sdlc/kit/HARNESS.md` with `kit/harness/<agent>.md` (the file for this agent, never the kit's generic `HARNESS.md`), still as **one** copy (one question). A repo installed before this release still has the `harness/` and `wiring/` directories inside `.sdlc/kit/`, which the compare leaves out and so does not report: on Take, remove the `harness/` and `wiring/` directories inside `.sdlc/kit/` when present, and say so in the question. Never offer them back |
 | the agent and hook files | each file under the kit's `wiring/<agent>/`, at the same path from the repo root, only where `HARNESS.md` names that wiring | the kit's `wiring/<agent>/` file; a JSON settings file (`.gemini/settings.json`, `.cursor/hooks.json`) is compared on the `leeway-sdlc` entries only |
 
 **OpenCode's guard plugin is a copy like any other, and a repo installed before this release has the V1
@@ -215,9 +217,38 @@ file with CRs stripped, so a CRLF and an LF checkout of one release give the sam
 plugin copy; for the contract block it is the template file (`AGENT-BLOCK.md.tmpl`, unfilled); for the kit,
 `git hash-object` of the sorted list of its files' hashes; a
 `.gitignore` line has no plugin file, so its `Kept` row carries `-`, and is kept until the line is added.
+The 0.3.0 allow-list has no plugin file either, so its `Kept` row carries `-`, as a `.gitignore` line does.
 
 The diff alone does not tell you whether the release changed the plugin's copy or the team edited
 its own. Say which you think it is, from `RELEASE_NOTES.md`, but let the answer decide.
+
+**The forms of run's 0.3.0 allow-list.** This copy is compared by reading the two files' `permissions.allow`, not
+with `diff`. It reads only `.claude/settings.json` and `.claude/settings.local.json`, and no other settings file. An
+entry is run's only when it equals one of these 38 forms, written with the repo's `cli:` as `<cli>` and `server:` as
+`<server>` from `.sdlc/leeway.md`; nothing else in either file is read as run's. The forms are 0.3.0's table, written here
+because the current `HARNESS.md` no longer has it:
+
+- **The 14 Leeway verbs:** `Bash(<cli> --server <server> issue get *)`, `Bash(<cli> --server <server> issue list *)`,
+  `Bash(<cli> --server <server> issue update *)`, `Bash(<cli> --server <server> issue create *)`,
+  `Bash(<cli> --server <server> comment add *)`, `Bash(<cli> --server <server> iteration record *)`,
+  `Bash(<cli> --server <server> spend record *)`, `Bash(<cli> --server <server> escalation list *)`,
+  `Bash(<cli> --server <server> clarification answer *)`, `Bash(<cli> --server <server> clarification list *)`,
+  `Bash(<cli> --server <server> review get *)`, `Bash(<cli> --server <server> project get *)`,
+  `Bash(<cli> --server <server> project link *)`, `Bash(<cli> --server <server> process get *)`.
+- **The 15 git verbs:** `Bash(git -C * add *)`, `Bash(git -C * commit *)`, `Bash(git -C * push *)`,
+  `Bash(git -C * fetch *)`, `Bash(git -C * merge *)`, `Bash(git -C * merge-base *)`, `Bash(git -C * worktree *)`,
+  `Bash(git -C * branch -d *)`, `Bash(git -C * ls-remote *)`, `Bash(git -C * rev-parse *)`, `Bash(git -C * diff *)`,
+  `Bash(git -C * status *)`, `Bash(git -C * show *)`, `Bash(git -C * log *)`, `Bash(git -C * blame *)`.
+- **The lane form:** `Bash(<command> *)`, with `<command>` a lane or setup command, or a part of a compound lane, named in
+  `.sdlc/CONFIG.md`. These are listed in the diff but are the person's call: a lane rule may be the repo's own, so the
+  question says so.
+- **The rest:** `Bash(node -e *)`, `Bash(gh pr create *)`, `Bash(gh pr view *)`, `Bash(leeway-sdlc-wait-answer *)`,
+  `Bash(leeway-sdlc-session-tokens *)`, `Bash(leeway-sdlc-raise *)`, `Edit(/.worktrees/**)` and
+  `Read(~/.claude/plugins/cache/*/leeway-sdlc/**)`.
+
+A rule the person wrote that is not one of these, such as `Bash(npm run lint *)` with no such lane in `.sdlc/CONFIG.md`,
+or `Bash(git status)`, is never offered or removed. A `Read(//<dir>/plugins/cache/*/leeway-sdlc/**)` that 0.3.0 wrote when
+`CLAUDE_CONFIG_DIR` was set is not matched either, since it is not one of the forms: it is left to the person to delete.
 
 **Never synced, never compared, never opened for writing:**
 
@@ -240,19 +271,31 @@ Show each diff and ask: **take the release's copy, keep the repo's, or merge by 
 
 - **Take** → write the plugin's copy over the repo's. For the contract block, replace the span from the
   begin marker line through the end marker line, inclusive, with the filled-in template, whole; text
-  outside the span is untouched. For the kit, also remove each file or directory the diff reports as only in
-  `.sdlc/kit/`, since a release can rename or drop a kit path; nothing outside `.sdlc/kit/` is removed. A second
-  compare then says "the same".
+  outside the span is untouched. For the kit, write the compared set, not the whole `kit/`: the `kit/`
+  directory minus `harness/`, `wiring/` and `HARNESS.md`, plus `kit/harness/<agent>.md` written as
+  `.sdlc/kit/HARNESS.md`. Also remove each file or directory the diff reports as only in `.sdlc/kit/`,
+  since a release can rename or drop a kit path (the `harness/` and `wiring/` directories are the kit
+  row's own step); nothing outside `.sdlc/kit/` is removed. A second compare then says "the same".
 - **Keep** → ask for the reason in one line (in escalation mode the reason is the answer's note; an empty note is recorded as "kept, no reason given"). It goes in a `Kept` row with today's Kept hash, so the next sync does not ask again until the plugin's copy changes.
 - **Merge** → the user edits; you write their result (in escalation mode the answer's note carries the merged text, or names a comment on the issue that does, `cN`; with neither, treat Merge as unanswered, say so, and raise one follow-up escalation for that copy, before anything is written, since that question is open). Record a `Kept` row too, since the repo copy
   now differs on purpose.
+- **Entries of run's 0.3.0 allow-list present** → one diff, the removal of those entries from each file they are in, and one
+  question, as for every other copy, pre-filled yes. Its question begins `Sync run's 0.3.0 allow-list to <this version>:`.
+  A yes removes only those entries, and leaves each file's other keys and entries as they were: `hooks`,
+  `enabledPlugins` and `permissions.deny` are untouched, and so is every other entry of `permissions.allow`. A no is
+  recorded as a `Kept` row with its reason. With none of the entries in either file, nothing is asked and nothing is written.
 - **A `.gitignore` line missing** → offer the line. This is not a style choice: without
   the local-notes file, account ids and local paths the contract block sends there get committed; without
   `.worktrees/`, a worktree is staged by accident; without `.sdlc/.governed/`, a live marker is committed and
-  governs every clone. Declined → record it as `Kept` with the reason, and
+  governs every clone; without the skills-dir line, the installed skill files are committed as if the repo
+  wrote them. Declined → record it as `Kept` with the reason, and
   say so in the summary.
+- **The skills-dir line taken, and files tracked** → where `git ls-files <skills-dir>` lists files, the sync's
+  commit untracks them with `git rm -r --cached <skills-dir>`. `--cached` keeps the files on disk, so the install
+  that wrote them still finds them; without it the files would be deleted from disk. `skills-lock.json` stays tracked and is
+  never ignored or untracked.
 
-One question per differing copy and per missing line, step 1's `filing-work:` question when the
+One question per differing copy and per missing line, per run's 0.3.0 allow-list when entries of it are there, step 1's `filing-work:` question when the
 binding lacks the line, step 1's friction migration for a legacy binding with a ref, step 1's budget move when a row is offered it,
 and step 1's new flow when a type is offered it (one or more left), no more. A copy
 that is the same, or kept with a matching hash, is not asked.
@@ -272,7 +315,7 @@ the human to push). In the same change, update `## Repo copies`:
 
 | Kept | Plugin copy hash | Why | Decided |
 |---|---|---|---|
-| <copy> | <Kept hash, or - for a .gitignore line> | <the reason given> | <who>, <date> |
+| <copy> | <Kept hash, or - for a .gitignore line or the 0.3.0 allow-list> | <the reason given> | <who>, <date> |
 ```
 
 The `Synced to` row is the stamp the session notice reads. Drop a `Kept` row whose copy was taken
@@ -280,12 +323,9 @@ this time. A `filing-work:` or `friction-project:` answer from step 1 goes into 
 branch, as the exception in step 2 describes. Write nothing to the repo without the answer for that copy, and nothing
 outside the branch.
 
-An upgrade to 0.3.0 from an install whose allow-list predates it: say that the old entries match nothing `run` prints, so
-run the sdlc-install skill again, whose question 16 adds the new ones (`references/detection.md`, "An existing allow-list").
-
 ## Done when
 
-Every copy in step 2 is the same, taken, or kept with a reason and a hash; `Synced to` names this
+Every copy in step 2, the 0.3.0 allow-list's entries included, is the same, taken, or kept with a reason and a hash; `Synced to` names this
 version; `.sdlc/leeway.md` is byte-identical to before, but for a `filing-work:` line added when it had
 none and a legacy friction line replaced by `friction-project:`; the process is changed only on a yes to the
 new flow, and the budget only on a yes to its move; a `Per-story budget` row is removed only after the process

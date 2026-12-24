@@ -52,3 +52,15 @@ test('release is one job on one version, and only it can write', () => {
   assert.equal(workflow.match(/contents: write/g).length, 1)
   assert.match(jobs.release, /contents: write/)
 })
+
+test('no step or matrix entry lets one version off a check (LWY-187)', () => {
+  assert.deepEqual(jobs.verify.match(/^.*matrix\..*$/gm).map((line) => line.trim()), ['node-version: ${{ matrix.node }}'])
+  assert.doesNotMatch(workflow, /^\s*(exclude|include):/m)
+  assert.doesNotMatch(workflow, /\|\|\s*(true|:|exit 0)|set \+e/)
+  const runs = [...jobs.verify.matchAll(/^ {8}run: (.+)$/gm)].map((m) => m[1])
+  for (const check of ['node --test ', 'node scripts/build-targets.mjs --check', 'node .github/scripts/check-manifests.mjs', 'node .github/scripts/check-tag.mjs']) {
+    assert.ok(runs.some((run) => run.startsWith(check)), `${check} is not a run line of its own`)
+  }
+  // The only condition in verify is the tag check's: workflow_dispatch has no tag.
+  assert.deepEqual(jobs.verify.match(/^\s+if: .*$/gm).map((line) => line.trim()), ["if: github.event_name == 'push'"])
+})

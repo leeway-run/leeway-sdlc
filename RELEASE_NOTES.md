@@ -1,5 +1,100 @@
 # Release notes
 
+## 0.3.2
+
+0.3.1 was tested from its branch and never released on its own, so coming from 0.3.0 this version also brings everything
+under [0.3.1](https://github.com/leeway-run/leeway-sdlc/blob/main/RELEASE_NOTES.md#031) in `RELEASE_NOTES.md`, the new names `shape-feature` and `plan-implementation` included. **Upgrading, from
+0.3.0 or 0.3.1:** run `sync-repo` once per repo.
+
+- **A coverage report's QUESTION carries the reviewer's own options (LWY-161).** `sdlc-divergence-reviewer` now writes the
+  options, its pick and why for each QUESTION, and `plan-implementation` raises them as written. Before, the planner chose
+  them for a question about its own plan. It may still add its view, named as the planner's.
+- **Baseline, landing and gate spend is counted (LWY-178).** `run` timed those spans inside one tool call, which holds no
+  model call, so they recorded 0 tokens. It now stamps a span in the call before the work and the call after its result.
+- **The raise script's edges (LWY-182).** A CLI that cannot be started exits 127 or 126, not 2, so an agent is not sent to
+  fix a correct fields file. The Leeway guard also catches the script run by a relative or doubled path. Outside Claude
+  Code, `sdlc-install` runs its own copy of the raise and wait scripts until the kit is in the repo.
+- **Carried wording and test pins (LWY-187).** A resumed `run` starts no round with an answer that ended the work, and
+  `sdlc-tune` does not write again a yes you took back. The release workflow's checks are pinned step by step.
+- **OpenCode 2.x is supported and verified (LWY-214).** The wiring generated before was for OpenCode 1, which 2.x does not
+  run, so its guards were silently absent there. It is now a 2.x plugin, checked from a real session
+  (`docs/targets/opencode.md`). `sync-repo` replaces the old file.
+
+## 0.3.1
+
+- **Round 0's tests are type-checked before they are frozen (LWY-295).** A test runner can pass a file that does not
+  type-check, and the error then surfaced after the freeze. The implementer now runs the repo's typecheck lane on the red
+  tests before staging, `run` runs it again before the round-0 commit, and the reviewer treats a type error in a new test as a
+  BLOCKER. A repo with no typecheck lane is unaffected.
+- **The install commits its setup (LWY-172).** `sdlc-install` ends with one commit on `chore/leeway-sdlc-setup`, holding
+  only the files it wrote. The plan you approve names it, so there is no extra question. It pushes nothing.
+- **`run` suggests a fresh session (LWY-179).** Invoked in a session that has already done other work, it says once that
+  a fresh one costs less, and carries on. `sdlc-install` says the same when it finishes.
+- **New names (LWY-168).** `shape-project` is now `shape-feature`, and `plan-project` is now `plan-implementation`: neither
+  works on a whole project. The old names no longer exist. `filing-work:` in `.sdlc/leeway.md` now takes
+  `plan-implementation` or `manual`; an existing `plan-project` or `plan-work` line means the same and needs no edit. A
+  story sent back to shaping before the rename is still recognised by its gap comment. **Upgrading:** run `sync-repo` once
+  per repo, since until then the managed block still says to invoke `plan-project`. Outside Claude Code, if the old skills
+  are still listed beside the new ones, remove `shape-project` and `plan-project` by hand from where that agent installed
+  them.
+- **The plan branch is kept current at story start, and "blocked by" means merged (LWY-266).** In `run`, "Story start" gains a paragraph before the worktree step: when the story's base is a plan branch, the integration branch is merged into it through the detached merge worktree of the story gate's step 5 (which it cites rather than copies) and the base is pushed. A continuation run whose base already holds the integration branch's head writes nothing, and a non-mechanical conflict aborts the merge and is hard stop 7, never resolved by hand. A blocker now counts as cleared by one sentence, the same in step 0.3 of "Run a sub-issue", precondition 3, "The task order" step 5 and "Run a project" step 2: `done` or `cancelled`; a story also at a step after its `build` step (never `planned`, `ready` or `build` itself); a sub-issue only when `done` or `cancelled`, `in_review` included as not cleared.
+- **Planning runs three sweeps, and the plan gate checks them (LWY-266).** `plan-implementation` step 4 gains "The three sweeps":
+  read paths (every op and surface that returns the data of a rule the story adds or restricts, each with a criterion and a
+  test), blast radius (the rules the touched code already enforces, the scripts, helpers and evidence tools on a changed
+  flow, a migration's timing on a copy of real data) and completeness (phone frames, the rollout order of each dropping
+  migration, the plan branch kept current, "blocked by" read as merged). They are recorded under `## Sweeps` in the design
+  doc, or in a story comment opening `# Sweeps` where the type writes no design doc; step 8 tells the reviewer where, and
+  "Done when" names them. The divergence reviewer's step 6 makes a missing sweep, a read-path item with no criterion or test,
+  or a blast-radius item with no owner or reason a BLOCKER, and its findings table says so. A PASS needs the three sweeps present and complete, the report has a "Sweeps read" section, "Trace it yourself first" has the planner check its own sweeps, and "What you receive" lists where they are.
+- **The per-story budget is a notice, and the run stops at twice it (LWY-266).** In `run`, "Start the budget": at a round boundary where a dimension (`tokens`, `rounds` or `hours`) has reached its budget, the run posts `# Budget reached — <story> · <dimension>` on the story and carries on. It posts it once per dimension, after reading the story's comments for one already there (at most three notices a story). Hard stop 9 now fires at twice the budget in any dimension, reading the same `totals` as the notice, `tokensIncomplete` included. A `build` step with no `budget` still gets no notice and no stop. `sdlc-tune` and `sdlc-install` give `round0Cap` as an integer 1 to 10, the limit Leeway now accepts.
+- **Implementers and reviewers decide what is theirs (LWY-266).** `PROCESS.md` gains "Decide it yourself": states that cannot
+  happen, error wording, a choice between equally good data sources, and a test-plumbing fix that leaves every assertion
+  unchanged (for a frozen test, the brief's `## Frozen test fix`); other behaviour the criteria leave open is decided and
+  continued, and only the stop list stops. Both agent definitions carry the same four items word for word. The implementer
+  builds a question off the stop list with its pick and reports it in the brief's new `## Decided and continued` section;
+  `BLOCKED` with a `## Question` is for the stop list only. The reviewer's `Escalates:` block gains a *Test*, the test that
+  would pin its suggested answer, for the next round to write (the reviewer still never edits code); the *Test* line is not
+  copied into the escalation's fields file. `run`'s gate raises each `## Decided and continued` block through "Stop, or decide
+  and continue", and calls one on the stop list a gate failure.
+- **A run reads the answers behind its picks and its debt proposals, and waits on neither (LWY-266).** A new `run`
+  subsection, "Reading the answers behind", runs at every round boundary, before the story gate's merge and at the plan's
+  end: one `issue list` of the project finds each open `Follow-up: <ref> eN`, and one `issue get` reads its answer. A
+  matching answer posts `# Pick stood — <ref> eN` and closes the follow-up; a differing one posts `# Answer differs — <ref> eN`
+  and leaves it `backlog`; each action checks its marker first, so a second reading writes nothing. A debt proposal is
+  raised and the run carries on: on "File it" the issue is filed when the answer is read, its title ending `(<ref> eN)`.
+  "Land the task" step 5 and the wait in "Wait, then carry on" for a debt proposal are gone. The story gate never waits on
+  an open escalation or follow-up, and the plan's end lists every follow-up that is unanswered or whose answer differs.
+- **A run stops only for the stop list and decides and continues on the rest (LWY-266).** After the triage, `run`
+  checks a block against the stop list: production, a merge into `main` or real data; a secret; the wider of two access
+  options; no option marked `(suggested)`; a refused permission, and a block it cannot place. A stop is raised and
+  waited on as before (hard stop 11). Any other block is continued: a follow-up issue in `backlog`, a `# Decided and
+  continued` comment, a `clarification` escalation that does not block, the follow-up retitled `Follow-up: <ref> eN — …`,
+  and the next round with the pick (one more after a PASS, within `roundCap`). Row 4 of the hard stops is removed.
+- **A question the criteria already answer does not reach the human (LWY-244).** Before raising an implementer's `## Question`
+  or a reviewer's `Escalates:` block, `run` checks whether the story's `AC-n` and `TC-n` decide it. A decided block raises no
+  escalation: it is recorded in a `# Decided from the criteria` comment and answered in the next round (one more after a
+  PASS, within `roundCap`). A real choice, a spec amendment and every kind `PROCESS.md` lists are still raised unedited.
+- **Round 0 proves its tests can pass (LWY-244).** The implementer writes a temporary stand-in, runs each red test against
+  it, pastes the passing run (or why none can be written) and deletes it before staging; the gate checks every row and
+  the reviewer checks each run against its test.
+- **A mechanical fix to a frozen test stays in the run (LWY-244).** The implementer may change a frozen test beyond its
+  skip marker when the criterion is unchanged, no assertion is weakened and the change only lets the test observe what it
+  names, and reports it in the brief's `## Frozen test fix` section. The gate requires every such file to be named, the
+  section is cumulative, and the reviewer judges the three conditions; an unmet one is a `freeze` BLOCKER, hard stop 8.
+- **The product check lives in the gap checklist (LWY-239).** The seven gap kinds are defined once, under `## The product
+  check` in `gap-checklist.md`, which shaping and planning both read; `plan-implementation` step 1 points to it.
+- **Shaping runs the product check before it writes (LWY-239).** `shape-feature` reads an existing body against it in the
+  first round, asks the intent-doc rules and the *Open questions for dev* the user would see, and holds the write
+  for any gap but an `OPEN:` line the PO chose to leave.
+- **Stories that share a rule get one question (LWY-239).** When stories shaped in one session cut against the same rule,
+  `shape-feature` raises the question on the first and holds the others on it with `Held on <ref> eN`.
+- **The skills directory is gitignored and untracked (LWY-220).** `sync-repo` offers the skills-dir path `HARNESS.md`
+  names as a `.gitignore` line and, where the files are tracked, untracks them with `git rm -r --cached`, so they stay
+  on disk. `skills-lock.json` stays tracked.
+- **A smaller kit (LWY-220).** `.sdlc/kit/` no longer holds `harness/` and `wiring/`. `sync-repo` removes them from a
+  repo installed before this release when its kit is taken, and compares `.sdlc/kit/HARNESS.md` with the agent's own
+  `kit/harness/<agent>.md`.
+
 ## 0.3.0
 
 The skills now use Leeway's words, and shaping and planning end at a step a person moves the story on from, instead

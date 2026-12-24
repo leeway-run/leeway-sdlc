@@ -3,7 +3,9 @@
 // three never disagree. Facts marked UNVERIFIED come from the agent's docs (2026-11) and are confirmed
 // or corrected by the Phase 0 spike in docs/targets/<id>.md. `wait` is how a run waits for an escalation's answer, or
 // null when no probe has shown the agent can, so a run there stops instead; set it only with a probe record in
-// docs/targets/<id>.md that says `wait: background`.
+// docs/targets/<id>.md that says `wait: background`. `skillsDir` is where the agent's skills are installed in the repo, or null
+// when they live outside it: opencode's is measured (docs/targets/opencode.md); cursor's and grok's are UNVERIFIED, from the
+// `skills` CLI 1.7.6 agents table.
 
 const GUARD = (agent, extra = '') => `node .sdlc/kit/hooks/adapters/guard.mjs ${agent}${extra}`
 const REPO = 'leeway-run/leeway-sdlc'
@@ -20,10 +22,10 @@ export const TARGETS = [
     id: 'codex',
     name: 'OpenAI Codex CLI',
     instructionsFile: 'AGENTS.md',
+    skillsDir: null,
     floorImport: 'read-first',
     delegate:
       'Ask for the named agent explicitly, for example "spawn the `sdlc-implementer` agent with this prompt: …". Custom agents are `.codex/agents/<name>.toml`. UNVERIFIED: that the main agent selects a custom agent by name; if it starts a generic one instead, stop and say so rather than running the loop without the agent\'s instructions.',
-    permissions: '`.codex/config.toml` (approval policy and sandbox), or the `/approvals` setting for one person.',
     wait: null,
     installed: 'the leeway-sdlc entry under `/plugins` in the Codex TUI.',
     refresh: '`codex plugin marketplace add leeway-run/leeway-sdlc` refreshes the marketplace; the new version is in `targets/agents/HARNESS.md` there.',
@@ -49,10 +51,10 @@ export const TARGETS = [
     id: 'copilot',
     name: 'GitHub Copilot (CLI and VS Code agent mode)',
     instructionsFile: 'AGENTS.md',
+    skillsDir: null,
     floorImport: 'read-first',
     delegate:
       'Delegate to the custom agent by name: in Copilot CLI the `task` tool with the agent `sdlc-implementer` (or ask "use the sdlc-implementer agent to …"); in VS Code, `runSubagent` with that agent. Agents are `.github/agents/<name>.agent.md`.',
-    permissions: '`.github/copilot/settings.json` (`permissions`), or `--allow-tool` flags for one run.',
     wait: null,
     installed: '`copilot plugin list`.',
     refresh: '`copilot plugin marketplace update` where it was installed from a marketplace; otherwise the install command again.',
@@ -89,10 +91,10 @@ export const TARGETS = [
     id: 'gemini',
     name: 'Google Gemini CLI',
     instructionsFile: 'GEMINI.md',
+    skillsDir: null,
     floorImport: '@',
     delegate:
       'Each agent in `.gemini/agents/` is a tool of the same name: call the `sdlc-implementer` tool with the prompt. A subagent cannot start another one.',
-    permissions: '`.gemini/settings.json` (`tools.allowed`), or `--allowed-tools` for one run.',
     wait: null,
     installed: '`gemini skills list`.',
     refresh: 'the install command again; the new version is in `targets/agents/HARNESS.md` of `leeway-run/leeway-sdlc`.',
@@ -114,9 +116,9 @@ export const TARGETS = [
     id: 'cursor',
     name: 'Cursor (agent and CLI)',
     instructionsFile: 'AGENTS.md',
+    skillsDir: '.agents/skills/',
     floorImport: 'read-first',
     delegate: 'Ask for the subagent by name ("use the sdlc-implementer subagent to …", or `/sdlc-implementer`). Agents are `.cursor/agents/<name>.md`.',
-    permissions: '`.cursor/cli.json` (`permissions.allow`) for the CLI; the agent settings for the editor.',
     wait: null,
     installed: '`npx skills list -a cursor`.',
     refresh: 'nothing to refresh: the update command fetches the latest.',
@@ -139,10 +141,10 @@ export const TARGETS = [
     id: 'opencode',
     name: 'OpenCode',
     instructionsFile: 'AGENTS.md',
+    skillsDir: '.agents/skills/',
     floorImport: 'read-first',
     floorSetting: 'also add the ENGINEERING path to `instructions` in `opencode.json` (OpenCode does not follow `@` imports).',
     delegate: 'Use the `subagent` tool, with `agent` set to the agent name, for example `sdlc-implementer`, and the brief in its `prompt` (measured — docs/targets/opencode.md). Agents are `.opencode/agents/<name>.md` with `mode: subagent`.',
-    permissions: '`opencode.json` (`permission.bash`).',
     // Rule a: the guard reads the agent from `event.agent`, which names the subagent on its own call
     // (measured — docs/targets/opencode.md, "Hook payloads"), so the marker is not needed here.
     marker: 'not used',
@@ -155,8 +157,8 @@ export const TARGETS = [
       'not the end: answer\n' +
       'it, then start the wait again the same way, a new background command (`PROCESS.md`, "Questions to the human are\n' +
       'escalations"). If the session ends first, the run has stopped as at the deadline: the escalation stays, and\n' +
-      're-invoking `run` resumes where there is work left to resume (run, "Land the task", step 5). `plan-project`\'s\n' +
-      'developer interview starts and reads its waits the same way; re-invoking `plan-project` resumes it. Every other\n' +
+      're-invoking `run` resumes where there is work left to resume (run, "Land the task", step 5). `plan-implementation`\'s\n' +
+      'developer interview starts and reads its waits the same way; re-invoking `plan-implementation` resumes it. Every other\n' +
       'skill that raises an escalation starts and reads its waits the same way (`PROCESS.md`, "Questions to the human\n' +
       'are escalations").',
     installed: '`npx skills list -a opencode`.',
@@ -199,9 +201,9 @@ export default Plugin.define({
     id: 'grok',
     name: 'xAI Grok Build',
     instructionsFile: 'AGENTS.md',
+    skillsDir: '.grok/skills/',
     floorImport: 'read-first',
     delegate: 'Delegate to the custom subagent by name ("use the sdlc-implementer subagent to …"). Agents are `.grok/agents/<name>.md`. UNVERIFIED: the delegation tool\'s name.',
-    permissions: '`~/.grok/config.toml` or the project\'s `.grok/` settings (permission rules).',
     wait: null,
     installed: '`grok inspect` (lists skills).',
     refresh: 'nothing to refresh: the update command fetches the latest.',
@@ -242,6 +244,11 @@ plugin-files: .sdlc/kit/
 
 ${t.delegate} Every delegation starts a **fresh** agent, and its final message is what you gate.
 
+## Handing over to a skill
+
+Hand a story to another skill, for example \`shape-feature\`, by invoking that skill in this session with the story's ref: in ${t.name}, ${t.commands}
+UNVERIFIED: no probe has shown in ${t.name} that the invoked skill takes over the session for that story, that a wait or another story's planning carries on during the hand-over, or that handing the story back resumes the first run (docs/targets/${t.id}.md).
+
 ## Governed-agent marker
 
 ${
@@ -278,8 +285,8 @@ Until one does, skip steps 2 and 3 of run's "Wait, then carry on" and act at onc
 wait that blocks nothing, such as a sub-issue run's debt proposal ("Land the task", step 5), carries on. Any other
 posts what the path posts, says which escalation on which issue it stopped on, and stops the turn. The escalation and
 any \`# Run status\` comment stay, and re-invoking \`run\` once it is answered resumes where there is work left to
-resume (run, "Land the task", step 5). \`plan-project\`'s developer interview does not wait either: it stops the turn
-the same way, and re-invoking \`plan-project\` once it is answered resumes it. Nor does any other skill that raises
+resume (run, "Land the task", step 5). \`plan-implementation\`'s developer interview does not wait either: it stops the turn
+the same way, and re-invoking \`plan-implementation\` once it is answered resumes it. Nor does any other skill that raises
 one (\`PROCESS.md\`, "Questions to the human are escalations"): each stops the turn the same way. Nobody is listening
 once a skill stops, so a question a person asks of the agent on its escalation is handed back to them after 30
 minutes.`
@@ -302,6 +309,7 @@ run pastes the *Required reading* rows into each brief; no hook injects them her
 - **instructions-file:** \`${t.instructionsFile}\`.
 - **floor-import:** ${t.floorImport === '@' ? '`@` (the managed block imports the floor with an `@` line)' : 'read-first (this agent does not expand `@` imports: the block tells the agent to read the floor)'}${t.floorSetting ? `; ${t.floorSetting}` : ''}.
 - **local-notes-file:** \`.sdlc/local.md\`, gitignored.
+${t.skillsDir ? `- **skills-dir:** \`${t.skillsDir}\`, gitignored; \`skills-lock.json\` is committed.` : '- **skills-dir:** none (the skills are installed outside the repo).'}
 
 ## Wiring
 
@@ -314,10 +322,11 @@ After writing them: ${t.after}
 
 ## Permissions for an unattended run
 
-run's allow-list ("Unattended prerequisites") goes in ${t.permissions} Write each entry in that file's format.
+An unattended run uses ${t.name}'s own unattended or auto-approve mode, if it has one, which the person starts: the run
+does not turn it on, and the plugin writes no rule and no setting for it. Without such a mode, a person approves each
+prompt, and the run is attended; run ("Unattended prerequisites") says what else an unattended run needs.
 
-**Say before the yes (sdlc-install, question 16).** UNVERIFIED: how ${t.name} matches a rule against a command with flags.
-No form has been tried here, so a yes may still prompt.
+UNVERIFIED: no mode has been tried here for ${t.name}, and none is named.
 
 ## Installed version, update and restart
 

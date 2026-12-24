@@ -21,7 +21,7 @@ function from(text, lead, until) {
 
 // A skill raises when its text calls the raise script or `escalation raise`, or says to raise an escalation.
 const RAISES = /escalation raise|<raise>|raise[^.]{0,60}escalation/i;
-const WAITERS = ['plan-project', 'run', 'sdlc-install', 'sdlc-tune', 'shape-project', 'sync-repo'];
+const WAITERS = ['plan-implementation', 'run', 'sdlc-install', 'sdlc-tune', 'shape-feature', 'sync-repo'];
 
 test('the skills that raise an escalation are the ones this file checks', () => {
   const raising = readdirSync(join(plugin, 'skills'))
@@ -39,20 +39,19 @@ const ENDS = /\b(stop|stops|stopped|stopping)\b|\bend(s)? (the|your|this) turn\b
 // before anything is raised, when no issue was named.
 const NOT_ENDS = [/\*Stop planning it\*/g, /\bstop re-planning\b/g, /with none, stop and say that an issue is needed/g];
 const sites = {
-  'shape-project: where the human is asked': ['shape-project', '**Where the human is asked.** This repo', 'With no `.sdlc/leeway.md` there is no binding'],
-  'shape-project: a round of questions': ['shape-project', '**Wait, then carry on.** Raise each with', 'The round\'s first comment'],
-  'shape-project: a follow-up': ['shape-project', 'An answer that does is a follow-up', 'A later round drops'],
-  'shape-project: an edit that contradicts an answer': ['shape-project', 'Where the edit contradicts an answer', 'Otherwise the version'],
-  'shape-project: the approval round': ['shape-project', 'Then raise one escalation, *Write this body', 'On *Do not write*'],
-  'plan-project: where the human is asked': ['plan-project', '**Where the human is asked.** This repo', 'With no `.sdlc/leeway.md` there is no binding'],
-  'plan-project: the product gaps': ['plan-project', 'and raise one escalation, *"`<ref>` has N product gaps', 'The next `plan-project` takes it'],
-  'plan-project: the next round': ['plan-project', 'Raise it and wait as above, its round one higher', 'A first-round decision'],
-  'plan-project: the floor questions': ['plan-project', 'and raise that rule\'s question as an escalation', 'On an answer, or on resume, write each answer'],
-  'plan-project: the QUESTIONs': ['plan-project', 'Raise the QUESTIONs, when the report has any', '### The QUESTIONs'],
-  'plan-project: a held QUESTION': ['plan-project', 'raise a held QUESTION (one the', 'When every one is answered'],
-  'plan-project: three RETURNs': ['plan-project', '**raise one escalation on the story**', 'Give two options'],
-  'plan-project: a QUESTION open on a re-invoke at the plan gate': ['plan-project', 'with a QUESTION of the latest report open', '| the plan gate | '],
-  'plan-project: the last wait': ['plan-project', '### The last wait', '**What is lost.**'],
+  'shape-feature: where the human is asked': ['shape-feature', '**Where the human is asked.** This repo', 'With no `.sdlc/leeway.md` there is no binding'],
+  'shape-feature: a round of questions': ['shape-feature', '**Wait, then carry on.** Raise each with', 'The round\'s first comment'],
+  'shape-feature: a follow-up': ['shape-feature', 'An answer that does is a follow-up', 'A later round drops'],
+  'shape-feature: an edit that contradicts an answer': ['shape-feature', 'Where the edit contradicts an answer', 'Otherwise the version'],
+  'shape-feature: the approval round': ['shape-feature', 'Then raise one escalation, *Write this body', 'On *Do not write*'],
+  'plan-implementation: where the human is asked': ['plan-implementation', '**Where the human is asked.** This repo', 'With no `.sdlc/leeway.md` there is no binding'],
+  'plan-implementation: the product gaps': ['plan-implementation', 'and raise one escalation, *"`<ref>` has N product gaps', '**Several stories:**'],
+  'plan-implementation: the next round': ['plan-implementation', 'Raise it and wait as above, its round one higher', 'A first-round decision'],
+  'plan-implementation: the floor questions': ['plan-implementation', 'and raise that rule\'s question as an escalation', 'On an answer, or on resume, write each answer'],
+  'plan-implementation: the QUESTIONs': ['plan-implementation', 'Raise the QUESTIONs, when the report has any', '### The QUESTIONs'],
+  'plan-implementation: a held QUESTION': ['plan-implementation', 'raise a held QUESTION (one the', 'When every one is answered'],
+  'plan-implementation: three RETURNs': ['plan-implementation', '**raise one escalation on the story**', 'Give two options'],
+  'plan-implementation: a QUESTION open on a re-invoke at the plan gate': ['plan-implementation', 'with a QUESTION of the latest report open', '| the plan gate | '],
   'sync-repo: the round': ['sync-repo', '2. Raise every one of them in the same turn', 'On every answer'],
   'sync-repo: an open question on resume': ['sync-repo', '**While any question is open', 'So the tree stays clean'],
   'sdlc-install: the interview': ['sdlc-install', 'raise each interview question as an escalation', 'Each is raised with `<raise>`'],
@@ -76,19 +75,19 @@ for (const [name, [s, lead, until]] of Object.entries(sites)) {
 // A raise the sites above do not cover is one of these: raised in a round whose wait a site pins, or not a raise of
 // this skill at all. Each names the text that says so.
 const inRound = [
-  ['plan-project', 'a session ended between the two calls: raise it now', 'Then wait on the first open escalation'],
-  ['plan-project', 'then raise it with `<raise>` as step 0 says, `"type": "clarification"`, on `<ref>`', 'Then wait on the first open escalation'],
-  ['plan-project', 'Then raise its escalation with `"comment"` set to that QUESTION', 'Wait on each QUESTION\'s escalation in turn'],
-  ['plan-project', 'three more reports raise a new one on the latest report', 'Wait on it (step 0)'], // the same "Three RETURNs" escalation, raised again
-  ['sdlc-install', 'raise the next round, the questions that waited', 'wait on each open one in turn'],
-  ['sdlc-install', 'raise one escalation per ambiguous mapping', 'wait on each open one in turn'],
-  ['sdlc-install', 'and raise one escalation on it with `"comment"` its `cN`', 'wait on each open one in turn'],
-  ['sync-repo', 'then raise an escalation on `<issue>`, `"type": "clarification"`', 'then wait on each open one in turn'],
-  ['sync-repo', 'None → raise it, with the others', 'then wait on each open one in turn'],
-  ['sync-repo', 'raise one follow-up escalation for that copy', 'then wait on each open one in turn'],
+  ['plan-implementation', 'a session ended between the two calls: raise it now', 'Then wait on the round as `run` does: start one background wait per open escalation of the round, all together'],
+  ['plan-implementation', 'then raise it with `<raise>` as step 0 says, `"type": "clarification"`, on `<ref>`', 'Then wait on the round as `run` does: start one background wait per open escalation of the round, all together'],
+  ['plan-implementation', 'Then raise its escalation with `"comment"` set to that QUESTION', 'Wait on every QUESTION\'s escalation at once'],
+  ['plan-implementation', 'three more reports raise a new one on the latest report', 'Wait on it (step 0)'], // the same "Three RETURNs" escalation, raised again
+  ['sdlc-install', 'raise the next round, the questions that waited', 'wait on them as `run` does: start one background wait per open escalation of the round, all together'],
+  ['sdlc-install', 'raise one escalation per ambiguous mapping', 'wait on them as `run` does: start one background wait per open escalation of the round, all together'],
+  ['sdlc-install', 'and raise one escalation on it with `"comment"` its `cN`', 'wait on them as `run` does: start one background wait per open escalation of the round, all together'],
+  ['sync-repo', 'then raise an escalation on `<issue>`, `"type": "clarification"`', 'then wait on them as `run` does: start one background wait per open escalation of the round, all together'],
+  ['sync-repo', 'None → raise it, with the others', 'then wait on them as `run` does: start one background wait per open escalation of the round, all together'],
+  ['sync-repo', 'raise one follow-up escalation for that copy', 'then wait on them as `run` does: start one background wait per open escalation of the round, all together'],
 ];
 const notRaises = [
-  ['shape-project', 'and they raise it with the developer'], // the PO raises it, not this skill
+  ['shape-feature', 'and they raise it with the developer'], // the PO raises it, not this skill
   ['sync-repo', 'and never raises it twice'], // says the filing-work: question is not raised again
 ];
 // "Raise" followed by what is raised, in any of the wordings the skills use: "raise it", "raise an escalation",
@@ -146,37 +145,37 @@ test('every raise in a skill that waits is a site above, in a round a site waits
   }
 });
 
-// Each way plan-project's plan ends waits on the held stories' gaps before it stops.
+// LWY-222.2 (TC-4): the held stories' gap escalations are waited on when they are raised (step 1), so no way plan-implementation's
+// plan ends waits on them last, and "The last wait" is gone. Rewritten from the pins that required the last wait.
 const endings = {
   'the plan gate': ['Raise the QUESTIONs, when the report has any', '### The QUESTIONs'],
-  'the QUESTIONs applied': ['what makes them applied.', '**Applying a QUESTION'],
+  'the QUESTIONs applied': ['what makes them applied.', '**The move follows'],
   '`ready` with no plan gate': ['**A type without a plan gate**', '**A type with one**'],
 };
 for (const [name, [lead, until]] of Object.entries(endings)) {
-  test(`plan-project's ending at ${name} waits on the held stories' gaps before it stops`, () => {
-    const text = extract('plan-project', lead, until);
-    const gaps = text.search(/wait on the held stories' gaps \("The last wait", below\)/);
-    const end = text.search(/\b(stop|stops)\b|\bthe skill ends\b|\bend(s)? (the|your|this) turn\b/i);
-    assert.ok(gaps >= 0, `the ending at ${name} does not wait on the held stories' gaps`);
-    assert.ok(end > gaps, `the ending at ${name} stops before it waits on the held stories' gaps`);
+  test(`plan-implementation's ending at ${name} does not wait on the held stories' gaps last`, () => {
+    const text = extract('plan-implementation', lead, until);
+    assert.doesNotMatch(text, /wait on the held stories' gaps|"The last wait"/);
   });
 }
 
-test('a plan with no gate waits on the held stories\' gaps once, after every story is at ready', () => {
-  assert.match(skill('plan-project'), /`issue update <story> --status ready` \(no step\), story by story\. Once every story of the plan is at `ready`, and not after each one, wait on the held stories' gaps/);
+test('a plan with no gate ends after every story is at `ready`, and waits on no held story\'s gap last', () => {
+  const text = skill('plan-implementation');
+  assert.match(text, /`issue update <story> --status ready` \(no step\), story by story\./);
+  assert.doesNotMatch(text, /Once every story of the plan is at `ready`, and not after each one, wait on the held stories' gaps/);
 });
 
-test('a held story\'s interview escalations are named and left open, not waited on', () => {
-  const text = skill('plan-project');
-  assert.match(text, /A held story's interview escalations still open, where a product question held it in the middle of its interview \("The developer interview", "What is asked"\), are not waited on in this session: they hold no work in it/);
-  assert.match(text, /Say which held stories it waits on, and which interview escalations stay open without a wait, then wait on each open gap escalation in turn/);
-  assert.match(text, /and a held story's interview escalation is not waited on at all \("The last wait"\)/);
+test('"The last wait" is gone, and a held story\'s interview escalations no longer point to it', () => {
+  const text = skill('plan-implementation');
+  assert.doesNotMatch(text, /"The last wait"|### The last wait/);
+  assert.doesNotMatch(text, /Say which held stories it waits on, and which interview escalations stay open without a wait/);
 });
 
-test('plan-project waits on a held story\'s gaps last, never in the middle of another story\'s interview', () => {
-  const text = skill('plan-project');
-  assert.match(text, /A held story's step 1 gap escalation is not one of these: it is waited on last, in step 8's "The last wait", never in the middle of another story's interview/);
-  assert.match(text, /\*\*Before the plan ends, wait on every step 1 gap escalation of this session still open\*\*: at the plan gate, with QUESTIONs or none; at `ready` on a type with no plan gate; and in a session whose every story step 1 held/);
+test('plan-implementation waits on a held story\'s gaps at once, beside the other waits, never last', () => {
+  const text = skill('plan-implementation');
+  assert.doesNotMatch(text, /it is waited on last|never in the middle of another story's interview/);
+  assert.doesNotMatch(text, /\*\*Before the plan ends, wait on every step 1 gap escalation of this session still open\*\*/);
+  assert.match(from(text, '### Gaps → back to the PO', '**Several stories:**'), /\bat once\b[^.]*\b(?:beside|alongside)\b[^.]*\bother waits\b|\b(?:beside|alongside)\b[^.]*\bother waits\b[^.]*\bat once\b/);
 });
 
 test('each skill that raises points to run\'s "Wait, then carry on" and the contract, and does not copy the loop', () => {
@@ -184,7 +183,9 @@ test('each skill that raises points to run\'s "Wait, then carry on" and the cont
     const text = skill(s);
     assert.match(text, /`run`, "Wait, then carry on"/, `${s} does not point to run's "Wait, then carry on"`);
     assert.match(text, /`PROCESS\.md`, "Questions to the human are escalations"/, `${s} does not point to the contract`);
-    assert.doesNotMatch(text, /clarification answer/, `${s} copies the loop for a question asked of the agent`);
+    // sync-repo's list of 0.3.0's allow-list rules names `clarification answer` as a rule to remove, not as a step of the loop.
+    const loop = text.replaceAll('`Bash(<cli> --server <server> clarification answer *)`', '');
+    assert.doesNotMatch(loop, /clarification answer/, `${s} copies the loop for a question asked of the agent`);
   }
 });
 
@@ -200,8 +201,8 @@ test('a skill that raises stops the turn only where its wait ends without an ans
 });
 
 test('each skill says what it does on an answer', () => {
-  assert.match(skill('shape-project'), /\*\*On every answer of the round, carry on as a re-invoke would\*\*, writing nothing twice: step 1 reads the answers, a follow-up goes out as step 3 says and is waited on the same way, and with none, steps 4 and 5 propose and write the body and set the shaped step/);
-  assert.match(skill('plan-project'), /\*\*On an answer, and on resume\*\*, read the answers with `issue get` \(`escalations\[\]\.answer`\) and the story's step and comments, and carry on from the first thing not done, writing nothing twice/);
+  assert.match(skill('shape-feature'), /\*\*On every answer of the round, carry on as a re-invoke would\*\*, writing nothing twice: step 1 reads the answers, a follow-up goes out as step 3 says and is waited on the same way, and with none, steps 4 and 5 propose and write the body and set the shaped step/);
+  assert.match(skill('plan-implementation'), /\*\*On an answer, and on resume\*\*, read the answers with `issue get` \(`escalations\[\]\.answer`\) and the story's step and comments, and carry on from the first thing not done, writing nothing twice/);
   assert.match(skill('sync-repo'), /On every answer, carry on as "On resume" says, writing nothing twice\./);
   assert.match(skill('sdlc-install'), /\*\*On every answer, carry on as the interview's order says\*\*: raise the next round, the questions that waited on the answers now in \("Rounds", below\), and once the answers a step needs are all in, take that step/);
   assert.match(skill('sdlc-tune'), /On its answer, or on resume, read `<cli> issue get <ref> --json`/);
@@ -223,12 +224,17 @@ test('a person at the terminal does not stop install or tune from waiting', () =
 });
 
 test('no answer moves a story out of the shaped step or the plan gate', () => {
-  assert.match(skill('shape-project'), /No answer moves the story out of the shaped step: that move is the PO's\./);
-  assert.match(skill('plan-project'), /\*\*No answer moves a story out of the shaped step or the plan gate\*\*: those moves are a person's \(step 7\)\./);
-  const questions = skill('plan-project');
-  assert.match(questions, /\*\*Applying a QUESTION's answer is not the gate decision\.\*\* It changes a description or a task and posts `# QUESTIONs applied`, and it never moves the story, whatever the answer says, even one that reads as a pass\./);
-  assert.match(questions, /Say so, and move nothing, so the story stays where it was, at the plan gate or at `ready`\. Then wait on the held stories' gaps/);
-  assert.match(questions, /So whatever the answer, this session does not plan the story again: it says the answer in the session and that the story waits at `shape` for the PO, and waits on the next gap escalation still open, or, with none, stops\./);
+  assert.match(skill('shape-feature'), /No answer moves the story out of the shaped step: running `plan-implementation` on it does, and is the approval of the body\./);
+  assert.match(skill('plan-implementation'), /\*\*No answer moves a story out of the shaped step or the plan gate\*\*: this skill makes those moves itself, on the conditions step 0's table and step 8 give\./);
+  const questions = skill('plan-implementation');
+  assert.match(questions, /\*\*The move follows `# QUESTIONs applied`, not the answer\.\*\* An answer changes a description or a task, and nothing more, whatever it says, even one that reads as a pass\./);
+  assert.match(questions, /That reply is what makes them applied\. Say so\./);
+});
+
+test('the QUESTIONs ending no longer waits on the held stories\' gaps, and no sentence says the session never plans a held story again', () => {
+  const questions = skill('plan-implementation');
+  assert.doesNotMatch(questions, /what makes them applied\. Say so\. Then wait on the held stories' gaps/);
+  assert.doesNotMatch(questions, /this session does not plan the story again/);
 });
 
 // Where an agent cannot wait (`wait: stop`), the skill stops, and a person's question to the agent goes unheard.
