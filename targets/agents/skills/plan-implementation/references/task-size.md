@@ -1,6 +1,6 @@
 # Task size
 
-How big a task should be when the plan is cut. `plan-project` step 4 reads it before cutting tasks, and the
+How big a task should be when the plan is cut. `plan-implementation` step 4 reads it before cutting tasks, and the
 divergence reviewer judges the tasks against the same text, pasted into its prompt. One source, two readers: edit it
 here. A repo adjusts it in `.sdlc/CONFIG.md`, under `## Task size`.
 

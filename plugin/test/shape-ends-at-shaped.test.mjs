@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const plugin = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(plugin, path), 'utf8').replace(/\r\n/g, '\n');
-const skill = read('skills/shape-project/SKILL.md');
+const skill = read('skills/shape-feature/SKILL.md');
 const contract = read('PROCESS.md');
 
 const EXCEPTIONS = '### When the approval round stays';
@@ -32,7 +32,7 @@ const section = (text, heading) => {
   return found.text;
 };
 
-test('shape-project asks whether to write the body only in the labelled exceptions', () => {
+test('shape-feature asks whether to write the body only in the labelled exceptions', () => {
   assert.deepEqual(unlabelled(skill), []);
   const exceptions = section(skill, EXCEPTIONS);
   assert.match(exceptions, /\*Write this body to `<ref>`\?\*/);

@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Text pins on one file only: plugin/skills/plan-project/SKILL.md. This test file is never read.
+// Text pins on one file only: plugin/skills/plan-implementation/SKILL.md. This test file is never read.
 const plugin = join(dirname(fileURLToPath(import.meta.url)), '..');
-const skill = readFileSync(join(plugin, 'skills', 'plan-project', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
+const skill = readFileSync(join(plugin, 'skills', 'plan-implementation', 'SKILL.md'), 'utf8').replace(/\r\n/g, '\n');
 
 // The text from a heading line to the next heading of the same or a higher level; '' when there is no such heading.
 // A line inside a ``` fence is never a heading.

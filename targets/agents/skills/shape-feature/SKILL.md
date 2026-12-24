@@ -1,6 +1,6 @@
 ---
-name: shape-project
-description: Shape an issue with the product owner before anyone plans it - read the intent doc, the issue and its comments, check what exists today, walk the gap checklist with the PO, and write the issue body in its template with a Status line and an OPEN line for every undecided answer. Asks only product questions; technical ones go under Open questions for dev. Runs only for an issue whose type has a shape step. Use when a PO is writing a new issue, or answering the gaps plan-project sent back. Never creates sub-issues, branches or a design doc.
+name: shape-feature
+description: Shape an issue with the product owner before anyone plans it - read the intent doc, the issue and its comments, check what exists today, walk the gap checklist with the PO, and write the issue body in its template with a Status line and an OPEN line for every undecided answer. Asks only product questions; technical ones go under Open questions for dev. Runs only for an issue whose type has a shape step. Use when a PO is writing a new issue, or answering the gaps plan-implementation sent back. Never creates sub-issues, branches or a design doc.
 ---
 
 > **leeway-sdlc for agents other than Claude Code.** This plugin's files (`PROCESS.md`, `HARNESS.md`, `craft/`,
@@ -13,7 +13,7 @@ description: Shape an issue with the product owner before anyone plans it - read
 
 You are working with the **product owner**, before planning. Your job is an issue body that says
 what the work is for and what counts as done, in the PO's words, with every undecided answer
-visible. `plan-project` reads that body next, in a developer's session, and checks it without editing
+visible. `plan-implementation` reads that body next, in a developer's session, and checks it without editing
 it; whatever this session leaves vague comes back to the PO as a comment. Once it passes, the
 developer adds the issue's *Technical criteria* below your part, and together they are what the work
 is built and reviewed against.
@@ -39,12 +39,12 @@ shaping", "How the plugin reaches Leeway" and "Questions to the human are escala
 3. **The process.** `<cli> --json process get <KEY>`: the types and their steps. Then the issue
    (`<cli> --json issue get <ref>`): `issue.type`, `issue.step` (an object: `issue.step.id`, or null), `issue.description`, `comments`, `escalations`.
 4. **Does the type shape?** Only when the issue's type has a step of kind `shape`. A type without one (a bug,
-   a chore) is taken as written by `plan-project` or `run`: **say so, change nothing, and stop.**
+   a chore) is taken as written by `plan-implementation` or `run`: **say so, change nothing, and stop.**
 5. **Start.** Decide from content and status, not from the step alone, whether the story is *unplanned*: it has
    no sub-issues (`subIssues` empty), no comment opening `# Technical criteria`, its `issue.status` is `backlog`,
    and `issue.step.id` is empty or names the type's `plan` step or a step before it (`shape`, `shaped` or `plan` in
-   the presets; a story `plan-project` sent back lands on `shape`).
-   - **A story in a round trip** (`PROCESS.md`, "Before the plan: shaping", says what that is): never set `--step shape` on it, which would pull a story at the plan step back. At the shaped step, or at the plan step with a `# Planning started` after the gap comment, its shaping half is done: hand over to `plan-project` for that story as `HARNESS.md`, "Handing over to a skill", says, and stop. At `shape`, with its latest gap comment's escalation open, wait on it ("Wait, then carry on"): on *Hold* shape it, and on *Split* or *Accept* say so and stop. At `shape` with *Hold* given, shape it as today.
+   the presets; a story `plan-implementation` sent back lands on `shape`).
+   - **A story in a round trip** (`PROCESS.md`, "Before the plan: shaping", says what that is): never set `--step shape` on it, which would pull a story at the plan step back. At the shaped step, or at the plan step with a `# Planning started` after the gap comment, its shaping half is done: hand over to `plan-implementation` for that story as `HARNESS.md`, "Handing over to a skill", says, and stop. At `shape`, with its latest gap comment's escalation open, wait on it ("Wait, then carry on"): on *Hold* shape it, and on *Split* or *Accept* say so and stop. At `shape` with *Hold* given, shape it as today.
    - **Unplanned, and not in a round trip:** run `<cli> --as <alias>/agent issue update <ref> --step shape`; the step's status comes with it.
    - **Done or cancelled:** say so and stop. Change nothing.
    - **Anything else** (tasks, a technical-criteria comment, a step past `plan`, or a status other than `backlog`,
@@ -75,11 +75,11 @@ as `run` does: start one background wait per open escalation of the round, all t
 say once what you wait on and until when, start the wait as `HARNESS.md`, "Waiting for an answer", says, answer a
 question the PO asks of you and wait again (exit 5), and write nothing while one is open. On any exit but 0 and 5,
 or where `HARNESS.md` says `wait: stop`, stop the turn as run's table says, naming the story and its open
-escalations: re-invoking `shape-project` resumes from step 1, reading the answers that came. **On every answer of the round, carry on as a re-invoke would**,
+escalations: re-invoking `shape-feature` resumes from step 1, reading the answers that came. **On every answer of the round, carry on as a re-invoke would**,
 writing nothing twice: step 1 reads the answers, a follow-up goes out as step 3 says and is waited on the same way,
 and with none, steps 4 and 5 propose and write the body and set the shaped step; an answer to the approval
 escalation is acted on as "When the approval round stays" says. No answer moves the story out of the shaped step:
-running `plan-project` on it does, and is the approval of the body. A held story waits on the escalation its `Held on` names, beside the round's own waits, and `<ref>` is that escalation's issue.
+running `plan-implementation` on it does, and is the approval of the body. A held story waits on the escalation its `Held on` names, beside the round's own waits, and `<ref>` is that escalation's issue.
 
 ## The line you do not cross
 
@@ -97,7 +97,7 @@ line, or becomes a fallback the PO chose. An invented answer looks exactly like 
 
 - **The intent doc** from the doc map, for the product rules this story could cut against. A
   tension with one is a product decision: step 2 asks it. Marked `stub` or `absent` → skip it.
-- **The issue, if it exists**: the description and every comment. A comment from `plan-project` addressed to the
+- **The issue, if it exists**: the description and every comment. A comment from `plan-implementation` addressed to the
   PO lists the gaps a developer sent back. **The latest one is this round's agenda**: start there. **Any body
   already there when shaping starts**, whoever wrote it, is read line by line against the product check, and its
   gaps go into the first round. In later rounds, do not reopen what the body already answers. Where it proposes wording for a criterion, that is a suggestion: show
@@ -150,7 +150,7 @@ latest round's quote is what step 5 checks before it writes.
 Hidden scope the PO can decide becomes a criterion, a fallback, or a line under *Out of scope*.
 Whether something exists in the code, or how to build it, is a line under *Open questions for dev*.
 
-**Stories that share a rule.** When stories shaped in one session cut against the same rule, the rule question is raised once, on the first of them, in the order the session shapes them. Each other story gets a comment holding `Held on <ref> eN`, the form `plan-project` uses, posted once that escalation is raised so `eN` exists, and quoting the description under `Description at this round:` as the first comment does; it has no escalation of its own for that rule: the question is never raised a second time on another story.
+**Stories that share a rule.** When stories shaped in one session cut against the same rule, the rule question is raised once, on the first of them, in the order the session shapes them. Each other story gets a comment holding `Held on <ref> eN`, the form `plan-implementation` uses, posted once that escalation is raised so `eN` exists, and quoting the description under `Description at this round:` as the first comment does; it has no escalation of its own for that rule: the question is never raised a second time on another story.
 
 ## 4. Propose the body
 
@@ -189,7 +189,7 @@ that does is a follow-up: raise it as in step 3 and wait. Before writing, run th
 body. A gap other than an `OPEN:` line the PO chose to leave is a follow-up round, not a write. `OPEN:` lines
 the PO chose to leave do not stop the write. A later round drops what an answer settled: it is not asked
 again, and it is not raised for confirmation. No escalation asks whether to write the body: the PO's
-answers are the shaping, and running `plan-project` on the story at the shaped step is the approval of the body. The two exceptions are under
+answers are the shaping, and running `plan-implementation` on the story at the shaped step is the approval of the body. The two exceptions are under
 "When the approval round stays" below.
 
 Under step 5's first rule, "every escalation on the story is answered", the escalations the story holds on count as its own toward it. A follow-up on the shared question is raised on the same first story, and each held story gets a new `Held on` for it. A held story's Status-line name is the answerer of the escalation it holds on, and its baseline for the description check is the `Description at this round:` quote its `Held on` comment carries. The shared answer is written into each story's body. A story holding on another's escalation writes no body and sets no shaped step while that escalation is open. Re-invoking shaping reads the `Held on` comment and the escalation it names.
@@ -225,7 +225,7 @@ Then post **one** comment on the story: what the body says beyond the PO's answe
 worded or left out, one line each), what is still `OPEN:`, and the summary if you wrote one. With `OPEN:` lines
 left, the inference comment and the session tell the PO that planning will send them back. Set the shaped step,
 `<cli> --server <server> --as <alias>/agent issue update <ref> --step <the shaped step's id>`, and stop. The story
-waits there until `plan-project` is run on it, and running it approves the body: say so to the PO. **In a round trip** (`PROCESS.md`, "Before the plan: shaping"), the story does not wait there: say in the session, and in the inference comment, that the story goes back to planning, and once the shaped step is set hand over to `plan-project` for that story as `HARNESS.md`, "Handing over to a skill", says. It uses the session's alias: `plan-project` continues the earlier `plan-project` run, not a new run. Another story's wait that exits is acted on when it exits, whichever skill the session is in. Outside a round trip, shaping ends at the shaped step and stops, as above, and a story shaped from scratch (no gap comment, or one whose escalation was answered *Split* or *Accept*) hands nothing over.
+waits there until `plan-implementation` is run on it, and running it approves the body: say so to the PO. **In a round trip** (`PROCESS.md`, "Before the plan: shaping"), the story does not wait there: say in the session, and in the inference comment, that the story goes back to planning, and once the shaped step is set hand over to `plan-implementation` for that story as `HARNESS.md`, "Handing over to a skill", says. It uses the session's alias: `plan-implementation` continues the earlier `plan-implementation` run, not a new run. Another story's wait that exits is acted on when it exits, whichever skill the session is in. Outside a round trip, shaping ends at the shaped step and stops, as above, and a story shaped from scratch (no gap comment, or one whose escalation was answered *Split* or *Accept*) hands nothing over.
 
 ### When the approval round stays
 
@@ -247,15 +247,15 @@ On a yes, write the description (and an empty summary) and read it back as above
 against the one the proposal comment showed (on a mismatch, show the new version in a new proposal comment and ask
 again), the Status line's name is this escalation's answerer, and set no
 step. On an already-planned story, after writing, post one comment for the developer: which `AC-n` changed. Once a
-person moves the story back to the plan step, `plan-project` rechecks the technical criteria and the tasks that
+person moves the story back to the plan step, `plan-implementation` rechecks the technical criteria and the tasks that
 serve it.
 
 ### A reply to the gaps sent back
 
 If this round answered gaps a developer sent back, **reply to that comment** (`comment add <ref> --parent cN
---stdin body`) with one line per gap: answered in the body, or still `OPEN:`. The story goes back to `plan-project`
+--stdin body`) with one line per gap: answered in the body, or still `OPEN:`. The story goes back to `plan-implementation`
 when it is run on the story at the shaped step, or, on a type with no shaped step, when the developer
-re-runs it; the reply tells them whether that is worth doing yet. Running `plan-project` on the story approves the body. In a round trip planning resumes by itself once the body is written, so the reply is the PO's record only.
+re-runs it; the reply tells them whether that is worth doing yet. Running `plan-implementation` on the story approves the body. In a round trip planning resumes by itself once the body is written, so the reply is the PO's record only.
 
 ## 6. A new story, or several
 
@@ -268,10 +268,10 @@ A story is created in a project, with a type that has a shape step:
 An issue cannot be created outside a project, a title is at most 200 characters, and the summary at most 280: what
 the story is and why, in plain words. For several stories, find or create the project that holds them (`project
 list <KEY>`; `project create <KEY> --name "<the PO's title>" --summary "<at most 280 characters>" --stdin
-description`); `plan-project` adopts it and adds what planning needs. Each story
+description`); `plan-implementation` adopts it and adds what planning needs. Each story
 body goes through steps 3 to 5.
 
-**Stories that share a rule.** When stories shaped in one session cut against the same rule, the rule question is raised once, on the first of them, in the order the session shapes them. Each other story gets a comment holding `Held on <ref> eN`, the form `plan-project` uses, posted once that escalation is raised so `eN` exists, and quoting the description under `Description at this round:` as the first comment does; it has no escalation of its own for that rule: the question is never raised a second time on another story.
+**Stories that share a rule.** When stories shaped in one session cut against the same rule, the rule question is raised once, on the first of them, in the order the session shapes them. Each other story gets a comment holding `Held on <ref> eN`, the form `plan-implementation` uses, posted once that escalation is raised so `eN` exists, and quoting the description under `Description at this round:` as the first comment does; it has no escalation of its own for that rule: the question is never raised a second time on another story.
 
 **You never create tasks, branches or a design doc**, and the only steps you set are `shape`, in step 0, and the shaped step, in step 5, and
 only for an unplanned story, besides a move the person asks for in the session (`PROCESS.md`, "The cast"). A status

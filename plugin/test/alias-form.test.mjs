@@ -86,7 +86,7 @@ test('every pair the lists can make, with -99, passes the CLI check, at the leng
 });
 
 test('each skill that chooses an alias says the new form and points at the rule', () => {
-  for (const name of ['run', 'sync-repo', 'plan-project', 'sdlc-install', 'sdlc-tune', 'shape-project']) {
+  for (const name of ['run', 'sync-repo', 'plan-implementation', 'sdlc-install', 'sdlc-tune', 'shape-feature']) {
     const text = flat(read(join(plugin, 'skills', name, 'SKILL.md')));
     assert.match(text, /an adjective and a bird/, `${name} does not say the form`);
     assert.match(text, /`quiet-wren`/, `${name} has no example`);
@@ -98,10 +98,10 @@ test('each skill says which project it reads, or that it has none', () => {
   const says = {
     run: /the project's `activeAgents` \(`leeway project get <KEY> <project\.id> --json`\) or the issue's `agents`/,
     'sync-repo': /the named issue's \(`issue get <issue>`: `project\.id`\); this mode always has one/,
-    'plan-project': /Planning into a project this session is about to create, there is no project to read: a pair at random/,
+    'plan-implementation': /Planning into a project this session is about to create, there is no project to read: a pair at random/,
     'sdlc-install': /with none named there is no project to read, so take a pair at random/,
     'sdlc-tune': /in the terminal with no issue named, a pair at random, as there is no project to read/,
-    'shape-project': /a project this session creates has nothing to read, so take a pair at random/,
+    'shape-feature': /a project this session creates has nothing to read, so take a pair at random/,
   };
   for (const [name, pattern] of Object.entries(says)) {
     assert.match(flat(read(join(plugin, 'skills', name, 'SKILL.md'))), pattern, name);

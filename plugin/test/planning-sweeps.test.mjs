@@ -1,5 +1,5 @@
 // LWY-266.5: the three planning sweeps (AC-6, TC-7, TC-10) and the plan gate that checks them.
-// Text pins on plugin/skills/plan-project/SKILL.md (step 4 "The three sweeps", step 8's delegation, "Done when") and
+// Text pins on plugin/skills/plan-implementation/SKILL.md (step 4 "The three sweeps", step 8's delegation, "Done when") and
 // plugin/agents/sdlc-divergence-reviewer.md (step 6's bullet, the findings table). Design doc:
 // docs/archive/lwy-266-an-unattended-run-decides-and-continues.md, "Planning sweeps". Round 0: each test is skipped
 // with the criterion it serves. Every form is a FIXED PHRASE, no word-list judgement of meaning.
@@ -46,7 +46,7 @@ const item = (text, start) => {
 };
 const has = (text, phrase, why) => assert.ok(text.includes(phrase), `${why}: missing the phrase ${JSON.stringify(phrase)}`);
 
-const planProject = () => read('skills/plan-project/SKILL.md');
+const planProject = () => read('skills/plan-implementation/SKILL.md');
 const reviewer = () => read('agents/sdlc-divergence-reviewer.md');
 const step4 = () => section(planProject(), '## 4. Two lists, and never one');
 const sweeps = () => section(planProject(), '### The three sweeps');
@@ -55,7 +55,7 @@ const bullet = () => item(reviewer(), '- **Sweeps.**');
 const tableRow = (tag) => item(reviewer().slice(reviewer().indexOf('## Findings')), `| **${tag}** |`);
 
 // AC-6, TC-7: where the sweeps are, and the three of them.
-red('AC-6', 'plan-project step 4 has "The three sweeps" naming read paths, blast radius and completeness', () => {
+red('AC-6', 'plan-implementation step 4 has "The three sweeps" naming read paths, blast radius and completeness', () => {
   has(step4(), '### The three sweeps', 'step 4');
   for (const label of ['**Read paths.**', '**Blast radius.**', '**Completeness.**']) has(sweeps(), label, 'The three sweeps');
 });

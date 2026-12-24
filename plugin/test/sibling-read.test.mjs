@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const raw = readFileSync(join(here, '..', 'skills', 'plan-project', 'SKILL.md'), 'utf8');
+const raw = readFileSync(join(here, '..', 'skills', 'plan-implementation', 'SKILL.md'), 'utf8');
 const fixtureText = readFileSync(join(here, 'fixtures', 'sibling-read-issue.json'), 'utf8');
 const fixture = JSON.parse(fixtureText);
 

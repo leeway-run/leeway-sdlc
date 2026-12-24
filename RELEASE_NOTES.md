@@ -2,8 +2,15 @@
 
 ## Unreleased
 
+- **New names (LWY-168).** `shape-project` is now `shape-feature`, and `plan-project` is now `plan-implementation`: neither
+  works on a whole project. The old names no longer exist. `filing-work:` in `.sdlc/leeway.md` now takes
+  `plan-implementation` or `manual`; an existing `plan-project` or `plan-work` line means the same and needs no edit. A
+  story sent back to shaping before the rename is still recognised by its gap comment. **Upgrading:** run `sync-repo` once
+  per repo, since until then the managed block still says to invoke `plan-project`. Outside Claude Code, if the old skills
+  are still listed beside the new ones, remove `shape-project` and `plan-project` by hand from where that agent installed
+  them.
 - **The plan branch is kept current at story start, and "blocked by" means merged (LWY-266).** In `run`, "Story start" gains a paragraph before the worktree step: when the story's base is a plan branch, the integration branch is merged into it through the detached merge worktree of the story gate's step 5 (which it cites rather than copies) and the base is pushed. A continuation run whose base already holds the integration branch's head writes nothing, and a non-mechanical conflict aborts the merge and is hard stop 7, never resolved by hand. A blocker now counts as cleared by one sentence, the same in step 0.3 of "Run a sub-issue", precondition 3, "The task order" step 5 and "Run a project" step 2: `done` or `cancelled`; a story also at a step after its `build` step (never `planned`, `ready` or `build` itself); a sub-issue only when `done` or `cancelled`, `in_review` included as not cleared.
-- **Planning runs three sweeps, and the plan gate checks them (LWY-266).** `plan-project` step 4 gains "The three sweeps":
+- **Planning runs three sweeps, and the plan gate checks them (LWY-266).** `plan-implementation` step 4 gains "The three sweeps":
   read paths (every op and surface that returns the data of a rule the story adds or restricts, each with a criterion and a
   test), blast radius (the rules the touched code already enforces, the scripts, helpers and evidence tools on a changed
   flow, a migration's timing on a copy of real data) and completeness (phone frames, the rollout order of each dropping
@@ -47,12 +54,12 @@
   names, and reports it in the brief's `## Frozen test fix` section. The gate requires every such file to be named, the
   section is cumulative, and the reviewer judges the three conditions; an unmet one is a `freeze` BLOCKER, hard stop 8.
 - **The product check lives in the gap checklist (LWY-239).** The seven gap kinds are defined once, under `## The product
-  check` in `gap-checklist.md`, which shaping and planning both read; `plan-project` step 1 points to it.
-- **Shaping runs the product check before it writes (LWY-239).** `shape-project` reads an existing body against it in the
+  check` in `gap-checklist.md`, which shaping and planning both read; `plan-implementation` step 1 points to it.
+- **Shaping runs the product check before it writes (LWY-239).** `shape-feature` reads an existing body against it in the
   first round, asks the intent-doc rules and the *Open questions for dev* the user would see, and holds the write
   for any gap but an `OPEN:` line the PO chose to leave.
 - **Stories that share a rule get one question (LWY-239).** When stories shaped in one session cut against the same rule,
-  `shape-project` raises the question on the first and holds the others on it with `Held on <ref> eN`.
+  `shape-feature` raises the question on the first and holds the others on it with `Held on <ref> eN`.
 - **The skills directory is gitignored and untracked (LWY-220).** `sync-repo` offers the skills-dir path `HARNESS.md`
   names as a `.gitignore` line and, where the files are tracked, untracks them with `git rm -r --cached`, so they stay
   on disk. `skills-lock.json` stays tracked.

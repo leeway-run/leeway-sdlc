@@ -36,7 +36,7 @@ const MOVE = /\b(?:mov(?:e|es|ed|ing)|drag(?:s|ged|ging)?)\b/;
 
 const writes = (text) => units(text).filter((u) => WRITE.test(u));
 const outOfGate = (u) => ROW_SOURCE.test(u) || SOURCE.test(u);
-// The two moves plan-project makes on its own (LWY-200.1), each only on its condition and with its record: out of the shaped
+// The two moves plan-implementation makes on its own (LWY-200.1), each only on its condition and with its record: out of the shaped
 // step with no shaping escalation open, and to `ready` on a PASS, or on PASS WITH DECISIONS once `# QUESTIONs applied` is posted.
 const AUTOMATIC = [
   /^\| the shaped step, with no shaping escalation open \| .*--step <the plan step's id>.*`# Planning started`/,
@@ -55,12 +55,12 @@ const tally = (text) => {
   return Object.fromEntries(Object.entries(TARGETS).map(([k, re]) => [k, all.filter((u) => re.test(u)).length]));
 };
 const TALLY = {
-  'plan-project': { plan: 3, ready: 5, build: 0 },
+  'plan-implementation': { plan: 3, ready: 5, build: 0 },
   run: { plan: 0, ready: 0, build: 3 },
 };
 const NONE = { plan: 0, ready: 0, build: 0 };
 
-test('no skill moves a story out of the shaped step or the plan gate unless the person asked, or it is one of plan-project\'s two own moves', () => {
+test('no skill moves a story out of the shaped step or the plan gate unless the person asked, or it is one of plan-implementation\'s two own moves', () => {
   for (const [name, text] of skills) assert.deepEqual(unasked(text), [], name);
 });
 
@@ -82,8 +82,8 @@ test('the scan reads the existing writes and tells them apart from a move out of
   }
 });
 
-test('plan-project\'s two own moves are let through only on their condition and with their record', () => {
-  const plan = skills.find(([name]) => name === 'plan-project')[1];
+test('plan-implementation\'s two own moves are let through only on their condition and with their record', () => {
+  const plan = skills.find(([name]) => name === 'plan-implementation')[1];
   const own = writes(plan).filter(automatic);
   assert.equal(own.length, 3, own.join('\n'));
   const planted = [
@@ -122,10 +122,10 @@ test('a planted unprompted move is caught, and the same move the person asked fo
 });
 
 test('a planted move whose source is a sentence earlier changes the tally', () => {
-  const plan = skills.find(([name]) => name === 'plan-project')[1];
+  const plan = skills.find(([name]) => name === 'plan-implementation')[1];
   const planted = 'If the story is at the plan gate and the report is a PASS, carry on. Run <cli> --as <alias>/agent issue update <story> --status ready.';
   assert.deepEqual(unasked(`Intro.\n\n${planted}\n`), []);
-  assert.notDeepEqual(tally(`${plan}\n${planted}\n`), TALLY['plan-project']);
+  assert.notDeepEqual(tally(`${plan}\n${planted}\n`), TALLY['plan-implementation']);
 });
 
 test('a sentence sending the person to the UI because the agent may not move it is caught', () => {
@@ -140,32 +140,32 @@ test('a sentence sending the person to the UI because the agent may not move it 
     assert.equal(refusals(`Intro.\n\n${planted}\n`).length, 1, planted);
 });
 
-test('PROCESS.md says any skill makes the move the person asks for, and only plan-project moves a shaped or gated story on its own', () => {
+test('PROCESS.md says any skill makes the move the person asks for, and only plan-implementation moves a shaped or gated story on its own', () => {
   const cast = contract.split(/\n(?=## )/).find((s) => s.startsWith('## The cast')).replace(/\s+/g, ' ');
   assert.match(cast, /\*\*A move the person asks for\.\*\* Any skill makes any move the person asks for in the session/);
   assert.match(cast, /`issue update <ref> --step <id>` or `--status <status>`, as `<alias>\/agent`, and then says which move it made, from where to where, and what it leaves unmet \(an open or unapplied QUESTION, no coverage report, no tasks\)\./);
   assert.doesNotMatch(cast, /What no skill does is move a story out of the shaped step or the plan gate on its own initiative/);
-  assert.match(cast, /Only `plan-project` moves a story out of the shaped step or the plan gate on its own, on the conditions "Before the plan: shaping" and "The plan gate" give, and no other skill does: any other skill moves it only when a person asks\./);
+  assert.match(cast, /Only `plan-implementation` moves a story out of the shaped step or the plan gate on its own, on the conditions "Before the plan: shaping" and "The plan gate" give, and no other skill does: any other skill moves it only when a person asks\./);
   assert.match(contract, /\| `manual` \| .* It never does the work, and it moves the issue past it only when a person asks \("The cast"\) \|/);
   const run = skills.find(([name]) => name === 'run')[1].replace(/\s+/g, ' ');
   assert.match(run, /the plugin never does a manual step and moves the story past it only when the person asks \(`PROCESS\.md`, "The cast"\)\./);
   assert.match(contract, /\| status \| always `issue update --step` or `--status`; never by iteration or escalation; a move the person asks for as `<alias>\/agent`, named in the session \("The cast"\) \|/);
 });
 
-test('after a move the person asked for, plan-project restarts at step 0 only from the plan step, and otherwise stops', () => {
-  const plan = skills.find(([name]) => name === 'plan-project')[1].replace(/\s+/g, ' ');
+test('after a move the person asked for, plan-implementation restarts at step 0 only from the plan step, and otherwise stops', () => {
+  const plan = skills.find(([name]) => name === 'plan-implementation')[1].replace(/\s+/g, ' ');
   assert.match(plan, /as `<alias>\/agent` and say which move you made \(`PROCESS\.md`, "The cast"\)\. When that move put the story at the plan step, read the story again and start again at step 0\. After any other move, say where the story now is and stop: make no further move of your own\./);
 });
 
 test('step 8 says a RETURN, and PASS WITH DECISIONS with a QUESTION open or unapplied, is "not moved", in those words', () => {
-  const step8 = skills.find(([name]) => name === 'plan-project')[1].split(/\n(?=## )/).find((s) => s.startsWith('## 8. ')).replace(/\s+/g, ' ');
+  const step8 = skills.find(([name]) => name === 'plan-implementation')[1].split(/\n(?=## )/).find((s) => s.startsWith('## 8. ')).replace(/\s+/g, ' ');
   assert.match(step8, /A RETURN is not moved to `ready`: the story stays at the plan gate/);
   assert.match(step8, /with a QUESTION still open, the story is not moved: it stays at the plan gate while it waits/);
   assert.match(step8, /no `# QUESTIONs applied` reply, the story is not moved: it stays at the plan gate until the reply is posted/);
 });
 
-test('the install question says plan-project moves a shaped story and a PASS, and only a RETURN or an open QUESTION waits', () => {
+test('the install question says plan-implementation moves a shaped story and a PASS, and only a RETURN or an open QUESTION waits', () => {
   const install = read('skills/sdlc-install/SKILL.md').replace(/\s+/g, ' ');
   assert.doesNotMatch(install, /waits at shaped and at planned for a person to move it on/);
-  assert.match(install, /running plan-project on a shaped story moves it to planning, and a PASS moves it to ready; a RETURN or an open QUESTION waits at planned for a person/);
+  assert.match(install, /running plan-implementation on a shaped story moves it to planning, and a PASS moves it to ready; a RETURN or an open QUESTION waits at planned for a person/);
 });

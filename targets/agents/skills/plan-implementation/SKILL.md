@@ -1,7 +1,13 @@
 ---
-name: plan-project
-description: Use whenever work is filed in Leeway - an issue with sub-issues, more than one issue, or anything touching the schema, auth, a product rule or an ownership boundary - in a new project or an existing one, including requests worded "file issues", "write this up", "break it down", "park it for later" or "turn this feedback into tickets", unless `.sdlc/leeway.md` sets `filing-work` to `manual`. Plans before any code is written - checks each issue's product side and sends its gaps back to the PO (when its type has a shape step), interviews the developer on what the code leaves open, writes the design doc and each issue's technical criteria, creates the Leeway project, its issues, sub-issues and dependencies, reads back the branches, ends at the plan gate (when the type has one) - a coverage review, then moves a passing issue to ready. Moves a shaped issue to the plan step, and hands a held one to `shape-project`. Runs only for an issue whose type has a plan step. Skip it for a one-file fix with an obvious test.
+name: plan-implementation
+description: Use whenever work is filed in Leeway - an issue with sub-issues, more than one issue, or anything touching the schema, auth, a product rule or an ownership boundary - in a new project or an existing one, including requests worded "file issues", "write this up", "break it down", "park it for later" or "turn this feedback into tickets", unless `.sdlc/leeway.md` sets `filing-work` to `manual`. Plans before any code is written - checks each issue's product side and sends its gaps back to the PO (when its type has a shape step), interviews the developer on what the code leaves open, writes the design doc and each issue's technical criteria, creates the Leeway project, its issues, sub-issues and dependencies, reads back the branches, ends at the plan gate (when the type has one) - a coverage review, then moves a passing issue to ready. Moves a shaped issue to the plan step, and hands a held one to `shape-feature`. Runs only for an issue whose type has a plan step. Skip it for a one-file fix with an obvious test.
 ---
+
+> **leeway-sdlc for agents other than Claude Code.** This plugin's files (`PROCESS.md`, `HARNESS.md`, `craft/`,
+> `agents/`, `hooks/`, `scripts/` and `skills/`, not `harness/` or `wiring/`) are in **`.sdlc/kit/`** at the repo root once `sdlc-install` has
+> run: "in this plugin" below means there, except that `skills/<name>/SKILL.md` is the `<name>` skill itself
+> (load it as a skill; its other files are in `.sdlc/kit/skills/<name>/`). Read `.sdlc/kit/HARNESS.md` for how this agent delegates, marks a
+> subagent's run and updates. With no `.sdlc/kit/` yet, run `sdlc-install` first; it reads them from its own `kit/`.
 
 # Plan a project
 
@@ -51,13 +57,13 @@ whatever happened.
    | The story is at | So |
    |---|---|
    | the plan step | carry on |
-   | `shape`, in a round trip (`PROCESS.md`, "Before the plan: shaping") | hand over to `shape-project` for that story as `HARNESS.md`, "Handing over to a skill", says, as step 1 does on *Hold*. On the hand-back, continue the earlier run, not a new run |
+   | `shape`, in a round trip (`PROCESS.md`, "Before the plan: shaping") | hand over to `shape-feature` for that story as `HARNESS.md`, "Handing over to a skill", says, as step 1 does on *Hold*. On the hand-back, continue the earlier run, not a new run |
    | `shape`, with its latest gap comment's escalation open | wait on it at once ("Wait, then read"), then follow step 1's answer. Write nothing before the answer |
-   | `shape`, or no step at `backlog`, on a type with `shape` but no shaped step | with a body and no open escalation: `<cli> --as <alias>/planner issue update <story> --step <the plan step's id>`, then carry on. Shaping ends at `shape` there, and the PO's yes to shape-project's approval escalation was the approval. With no body, or an escalation still open: **say shaping is not finished, and stop.** Write nothing |
+   | `shape`, or no step at `backlog`, on a type with `shape` but no shaped step | with a body and no open escalation: `<cli> --as <alias>/planner issue update <story> --step <the plan step's id>`, then carry on. Shaping ends at `shape` there, and the PO's yes to shape-feature's approval escalation was the approval. With no body, or an escalation still open: **say shaping is not finished, and stop.** Write nothing |
    | no step at `backlog`, on a type with no `shape` step | `<cli> --as <alias>/planner issue update <story> --step <the plan step's id>`, then carry on |
-   | `shape`, or no step at `backlog`, on a type with a shaped step | **say shaping is not finished, and stop.** Write nothing: planning starts once `shape-project` has set the shaped step |
+   | `shape`, or no step at `backlog`, on a type with a shaped step | **say shaping is not finished, and stop.** Write nothing: planning starts once `shape-feature` has set the shaped step |
    | the shaped step, with a shaping escalation open | **say shaping is not finished, and stop.** Write nothing: the PO's open escalation comes first |
-   | the shaped step, with no shaping escalation open | `<cli> --as <alias>/planner issue update <story> --step <the plan step's id>`, say so in the session, and post a comment opening `# Planning started` saying running plan-project was the approval of the body, then carry on, and in a round trip it says the PO's answers to shaping were the approval of the body instead |
+   | the shaped step, with no shaping escalation open | `<cli> --as <alias>/planner issue update <story> --step <the plan step's id>`, say so in the session, and post a comment opening `# Planning started` saying running plan-implementation was the approval of the body, then carry on, and in a round trip it says the PO's answers to shaping were the approval of the body instead |
    | the plan gate, or `ready` with no step, with the latest report's QUESTIONs answered and not applied (step 8, "The QUESTIONs") | carry on at step 8, "The QUESTIONs": apply them, and where the latest report's verdict is PASS WITH DECISIONS and the story is still at the plan gate, move it to `ready` as that section says |
    | the plan gate, or `ready` with no step, with a QUESTION of the latest report open (step 8, "The QUESTIONs") | carry on at step 8, "The QUESTIONs": wait on every open one at once ("Wait, then read"), raise a held one as it says, and apply them once every one is answered. The story moves only after they are applied |
    | the plan gate | **say it waits on the gate, and stop**: it was returned, or its session ended before step 8 moved it. Write nothing, and move it only if the person asks (step 7) |
@@ -68,7 +74,7 @@ whatever happened.
    - its last move to `ready`: the latest `thread` entry of kind `status` whose `data.to` is `ready`;
    - its last move into the plan step from `shape` or the shaped step. The thread records no step move, so read it
      from the latest comment that sent the story back to `shape`, the one whose closing sentence begins *"Answer
-     these with `shape-project` on `<ref>`"* (step 1's gaps, or step 8's "Three RETURNs"): the story came back to
+     these with `shape-feature` on `<ref>`"*, or *"Answer these with `shape-project` on `<ref>`"* in a comment from before the rename (step 1's gaps, or step 8's "Three RETURNs"): the story came back to
      planning after it;
    - on a type with no `shape`, the latest "Three RETURNs" escalation answered *Re-plan once more* (step 8): count
      only the reports after the one it is tied to (`escalations[].comment`);
@@ -122,24 +128,24 @@ interview with the rest of this skill; one it sends here is never too small for 
 ## 1. Product check, every story, every time (only when the type has `shape`)
 
 **Before planning a story, check that it says what the work is for and what counts as done.** Whether it was
-shaped with `shape-project`, written by hand, or shaped months ago and gone stale, the check is the same. A type
+shaped with `shape-feature`, written by hand, or shaped months ago and gone stale, the check is the same. A type
 without `shape` skips this step: its issue is taken as written.
 
 **This step writes nothing to the story body and answers no product question.** The PO's part is theirs, through
-`shape-project`. Yours is the *Technical criteria* at its end, written in step 3 once this check passes.
+`shape-feature`. Yours is the *Technical criteria* at its end, written in step 3 once this check passes.
 
 **On a story planned before**, it already has *Technical criteria* — in the body, or in the latest `# Technical
 criteria` comment — or tasks. Check the PO's part as usual, then read the comments since the *planned by* date: an
 `AC-n` the PO changed since makes every `TC-n` and task that serves it stale, and step 3 rechecks them.
 
-**No body yet** (an empty description) → nothing to check. Stop and point the developer at `shape-project` with the
+**No body yet** (an empty description) → nothing to check. Stop and point the developer at `shape-feature` with the
 PO. You do not write criteria.
 
 ### Read the story against its template
 
 The story template: `STORY.md` in the directory *Ticket templates* names (`.sdlc/templates/`); without that row,
 `skills/sdlc-install/scaffold/templates/STORY.md.tmpl` in this plugin. The gap checklist:
-`skills/shape-project/references/gap-checklist.md` in this plugin. **Read both now — this skill repeats neither.**
+`skills/shape-feature/references/gap-checklist.md` in this plugin. **Read both now — this skill repeats neither.**
 Read the description and every comment, the intent doc, and the surfaces the story touches in the code.
 
 ### List the gaps
@@ -156,20 +162,20 @@ Carry on. **Do not re-ask anything the body answers**, and do not re-litigate a 
 Post the gap list as **one comment on the story**, addressed to the PO: each gap with the heading it belongs to
 and the question the PO has to answer, in product terms; hidden scope with your rough size of each option. Where a
 technical finding has a consequence the user will see, say what it is and **propose wording for the criterion**,
-marked as a proposal. End with: *"Answer these with `shape-project` on `<ref>`; moving it to planning hands it back
-to plan-project."* On a type with no shaped step, where shaping ends at `shape`, end with *"Answer these with
-`shape-project` on `<ref>`, then re-run plan-project."* instead. Re-read the
+marked as a proposal. End with: *"Answer these with `shape-feature` on `<ref>`; moving it to planning hands it back
+to plan-implementation."* On a type with no shaped step, where shaping ends at `shape`, end with *"Answer these with
+`shape-feature` on `<ref>`, then re-run plan-implementation."* instead. Re-read the
 latest such comment first: if the gaps are the same, do not post them again.
 
 Then set the story back to the PO's step, `issue update <story> --step shape`, and raise one escalation, *"`<ref>`
-has N product gaps: how do we proceed?"*, tied to the gap comment with `"comment"` set to the gap comment's `cN`, with the options, your pick first, *Hold; the PO answers with shape-project*, *Split the story
+has N product gaps: how do we proceed?"*, tied to the gap comment with `"comment"` set to the gap comment's `cN`, with the options, your pick first, *Hold; the PO answers with shape-feature*, *Split the story
 as proposed* (only for **too big**) and *Accept the gaps as written* (the answer's note says why, and the gaps go
 into the body as `OPEN:` lines by the PO's hand). Wait on it at once, beside the session's other waits ("Wait, then
 read"), and let the rest of the plan go on. What makes it a round trip is defined in `PROCESS.md`, "Before the plan: shaping".
 
-**On *Hold*,** post a comment opening `# Shaping started` as `<alias>/planner`, naming the gap comment's `cN` and the escalation's `eN`, and saying the PO's answers to the gaps go into the body through `shape-project`. Say in the session that the story is handed over to shape-project, then hand over to `shape-project` for that story as `HARNESS.md`, "Handing over to a skill", says. `shape-project` uses the session's alias. Meanwhile, keep planning the session's other stories while the held one is shaped, and act on another story's wait that exits at once, whichever skill the session is in. A held story gets no tasks meanwhile. On the hand-back, continue the earlier run, not a new run, and read step 0 again. Where nothing else is left to do, end the turn, since a background wait that exits wakes the session. **A held story's round trip still in flight keeps the session on it:** its waits stay running, its hand-over and hand-back carry on, and the session stops when none is still open.
+**On *Hold*,** post a comment opening `# Shaping started` as `<alias>/planner`, naming the gap comment's `cN` and the escalation's `eN`, and saying the PO's answers to the gaps go into the body through `shape-feature`. Say in the session that the story is handed over to shape-feature, then hand over to `shape-feature` for that story as `HARNESS.md`, "Handing over to a skill", says. `shape-feature` uses the session's alias. Meanwhile, keep planning the session's other stories while the held one is shaped, and act on another story's wait that exits at once, whichever skill the session is in. A held story gets no tasks meanwhile. On the hand-back, continue the earlier run, not a new run, and read step 0 again. Where nothing else is left to do, end the turn, since a background wait that exits wakes the session. **A held story's round trip still in flight keeps the session on it:** its waits stay running, its hand-over and hand-back carry on, and the session stops when none is still open.
 
-*Split* starts no shaping. *Accept* starts no shaping. Both leave the story at `shape` for the PO, and the next `plan-project` takes it from step 0 once the body carries the answer. Only *Hold* hands over, and after the escalation is answered: no hand-over is made while it is open, and nothing is handed over on a question, a comment or an edit.
+*Split* starts no shaping. *Accept* starts no shaping. Both leave the story at `shape` for the PO, and the next `plan-implementation` takes it from step 0 once the body carries the answer. Only *Hold* hands over, and after the escalation is answered: no hand-over is made while it is open, and nothing is handed over on a question, a comment or an edit.
 
 **Several stories:** the ones that pass go on; the held ones wait. Name the held ones to the divergence reviewer in
 step 8.
@@ -292,7 +298,7 @@ node <plugin-files>/scripts/wait-answer.mjs --server <server> <ref> <eN> -- <cli
 | Exit | It means | So |
 |---|---|---|
 | 0 | answered | read every story this session plans again. Another still open: its wait keeps running, with its `ref` and 16 hours of its own, and this carries on only when every escalation of the round is answered. None: the table above, or, for a wait outside the interview, the step that raised it. A held story's step 1 gap escalation is waited on when it is raised, beside the others, and its answer is acted on as step 1 says |
-| 2 | no answer by the deadline | stop the turn, naming the escalations and the story: they stay, and re-invoking `plan-project` resumes from step 0 and the table above |
+| 2 | no answer by the deadline | stop the turn, naming the escalations and the story: they stay, and re-invoking `plan-implementation` resumes from step 0 and the table above |
 | 4 | the CLI asked for `leeway login` | stop the turn and name the action, `leeway login --server <server>`; re-invoking resumes |
 | 3 | Leeway did not answer | stop the turn and say so; re-invoking resumes |
 | 1 | the call was wrong, or `<ref>` has no `eN` | a bug in this run: stop the turn and say so |
@@ -302,7 +308,7 @@ Where `HARNESS.md` says `wait: stop`, skip the wait and act at once as for exit 
 later: the answer is read the same way, and a re-invoke with one still open waits on it again, with no second comment or
 escalation. **A partly answered round is still open:** one answer of two starts nothing. Only the answer is an answer: a comment, a status change or an edited description is not.
 
-**An answer is acted on under the skill whose role raised its escalation**: `planner` here, so this skill acts on it. An answer to an escalation of the `agent` role is not acted on under plan-project: it is shape-project's. An answer is acted on for that story only: it neither holds nor moves another story of the session. Another story's wait that exits is acted on when it exits, whichever skill the session is in.
+**An answer is acted on under the skill whose role raised its escalation**: `planner` here, so this skill acts on it. An answer to an escalation of the `agent` role is not acted on under plan-implementation: it is shape-feature's. An answer is acted on for that story only: it neither holds nor moves another story of the session. Another story's wait that exits is acted on when it exits, whichever skill the session is in.
 
 **An answer that settles a question still open** does not close it: nothing can withdraw an escalation, and you do not
 answer one yourself. Say in the session that eN is settled by eM and only needs its answer, raise nothing about it, and
@@ -479,7 +485,7 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
 3. **The stories**, in the project, one issue each. A story that exists is adopted; when its `issue.summary` is
    empty, fill one in with `issue update <story> --summary "<at most 280 characters>"`, naming only that field (an
    update replaces the fields it names). One the work needs and nobody wrote is created with this command before its interview, only for a
-   type with a `plan` step and no `shape`; for a type with `shape` it is a step 1 gap (`shape-project` creates it). Pass the type explicitly:
+   type with a `plan` step and no `shape`; for a type with `shape` it is a step 1 gap (`shape-feature` creates it). Pass the type explicitly:
 
    ```sh
    <cli> --server <server> --as <alias>/planner --json issue create <KEY> --projectId <projectId> --type <type> --title "<story>" --summary "<at most 280 characters>" --status backlog --stdin description <story.md
@@ -673,7 +679,7 @@ post a comment opening `# Moved to ready` naming the report's `cN` and its verdi
 starts, so a story is never `in_progress` with nobody on it. **No task starts before that move.**
 
 A RETURN is not moved to `ready`: the story stays at the plan gate with its report, and a person moves it back to the
-plan step to return it to planning. The next `plan-project` fixes the items the BLOCKERs name (step 0) and spawns a
+plan step to return it to planning. The next `plan-implementation` fixes the items the BLOCKERs name (step 0) and spawns a
 **fresh** reviewer — never the same one with a note about what changed. It is still a fresh agent, given the
 previous report's `cN` and the mode. The next round posts its own report comment.
 
@@ -704,7 +710,7 @@ that reply alone. Every other QUESTION goes out now, together.
 **A report's QUESTIONs are the escalations on the comments opening
 `# QUESTION … of c<report>`**; an escalation on no comment, or on the report itself, is not one. Say in the session,
 in this order: answer every QUESTION; this session applies the answers as they come, then moves the story to
-`ready` (if it has ended, run plan-project to apply them and move it). `run` refuses the story until they are applied.
+`ready` (if it has ended, run plan-implementation to apply them and move it). `run` refuses the story until they are applied.
 
 Wait on every QUESTION's escalation at once (step 0, "Wait, then read"). On an answer, or on resume, raise a held QUESTION (one the
 report has with no comment yet), unless an answer settled it, and wait on it the same way. When every one is
@@ -729,12 +735,12 @@ coverage reports in its window. Then stop re-planning. When the type has `shape`
 the rounds could not trace as its gap comment to the PO, the story set back to `shape`, and step 1's escalation tied to that comment. When it has no `shape`, **raise one
 escalation on the story**, tied to the latest report with `"comment"` its `cN`, asking the person how to go on:
 *"`<ref>` has three or more coverage reports and none passed: how do we go on?"* The reviewer is tracing a story that
-does not say what anyone means by it. Wait on it (step 0). Give two options, each naming what plan-project does next:
-- *Re-plan once more*: plan-project re-plans it, this session on the answer or the next one. The answer starts a
+does not say what anyone means by it. Wait on it (step 0). Give two options, each naming what plan-implementation does next:
+- *Re-plan once more*: plan-implementation re-plans it, this session on the answer or the next one. The answer starts a
   fresh window (step 0), so the count starts again.
-- *Stop planning it*: plan-project says the story is stopped and stops, this session on the answer or the next one,
+- *Stop planning it*: plan-implementation says the story is stopped and stops, this session on the answer or the next one,
   writing and raising nothing. To plan it again, the person rewrites the story if they want to, then asks
-  plan-project to plan it again. To drop it, they close it.
+  plan-implementation to plan it again. To drop it, they close it.
 
 The order above is not a pick: put first and mark the one you pick, or mark none and say so in Advice, as step 0
 says. The context gives what the rounds could not trace, one line per unresolved BLOCKER of the latest reports.
@@ -758,7 +764,7 @@ someone could pick up from its description alone.
 
 Plus: Every plan has its three sweeps recorded: read paths, blast radius and completeness, under `## Sweeps` or in a story comment opening `# Sweeps`. **Every hazard names an owning task**, or the doc says which one does not and why. Every task's done-when
 names at least one thing that must be proven false. Every story passed the product check, or its gaps went back
-to the PO as one comment tied to a "how do we proceed?" escalation, and on *Hold* it was handed to shape-project with a `# Shaping started` comment and planned again on the hand-back (nothing is handed over on *Split* or *Accept*). Every planned story, a new one too, has a `# Interview closed`, posted before its
+to the PO as one comment tied to a "how do we proceed?" escalation, and on *Hold* it was handed to shape-feature with a `# Shaping started` comment and planned again on the hand-back (nothing is handed over on *Split* or *Accept*). Every planned story, a new one too, has a `# Interview closed`, posted before its
 design doc, and no escalation of its interview open. Every planned story has its *Technical criteria* in the body (or, on
 a story planned before and not re-planned, pointed to from it, in the latest `# Technical criteria` comment), and a
 *planned by* half on its Status line. Every story and task, and the Plan record, has a summary.

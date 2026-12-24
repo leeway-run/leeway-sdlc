@@ -22,7 +22,7 @@ Use the `subagent` tool, with `agent` set to the agent name, for example `sdlc-i
 
 ## Handing over to a skill
 
-Hand a story to another skill, for example `shape-project`, by invoking that skill in this session with the story's ref: in OpenCode, skills are invoked by name, for example "run the sync-repo skill".
+Hand a story to another skill, for example `shape-feature`, by invoking that skill in this session with the story's ref: in OpenCode, skills are invoked by name, for example "run the sync-repo skill".
 UNVERIFIED: no probe has shown in OpenCode that the invoked skill takes over the session for that story, that a wait or another story's planning carries on during the hand-over, or that handing the story back resumes the first run (docs/targets/opencode.md).
 
 ## Governed-agent marker
@@ -44,8 +44,8 @@ sleep while it runs. When the notice comes, act on the exit code as run's table 
 not the end: answer
 it, then start the wait again the same way, a new background command (`PROCESS.md`, "Questions to the human are
 escalations"). If the session ends first, the run has stopped as at the deadline: the escalation stays, and
-re-invoking `run` resumes where there is work left to resume (run, "Land the task", step 5). `plan-project`'s
-developer interview starts and reads its waits the same way; re-invoking `plan-project` resumes it. Every other
+re-invoking `run` resumes where there is work left to resume (run, "Land the task", step 5). `plan-implementation`'s
+developer interview starts and reads its waits the same way; re-invoking `plan-implementation` resumes it. Every other
 skill that raises an escalation starts and reads its waits the same way (`PROCESS.md`, "Questions to the human
 are escalations"). docs/targets/opencode.md records the probe.
 

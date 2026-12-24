@@ -57,8 +57,8 @@ test('the 0.2.0 wording is caught, and a summary next to a description is not', 
   assert.deepEqual(stated('the description contains\n\n**Title:** short imperative, around 60 characters'), []);
 });
 
-test('plan-project still reads an existing # Technical criteria comment, the latest wins', () => {
-  const skill = readFileSync(join(plugin, 'skills', 'plan-project', 'SKILL.md'), 'utf8');
+test('plan-implementation still reads an existing # Technical criteria comment, the latest wins', () => {
+  const skill = readFileSync(join(plugin, 'skills', 'plan-implementation', 'SKILL.md'), 'utf8');
   assert.match(skill, /latest `# Technical\s+criteria` comment/);
   assert.match(skill, /The latest such comment is in force/);
 });

@@ -9,7 +9,7 @@ const plugin = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => readFileSync(join(plugin, ...parts), 'utf8').replace(/\r\n/g, '\n');
 
 const reviewer = read('agents', 'sdlc-divergence-reviewer.md');
-const skill = read('skills', 'plan-project', 'SKILL.md');
+const skill = read('skills', 'plan-implementation', 'SKILL.md');
 const process_ = read('PROCESS.md');
 
 // The text from a heading line to the next heading of the same or a higher level; '' when there is no such heading.
@@ -125,7 +125,7 @@ test('pin 5: the reviewer never reads the planner replies, and reads its own con
   assert.ok(blockWith(receive, ["never the planner's summary", "never receive the planner's summary"]), "the planner's-summary rule is gone");
 });
 
-test('pin 6: plan-project step 8 passes, per story, that story\'s previous report cN and the mode', () => {
+test('pin 6: plan-implementation step 8 passes, per story, that story\'s previous report cN and the mode', () => {
   assert.ok(
     blockWith(delegate,
       ['per story', 'for each story', "each story's", 'for every story'],

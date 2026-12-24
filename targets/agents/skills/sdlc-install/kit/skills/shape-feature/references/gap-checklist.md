@@ -1,7 +1,7 @@
 # The gap checklist
 
-The questions a story must answer before anyone plans it. `shape-project` walks them with the PO;
-`plan-project` step 0 checks a story against them. Both also read *The product check* below, which names the gaps
+The questions a story must answer before anyone plans it. `shape-feature` walks them with the PO;
+`plan-implementation` step 0 checks a story against them. Both also read *The product check* below, which names the gaps
 a story can have. One source, two readers: edit it here.
 
 **Not every row applies to every story.** First decide which rows apply, from what the story is —
@@ -11,7 +11,7 @@ asks it, and the body says nothing about it, not even `n/a`. When you cannot tel
 applies, that is the one question to ask: *"can this list get long enough to page?"*
 
 Of the rows that apply, one the story already answers needs nothing; one it leaves open is a gap.
-An answer that leaves something new unclear is a new gap, asked the same way. When no gap is left, `shape-project`
+An answer that leaves something new unclear is a new gap, asked the same way. When no gap is left, `shape-feature`
 writes the body without asking again.
 
 The rows are questions, not headings. An answer lands as a rule under the acceptance criterion it

@@ -4,15 +4,15 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// LWY-200.1: plan-project moves a story out of the shaped step (to the plan step) and out of the plan gate (to `ready`)
+// LWY-200.1: plan-implementation moves a story out of the shaped step (to the plan step) and out of the plan gate (to `ready`)
 // itself, on its conditions. Each pin names the phrase it matches and the file and section it reads. It reads only
 // PROCESS.md and the three SKILL.md files below, never this file.
 const plugin = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => readFileSync(join(plugin, ...parts), 'utf8').replace(/\r\n/g, '\n');
 
-const planProject = read('skills', 'plan-project', 'SKILL.md');
+const planProject = read('skills', 'plan-implementation', 'SKILL.md');
 const run = read('skills', 'run', 'SKILL.md');
-const shaping = read('skills', 'shape-project', 'SKILL.md');
+const shaping = read('skills', 'shape-feature', 'SKILL.md');
 const contract = read('PROCESS.md');
 
 // The text from the heading line that starts with `heading` to the next heading of the same or a higher level.
@@ -57,16 +57,16 @@ const NOT_MOVED = /\b(?:not moved|never moved|does not move|do not move|stays at
 
 // --- the two moves: AC-1, AC-3, TC-1, TC-2 ----------------------------------------------------------------
 
-// Pinned in `plugin/skills/plan-project/SKILL.md`, step 0, the "Start where shaping ends" table.
+// Pinned in `plugin/skills/plan-implementation/SKILL.md`, step 0, the "Start where shaping ends" table.
 test('step 0: a story at the shaped step is moved to the plan step with a `# Planning started` comment', () => {
   // the row whose first cell is exactly "the shaped step, with no shaping escalation open"
   const r = row('the shaped step, with no shaping escalation open');
   assert.match(r, MOVE_PLAN);
-  assert.match(r, /post a comment opening `# Planning started` saying running plan-project was the approval of the body, then carry on/);
+  assert.match(r, /post a comment opening `# Planning started` saying running plan-implementation was the approval of the body, then carry on/);
   assert.doesNotMatch(r, /waits on the PO/);
 });
 
-// Pinned in `plugin/skills/plan-project/SKILL.md`, step 0, the table's rows, in order: the refusals come before the move.
+// Pinned in `plugin/skills/plan-implementation/SKILL.md`, step 0, the table's rows, in order: the refusals come before the move.
 test('step 0: a story at `shape` is not moved (a type with a shaped step)', () => {
   const r = row('`shape`, or no step at `backlog`, on a type with a shaped step');
   assert.match(r, /\*\*say shaping is not finished, and stop\.\*\* Write nothing/);
@@ -83,7 +83,7 @@ test('step 0: a story at the shaped step with a shaping escalation open is not m
   assert.ok(order('the shaped step, with a shaping escalation open') < order('the shaped step, with no shaping escalation open'));
 });
 
-// Pinned in `plugin/skills/plan-project/SKILL.md`, step 8 (every subsection), one sentence per condition.
+// Pinned in `plugin/skills/plan-implementation/SKILL.md`, step 8 (every subsection), one sentence per condition.
 test('step 8: a PASS moves the story to `ready` with a comment naming the report cN and the verdict', () => {
   found(step8, 'on a PASS that moves the story to `ready` with a `# Moved to ready` comment naming `cN` and the verdict',
     /^On a PASS(?! WITH)/, MOVE_READY, /\(no step\)/, /`# Moved to ready`/, /report's `cN`/, /verdict/, /^(?!.*\bperson\b)/);
@@ -116,14 +116,14 @@ test('the moves are per story: one story of a plan moves to `ready` while anothe
     /\bper story\b|\bone story\b/, /`ready`/, /another/, /plan gate/);
 });
 
-test('step 7: plan-project makes the two moves itself and no longer says they are a person\'s', () => {
+test('step 7: plan-implementation makes the two moves itself and no longer says they are a person\'s', () => {
   const text = flat(step7);
   assert.doesNotMatch(text, /are a person's\*\*: this skill never makes them on its own initiative/);
   found(step7, 'saying, affirmatively, that this skill makes the moves out of the shaped step and out of the plan gate on its own',
     /\bthis skill makes\b/, /shaped step/, /plan gate/, /on its own/, /^(?!.*\b(?:never|no|not|nothing|without)\b)/);
 });
 
-// Pinned in `plugin/skills/plan-project/SKILL.md`, step 0, the item "With no `.sdlc/leeway.md`..." that says "No answer moves
+// Pinned in `plugin/skills/plan-implementation/SKILL.md`, step 0, the item "With no `.sdlc/leeway.md`..." that says "No answer moves
 // a story out of the shaped step or the plan gate".
 test('step 0: an answer still moves no story, and the old sentence saying the moves are a person\'s is gone', () => {
   const text = flat(start0);
@@ -132,7 +132,7 @@ test('step 0: an answer still moves no story, and the old sentence saying the mo
     /\bNo answer moves a story\b/, /\bstep 8\b/, /\bthis skill\b/, /^(?!.*\ba person's\b)/);
 });
 
-// Pinned in `plugin/skills/plan-project/SKILL.md`, step 8, "The QUESTIONs": the paragraph "Applying a QUESTION's answer is not
+// Pinned in `plugin/skills/plan-implementation/SKILL.md`, step 8, "The QUESTIONs": the paragraph "Applying a QUESTION's answer is not
 // the gate decision" and the sentence before it, "Say so, and move nothing".
 test('step 8 "The QUESTIONs": applying an answer is not the move, and the person-only claims are gone', () => {
   const part = flat(section(planProject, '### The QUESTIONs'));
@@ -144,7 +144,7 @@ test('step 8 "The QUESTIONs": applying an answer is not the move, and the person
     /`# QUESTIONs applied`/, /`ready`/, /\bmoves?\b/, /^(?!.*\bnever moves\b)/, /^(?!.*\bperson asks\b)/);
 });
 
-// Pinned in `plugin/skills/plan-project/SKILL.md`, step 8, "Post the full report, then stop at the gate".
+// Pinned in `plugin/skills/plan-implementation/SKILL.md`, step 8, "Post the full report, then stop at the gate".
 test('step 8 "Post the full report": it no longer says the decision and passing the gate are a person\'s move', () => {
   const part = flat(section(planProject, '### Post the full report, then stop at the gate'));
   assert.doesNotMatch(part, /the decision is the person's move/);
@@ -154,28 +154,28 @@ test('step 8 "Post the full report": it no longer says the decision and passing 
 // --- PROCESS.md: TC-1 -----------------------------------------------------------------------------------
 
 // Pinned in `plugin/PROCESS.md`, "The cast", the paragraph "A move the person asks for".
-test('PROCESS.md "The cast": plan-project moves a story out of the shaped step and the plan gate on its own, no other skill does', () => {
+test('PROCESS.md "The cast": plan-implementation moves a story out of the shaped step and the plan gate on its own, no other skill does', () => {
   const cast = section(contract, '## The cast');
   assert.doesNotMatch(flat(cast), /What no skill does is move a story out of the shaped step or the plan gate on its own initiative/);
-  found(cast, 'saying only plan-project moves a story out of the shaped step and the plan gate on its own',
-    /\bplan-project\b/, /shaped step/, /plan gate/, /on its own/, /\bno other skill\b|\bonly `?plan-project`?\b/i);
+  found(cast, 'saying only plan-implementation moves a story out of the shaped step and the plan gate on its own',
+    /\bplan-implementation\b/, /shaped step/, /plan gate/, /on its own/, /\bno other skill\b|\bonly `?plan-implementation`?\b/i);
 });
 
 // Pinned in `plugin/PROCESS.md`, "Before the plan: shaping", the paragraph "Planning starts at the plan step".
-test('PROCESS.md "Before the plan: shaping": running plan-project on a story at the shaped step moves it to the plan step', () => {
+test('PROCESS.md "Before the plan: shaping": running plan-implementation on a story at the shaped step moves it to the plan step', () => {
   const part = section(contract, '## Before the plan: shaping');
   assert.doesNotMatch(flat(part), /it says the story waits on the product owner and stops, writing nothing/);
-  found(part, 'saying plan-project run on a story at the shaped step moves it to the plan step and posts `# Planning started`',
-    /\bplan-project\b/, /shaped step/, /plan step/, /`# Planning started`/);
+  found(part, 'saying plan-implementation run on a story at the shaped step moves it to the plan step and posts `# Planning started`',
+    /\bplan-implementation\b/, /shaped step/, /plan step/, /`# Planning started`/);
   found(part, 'saying a story at `shape`, or with a shaping escalation open, is not moved',
     /`shape`/, /escalation/, /\bopen\b/, /not (?:moved|started)|says shaping is not finished/);
 });
 
 // Pinned in `plugin/PROCESS.md`, "The plan gate", item 3 and the "Records" table's plan gate row.
-test('PROCESS.md "The plan gate": plan-project moves a passing story to `ready`; a RETURN stays', () => {
+test('PROCESS.md "The plan gate": plan-implementation moves a passing story to `ready`; a RETURN stays', () => {
   const gate = section(contract, '## The plan gate');
-  found(gate, 'saying plan-project moves the story to `ready` on a PASS, with a comment naming the report and verdict',
-    /\bplan-project\b/, /\bPASS\b/, /`ready`/, /`# Moved to ready`/);
+  found(gate, 'saying plan-implementation moves the story to `ready` on a PASS, with a comment naming the report and verdict',
+    /\bplan-implementation\b/, /\bPASS\b/, /`ready`/, /`# Moved to ready`/);
   found(gate, 'saying a RETURN stays at the plan gate', /\bRETURN\b/, /plan gate/, /stays|stops|not moved/);
   found(gate, 'saying PASS WITH DECISIONS moves after `# QUESTIONs applied`', /\bPASS WITH DECISIONS\b/, /`# QUESTIONs applied`/, /`ready`/);
 });
@@ -194,26 +194,26 @@ test('PROCESS.md "Records": the plan gate row records `# Planning started` and `
   assert.match(flat(records), /`# Planning started`/);
 });
 
-// --- the other sentences: shape-project and run -----------------------------------------------------------
+// --- the other sentences: shape-feature and run -----------------------------------------------------------
 
-// Pinned in `plugin/skills/shape-project/SKILL.md`, step 5 ("Write the body, then stop at the shaped step"), its last words.
-test('shape-project tells the PO that running plan-project approves the body', () => {
+// Pinned in `plugin/skills/shape-feature/SKILL.md`, step 5 ("Write the body, then stop at the shaped step"), its last words.
+test('shape-feature tells the PO that running plan-implementation approves the body', () => {
   const last = sentences(section(shaping, '## 5. ').split('\n## ')[0]).slice(-3).join(' ');
-  assert.match(last, /running `plan-project` on (?:it|the story) approves the body/i);
+  assert.match(last, /running `plan-implementation` on (?:it|the story) approves the body/i);
 });
 
 // Pinned in `plugin/skills/run/SKILL.md`, "Preconditions", the item "The plan gate is passed". run's refusals do not change
 // (`plugin/test/run-refusals.test.mjs`, which this task does not touch and which is green today).
-test('run says the move to `ready` is plan-project\'s on a PASS, or a person\'s', () => {
+test('run says the move to `ready` is plan-implementation\'s on a PASS, or a person\'s', () => {
   const item = flat(section(run, '### Preconditions'));
-  found(item, 'in "The plan gate is passed" saying the move to `ready` is `plan-project`\'s on a PASS, or a person\'s',
-    /move to `ready`/, /`plan-project`/, /\bPASS\b/, /or a person's/);
+  found(item, 'in "The plan gate is passed" saying the move to `ready` is `plan-implementation`\'s on a PASS, or a person\'s',
+    /move to `ready`/, /`plan-implementation`/, /\bPASS\b/, /or a person's/);
   assert.match(item, /\*\*A story still at the plan gate waits on the gate\.\*\*/);
 });
 
 // --- hazard: an old sentence survives -----------------------------------------------------------------------
 
-// Pinned in `plugin/skills/plan-project/SKILL.md` (frontmatter, step 0, "Done when" included), `plugin/PROCESS.md` and
+// Pinned in `plugin/skills/plan-implementation/SKILL.md` (frontmatter, step 0, "Done when" included), `plugin/PROCESS.md` and
 // `plugin/skills/run/SKILL.md`, each phrase matched after whitespace is collapsed. The task names these five.
 const OLD = [
   'A person passing the gate is that move',
@@ -222,14 +222,14 @@ const OLD = [
   "the decision is a person's move",
   "the decision a person's move",
 ];
-const FILES = { 'plan-project/SKILL.md': planProject, 'PROCESS.md': contract, 'run/SKILL.md': run };
+const FILES = { 'plan-implementation/SKILL.md': planProject, 'PROCESS.md': contract, 'run/SKILL.md': run };
 
-test('no old "a person\'s move" phrase survives in plan-project, PROCESS.md or run', () => {
+test('no old "a person\'s move" phrase survives in plan-implementation, PROCESS.md or run', () => {
   for (const [name, text] of Object.entries(FILES))
     for (const phrase of OLD) assert.ok(!flat(text).includes(phrase), `${name} still says "${phrase}"`);
 });
 
-// Pinned in `plugin/skills/plan-project/SKILL.md`, step 0's start table: the QUESTIONs rows and the shaped-step rows.
+// Pinned in `plugin/skills/plan-implementation/SKILL.md`, step 0's start table: the QUESTIONs rows and the shaped-step rows.
 test('step 0 start table: no row says to move nothing unless the person asks, or that the shaped story waits on the PO', () => {
   for (const r of rows) {
     assert.doesNotMatch(r, /move nothing unless the person asks/, r);

@@ -13,9 +13,9 @@ const read = (path) => readFileSync(join(plugin, path), 'utf8').replace(/\r\n/g,
 const flat = (text) => text.replace(/\s+/g, ' ');
 
 const process_ = flat(read('PROCESS.md'));
-const plan = flat(read('skills/plan-project/SKILL.md'));
+const plan = flat(read('skills/plan-implementation/SKILL.md'));
 const run = flat(read('skills/run/SKILL.md'));
-const shape = flat(read('skills/shape-project/SKILL.md'));
+const shape = flat(read('skills/shape-feature/SKILL.md'));
 const sync = flat(read('skills/sync-repo/SKILL.md'));
 const install = flat(read('skills/sdlc-install/SKILL.md'));
 const tune = flat(read('skills/sdlc-tune/SKILL.md'));
@@ -72,11 +72,11 @@ test('TC-1: the CLI\'s own raise, with the fields as flags, is not said to sit o
 
 const TYPES = ['blocker', 'clarification', 'debt', 'nit'];
 
-test('TC-4: every fields file has a type, a question, a context, a trade-off, options and meanwhile; advice but in shape-project', () => {
+test('TC-4: every fields file has a type, a question, a context, a trade-off, options and meanwhile; advice but in shape-feature', () => {
   for (const [path, f] of fieldFiles) {
     for (const k of ['type', 'question', 'context', 'tradeoff', 'options', 'meanwhile']) assert.ok(k in f, `${path}: no "${k}"`);
     assert.ok(TYPES.includes(f.type) || /^<[Tt]ype>$/.test(f.type), `${path}: type ${f.type}`);
-    if (path === 'skills/shape-project/SKILL.md') assert.ok(!('advice' in f) && !f.options.some((o) => o.suggested), `${path}: shape-project advises`);
+    if (path === 'skills/shape-feature/SKILL.md') assert.ok(!('advice' in f) && !f.options.some((o) => o.suggested), `${path}: shape-feature advises`);
     else assert.ok('advice' in f, `${path}: no "advice"`);
   }
 });
@@ -156,7 +156,7 @@ const PROSE_RAISES = [
   ['run: an issue run\'s stop', run, 'One the issue run raises is on the story, as `<alias>/agent`,', 'blocker'],
   ['run: the ask for the plan\'s pull request', run, 'Only with neither, raise an escalation on the nit collector', 'clarification'],
   ['run: a person asked to act first', run, '**An answer that needs a person to act first** is put to them as a new escalation,', 'clarification'],
-  ['plan-project: an interview question', plan, 'then raise it with `<raise>` as step 0 says,', 'clarification'],
+  ['plan-implementation: an interview question', plan, 'then raise it with `<raise>` as step 0 says,', 'clarification'],
   ['sync-repo: a differing copy', sync, 'then raise an escalation on `<issue>`,', 'clarification'],
   ['sdlc-install: an interview question', install, 'Each escalation carries the fields of `PROCESS.md`,', 'clarification', 420],
   ['sdlc-tune: a confirmation', tune, 'It carries the fields of `PROCESS.md`,', 'clarification', 420],
@@ -171,18 +171,18 @@ for (const [name, text, anchor, type, window = 260] of PROSE_RAISES) {
   });
 }
 
-test('TC-4: plan-project and shape-project name their types', () => {
+test('TC-4: plan-implementation and shape-feature name their types', () => {
   assert.match(plan, /The type is `clarification` for every question this skill asks \(the product gaps, the interview, the floor and repository questions, the plan gate's QUESTIONs\) and `blocker` for "Three RETURNs"/);
   assert.match(plan, /the context the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone/);
-  assert.equal(fieldFiles.find(([p]) => p === 'skills/shape-project/SKILL.md')[1].type, 'clarification');
+  assert.equal(fieldFiles.find(([p]) => p === 'skills/shape-feature/SKILL.md')[1].type, 'clarification');
 });
 
-test('TC-5: shape-project keeps the likeliest answer first, takes the PO\'s answer as given and marks no pick', () => {
+test('TC-5: shape-feature keeps the likeliest answer first, takes the PO\'s answer as given and marks no pick', () => {
   assert.match(shape, /2 to 5 options, the likeliest answer first/);
   assert.match(shape, /\*\*No pick:\*\* no `"advice"`, and no option is marked `"suggested"`, since the answer is the PO's to give\./);
   assert.match(shape, /Take the PO's answer as given; where they are unsure, it is an `OPEN:` line, not a nudge toward an answer/);
   assert.doesNotMatch(shape, /recommend/i);
-  assert.match(process_, /`shape-project` does not recommend: it puts the likeliest answer first, marks no option suggested, gives no Advice and takes the PO's answer as given\./);
+  assert.match(process_, /`shape-feature` does not recommend: it puts the likeliest answer first, marks no option suggested, gives no Advice and takes the PO's answer as given\./);
 });
 
 test('TC-5: the implementer\'s ## Question and the reviewer\'s Escalates carry the fields, in the agents and templates', () => {

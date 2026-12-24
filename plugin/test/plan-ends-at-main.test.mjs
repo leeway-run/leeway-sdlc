@@ -9,7 +9,7 @@ const read = (path) => readFileSync(join(plugin, path), 'utf8').replace(/\r\n/g,
 const flat = (text) => text.replace(/\s+/g, ' ');
 
 const run = read('skills/run/SKILL.md');
-const plan = read('skills/plan-project/SKILL.md');
+const plan = read('skills/plan-implementation/SKILL.md');
 const contract = read('PROCESS.md');
 
 // The text under `heading` (any level), up to the next heading of the same or a higher level, on one line.
@@ -56,7 +56,7 @@ const MERGES = /gh pr merge|\bmerge (the|its|each|that|this)\b[^.]*pull request/
 // The same, where no story branch is merged either.
 const MERGES_HERE = /gh pr merge|\bmerge (the|its|each|that|this|it)\b/i;
 
-test('plan-project links the plan branch on the project when it cuts it, in each repository', () => {
+test('plan-implementation links the plan branch on the project when it cuts it, in each repository', () => {
   const step = from(flat(plan), '8. **The plan branch: cut it, and link it on the project when you cut it.**', '## 6.');
   assert.match(step, /In each repository the plan changes \(the `issue\.repository\.fullName` of its stories\)/);
   assert.match(step, /cut the plan branch .* and push it\. Then link it on the project/);
