@@ -68,6 +68,8 @@ passing run, delete the stand-in, re-skip it, stage it; where no stand-in can be
 rounds:** each frozen test you un-skipped, and nothing else changed in it. Write "none" when the task runs no
 red tests.
 
+**Typecheck:** in round 0, the typecheck lane's command and its result over the staged tests, or "no typecheck lane".
+
 | Test | Criterion | Skip marker | Failure when un-skipped (verbatim) | Passes against the stand-in (verbatim), or why none |
 |---|---|---|---|---|
 

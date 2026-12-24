@@ -259,7 +259,8 @@ process step 3.4 read, make only the change their answers ask for (3), write no 
 
 ## Step 6 — show the plan, then write
 
-Print every path with `create`, `map` or `patch` and **ask once**. `patch` is only ever the instructions file,
+Print every path with `create`, `map` or `patch` and **ask once**. Under the paths, name the commit and its branch
+(step 7, "Commit the setup"): the one yes covers both. `patch` is only ever the instructions file,
 `.gitignore`, an agent settings file the wiring merges into (`.gemini/settings.json`, `.cursor/hooks.json`,
 `opencode.json`), and an existing floor on question 14's
 process answer, always as a marked block, appended lines or added entries, always shown as a diff first. The
@@ -464,7 +465,29 @@ because it differs gets a *Kept* row with the human's reason and `git hash-objec
 - Print what to do next: `shape-feature` for a product owner to shape an issue (when the type has `shape`),
   `plan-implementation` for work spanning more than one sub-issue, `run` for a single sub-issue, a planned issue
   unattended or a project, `sdlc-tune` to change the process later. Name each as `HARNESS.md`'s
-  **commands** spells it (`/leeway-sdlc:run` in Claude Code): a bare `run` can reach another skill of that name.
+  **commands** spells it (`/leeway-sdlc:run` in Claude Code): a bare `run` can reach another skill of that name. Start `run` in a fresh session:
+  this one holds the whole install, and every call of a run would reread it.
+
+### Commit the setup
+
+Once the checks above pass, commit what the install wrote, so the person does not finish with loose files. Story branches
+are cut from `<integration branch>`, so until the setup is merged there a run's worktree has none of it: say so, with the
+branch and the commit.
+
+1. **The branch.** `chore/leeway-sdlc-setup`, made with `git switch -c` from where the repo is (the repo's own prefix, where question 14
+   kept one), never on `<integration branch>` once it has a commit. Already on another branch: commit there. The name is taken: add `-2`.
+2. **The files.** `git add -- <path>` per path the plan listed as `create` or `patch`, never `git add -A`: what was in the
+   tree before is the person's. Leave out a path git ignores. Leave out a file that already had uncommitted changes when
+   the install began (`git status --porcelain`, read before step 6 writes), and name it: the person commits it with their own change.
+3. **The commit.** `git commit --only -m "chore: set up leeway-sdlc <version>" -- <those paths>`, so anything the person had
+   staged stays staged and out of it. The `Co-Authored-By:` trailer is the one your session's attribution names.
+4. Push nothing and open no pull request unless the person asks.
+
+- **No commits yet:** there is no branch to protect, so commit on the current one. **Not a git repository:** skip this, and
+  say the files are not committed.
+- **Nothing to commit:** a re-run that changed no file makes no branch and no commit. Say so.
+- **The commit is refused** (a hook, a missing git identity): show what git printed, leave the files staged, and say how to
+  finish. Set no identity, and never `--no-verify`.
 
 **Then state what this install did not settle**, as facts that need no decision: anything that needed one
 was a question above. Which docs are stubs, which CI claims are unverified, a claim in an existing doc that

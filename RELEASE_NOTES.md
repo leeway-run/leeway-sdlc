@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Round 0's tests are type-checked before they are frozen (LWY-295).** A test runner can pass a file that does not
+  type-check, and the error then surfaced after the freeze. The implementer now runs the repo's typecheck lane on the red
+  tests before staging, `run` runs it again before the round-0 commit, and the reviewer treats a type error in a new test as a
+  BLOCKER. A repo with no typecheck lane is unaffected.
+- **The install commits its setup (LWY-172).** `sdlc-install` ends with one commit on `chore/leeway-sdlc-setup`, holding
+  only the files it wrote. The plan you approve names it, so there is no extra question. It pushes nothing.
+- **`run` suggests a fresh session (LWY-179).** Invoked in a session that has already done other work, it says once that
+  a fresh one costs less, and carries on. `sdlc-install` says the same when it finishes.
 - **New names (LWY-168).** `shape-project` is now `shape-feature`, and `plan-project` is now `plan-implementation`: neither
   works on a whole project. The old names no longer exist. `filing-work:` in `.sdlc/leeway.md` now takes
   `plan-implementation` or `manual`; an existing `plan-project` or `plan-work` line means the same and needs no edit. A

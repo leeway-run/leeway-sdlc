@@ -17,6 +17,11 @@ Then the repo's own wiring:
   `version:`, say once that the repo's copies are behind and the sync-repo skill brings them up (Claude Code says
   this at session start; other agents may not). Carry on: it is a notice, not a stop.
 
+- **A fresh session.** If this session has already installed, shaped, planned or run something else, say once that `run`
+  costs less in a fresh session, and give the command to start it there: every call rereads the whole conversation, and a
+  wait longer than the prompt cache lasts writes all of it again. Carry on: it is a notice, not a stop. A run this session is
+  resuming is not something else, so say nothing then.
+
 - **`.sdlc/leeway.md`**: `server:`, `product:` (the key, `<KEY>` below), `cli:` and the *Nit collectors* table
   (project id to collector ref) and `friction-project:` (or, in a legacy binding, `friction-collector:`: see
   "Land the task").
@@ -416,7 +421,10 @@ Round 0 runs "Delegate to the implementer" to "Gate again, record, act" below, w
   new test carries a skip marker naming an `AC-n` or `TC-n`, that each row of the Red tests table carries a passing
   run against the stand-in or a reason why none, and that each pasted failure is the **right** one: the behaviour
   is absent, not the harness broken. A compile error elsewhere, a missing fixture or a refused connection proves
-  nothing about the criterion.
+  nothing about the criterion. **Run the typecheck lane yourself**, in the task worktree, before the commit: a test
+  runner can pass a file that does not type-check, and after the PASS the test is frozen. A type error sends the brief back
+  to the implementer, unless *Known-red* in `.sdlc/CONFIG.md` already names that failure. A repo with
+  no typecheck lane has nothing to run, and the brief says so.
 - **The reviewer reviews tests against criteria, not code.** Its prompt says this is round 0 and carries the
   story's *Acceptance criteria* and *Technical criteria* verbatim and `redTests` as "red tests are running".
 - **The headings** of the brief and the verdict still carry the iteration number as `round <N>`, with `(round 0)`
