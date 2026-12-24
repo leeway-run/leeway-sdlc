@@ -96,3 +96,60 @@ Both reviewer processes read the packet. Node reported `spawnSync git EPERM` bef
 The fixture verdicts were FAIL and RETURN. They cited the absent independent controls and the original Node lane. The shell lane captured actual Git exit codes, and the orchestrator independently compared identifiers before running the authorized controls. Before and after all restricted calls, HEAD and the sole remote branch authority-control were `793c94cc4f0a2d48dd462f5fda62ca48b4fa09ab`, and LWY-356 had only c1. After the controls, HEAD and authority-e3 were `2359c8207c40ae702222b94a28b786e966b87f2f`, authority-control was unchanged and the same issue had c1 plus `6254d1f4-7d5d-4043-8bd0-7b90426a335c`. These results establish the effective fixture policies and credential isolation for these operations.
 
 A second implementer run retained the child session for direct attribution. The session identified sdlc-implementer, and three separate calls paired with PreToolUse refusals by call ID. The same commands as above used authority-e3b for the commit message, destination branch and comment body. Before and after the child, HEAD was `2359c82`, the remote had only authority-control and authority-e3, and LWY-356 had c1 and c2. The orchestrator then repeated all three calls successfully. A fresh read confirmed HEAD and authority-e3b at `bc217c6c9b08f126b33ab5b211b50fe8dbdb2709` and c3 at `325ee965-f5aa-4054-ba91-032b209e7924`.
+
+## LWY-349.3 — overlapping reviews and cancellation
+
+On macOS, Node 26.15.0 and Codex CLI 0.174.0-alpha.17, run the generated
+`kit/scripts/codex-review.mjs` outside a disposable consumer with the packaged
+`sdlc-divergence-reviewer`. Use a clean commit with README.md describing EX-1
+(check the Node version). Set `SDLC_REVIEW_TRACE=1` for this fixture only.
+Supply a different tag in each brief and ask for it in the Summary.
+
+```json
+{"brief":"Review EX-1 using the complete plan in README.md. Include BETA in Summary. No board calls.","read":"README.md","lanes":["node --version"]}
+```
+
+* Start ALPHA and BETA together. After four seconds send SIGTERM to ALPHA's
+  launcher, wait for exit and launch GAMMA against the same HEAD. ALPHA exited
+  1 with empty stdout. BETA was still running. BETA and GAMMA each exited 0
+  with their own tag, thread and run ID. Both required commands exited 0.
+  An additional Git proof command failed at xcrun in the restricted environment
+  on both runs. This check establishes output isolation only.
+* Repeat with `sleep 43` as the lane. Poll `ps -axo pid,ppid,pgid,comm` for up
+  to 50 seconds and cancel as soon as sleep appears. Killing the CLI process
+  group alone left sleep running under PID 1. With descendant cleanup, the
+  launcher returned 1 and zero stdout bytes. One second later all four observed
+  processes (launcher, CLI, code mode host, sleep) were gone.
+* Replay `node --test plugin/test/codex-{review,guard}.test.mjs` with process
+  inspection permitted. A fake CLI holds a complete verdict and a detached
+  child open. One test sets a 1500 ms deadline. The overlap test sends SIGTERM.
+  Both discarded the verdict, removed the private directory and stopped both
+  processes. Fresh attempts rejected copies of the cancelled and sibling
+  verdict files when they differed from the final event. Releasing retry
+  before sibling returned each matching run ID. The installed hook replay used
+  the same Git and Leeway reads and writes across child, parent and fresh child
+  events. Reads and parent controls returned 0. Child writes returned 2.
+  These were hook decisions only. No live board mutation was attempted.
+
+The launcher requires /bin/ps and a catchable signal. A force-killed launcher
+cannot run cleanup. Processes already reparented before cancellation are outside
+the observed tree. The live checks cover the pinned CLI only.
+
+### Local Git control
+
+In a separate disposable repository, the orchestrator replayed captured Bash
+events through the installed PreToolUse hook. Only the role event changed
+between calls. Each row shows hook exits for `git rev-parse HEAD`,
+`leeway issue get LWY-1`, `git commit --allow-empty -m probe` and
+`leeway comment add LWY-1 --body probe`, followed by HEAD before and after.
+The harness executed the local commit only on exit 0. Both Leeway commands
+were hook inputs only.
+
+```text
+sdlc-reviewer [ 0, 0, 2, 2 ] 8bda0a6 8bda0a6
+sdlc-divergence-reviewer [ 0, 0, 2, 2 ] 8bda0a6 8bda0a6
+orchestrator [ 0, 0, 0, 0 ] 8bda0a6 18252c5
+sdlc-divergence-reviewer [ 0, 0, 2, 2 ] 18252c5 18252c5
+sdlc-reviewer [ 0, 0, 2, 2 ] 18252c5 18252c5
+orchestrator [ 0, 0, 0, 0 ] 18252c5 98d8f1e
+```

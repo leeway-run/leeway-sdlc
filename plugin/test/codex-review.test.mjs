@@ -223,12 +223,12 @@ function session(t) {
   return {start, stopped, fixture}
 }
 
-test('deadline discards a pending verdict and stops detached descendants', {skip:'red-test-AC-3'}, async t => {
+test('deadline discards a pending verdict and stops detached descendants', async t => {
   const {start, stopped} = session(t)
   await stopped(await start('deadline', 1500), /timed out/)
 })
 
-test('overlap, cancellation and retry isolate verdicts and guard identities', {skip:'red-test-AC-3 TC-1 TC-2'}, async t => {
+test('overlap, cancellation and retry isolate verdicts and guard identities', async t => {
   const {start, stopped, fixture} = session(t)
   const guard = join(installGuard(checkout, fixture),'adapters/guard.mjs')
   const {events} = JSON.parse(readFileSync(new URL('../hooks/adapters/fixtures/codex.json',import.meta.url)))
