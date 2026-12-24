@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { harness, TARGETS } from './targets.mjs'
+import { installGuard } from '../plugin/scripts/codex-guard-install.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const KIT = join(ROOT, 'targets', 'agents', 'skills', 'sdlc-install', 'kit')
@@ -101,8 +102,11 @@ test('every HARNESS.md says whether a run can count tokens, and one that cannot 
 for (const [agent, hook] of Object.entries(HOOKS)) {
   test(`${agent}: the wired hook allows the orchestrator and blocks under the marker`, () => {
     const repo = installInto(agent)
+    const workstation = mkdtempSync(join(tmpdir(), 'sdlc-workstation-'))
     try {
+      if (agent === 'codex') installGuard(repo, workstation)
       const command = hook.cmd(JSON.parse(readFileSync(join(repo, hook.file), 'utf8'))).replace(/^node /, `"${process.execPath}" `)
+        .replace('guard=~/', 'guard="' + workstation + '/"')
       const run = (c) => spawnSync(command, { shell: true, cwd: repo, input: JSON.stringify(hook.payload(c, repo)), encoding: 'utf8' })
       assert.equal(run('git commit -m x').status, 0, 'no marker: the orchestrator commits')
       governed(repo, 'on')
@@ -132,6 +136,7 @@ for (const [agent, hook] of Object.entries(HOOKS)) {
       )
     } finally {
       rmSync(repo, { recursive: true, force: true })
+      rmSync(workstation, { recursive: true, force: true })
     }
   })
 }
@@ -233,5 +238,14 @@ test('red-test-AC-2: opencode: the reviewer agents deny edits and the implemente
     assert.doesNotMatch(agent('sdlc-implementer'), /^\s*edit:\s*deny\s*$/m, 'the implementer edits the repo')
   } finally {
     rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('Codex reviewers declare a read-only sandbox and the implementer inherits its parent sandbox', () => {
+  for (const role of ['sdlc-reviewer', 'sdlc-divergence-reviewer', 'sdlc-implementer']) {
+    const file = readFileSync(join(KIT, 'wiring', 'codex', '.codex', 'agents', role + '.toml'), 'utf8')
+    const settings = file.split('developer_instructions =')[0]
+    const sandbox = settings.split('\n').filter(line => /^sandbox_mode\s*=/.test(line))
+    assert.deepEqual(sandbox, role === 'sdlc-implementer' ? [] : ['sandbox_mode = "read-only"'], role)
   }
 })

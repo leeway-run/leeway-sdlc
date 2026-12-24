@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .sdlc/kit/hooks/adapters/guard.mjs codex"
+            "command": "/usr/bin/env -i /bin/bash --noprofile --norc -c 'guard=~/.codex/leeway-sdlc/guards/1799994a0164f330eb46bf498500466ff4efd4ef1029b334f7374c2c76eb084b; exec \"$guard/node\" \"$guard/adapters/guard.mjs\" codex' || exit 2"
           }
         ]
       }

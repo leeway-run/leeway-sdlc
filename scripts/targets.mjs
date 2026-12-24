@@ -5,6 +5,8 @@
 // null when no probe has shown the agent can, so a run there stops instead; set it only with a probe record in
 // docs/targets/<id>.md that says `wait: background`.
 
+import { codexGuardCommand } from '../plugin/scripts/codex-guard-install.mjs'
+
 const GUARD = (agent, extra = '') => `node .sdlc/kit/hooks/adapters/guard.mjs ${agent}${extra}`
 const REPO = 'leeway-run/leeway-sdlc'
 const SKILLS_PATH = 'targets/agents/skills'
@@ -18,11 +20,13 @@ const md = (front, body) => `---\n${front.filter(Boolean).join('\n')}\n---\n\n${
 export const TARGETS = [
   {
     id: 'codex',
+    marker: 'not used',
+    markerIdentity: 'Codex CLI 0.174.0-alpha.17 supplies `agent_type` on a named child’s Bash PreToolUse events and omits it on the orchestrator’s. The trusted project hook uses that identity to apply the shared Git and Leeway guards to the child. Before delegating, verify the CLI version and provision the guard from the trusted installed kit as described under Wiring. Keep the guard installation, its resolved Node executable and the hook configuration outside every child-writable root. Confirm the checkout’s `.codex/hooks.json` is protected under the effective sandbox. Then trust the installed hook in `/hooks`. If hook trust or this CLI configuration is unavailable, stop delegated implementation and report the limitation. Each reviewer uses the separate read-only launcher described above.',
     name: 'OpenAI Codex CLI',
     instructionsFile: 'AGENTS.md',
     floorImport: 'read-first',
     delegate:
-      'Ask for the named agent explicitly, for example "spawn the `sdlc-implementer` agent with this prompt: …". Custom agents are `.codex/agents/<name>.toml`. UNVERIFIED: that the main agent selects a custom agent by name; if it starts a generic one instead, stop and say so rather than running the loop without the agent\'s instructions.',
+      'Spawn the named `sdlc-implementer` from its TOML with a fresh context and the full brief. It inherits the parent sandbox. On the verified CLI version, run each reviewer via `node .sdlc/kit/scripts/codex-review.mjs <sdlc-reviewer|sdlc-divergence-reviewer> <checkout>` from a trusted orchestrator checkout outside the review worktree; the launcher and packaged role must both live outside that worktree. Supply a JSON object on stdin with the bounded `brief` (including the board evidence packet), checkout-relative `read` fixture and nonempty `lanes` array of required shell commands. On exit zero consume the single JSON result and its Markdown `report`; on failure halt the review. The launcher requires POSIX process inspection via /bin/ps. Cancel with SIGTERM, SIGINT or SIGHUP and wait for exit before retrying. Each attempt has a fresh output directory and a five-minute deadline (SDLC_REVIEW_TIMEOUT_MS can shorten it). Discard all output on cancellation or timeout. Keep human gates. Consult docs/targets/codex-surface-matrix.md for surface dispositions.',
     permissions: '`.codex/config.toml` (approval policy and sandbox), or the `/approvals` setting for one person.',
     wait: null,
     installed: 'the leeway-sdlc entry under `/plugins` in the Codex TUI.',
@@ -34,13 +38,13 @@ export const TARGETS = [
       '`codex plugin marketplace add leeway-run/leeway-sdlc`',
       'In Codex, open `/plugins` and install **leeway-sdlc-agents**.',
     ],
-    after: 'Open `/hooks` and trust the leeway-sdlc hook in `.codex/hooks.json`: Codex does not run a project hook until you do.',
+    after: 'On each workstation, from the trusted installed sdlc-install skill outside the consumer checkout, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>` with a trusted Node executable. This provisions the guard in the operating-system account’s `~/.codex/leeway-sdlc/guards/` for the installed version. Repeat when syncing a changed Codex hook. Open `/hooks` and trust the leeway-sdlc hook in `.codex/hooks.json`: Codex does not run a project hook until you do.',
     wiring: (agents) => ({
-      '.codex/hooks.json': json({ hooks: { PreToolUse: [{ matcher: '.*', hooks: [{ type: 'command', command: GUARD('codex') }] }] } }),
+      '.codex/hooks.json': json({ hooks: { PreToolUse: [{ matcher: '.*', hooks: [{ type: 'command', command: codexGuardCommand }] }] } }),
       ...Object.fromEntries(
         agents.map((a) => [
           `.codex/agents/${a.name}.toml`,
-          `name = ${quote(a.name)}\ndescription = ${quote(a.description)}\ndeveloper_instructions = '''\n${a.body.trim()}\n'''\n`,
+          `name = ${quote(a.name)}\ndescription = ${quote(a.description)}\n${a.readOnly ? 'sandbox_mode = "read-only"\n' : ''}developer_instructions = '''\n${a.body.trim()}\n'''\n`,
         ]),
       ),
     }),
@@ -248,8 +252,7 @@ ${
   t.marker === 'not used'
     ? `governed-marker: not used
 
-The guards identify this plugin's agents from the \`agent\` the event carries with each call, so a subagent's shell
-call and yours are told apart without a marker. You never write one.`
+${t.markerIdentity ?? "The guards identify this plugin's agents from the `agent` the event carries with each call, so a subagent's shell\ncall and yours are told apart without a marker. You never write one."}`
     : `governed-marker: required
 
 The guards cannot yet tell a subagent's shell call from yours in ${t.name} (docs/targets/${t.id}.md records what

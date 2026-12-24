@@ -72,6 +72,9 @@ flow (step 1), by `Sync process: to <this version>:`, and so is the budget move 
 - **Then be on the sync branch** (step 4 names it): create it, or on a resume check out the one that
   exists. Nothing below is written anywhere else.
 
+For Codex, when applying a changed hook, run `node kit/scripts/codex-guard-install.mjs <consumer-checkout>`
+with trusted Node from the installed sdlc-install skill outside the consumer checkout before the human trusts that hook.
+
 ## 1. Read the record
 
 `## Repo copies` in `.sdlc/CONFIG.md`: the `Synced to` row, and one `Kept` row per copy the team
