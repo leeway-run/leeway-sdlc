@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 0.3.1
 
 - **Round 0's tests are type-checked before they are frozen (LWY-295).** A test runner can pass a file that does not
   type-check, and the error then surfaced after the freeze. The implementer now runs the repo's typecheck lane on the red

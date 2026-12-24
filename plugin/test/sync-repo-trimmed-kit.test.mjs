@@ -78,10 +78,10 @@ test('TC-2 guard: skills-lock.json is never untracked or ignored', () => {
   }
 });
 
-test('red-test-TC-7: RELEASE_NOTES.md has an Unreleased entry above 0.3.0 on the skills directory and the trimmed kit', () => {
-  const at = notes.indexOf('## Unreleased');
-  assert.ok(at >= 0, 'no ## Unreleased heading');
-  assert.ok(at < notes.indexOf('## 0.3.0'), 'Unreleased must come before 0.3.0');
+test('red-test-TC-7: RELEASE_NOTES.md has a 0.3.1 entry above 0.3.0 on the skills directory and the trimmed kit', () => {
+  const at = notes.indexOf('## 0.3.1');
+  assert.ok(at >= 0, 'no ## 0.3.1 heading');
+  assert.ok(at < notes.indexOf('## 0.3.0'), '0.3.1 must come before 0.3.0');
   const entry = notes.slice(at, notes.indexOf('## 0.3.0'));
   assert.match(entry, /skills director(y|ies)[^.]*gitignored/i);
   assert.match(entry, /untrack/i);
