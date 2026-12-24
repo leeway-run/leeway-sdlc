@@ -4,16 +4,16 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// LWY-222.2, rounds 1 and 2 (TC-6): the pins round-trip.test.mjs leaves open. Each reads only plugin/PROCESS.md, plugin/skills/plan-project/SKILL.md (and shape-project for the restatement pin), names the phrase it matches, and is run on fixtures that break it.
+// LWY-222.2, rounds 1 and 2 (TC-6): the pins round-trip.test.mjs leaves open. Each reads only plugin/PROCESS.md, plugin/skills/plan-implementation/SKILL.md (and shape-feature for the restatement pin), names the phrase it matches, and is run on fixtures that break it.
 //
 //   - the definition of a round trip, in PROCESS.md "Before the plan: shaping": it names no step after the plan step, and no
 //     answer but *Hold*;
-//   - plan-project "Done when": a held story is not left "with no tasks" as its end state;
-//   - plan-project step 1 states once what keeps the session on a round trip in flight; its three endings (the plan gate, "# QUESTIONs applied", `ready` with no plan gate) point at it.
+//   - plan-implementation "Done when": a held story is not left "with no tasks" as its end state;
+//   - plan-implementation step 1 states once what keeps the session on a round trip in flight; its three endings (the plan gate, "# QUESTIONs applied", `ready` with no plan gate) point at it.
 const plugin = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => readFileSync(join(plugin, ...parts), 'utf8').replace(/\r\n/g, '\n');
 
-const planProject = read('skills', 'plan-project', 'SKILL.md');
+const planProject = read('skills', 'plan-implementation', 'SKILL.md');
 const contract = read('PROCESS.md');
 
 // Copied from plan-moves-on-its-own.test.mjs (LWY-200.1), as round-trip.test.mjs does.
@@ -88,7 +88,7 @@ test('the definition pins fail a wording that adds a later step or an answer oth
 
 // --- "Done when": a held story is not left with no tasks as its end state (c4) -------------------------------------
 
-test('plan-project "Done when": a story whose gaps went back to the PO is not left "with no tasks" as its end state', () => {
+test('plan-implementation "Done when": a story whose gaps went back to the PO is not left "with no tasks" as its end state', () => {
   const sentence = sentenceWith(doneWhen, /\bgaps went back to the PO\b/);
   assert.ok(sentence, 'no sentence about a story whose gaps went back to the PO');
   assert.doesNotMatch(sentence, /\bno tasks\b/);
@@ -98,7 +98,7 @@ test('plan-project "Done when": a story whose gaps went back to the PO is not le
 test('the "Done when" pin fails the old wording and passes the new one', () => {
   const NO_TASKS = /\bno tasks\b/;
   assert.match('Every story passed the product check, or its gaps went back to the PO as one comment and it has no tasks.', NO_TASKS);
-  assert.doesNotMatch('Every story passed the product check, or its gaps went back to the PO as one comment, and on *Hold* it was handed to shape-project.', NO_TASKS);
+  assert.doesNotMatch('Every story passed the product check, or its gaps went back to the PO as one comment, and on *Hold* it was handed to shape-feature.', NO_TASKS);
 });
 
 // --- one statement of what keeps the session on a round trip (step 1), and a pointer in each ending (c5, c10) ------------
@@ -111,13 +111,13 @@ const ENDINGS = {
   '`ready` with no plan gate': ['**A type without a plan gate**', '**A type with one**'],
 };
 
-test('plan-project step 1: a held story\'s round trip in flight keeps the session on it, its waits stay running, and the session stops when none is still open', () => {
+test('plan-implementation step 1: a held story\'s round trip in flight keeps the session on it, its waits stay running, and the session stops when none is still open', () => {
   const gapsPart = section(planProject, '### Gaps → back to the PO');
   assert.ok(sentenceWith(gapsPart, ...IN_FLIGHT), `no sentence saying a held story's round trip in flight keeps the session on it, its waits stay running, its hand-over and hand-back carry on, and it stops when none is still open\n${flat(gapsPart)}`);
 });
 
 for (const [name, [lead, until]] of Object.entries(ENDINGS)) {
-  test(`plan-project's ending at ${name}: a round trip in flight decides when the session stops, by a pointer to step 1 and not a copy of it`, () => {
+  test(`plan-implementation's ending at ${name}: a round trip in flight decides when the session stops, by a pointer to step 1 and not a copy of it`, () => {
     const text = between(planProject, lead, until);
     assert.ok(sentenceWith(text, ...POINTER), `no sentence pointing at step 1 for a round trip still in flight\n${flat(text)}`);
     assert.doesNotMatch(flat(text), /\bwaits stay running\b/, 'the in-flight statement is copied into the ending; step 1 states it once');
@@ -162,7 +162,7 @@ function earlierShapeRow(table) {
   return hit ?? null;
 }
 
-test('plan-project step 0: no `shape` row listed before the round-trip rows can decide a story in a round trip', () => {
+test('plan-implementation step 0: no `shape` row listed before the round-trip rows can decide a story in a round trip', () => {
   assert.equal(earlierShapeRow(rows), null, 'an earlier `shape` row fits a story in a round trip first ("the first row that fits decides")');
 });
 
@@ -176,12 +176,12 @@ test('the row-order pin fails today\'s order, with the refusal rows above the ro
   assert.equal(earlierShapeRow([rt, open, noShaped]), null);
 });
 
-// --- TC-1: plan-project and shape-project do not restate the definition (c11) ---------------------------------------
+// --- TC-1: plan-implementation and shape-feature do not restate the definition (c11) ---------------------------------------
 
-const shapeProject = read('skills', 'shape-project', 'SKILL.md');
+const shapeProject = read('skills', 'shape-feature', 'SKILL.md');
 const RESTATES = [/\blatest gap comment\b/, /\banswered\b[^.]*\*Hold\*|\*Hold\*[^.]*\banswered\b/];
 
-for (const [name, text] of [['plan-project', planProject], ['shape-project', shapeProject]]) {
+for (const [name, text] of [['plan-implementation', planProject], ['shape-feature', shapeProject]]) {
   test(`${name}/SKILL.md does not restate the definition of a round trip (latest gap comment with its escalation answered *Hold*), which PROCESS.md holds`, () => {
     assert.equal(sentenceWith(text, ...RESTATES), undefined, `${name} restates the definition: ${sentenceWith(text, ...RESTATES)}`);
   });
@@ -200,7 +200,7 @@ const keepsPlanningOthers = (text) => {
   const hold = flat(section(text, '## 1.'));
   return /keep planning the session's other stories while the held one is shaped/.test(hold) && !/not promised to keep planning/.test(hold);
 };
-test('plan-project step 1 tells the session to keep planning its other stories during a hand-over, not that it is not promised', () => {
+test('plan-implementation step 1 tells the session to keep planning its other stories during a hand-over, not that it is not promised', () => {
   assert.ok(keepsPlanningOthers(planProject), 'step 1 lacks the instruction to keep planning the other stories');
 });
 test('the other-stories pin fails round 3\'s negated sentence and passes the instruction', () => {
@@ -210,11 +210,11 @@ test('the other-stories pin fails round 3\'s negated sentence and passes the ins
   assert.equal(keepsPlanningOthers(planProject), true);
 });
 
-// --- LWY-222.3, round 1 (TC-6): shape-project's hand-over pins that round-trip.test.mjs leaves open (c2, c3, c4, c5) -------
-// Each reads only plugin/skills/shape-project/SKILL.md: step 0 item "Start." (its `A story in a round trip` bullet) and step 5 up to
+// --- LWY-222.3, round 1 (TC-6): shape-feature's hand-over pins that round-trip.test.mjs leaves open (c2, c3, c4, c5) -------
+// Each reads only plugin/skills/shape-feature/SKILL.md: step 0 item "Start." (its `A story in a round trip` bullet) and step 5 up to
 // "### When the approval round stays". Each is run on fixtures that break it.
 
-const HAND_OVER = /\bhand(?:s|ed)? (?:the story |it )?over to (?:the )?`?plan-project`?/i;
+const HAND_OVER = /\bhand(?:s|ed)? (?:the story |it )?over to (?:the )?`?plan-implementation`?/i;
 const NEGATED_BEFORE = /\b(?:do not|does not|don't|never|not|no)\b(?:\s+\S+){0,2}\s*$/i;
 const shapeStep0 = (text) => section(text, '## 0. ');
 const shapeStep5 = (text) => section(text, '## 5. ').split('### When the approval round stays')[0];
@@ -222,56 +222,56 @@ const shapeStep5 = (text) => section(text, '## 5. ').split('### When the approva
 // The first sentence of `text` that matches `re` and every `lead`, and whether the words just before the match are negated.
 const negatedMatch = (text, re) => sentences(text).filter((s) => re.test(s)).some((s) => NEGATED_BEFORE.test(s.slice(0, s.search(re))));
 
-// c2: the hand-over names the story it is for, so it cannot start a second plan-project run for another.
+// c2: the hand-over names the story it is for, so it cannot start a second plan-implementation run for another.
 const namesTheStory = (text) => {
   const hand = sentences(text).filter((s) => HAND_OVER.test(s));
   return hand.length > 0 && hand.every((s) => /\bfor that story\b|\bon `<ref>`/.test(s));
 };
-test('shape-project steps 0 and 5: every sentence that hands over to plan-project says "for that story" (or on `<ref>`)', () => {
+test('shape-feature steps 0 and 5: every sentence that hands over to plan-implementation says "for that story" (or on `<ref>`)', () => {
   assert.ok(namesTheStory(shapeStep0(shapeProject)), 'a step 0 hand-over does not say "for that story"');
   assert.ok(namesTheStory(shapeStep5(shapeProject)), 'step 5\'s hand-over does not say "for that story"');
 });
 test('the "for that story" pin fails a hand-over that names no story and passes one that does', () => {
-  assert.equal(namesTheStory('Once the shaped step is set hand over to `plan-project` as `HARNESS.md`, "Handing over to a skill", says.'), false);
-  assert.equal(namesTheStory('Once the shaped step is set hand over to `plan-project` for that story as `HARNESS.md`, "Handing over to a skill", says.'), true);
-  assert.equal(namesTheStory('Hand over to `plan-project` on `<ref>` as `HARNESS.md`, "Handing over to a skill", says.'), true);
+  assert.equal(namesTheStory('Once the shaped step is set hand over to `plan-implementation` as `HARNESS.md`, "Handing over to a skill", says.'), false);
+  assert.equal(namesTheStory('Once the shaped step is set hand over to `plan-implementation` for that story as `HARNESS.md`, "Handing over to a skill", says.'), true);
+  assert.equal(namesTheStory('Hand over to `plan-implementation` on `<ref>` as `HARNESS.md`, "Handing over to a skill", says.'), true);
 });
 
 // c5: the hand-over and the *Hold* "shape it" are instructions, not refusals.
 const SHAPE_IT = /\bshape it\b/i;
 const affirmative = (text) => !negatedMatch(text, HAND_OVER) && !negatedMatch(sentences(text).filter((s) => /\*Hold\*/.test(s)).join(' '), SHAPE_IT);
-test('shape-project steps 0 and 5: the hand-over to plan-project and "on *Hold* shape it" are not negated', () => {
+test('shape-feature steps 0 and 5: the hand-over to plan-implementation and "on *Hold* shape it" are not negated', () => {
   assert.ok(sentences(shapeStep0(shapeProject)).some((s) => /\*Hold\*/.test(s) && SHAPE_IT.test(s)), 'no sentence with *Hold* and "shape it"');
   assert.equal(affirmative(shapeStep0(shapeProject)), true, 'step 0 negates the hand-over or the *Hold* shaping');
   assert.equal(affirmative(shapeStep5(shapeProject)), true, 'step 5 negates the hand-over');
 });
-test('the affirmative pin fails "do not hand over to plan-project" and "on *Hold* do not shape it"', () => {
-  assert.equal(affirmative('At the shaped step do not hand over to `plan-project` for that story.'), false);
-  assert.equal(affirmative('At the shaped step never hand over to `plan-project` for that story.'), false);
+test('the affirmative pin fails "do not hand over to plan-implementation" and "on *Hold* do not shape it"', () => {
+  assert.equal(affirmative('At the shaped step do not hand over to `plan-implementation` for that story.'), false);
+  assert.equal(affirmative('At the shaped step never hand over to `plan-implementation` for that story.'), false);
   assert.equal(affirmative('On *Hold* do not shape it, and on *Split* say so and stop.'), false);
-  assert.equal(affirmative('At the shaped step hand over to `plan-project` for that story. On *Hold* shape it, and on *Split* say so and stop.'), true);
+  assert.equal(affirmative('At the shaped step hand over to `plan-implementation` for that story. On *Hold* shape it, and on *Split* say so and stop.'), true);
 });
 
-// c3: another story's wait that exits is acted on when it exits, whichever skill the session is in (plan-project says it in step 1 and in "Wait, then carry on").
+// c3: another story's wait that exits is acted on when it exits, whichever skill the session is in (plan-implementation says it in step 1 and in "Wait, then carry on").
 const actsOnOtherWaits = (text) => sentenceWith(text, /\banother story's wait\b/i, /\bexits\b/, /\bacted on\b/, /\bwhichever skill the session is in\b/) !== undefined;
-test('shape-project step 5: another story\'s wait that exits is acted on when it exits, whichever skill the session is in', () => {
+test('shape-feature step 5: another story\'s wait that exits is acted on when it exits, whichever skill the session is in', () => {
   assert.ok(actsOnOtherWaits(shapeStep5(shapeProject)), 'no sentence saying another story\'s wait that exits is acted on, whichever skill the session is in');
 });
 test('the other-stories\' wait pin fails a text without it and one that leaves out "whichever skill"', () => {
-  assert.equal(actsOnOtherWaits('Hand over to `plan-project` for that story.'), false);
+  assert.equal(actsOnOtherWaits('Hand over to `plan-implementation` for that story.'), false);
   assert.equal(actsOnOtherWaits("Another story's wait that exits is acted on when it exits."), false);
   assert.equal(actsOnOtherWaits("Another story's wait that exits is acted on when it exits, whichever skill the session is in."), true);
 });
 
-// c4: a block that hands over to plan-project names a round trip, or says it is outside one. A bare `no`, `not`, `never` or `nothing` does not exempt it.
+// c4: a block that hands over to plan-implementation names a round trip, or says it is outside one. A bare `no`, `not`, `never` or `nothing` does not exempt it.
 const unconditionalHandOversStrict = (text) =>
   text.split(/\n\s*\n|\n(?=\s*- )/).map(flat).filter((b) => HAND_OVER.test(b) && !/\bround trip\b|\boutside\b/i.test(b));
-test('shape-project: every block that hands over to plan-project names a round trip or says "outside"; a bare "not" or "never" does not exempt it', () => {
+test('shape-feature: every block that hands over to plan-implementation names a round trip or says "outside"; a bare "not" or "never" does not exempt it', () => {
   assert.deepEqual(unconditionalHandOversStrict(shapeProject), []);
 });
-test('the strict hand-over guard fails "Hand over to plan-project for every story, do not wait" and passes a block naming a round trip', () => {
-  assert.equal(unconditionalHandOversStrict('Hand over to `plan-project` for every story, do not wait.').length, 1);
-  assert.equal(unconditionalHandOversStrict('Never wait: hand over to `plan-project` for every story.').length, 1);
-  assert.equal(unconditionalHandOversStrict('In a round trip, hand over to `plan-project` for that story.').length, 0);
-  assert.equal(unconditionalHandOversStrict('Outside a round trip, do not hand over to `plan-project`.').length, 0);
+test('the strict hand-over guard fails "Hand over to plan-implementation for every story, do not wait" and passes a block naming a round trip', () => {
+  assert.equal(unconditionalHandOversStrict('Hand over to `plan-implementation` for every story, do not wait.').length, 1);
+  assert.equal(unconditionalHandOversStrict('Never wait: hand over to `plan-implementation` for every story.').length, 1);
+  assert.equal(unconditionalHandOversStrict('In a round trip, hand over to `plan-implementation` for that story.').length, 0);
+  assert.equal(unconditionalHandOversStrict('Outside a round trip, do not hand over to `plan-implementation`.').length, 0);
 });

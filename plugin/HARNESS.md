@@ -26,7 +26,7 @@ delegation starts a **fresh** agent. Its final message comes back to you as the 
 
 ## Handing over to a skill
 
-Invoke the Skill tool with the skill's namespaced name, `leeway-sdlc:<skill>`, for example `leeway-sdlc:shape-project`,
+Invoke the Skill tool with the skill's namespaced name, `leeway-sdlc:<skill>`, for example `leeway-sdlc:shape-feature`,
 and the story's ref as its argument. The invoked skill takes over the session for that story. It keeps the session's
 alias when its text says to use it. A background wait started after the hand-over wakes the session when it exits.
 Another story's planning carries on during the hand-over: its interview wait, open when the hand-over started, was acted
@@ -34,7 +34,7 @@ on when it exited. Invoking the first skill again on the hand-back resumes the f
 earlier run.
 
 All of this is what `docs/targets/claude.md`, "Handing over to a skill", records, from throwaway stand-in skills in a
-headless session. Not shown: the plugin's own `shape-project` or `plan-project`, an interactive session, a skill whose
+headless session. Not shown: the plugin's own `shape-feature` or `plan-implementation`, an interactive session, a skill whose
 text says nothing of the alias, and a caller whose text says nothing of continuing its run.
 
 ## Governed-agent marker
@@ -56,7 +56,7 @@ check. Do not poll the output file or sleep while it runs. When the notification
 on the exit code as run's table says. Exit 5 is a question, not the end: answer it, then start the wait again the same
 way, a new background command (`PROCESS.md`, "Questions to the human are escalations"). If the session ends first, the run has stopped as at the deadline: the
 escalation stays, and re-invoking `run` resumes where there is work left to resume (run, "Wait, then carry on", step 5).
-`plan-project`'s developer interview starts and reads its waits the same way; re-invoking `plan-project` resumes it.
+`plan-implementation`'s developer interview starts and reads its waits the same way; re-invoking `plan-implementation` resumes it.
 Every other skill that raises an escalation starts and reads its waits the same way (`PROCESS.md`, "Questions to
 the human are escalations").
 docs/targets/claude.md records the probe.

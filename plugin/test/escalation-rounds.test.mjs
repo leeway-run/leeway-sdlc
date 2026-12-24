@@ -21,7 +21,7 @@ test('PROCESS.md states the three round rules under "Questions to the human are 
 });
 
 test('every skill that raises escalations points at the rules and restates the check', () => {
-  for (const name of ['shape-project', 'plan-project', 'run', 'sdlc-install', 'sdlc-tune', 'sync-repo']) {
+  for (const name of ['shape-feature', 'plan-implementation', 'run', 'sdlc-install', 'sdlc-tune', 'sync-repo']) {
     const text = skill(name);
     assert.ok(text.includes(`\`PROCESS.md\`, ${SECTION}`), `${name} does not cite the section`);
     assert.match(text, /[Rr]ound/, name);
@@ -29,23 +29,23 @@ test('every skill that raises escalations points at the rules and restates the c
   }
 });
 
-test('shape-project checks the round and does not ration it', () => {
-  const text = skill('shape-project');
+test('shape-feature checks the round and does not ration it', () => {
+  const text = skill('shape-feature');
   assert.doesNotMatch(text, /one area at a time/);
   assert.match(text, /\*\*Check the round before raising it\*\* \(`PROCESS\.md`, "Questions to the human are escalations"\): where one answer would settle or change another question, merge them into one, or hold the dependent one for the next round\./);
   assert.match(text, /Every other question goes out now, together/);
 });
 
-test('plan-project merges floor questions one answer settles, and sends the rest together', () => {
-  const text = skill('plan-project');
+test('plan-implementation merges floor questions one answer settles, and sends the rest together', () => {
+  const text = skill('plan-implementation');
   assert.match(text, /\*\*All of it is one round:\*\* stories one answer would settle together share one comment and one escalation/);
   assert.match(text, /On an answer, or on resume, write each answer into every task of each story it names/);
   assert.match(text, /create no tasks for a story whose question is open or held\. A held question goes out once the answer it waits on is in, unless that answer settled it, and is waited on the same way/);
   assert.match(text, /ask once by escalation, in one round with step 4's floor questions/);
 });
 
-test('plan-project merges a report\'s dependent QUESTIONs, and a held one keeps the story through the applied reply', () => {
-  const text = skill('plan-project');
+test('plan-implementation merges a report\'s dependent QUESTIONs, and a held one keeps the story through the applied reply', () => {
+  const text = skill('plan-implementation');
   assert.match(text, /QUESTIONs where one answer would settle or change another are merged into one, under the lowest number/);
   assert.doesNotMatch(text, /merged and never held/);
   assert.match(text, /Where the merge would need more than 5 options, hold the dependent QUESTION for the next round instead, and withhold the `# QUESTIONs applied` reply until it is answered or an answer settled it: `run` counts only the escalations on these comments, so a QUESTION not yet raised holds the story through that reply alone\./);
@@ -55,8 +55,8 @@ test('plan-project merges a report\'s dependent QUESTIONs, and a held one keeps 
   assert.match(text, /escalation on it, or held for the next round as "The QUESTIONs" says, and the story waits/);
 });
 
-test('PROCESS.md says a QUESTION can be held, and sends the reader to plan-project', () => {
-  assert.match(read('PROCESS.md'), /A QUESTION held for the next round goes out then, or never where an answer settled it \(`plan-project`, "The QUESTIONs"\)\./);
+test('PROCESS.md says a QUESTION can be held, and sends the reader to plan-implementation', () => {
+  assert.match(read('PROCESS.md'), /A QUESTION held for the next round goes out then, or never where an answer settled it \(`plan-implementation`, "The QUESTIONs"\)\./);
 });
 
 test('run raises independent questions together and does not hide the friction proposal behind a wait', () => {

@@ -202,7 +202,7 @@ test('"stop the turn" is said only where the wait ends without an answer', () =>
 
 test('PROCESS.md: every skill that raises waits, it names every stop, and only the answer is one', () => {
   const rule = under(process_, 'Questions to the human are escalations');
-  assert.match(rule, /Then wait for the answer, in every skill that raises\*\*: `run`, `plan-project`, `shape-project`, `sync-repo`, `sdlc-install` and `sdlc-tune`\. Say once what it waits on and until when, start one background wait per open escalation of the round, all together, on `scripts\/wait-answer\.mjs` \(as `HARNESS\.md`, "Waiting for an answer", says\), act on each exit as run's "Wait, then carry on" does, and on an answer, once every escalation of the round is answered, carry on as a re-invoke of that skill would, writing nothing twice/);
+  assert.match(rule, /Then wait for the answer, in every skill that raises\*\*: `run`, `plan-implementation`, `shape-feature`, `sync-repo`, `sdlc-install` and `sdlc-tune`\. Say once what it waits on and until when, start one background wait per open escalation of the round, all together, on `scripts\/wait-answer\.mjs` \(as `HARNESS\.md`, "Waiting for an answer", says\), act on each exit as run's "Wait, then carry on" does, and on an answer, once every escalation of the round is answered, carry on as a re-invoke of that skill would, writing nothing twice/);
   assert.doesNotMatch(rule, /Every other skill stops the turn/);
   assert.match(rule, /Where `HARNESS\.md` says `wait: stop`, no wait starts: act at once as for exit 2\./);
   // Every stop, listed (LWY-160.2 c2): exits 2, 3, 4, 1 and any other, a refused answer write, and an answer that ends the work.
@@ -225,9 +225,9 @@ test('PROCESS.md: the loop and the round cap wait on their escalation, not stop'
   assert.doesNotMatch(loop, /one escalation, and the work stops/);
 });
 
-test('shape-project and plan-project wait after their escalations, no longer stopping the turn', () => {
-  assert.match(flat(read('skills/shape-project/SKILL.md')), /escalation on the story, and then you wait for its answer/);
-  assert.match(flat(read('skills/plan-project/SKILL.md')), /escalation on the story, and then you wait for its answer/);
-  assert.doesNotMatch(flat(read('skills/shape-project/SKILL.md')), /escalation on the story, and then you stop the turn/);
-  assert.doesNotMatch(flat(read('skills/plan-project/SKILL.md')), /escalation on the story, and then you stop the turn/);
+test('shape-feature and plan-implementation wait after their escalations, no longer stopping the turn', () => {
+  assert.match(flat(read('skills/shape-feature/SKILL.md')), /escalation on the story, and then you wait for its answer/);
+  assert.match(flat(read('skills/plan-implementation/SKILL.md')), /escalation on the story, and then you wait for its answer/);
+  assert.doesNotMatch(flat(read('skills/shape-feature/SKILL.md')), /escalation on the story, and then you stop the turn/);
+  assert.doesNotMatch(flat(read('skills/plan-implementation/SKILL.md')), /escalation on the story, and then you stop the turn/);
 });

@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 // LWY-239.1: the product check's seven gap kinds are defined in one file, the gap checklist.
 const plugin = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(plugin, path), 'utf8').replace(/\r\n/g, '\n');
-const checklist = read('skills/shape-project/references/gap-checklist.md');
-const plan = read('skills/plan-project/SKILL.md');
-const shape = read('skills/shape-project/SKILL.md');
+const checklist = read('skills/shape-feature/references/gap-checklist.md');
+const plan = read('skills/plan-implementation/SKILL.md');
+const shape = read('skills/shape-feature/SKILL.md');
 
 const oneLine = (text) => text.replace(/\s+/g, ' ');
 const kinds = ['missing', 'hollow', 'open', 'no negative', 'stale', 'hidden scope', 'too big'];
@@ -30,7 +30,7 @@ test('the gap checklist The product check section has all seven gap-kind rows', 
 });
 
 // TC-1, AC-5 (negative case): the rows live nowhere else.
-for (const [name, text] of [['plan-project', plan], ['shape-project', shape]]) {
+for (const [name, text] of [['plan-implementation', plan], ['shape-feature', shape]]) {
   test(`${name} SKILL.md carries no gap-kind row`, () => {
     for (const kind of kinds) assert.equal(rowOf(text, kind), undefined, `${name} still has a **${kind}** row`);
   });

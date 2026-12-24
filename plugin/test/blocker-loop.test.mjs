@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// LWY-200.2: on a RETURN whose BLOCKERs are all wording fixes, plan-project fixes them, replies `# BLOCKERs fixed`, and
+// LWY-200.2: on a RETURN whose BLOCKERs are all wording fixes, plan-implementation fixes them, replies `# BLOCKERs fixed`, and
 // runs another review, at most 2 times, before it stops at the plan gate. Each pin names the phrase it matches and the
-// file and section it reads. It reads only plan-project/SKILL.md and PROCESS.md, never this file.
+// file and section it reads. It reads only plan-implementation/SKILL.md and PROCESS.md, never this file.
 const plugin = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...parts) => readFileSync(join(plugin, ...parts), 'utf8').replace(/\r\n/g, '\n');
 
-const planProject = read('skills', 'plan-project', 'SKILL.md');
+const planProject = read('skills', 'plan-implementation', 'SKILL.md');
 const contract = read('PROCESS.md');
 
 // The text from the heading line that starts with `heading` to the next heading of the same or a higher level.
@@ -47,7 +47,7 @@ const NO_OTHER_BOUND = /^(?!.*\b[Aa]t most (?!2\b))/;
 
 // --- the bound: at most 2 automatic rounds -------------------------------------------------------------------
 
-// Pinned in `plugin/skills/plan-project/SKILL.md`, step 8, "Post the full report, then stop at the gate".
+// Pinned in `plugin/skills/plan-implementation/SKILL.md`, step 8, "Post the full report, then stop at the gate".
 test('step 8 "Post the full report": at most 2 automatic rounds follow the gate\'s first report', () => {
   found(report, 'saying at most 2 automatic rounds follow the first report, and no other bound',
     AT_MOST_2, NO_OTHER_BOUND, /\bautomatic rounds?\b/, /\bfirst report\b/, /^(?!.*\b(?:never|no)\b)/);
@@ -78,7 +78,7 @@ test('step 8 "Post the full report": the reply `# BLOCKERs fixed` is a reply to 
 // --- what a wording fix is, and what stops the loop -----------------------------------------------------
 
 test('step 8 "Post the full report": the loop starts only when every BLOCKER is a fix to existing items that opens no decision', () => {
-  found(report, 'saying plan-project judges the BLOCKERs and starts only when every one is a fix to existing items that opens no decision',
+  found(report, 'saying plan-implementation judges the BLOCKERs and starts only when every one is a fix to existing items that opens no decision',
     /\bjudge/i, /\bevery (?:one|BLOCKER)\b/, /\bexisting items\b/, /\bopens? no decision\b/, /\bonly when\b/);
 });
 
@@ -125,7 +125,7 @@ test('step 8 "Post the full report": a PASS from any automatic round moves the s
 
 // --- step 0: the three-RETURNs window --------------------------------------------------------------------
 
-// Pinned in `plugin/skills/plan-project/SKILL.md`, step 0, the paragraph that starts "Count its coverage reports" and ends
+// Pinned in `plugin/skills/plan-implementation/SKILL.md`, step 0, the paragraph that starts "Count its coverage reports" and ends
 // at "Three or more: do not re-plan".
 test('step 0: a coverage report with a `# BLOCKERs fixed` reply is not counted, and one without it is', () => {
   const from = step0.indexOf('Count its coverage reports');
@@ -141,6 +141,6 @@ test('step 0: a coverage report with a `# BLOCKERs fixed` reply is not counted, 
 // --- PROCESS.md "The plan gate" ----------------------------------------------------------------------------
 
 test('PROCESS.md "The plan gate": a RETURN whose every BLOCKER is a wording fix is fixed and re-reviewed at most 2 times before the gate', () => {
-  found(gate, 'saying that on a RETURN where every BLOCKER is a fix to existing items, plan-project fixes it, replies `# BLOCKERs fixed` and runs a re-review at most 2 times before the story stops at the plan gate',
+  found(gate, 'saying that on a RETURN where every BLOCKER is a fix to existing items, plan-implementation fixes it, replies `# BLOCKERs fixed` and runs a re-review at most 2 times before the story stops at the plan gate',
     /\bRETURN\b/, /\bevery BLOCKER\b/, /\bexisting items\b/, /`# BLOCKERs fixed`/, AT_MOST_2, NO_OTHER_BOUND, /\bre-review\b/, /\bplan gate\b/);
 });

@@ -176,11 +176,11 @@ red('TC-3', 'the five continue steps are there, in order: follow-up, comment, es
   }
 });
 
-red('TC-3', 'the follow-up is filed in the story\'s project, in backlog, typed as plan-project step 5.2 types the Plan record (cited, not restated)', () => {
+red('TC-3', 'the follow-up is filed in the story\'s project, in backlog, typed as plan-implementation step 5.2 types the Plan record (cited, not restated)', () => {
   const s = steps();
   assert.match(s, /story's project/);
   assert.match(s, /`?backlog`?/);
-  assert.match(s, /`plan-project` step 5\.2/);
+  assert.match(s, /`plan-implementation` step 5\.2/);
 });
 
 red('TC-3', 'the comment is posted on the sub-issue as the agent, with the pick and the follow-up\'s ref', () => {

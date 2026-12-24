@@ -36,8 +36,8 @@ function from(text, lead, until) {
 const AT_ONCE = 'start one background wait per open escalation of the round, all together';
 const SITES = [
   'skills/run/SKILL.md',
-  'skills/plan-project/SKILL.md',
-  'skills/shape-project/SKILL.md',
+  'skills/plan-implementation/SKILL.md',
+  'skills/shape-feature/SKILL.md',
   'skills/sdlc-install/SKILL.md',
   'skills/sync-repo/SKILL.md',
   'skills/sdlc-tune/SKILL.md',
@@ -62,12 +62,12 @@ test('HARNESS.md, "Waiting for an answer", starts one background wait per open e
   assert.ok(wait.includes(AT_ONCE), `no "${AT_ONCE}" in "Waiting for an answer"`);
 });
 
-// Also catches a waiting site worded "wait on ... in turn" or "wait ... one after another" within one sentence (shape-project's
+// Also catches a waiting site worded "wait on ... in turn" or "wait ... one after another" within one sentence (shape-feature's
 // "wait on each open escalation of the round in turn" among them). Not run's or PROCESS.md's "one after another" about a project's
 // issues, PROCESS.md's "through it in turn" or sdlc-tune's "written in turn": none follows "wait" in its sentence.
 const WAIT_SERIAL = /\bwait(?:ed)? on[^.]{0,80}\bin turn\b|\bwait(?:ed)?\b[^.]{0,120}\bone after another\b/gi;
 
-// Pin 2 (TC-1): none of the old phrases, nor a WAIT_SERIAL match, in run, plan-project, shape-project, sdlc-install, sync-repo, sdlc-tune, PROCESS.md, HARNESS.md.
+// Pin 2 (TC-1): none of the old phrases, nor a WAIT_SERIAL match, in run, plan-implementation, shape-feature, sdlc-install, sync-repo, sdlc-tune, PROCESS.md, HARNESS.md.
 test('none of the old waiting phrases is left in a waiting site', () => {
   const old = [
     'waited on one after another',

@@ -4,7 +4,7 @@
 //
 // Files read: plugin/HARNESS.md, docs/targets/claude.md, targets/agents/HARNESS.md, targets/agents/skills/sdlc-install/kit/HARNESS.md,
 // targets/agents/skills/sdlc-install/kit/harness/*.md. The phrases pinned: the heading "Handing over to a skill", `leeway-sdlc:<skill>`,
-// `leeway-sdlc:shape-project`, "UNVERIFIED".
+// `leeway-sdlc:shape-feature`, "UNVERIFIED".
 //
 // The record, "## Handing over to a skill" in docs/targets/claude.md, has these bullets, each yes or no with the evidence after it:
 //   - **Claude Code version:** <x.y.z>
@@ -81,16 +81,16 @@ test('TC-2: plugin/HARNESS.md has "Handing over to a skill" after "Delegating to
   assert.ok(at > delegating, 'the section comes after "Delegating to a named agent"');
   const text = flat(rawUnder(doc, HEADING));
   assert.match(text, /Skill tool/);
-  assert.ok(text.includes('leeway-sdlc:<skill>') || text.includes('leeway-sdlc:shape-project'), 'names leeway-sdlc:<skill>');
-  assert.ok(text.includes('leeway-sdlc:shape-project'), 'gives leeway-sdlc:shape-project as the example');
+  assert.ok(text.includes('leeway-sdlc:<skill>') || text.includes('leeway-sdlc:shape-feature'), 'names leeway-sdlc:<skill>');
+  assert.ok(text.includes('leeway-sdlc:shape-feature'), 'gives leeway-sdlc:shape-feature as the example');
 });
 
-test('TC-2: every generated harness has "Handing over to a skill", naming shape-project and marked UNVERIFIED', () => {
+test('TC-2: every generated harness has "Handing over to a skill", naming shape-feature and marked UNVERIFIED', () => {
   for (const f of generated()) {
     const doc = read(f);
     assert.ok(doc.includes(`\n## ${HEADING}\n`), `${f}: no "${HEADING}" heading`);
     const text = rawUnder(doc, HEADING);
-    assert.match(text, /shape-project/, `${f}: the section does not name shape-project`);
+    assert.match(text, /shape-feature/, `${f}: the section does not name shape-feature`);
     assert.match(text, /UNVERIFIED/, `${f}: the hand-over is not marked UNVERIFIED, and no probe ran there`);
   }
 });

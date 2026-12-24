@@ -269,9 +269,9 @@ converged mean the task is mis-specified, and that is a human decision.
    | story | `.worktrees/<story branch>` | the branch the story's `issue.base` names (the plan branch or the integration branch in `.sdlc/CONFIG.md`) | once, when the story's first task starts | at the story gate |
    | task | `.worktrees/<task branch>` | the story branch | when the task starts | when the task is done |
 
-   **A plan branch that does not exist yet** (a plan planned before `plan-project` cut it, or in a repository it had
+   **A plan branch that does not exist yet** (a plan planned before `plan-implementation` cut it, or in a repository it had
    no checkout of) is yours to cut, from the integration branch, fetched fresh, and push. Link it on the project when
-   you cut it, as `plan-project` does (its step 5.8, "The plan branch: cut it, and link it on the project when you
+   you cut it, as `plan-implementation` does (its step 5.8, "The plan branch: cut it, and link it on the project when you
    cut it"), leaving a repository linked with another branch as it is (name it in the ending), and read it back
    under `project.links`:
 
@@ -469,7 +469,7 @@ removing the skip marker, nothing else.
   and why one of them is wrong: **the product owner for an `AC-n`, the developer for a `TC-n`**. That is an
   escalation on the sub-issue, and you wait on it ("Wait, then carry on"); their decision goes into the thread before
   the implementer may touch the test, and the reviewer prompt then carries it. A changed `AC-n` is the product
-  owner's through `shape-project`, a changed `TC-n` the developer's through `plan-project`. **The implementer never
+  owner's through `shape-feature`, a changed `TC-n` the developer's through `plan-implementation`. **The implementer never
   weakens or deletes an assertion to reach green.**
 - **At the PASS that closes the task no `red-test-` skip marker remains** in the frozen files. A test still skipped
   is a criterion nobody delivered.
@@ -653,7 +653,7 @@ meets both paths the stricter is taken.
 **Decide and continue**, every other block. In this order, and the escalation is never raised without its comment and follow-up
 first:
 
-1. **File the follow-up** in the story's project, in `backlog`, its type chosen as the Plan record's is (`plan-project` step
+1. **File the follow-up** in the story's project, in `backlog`, its type chosen as the Plan record's is (`plan-implementation` step
    5.2). Title `Follow-up: <question, shortened>`; description: the task, the round, the options, the pick taken and what
    building another answer would change.
 2. **Post `# Decided and continued — <ref> · round <N>`** on the sub-issue as `<alias>/agent`: the block as written, the pick
@@ -1083,13 +1083,13 @@ A refusal here writes nothing: say in the session which precondition failed and 
      reviewer's alias), opening `# Plan coverage:`. A gate that only existed in a conversation did not happen: with
      no report, the story was not gated.
    - **It has left the plan gate for `ready` or later**: `issue.status` is `ready`, `in_progress` or `in_review`,
-     and `issue.step` is not the plan gate or a step before it. The move to `ready` is `plan-project`'s on a PASS, or a person's. **A story
+     and `issue.step` is not the plan gate or a step before it. The move to `ready` is `plan-implementation`'s on a PASS, or a person's. **A story
      still at the plan gate waits on the gate.** One at a step before it is not planned.
    - **The latest report's QUESTIONs are answered and applied**: every escalation on a comment opening
      `# QUESTION … of c<report>`, where `c<report>` is that report's first comment, has an answer
      (`escalations[].answer`), and the report has a reply opening `# QUESTIONs applied`. Each
      QUESTION needs a human answer before any task starts. One open waits on that answer; answered and not applied
-     waits on `plan-project`, which applies them. A report with no QUESTION needs no reply.
+     waits on `plan-implementation`, which applies them. A report with no QUESTION needs no reply.
 
    A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned.
 3. **The story is not blocked** (`issue.blockedBy`). A blocker is cleared when its `status` is `done` or `cancelled`; a blocker that is a story is also cleared at a step after its `build` step (never at `planned`, `ready` or `build` itself), and a blocker that is a sub-issue is cleared only when `done` or `cancelled`, never at a step short of that, `in_review` included.

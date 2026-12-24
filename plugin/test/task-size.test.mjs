@@ -8,9 +8,9 @@ const plugin = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(plugin, path), 'utf8').replace(/\r\n/g, '\n');
 const flat = (text) => text.replace(/\s+/g, ' ');
 
-const GUIDANCE = 'skills/plan-project/references/task-size.md';
+const GUIDANCE = 'skills/plan-implementation/references/task-size.md';
 const REVIEWER = 'agents/sdlc-divergence-reviewer.md';
-const PLAN = 'skills/plan-project/SKILL.md';
+const PLAN = 'skills/plan-implementation/SKILL.md';
 const TEMPLATE = 'skills/sdlc-install/scaffold/CONFIG.md.tmpl';
 const POINTS = ['pure-logic', 'removal', 'large-screen', 'isolation-or-auth'];
 
@@ -117,11 +117,11 @@ test('TC-1: each point name is in no file under skills/ or agents/ other than ta
   }
 });
 
-test('TC-1: plan-project step 4 reads references/task-size.md before cutting tasks', () => {
+test('TC-1: plan-implementation step 4 reads references/task-size.md before cutting tasks', () => {
   assert.match(flat(raw(read(PLAN), '## 4. ')), /references\/task-size\.md/);
 });
 
-test('TC-1 / TC-3: plan-project pastes the effective guidance into the reviewer prompt', () => {
+test('TC-1 / TC-3: plan-implementation pastes the effective guidance into the reviewer prompt', () => {
   const text = flat(raw(read(PLAN), '### Delegate to the divergence reviewer'));
   assert.match(text, /task-size\.md/);
   assert.match(text, /`off`/);

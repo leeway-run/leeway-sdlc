@@ -69,7 +69,7 @@ test('red-test-TC-3: the generated skills tell a skill what .sdlc/kit/ holds, wi
   assert.match(text, /not `?harness\/`? or `?wiring\/`?/);
 });
 
-test('TC-3: .sdlc/kit/skills/ stays, with the scaffold templates plan-project falls back to (guard)', () => {
+test('TC-3: .sdlc/kit/skills/ stays, with the scaffold templates plan-implementation falls back to (guard)', () => {
   assert.ok(existsSync(join(root, 'targets', 'agents', 'skills', 'sdlc-install', 'kit', 'skills', 'sdlc-install', 'scaffold', 'templates')));
   assert.doesNotMatch(bullet, /except[^.]*`skills\//);
 });

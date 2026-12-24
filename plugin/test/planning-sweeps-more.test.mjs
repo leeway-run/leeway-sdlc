@@ -33,7 +33,7 @@ test('c2: the reviewer\'s "- **Sweeps.**" item sits in step 6, "Look for what is
 });
 
 test('c3: the read-paths sweep says "for each rule the story adds or restricts"', () => {
-  const sweeps = section(read('skills/plan-project/SKILL.md'), '### The three sweeps');
+  const sweeps = section(read('skills/plan-implementation/SKILL.md'), '### The three sweeps');
   const readPaths = sweeps.slice(sweeps.indexOf('**Read paths.**'), sweeps.indexOf('**Blast radius.**'));
   assert.ok(readPaths.includes('**Read paths.**'), 'no read-paths item');
   assert.ok(readPaths.includes('for each rule the story adds or restricts'), 'the read-paths sweep lacks the scope phrase');
@@ -41,9 +41,9 @@ test('c3: the read-paths sweep says "for each rule the story adds or restricts"'
 
 // Review round 2: c7 (the gate sentence), c9 (the sweeps carried through the loop).
 const reviewer = () => read('agents/sdlc-divergence-reviewer.md');
-const planProject = () => read('skills/plan-project/SKILL.md');
+const planProject = () => read('skills/plan-implementation/SKILL.md');
 
-test('c7: plan-project step 4 says a plan without all three does not pass the plan gate', () => {
+test('c7: plan-implementation step 4 says a plan without all three does not pass the plan gate', () => {
   const sweeps = section(planProject(), '### The three sweeps');
   assert.ok(sweeps.includes('A plan without all three does not pass the plan gate.'), 'the gate sentence is missing');
 });
