@@ -12,9 +12,9 @@ const tune = oneLine(read('skills/sdlc-tune/SKILL.md'));
 const sync = oneLine(read('skills/sync-repo/SKILL.md'));
 const update = oneLine(read('skills/update/SKILL.md'));
 
-const build = { id: 'build', kind: 'build', status: 'in_progress', params: { redTests: true, round0Cap: 3, roundCap: 5, review: 'adversarial', blockingRungs: ['R4', 'R5'], unattended: true } };
+const build = { id: 'build', kind: 'build', status: 'in_progress', params: { redTests: true, round0Cap: 4, roundCap: 10, review: 'adversarial', blockingRungs: ['R4', 'R5'], unattended: true } };
 const verify = { id: 'verify-on-dev', kind: 'manual', label: 'verify on dev', status: 'in_review' };
-// The `maintained` feature as LWY-125 stores it.
+// The `maintained` feature as Leeway stores it: the stages LWY-125 named, the round caps LWY-270 doubled.
 const NEW = [
   { id: 'shape', kind: 'shape', label: 'shaping', status: 'backlog' },
   { id: 'shaped', kind: 'gate', label: 'shaped', status: 'backlog' },

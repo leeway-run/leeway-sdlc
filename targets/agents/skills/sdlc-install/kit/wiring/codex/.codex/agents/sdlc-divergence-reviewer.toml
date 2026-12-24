@@ -267,7 +267,12 @@ Write "none" when no criterion depends on one.
 
 ## Questions for the human
 Each QUESTION restated as one question a person can answer in a line, numbered to match the
-findings table.
+findings table, with:
+- **Options** (2 to 5, each a label of at most 60 characters and an argument saying what changes in the plan if it is
+  picked; your pick first and marked `(suggested)`, or none marked where you truly have no pick);
+- **Advice**: why that pick, or that you have none and why.
+
+The planner raises these as you write them. It is the planner's plan you are questioning, so the choices are yours to put.
 
 ## Not examined
 What you did not read or could not check. A review with no stated limits reads as exhaustive, and

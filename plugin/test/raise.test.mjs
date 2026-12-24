@@ -134,3 +134,22 @@ test('the bin wrapper runs it and hands back its exit code', { skip: process.pla
   assert.equal(r.calls.length, 1)
   assert.equal(asTheCliReadsIt(r.calls[0]).advice, NASTY)
 })
+
+test('a CLI that cannot be started exits 127 or 126, not 2, so nobody is sent to fix a correct fields file (LWY-182)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'raise-'))
+  try {
+    const file = join(dir, 'fields.json')
+    writeFileSync(file, JSON.stringify(FIELDS))
+    writeFileSync(join(dir, 'not-executable'), '')
+    chmodSync(join(dir, 'not-executable'), 0o644)
+    for (const [cli, code] of [[join(dir, 'missing'), 127], [join(dir, 'not-executable'), 126]]) {
+      const r = spawnSync(process.execPath, [SCRIPT, '--server', 'https://x.test', '--as', 'quiet-wren/agent', 'SCR-1', file, '--', cli], { encoding: 'utf8' })
+      assert.equal(r.status, code, r.stderr)
+      assert.match(r.stderr, /^raise: cannot run /)
+      assert.match(r.stderr, /nothing was raised/)
+      assert.doesNotMatch(r.stderr, /usage:/)
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

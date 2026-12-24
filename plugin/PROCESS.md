@@ -344,8 +344,8 @@ quote on, so the text would arrive cut or changed. The script reads the file and
 once, each field an argument of its own and none through a shell, so every field arrives as written. It prints what
 the CLI prints, the raised escalation as JSON (`escalation.escalation` is its `eN`), and exits with the CLI's code;
 for a file it cannot use (not JSON, a field missing or of the wrong kind, or one it does not know) it raises
-nothing and exits 2, with a line starting `raise:`: fix the file and raise again. An exit of 126 or 127 means it never
-ran (not executable, or not on the `PATH`): stop the turn and say so. Write the file as JSON with the `Write` tool: in `run`, where run's other bodies go (run, "Where `run`'s own files go"); in
+nothing and exits 2, with a line starting `raise:`: fix the file and raise again. An exit of 126 or 127 means the script, or the CLI
+it runs, could not be started (not executable, or not on the `PATH`): the file is not at fault, so stop the turn and say so. Write the file as JSON with the `Write` tool: in `run`, where run's other bodies go (run, "Where `run`'s own files go"); in
 any other skill, a file outside the repo, by absolute path. `"type"`, `"question"`, `"context"`, `"options"` and
 `"meanwhile"` always; `"tradeoff"`, `"advice"` and `"comment"` where the asker has them. The CLI's own raise, with
 the fields as flags, is not a call a run makes.

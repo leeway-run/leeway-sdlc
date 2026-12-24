@@ -62,6 +62,10 @@ test('a governed agent cannot raise through the plugin\'s raise script, and the 
     'node .sdlc/kit/scripts/raise.mjs --server https://app.leeway.run --as a/implementer LWY-1 f.json -- leeway',
     'node /home/x/.claude/plugins/cache/m/leeway-sdlc/0.3.0/scripts/raise.mjs --server s --as a/b LWY-1 f.json -- leeway',
     'cd /w && sh -c "leeway-sdlc-raise --server s --as a/b LWY-1 f.json -- leeway"',
+    'cd .sdlc/kit/scripts && node raise.mjs --server s --as a/b LWY-1 f.json -- leeway',
+    'cd .sdlc/kit/scripts && node ./raise.mjs --server s --as a/b LWY-1 f.json -- leeway',
+    'node --no-warnings .sdlc/kit/scripts//raise.mjs --server s --as a/b LWY-1 f.json -- leeway',
+    'cd .sdlc/kit/scripts && ./raise.mjs --server s --as a/b LWY-1 f.json -- leeway',
   ]) {
     const result = expectExit(command, 2)
     assert.match(result.stderr, /raise script raises an escalation, and the orchestrator is the only writer/)
@@ -211,3 +215,7 @@ test('more nested scripts than the budget allows are blocked, fewer are judged',
   expectExit(`${subs(50)} && leeway issue get X`, 0)
   expectExit(`${subs(50)} && leeway comment add X y`, 2)
 })
+
+test('naming raise.mjs without running it is not a raise (LWY-182)', () => {
+  for (const command of ['cat raise.mjs', 'git diff -- plugin/test/raise.test.mjs', 'node --test plugin/test/raise.test.mjs', 'ls ./raise.mjs']) expectExit(command, 0);
+});
