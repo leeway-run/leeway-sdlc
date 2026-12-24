@@ -1,6 +1,10 @@
 # Release notes
 
-## Unreleased
+## 0.3.2
+
+0.3.1 was tested from its branch and never released on its own, so coming from 0.3.0 this version also brings everything
+under [0.3.1](https://github.com/leeway-run/leeway-sdlc/blob/main/RELEASE_NOTES.md#031) in `RELEASE_NOTES.md`, the new names `shape-feature` and `plan-implementation` included. **Upgrading, from
+0.3.0 or 0.3.1:** run `sync-repo` once per repo.
 
 - **A coverage report's QUESTION carries the reviewer's own options (LWY-161).** `sdlc-divergence-reviewer` now writes the
   options, its pick and why for each QUESTION, and `plan-implementation` raises them as written. Before, the planner chose
@@ -12,6 +16,9 @@
   Code, `sdlc-install` runs its own copy of the raise and wait scripts until the kit is in the repo.
 - **Carried wording and test pins (LWY-187).** A resumed `run` starts no round with an answer that ended the work, and
   `sdlc-tune` does not write again a yes you took back. The release workflow's checks are pinned step by step.
+- **OpenCode 2.x is supported and verified (LWY-214).** The wiring generated before was for OpenCode 1, which 2.x does not
+  run, so its guards were silently absent there. It is now a 2.x plugin, checked from a real session
+  (`docs/targets/opencode.md`). **Upgrading on OpenCode:** run `sdlc-install` again to replace the old wiring.
 
 ## 0.3.1
 

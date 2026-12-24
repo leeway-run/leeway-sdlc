@@ -2,7 +2,7 @@
 
 > **Claude Code and OpenCode 2.x are verified; the other agents are a preview.** Support for the other agents is built in but has not been verified yet. If you run into an issue, let us know: https://github.com/leeway-run/leeway-sdlc/issues
 
-version: 0.3.1
+version: 0.3.2
 agent: any
 plugin-files: .sdlc/kit/
 
