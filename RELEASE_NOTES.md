@@ -18,7 +18,7 @@ under [0.3.1](https://github.com/leeway-run/leeway-sdlc/blob/main/RELEASE_NOTES.
   `sdlc-tune` does not write again a yes you took back. The release workflow's checks are pinned step by step.
 - **OpenCode 2.x is supported and verified (LWY-214).** The wiring generated before was for OpenCode 1, which 2.x does not
   run, so its guards were silently absent there. It is now a 2.x plugin, checked from a real session
-  (`docs/targets/opencode.md`). **Upgrading on OpenCode:** run `sdlc-install` again to replace the old wiring.
+  (`docs/targets/opencode.md`). `sync-repo` replaces the old file.
 
 ## 0.3.1
 
