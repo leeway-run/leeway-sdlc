@@ -1,7 +1,8 @@
 // The orchestrator invokes this installed script from its trusted kit, outside the review checkout.
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { accessSync, constants, copyFileSync, mkdtempSync, readSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { setImmediate } from 'node:timers/promises'
 import { homedir, tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -143,7 +144,102 @@ function verify(processResult, destination, identity, commands) {
   return {...identity, threadId:events[0].thread_id, report:result.report}
 }
 
-function review() {
+// Codex starts shell lanes in independent process groups. Snapshot only numeric IDs.
+function processTree() {
+  const rows = execFileSync('/bin/ps', ['-axo','pid=,ppid='], {encoding:'utf8',timeout:2000,env:{}})
+  const tree = new Map()
+  for (const row of rows.trim().split('\n')) {
+    const [pid,parent] = row.trim().split(/\s+/).map(Number)
+    if (!Number.isSafeInteger(pid) || pid <= 1) continue
+    if (!tree.has(parent)) tree.set(parent, [])
+    tree.get(parent).push(pid)
+  }
+  requireThat(tree.get(process.ppid)?.includes(process.pid), 'Cannot inspect reviewer processes')
+  return tree
+}
+
+// A synchronous check can defer signal delivery. Cross a poll phase even if the
+// first immediate runs in the current turn.
+async function checkCancellation(signal) {
+  await setImmediate()
+  await setImmediate()
+  signal.throwIfAborted()
+}
+
+// Own one POSIX process group per invocation. A lane can outlive the CLI and keep its pipes open.
+async function runReviewer(executable, argv, cwd, env, payload, cancellation) {
+  requireThat(process.platform !== 'win32', 'Reviewer process groups require POSIX')
+  const timeout = Number(process.env.SDLC_REVIEW_TIMEOUT_MS ?? 300000)
+  requireThat(Number.isInteger(timeout) && timeout > 0 && timeout <= 300000, 'Invalid reviewer timeout')
+  processTree() // Fail before delegation if the host prevents descendant cleanup.
+  await checkCancellation(cancellation)
+  return new Promise((resolve, reject) => {
+    const child = spawn(executable, argv, {cwd, env, detached:true, stdio:['pipe','pipe','ignore']})
+    const chunks = []
+    let size = 0
+    let failure
+    function signal(pid, name) {
+      try { process.kill(pid, name) } catch (error) {
+        if (error.code !== 'ESRCH') failure ??= error
+      }
+    }
+    function stopGroup() {
+      if (child.pid) signal(-child.pid, 'SIGKILL')
+    }
+    function fail(error) {
+      if (failure) return
+      failure = error
+      if (child.pid && child.exitCode === null && child.signalCode === null) {
+        signal(child.pid, 'SIGSTOP')
+        const stopped = new Set([child.pid])
+        try {
+          // A lane could fork between the first snapshot and SIGSTOP. Recheck after freezing it.
+          for (let pass = 0; pass < 4; pass++) {
+            const tree = processTree()
+            const before = stopped.size
+            for (const parent of stopped) {
+              for (const pid of tree.get(parent) ?? []) {
+                if (stopped.has(pid)) continue
+                signal(pid, 'SIGSTOP')
+                stopped.add(pid)
+              }
+            }
+            if (stopped.size === before) break
+          }
+        } catch (cause) {
+          failure = new Error(error.message + '; descendant cleanup failed: ' + cause.message)
+        } finally {
+          stopped.delete(child.pid)
+          for (const pid of [...stopped].reverse()) signal(pid, 'SIGKILL')
+          stopGroup()
+        }
+      }
+      child.stdout.destroy()
+      child.stdin.destroy()
+    }
+    const cancel = () => fail(cancellation.reason)
+    cancellation.addEventListener('abort', cancel)
+    const timer = setTimeout(() => fail(new Error('Reviewer timed out')), timeout)
+    child.on('error', fail)
+    child.once('exit', stopGroup)
+    child.stdout.on('error', fail)
+    child.stdout.on('data', chunk => {
+      size += chunk.length
+      if (size > 16 * 1024 * 1024) fail(new Error('Reviewer output too large'))
+      else chunks.push(chunk)
+    })
+    child.once('close', status => {
+      clearTimeout(timer)
+      cancellation.removeEventListener('abort', cancel)
+      if (failure) reject(failure)
+      else resolve({status, stdout:Buffer.concat(chunks).toString('utf8')})
+    })
+    child.stdin.on('error', fail)
+    child.stdin.end(JSON.stringify(payload))
+  })
+}
+
+async function review() {
   const [role, directory] = args
   requireThat(args.length === 2 && roles.has(role), 'Expected reviewer role and checkout path')
   const checkout = realpathSync(directory)
@@ -158,6 +254,7 @@ function review() {
   requireThat(rel && rel !== '..' && !rel.startsWith('..' + sep), 'Required read outside checkout')
   requireThat(Array.isArray(lanes) && lanes.length && lanes.length <= 32 && lanes.every(lane => typeof lane === 'string' &&
     lane.trim() && lane.length <= 4096 && !/[\n\r\0]/.test(lane)), 'Expected required lane commands')
+  for (const signal of signals) process.on(signal, cancel)
   const runtime = mkdtempSync(join(tmpdir(), 'sdlc-review-'))
   try {
     const executable = findCodex()
@@ -205,8 +302,7 @@ function review() {
     }
     const payload = {identity,instructions,brief,requiredCommands,reportTemplate,
       protocol:'Use shell to run each requiredCommands entry verbatim in a separate call. Then perform the review. Return only a JSON object with the supplied role, revision, runId, and report (the complete Markdown verdict including every required section from the supplied reportTemplate or role instructions, and the final Verification command output when the template calls for it).'}
-    const result = spawnSync(executable,argv,{cwd:runtime,env,input:JSON.stringify(payload),
-      encoding:'utf8',timeout:300000,killSignal:'SIGKILL',maxBuffer:16*1024*1024})
+    const result = await runReviewer(executable,argv,runtime,env,payload,cancellation.signal)
     if (process.env.SDLC_REVIEW_TRACE === '1') traceCommands(result.stdout || '')
     const accepted = verify(result,destination,identity,requiredCommands)
     requireThat(git('HEAD') === identity.revision, 'Checkout revision changed during review')
@@ -216,9 +312,16 @@ function review() {
   }
 }
 
+const cancellation = new AbortController()
+const cancel = () => cancellation.abort(new Error('Reviewer cancelled'))
+const signals = ['SIGINT','SIGTERM','SIGHUP']
 try {
-  console.log(JSON.stringify(review()))
+  const verdict = JSON.stringify(await review())
+  await checkCancellation(cancellation.signal)
+  console.log(verdict)
 } catch (error) {
   console.error('Review failed:', error.message)
   process.exitCode = 1
+} finally {
+  for (const signal of signals) process.off(signal, cancel)
 }
