@@ -90,7 +90,9 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 
 | Part of the report | Story | What it is |
 |---|---|---|
-| `Story` column on Findings, Hazards, Compound rules; `## Verdict per story` | LWY-265 | as its design doc says; every finding names exactly one story |
+| `Story` column on Findings, Hazards, Compound rules and Earlier findings; `## Verdict per story` | LWY-265 | as its design doc says; every finding names exactly one story |
+| the per-story form of the prose sections | LWY-265 | `## Summary` is one paragraph per story, opening with its ref, with no plan-wide paragraph; story-specific lines of `## Sweeps read` and `## Not examined` open with the story's ref. `## Departures read` (LWY-418) follows the same form |
+| the title line of a story's coverage comment | LWY-265 | carries that story's own verdict and ref. Step 0's count, `run`, LWY-417 and LWY-422 read it as "the story's latest coverage report" |
 | `## Departures read` | LWY-418 | the `# Departures` comment's `cN` per story, and each departure found off the list |
 | the line `**Changes what the user gets:** yes \| no` under each QUESTION | LWY-422 | written by the reviewer in every mode that can ask a QUESTION; unclear means `yes`; a QUESTION touching an `AC-n` is always `yes` |
 | the three new report templates | LWY-416, LWY-420, LWY-417 | each its own fenced template in DR, after the existing one |
@@ -99,7 +101,7 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 
 ## What the planner is given to the reviewer (PI "Delegate", DR "What you receive")
 
-Added inputs, each by one story: the mode (LWY-416 first introduces the word for a non-plan review); the shared
+Added inputs, each by one story: where the compound rules are (LWY-265); the mode (LWY-416 first introduces the word for a non-plan review); the shared
 contract's path or "none" (LWY-416); the `# Departures` comment's `cN` per story (LWY-418). The departures list is
 the planner's own text and is the one named exception to "Never your summary": it is a list of quoted clauses,
 not an account of coverage.
@@ -165,3 +167,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
   table were added from the LWY-418 and LWY-416 drafts. Read by every story.
 - 2026-12-25, before any review: the `seams` row reads cited stories past the gate; the seam NOTE, the no-report case, the design stop and the story-alone case were added from the LWY-420 and LWY-417 drafts. Read by LWY-417, LWY-420, LWY-422.
 - 2026-12-25, before any review: a decided or reopened QUESTION may belong to a design review or an earlier report (from the LWY-422 draft); the task template's Parity sentence is left as it is. Read by LWY-420, LWY-422.
+- 2026-12-25, after LWY-265's first review (c6): the `Story` column on Earlier findings, the per-story prose sections, the per-story title line and the compound-rules input were added. Read by LWY-416, LWY-417, LWY-418, LWY-420, LWY-422.
