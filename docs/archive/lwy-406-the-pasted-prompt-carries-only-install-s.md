@@ -178,3 +178,7 @@ then the file says false, which is what the plugin can show.
   uses its fallback, by design.
 - `run` keeps the plan branch current, merging `main` into it before the run starts, and reads "blocked by" as
   merged into the plan branch, not as a person's step.
+
+## Added after drafting: two more prompts per agent
+
+`agents.json` also carries `trialPrompt` and `newProjectPrompt` per agent (LWY-398 e2), built in LWY-406.2: `trialPrompt` may hold `{{server}}`, `{{setup}}` and `{{branch}}`; `newProjectPrompt` and `prompt` hold `{{server}}` and `{{setup}}` only. The app shows `trialPrompt` for a trial (LWY-398) and `newProjectPrompt` for a new project (LWY-400), never the ordinary `prompt` in their place.
