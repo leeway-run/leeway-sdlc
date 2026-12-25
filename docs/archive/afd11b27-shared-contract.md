@@ -74,6 +74,14 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 
 ### Fixed forms inside those comments
 
+- **`# Decided at the gate, of c<report>`** is one comment per story. The reviewer never reads it. Its last line says how to reopen a line.
+- **A `# QUESTION` comment with no escalation on it is a QUESTION open,** in the planning skill and in `run`. A `# QUESTION … of c<other>` comment posted before the latest coverage report holds nothing.
+- **PI's `## Planning order` section (LWY-421)** sits between "### Close it" and LWY-416's `## The shared contract`, with the subsections "Find what each story builds on", "Post it, and say it", "Who may start", "Reviews due together run together" and "On resume". The order holds a story only before it starts step 3.
+- **Step 0's rows, in order:** LWY-417's seam row, then LWY-422's row, then the existing "answered and not applied" row. Step 0 item 4 gains LWY-420's sentence, then LWY-421's.
+- **LWY-419's rule reads the date after `shaped by`,** never the one after `planned by`. The release chore sets the rule's date to the release day.
+- **The release chore** ("Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets") owns one hazard for LWY-416, LWY-417, LWY-418 and LWY-420: a repo on an agent other than Claude Code whose wired reviewer file is older than the skills does not know the new modes until it runs `sync-repo`.
+- **New test files:** `report-per-story`, `compound-rules` (LWY-265); `departures-reviewer`, `departures` (LWY-418); `shared-contract-reviewer`, `shared-contract` (LWY-416); `design-review-agent`, `design-review` (LWY-420); `seam-review-agent`, `seam-review` (LWY-417); `decided-questions` (LWY-422); `planning-order` (LWY-421); `gap-checklist-rows` (LWY-419), each `plugin/test/<name>.test.mjs`.
+
 - **A dropped line of a `# Departures` list** reads `<n>. (dropped: <why>)`. A line is asked when no `# Departure question <n>: <ref>` comment holds it as it now reads.
 - **A `# Departure written` comment holds** the escalation's `eN`, the question comment's `cN`, the `AC-n`, and the old and the new clause quoted.
 - **What the reviewer may read of departures (LWY-418):** the `# Departures` comment in force, each `# Departure question` comment, the escalation a `# Departure written` names, and that comment. This is the whole of the exception to "Never your summary".
@@ -182,3 +190,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-25, after LWY-265's first review (c6): the `Story` column on Earlier findings, the per-story prose sections, the per-story title line and the compound-rules input were added. Read by LWY-416, LWY-417, LWY-418, LWY-420, LWY-422.
 - 2026-12-25, after the first reviews of LWY-416 (c4) and LWY-420 (c5): the mode sections' names, the scope of LWY-265's rules, the design review's heading, QUESTIONs on a design review and the late `# Departures` were added. Read by LWY-416, LWY-417, LWY-420, LWY-421, LWY-422.
 - 2026-12-25, from the revised LWY-418 and LWY-417 plans: the dropped line, what `# Departure written` holds, what the reviewer reads of departures, the seam review in force, what `seams` reads, the seam report's `Story` column, two PI and DR placement names, and the exception for a story alone at the gate. Read by LWY-416, LWY-417, LWY-418, LWY-420, LWY-421, LWY-422.
+- 2026-12-25, from the revised LWY-422, LWY-421 and LWY-419 plans: the decided comment's form, a QUESTION comment with no escalation, the `## Planning order` section, step 0's row order, the `shaped by` date, the release chore's hazard and the list of new test files. Read by every story.
