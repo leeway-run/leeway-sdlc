@@ -196,5 +196,5 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-25, on the answers to LWY-416 e1 and e2: which stories count, and that a later story enters as a change. Read by LWY-416, LWY-417, LWY-421.
 - 2026-12-25, on the answer to LWY-420 e2: a design out of rounds raises an escalation; it no longer stops quietly. Read by LWY-420, LWY-421, LWY-422.
 - 2026-12-25, after LWY-418's first review (c7) and the answer to LWY-418 e3: a line in force, a line's question, settled, a `# Departure written` in force, and the paragraph at the head of step 8. Read by LWY-416, LWY-417, LWY-420, LWY-421.
-- 2026-12-25, after LWY-416's second review (c7): LWY-416 added to the readers of the `Story` column and `## Verdict per story`. Read by LWY-416.
+- 2026-12-25, after LWY-416's second review (c8): LWY-416 added to the readers of the `Story` column and `## Verdict per story`. Read by LWY-416.
 - 2026-12-25, after LWY-418's second review (c9): a later `# Departure written` ends an earlier one on any overlap of clauses. Read by LWY-418.
