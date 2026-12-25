@@ -196,7 +196,8 @@ exists.
    output, so it is not the planner's summary, and the planner's replies to a report are never passed.
 2. It returns a coverage table, findings tagged BLOCKER / QUESTION / NOTE, and a recommended verdict:
    PASS, PASS WITH DECISIONS, or RETURN. The orchestrator gates the reply like any other.
-3. The orchestrator posts the **full** report as a comment on the story, posts each QUESTION as its own top-level
+3. The orchestrator posts each story its own part of the report as a comment on that story (the rows and findings
+   that name it and the shared parts; `plan-implementation`, "Post the full report"), posts each QUESTION as its own top-level
    comment opening `# QUESTION <n> of c<report>` (`c<report>` the report's first comment) with one escalation on it,
    and waits on them. A report's QUESTIONs are the escalations on those comments. A
    QUESTION held for the next round goes out then, or never where an answer settled it (`plan-implementation`, "The QUESTIONs"). No
