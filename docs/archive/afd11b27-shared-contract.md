@@ -104,7 +104,7 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
   review in force, and it holds only while its fingerprint is the file's.
 - **The modes `contract` and `seams` have BLOCKER and NOTE only.** They ask no QUESTION, so LWY-422's mark has no place in them. A seam NOTE holds no story; only a seam BLOCKER does.
 - **A seam finding on a story with no coverage report** (a cited story never gated) is posted as a top-level comment on it, under the same opening `# Seam findings of <record ref> c<N>`.
-- **A design returned after its two automatic rounds** stops at the plan step with its `# Design review: RETURN` comment, as a plan returned at the gate does. No escalation is raised; a person asks in the session and `# Re-plan requested` opens a fresh window (decided in planning).
+- **A design returned after its two automatic rounds** is out of rounds: the planner raises one escalation on the story, typed `blocker`, tied to the latest design review's comment, with the two options *Review the design once more* (the planner posts `# Re-plan requested`, fixes that review's BLOCKERs, and a fresh window starts) and *Stop planning it* (LWY-420 e2). LWY-421 and LWY-422 read that state.
 - **A story alone at the gate, with siblings already past it, gets no seam review** (LWY-417 AC-1 as worded). Its coverage review reads the shared names it cites. The one exception: a story that a BLOCKER of the seam review in force names gets a seam review when its coverage report is newer, alone or not, or that BLOCKER could never be closed.
 
 ## The reviewer's report: what each story adds to DR's template
@@ -193,3 +193,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-25, from the revised LWY-418 and LWY-417 plans: the dropped line, what `# Departure written` holds, what the reviewer reads of departures, the seam review in force, what `seams` reads, the seam report's `Story` column, two PI and DR placement names, and the exception for a story alone at the gate. Read by LWY-416, LWY-417, LWY-418, LWY-420, LWY-421, LWY-422.
 - 2026-12-25, from the revised LWY-422, LWY-421 and LWY-419 plans: the decided comment's form, a QUESTION comment with no escalation, the `## Planning order` section, step 0's row order, the `shaped by` date, the release chore's hazard and the list of new test files. Read by every story.
 - 2026-12-25, on the answers to LWY-416 e1 and e2: which stories count, and that a later story enters as a change. Read by LWY-416, LWY-417, LWY-421.
+- 2026-12-25, on the answer to LWY-420 e2: a design out of rounds raises an escalation; it no longer stops quietly. Read by LWY-420, LWY-421, LWY-422.
