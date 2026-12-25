@@ -54,6 +54,11 @@ finds its place by the heading and the sentence quoted here, not by the number.
 - **LWY-418 e2 and c6** (`# Departure written`). AC-2's first rule now reads: "A departure seen before the first
   round is asked in that round with the plan's other questions; one found later is asked in the next round. Keeping
   the story's wording is always one of the answers." Section 1 delivers it as it reads.
+- **LWY-418 e3** (QUESTION 7 of the first plan-gate report, c7; open when this doc was revised). This doc is
+  written for its suggested option, "Ask it at once, as the next round": a departure the planner first sees when the
+  plan is about to go to review is asked there, and the story is moved and delegated after the answer. AC-2 stands
+  as worded. If the other option is picked, the sentences marked "(e3)" below change, and AC-2 is reworded through
+  the departure route.
 - **LWY-424 e1.** What it means here: this story is built on LWY-265's DR and PI, so the reviewer's findings already
   name a story, each story has its own verdict, and the delegation already has a precondition paragraph.
 - **The shared contract, "Comment openings", "Fixed forms inside those comments", "What the planner is given to the
@@ -87,29 +92,46 @@ word for word. Each code span stays on one line in the file.
 > `<n>. <AC-n>: "<the clause, quoted byte for byte>". The plan would: <what instead>. Because: <why>. Proposed wording: "<the clause as it would read>".`
 >
 > **The latest `# Departures` comment on the story is the list in force.** A later list is a new comment, never an
-> edit. It keeps the number of every line it keeps, numbers a new one after the last, and writes a dropped one as
-> `<n>. (dropped: <why>)`. A new one is posted only when a line is added, dropped or changed.
+> edit. It keeps the number and the text of every line it keeps, numbers a new one after the last, and writes a
+> dropped one as `<n>. (dropped: <why>)`. A new one is posted only when a line is added, dropped or changed. **A line
+> in force** is a numbered line of the list in force that is not a dropped one. A dropped line is not asked and holds
+> nothing back.
 >
 > **A story with no list gets one before anything else is written for it**, whatever its `# Interview closed` says:
 > its interview closed before this rule, or a session ended before the list was posted. Post it now. `None` lets
 > step 3 go on. A list with a line goes out as the next round.
 >
-> **Each departure is a question, in the round its list is posted in.** For each line of the list in force that no
-> comment opening `# Departure question <n>: <ref>` holds as it now reads, post one top-level comment on the story
-> opening `# Departure question <n>: <ref>`, holding the line, then raise that departure's escalation with `<raise>`
-> as step 0 says, `"type": "clarification"`, on the story, with `"comment"` that comment's `cN`, the clause and the
-> proposed wording quoted in full in `"context"`, the round's `"meanwhile"`, and exactly two options, your pick
-> first:
+> **On a re-plan, a changed `AC-n` is walked again.** Where the PO changed an `AC-n` after the list in force was
+> posted, walk its rules again before the design doc is changed, and post a new list where a line is added, dropped
+> or changed.
+>
+> **A line's question** is the latest comment on the story opening `# Departure question <n>: <ref>` with the line's
+> number, and only while that comment holds the line as it now reads. An earlier comment of that number, and one that
+> holds other text, is superseded: its answer accepts nothing, and nothing is written on it.
+>
+> **Each departure is a question, in the round its list is posted in.** For each line in force that has no question,
+> post one top-level comment on the story opening `# Departure question <n>: <ref>`, holding the line, then raise
+> that departure's escalation with `<raise>` as step 0 says, `"type": "clarification"`, on the story, with
+> `"comment"` that comment's `cN`, the clause and the proposed wording quoted in full in `"context"`, the round's
+> `"meanwhile"`, and exactly two options, your pick first:
 >
 > - `Keep the story's wording`: the plan delivers the clause as it stands; its argument says what that costs.
 > - `Change it to the wording shown`: its argument repeats the proposed wording, word for word.
+>
+> Where the clause and the proposed wording do not fit a field's 1,000 characters, that field holds the words that
+> change, with enough around them to find them, and says that the whole line is in the comment the escalation is tied
+> to. The comment always holds the whole line.
 >
 > `Keep the story's wording` is one of the two every time a departure is asked, the first time and again. They go
 > out with "The first round" and are waited on with it. A story with a departure and no other open decision still
 > has a round: its `# Interview closed` comes after the answers. On a type without `shape` the question goes to the
 > human the same way.
 >
-> **On the answers,** per departure, the first row that fits:
+> **A line in force with no question is never left for a later plan.** Whatever the story's `# Interview closed`
+> says, and wherever it is seen (on resume, at step 3 or at step 8), it goes out as the next round: its question
+> comment, its escalation and the wait, then a new `# Interview closed` once the answer is acted on.
+>
+> **On the answers,** per departure, to its line's question and no other, the first row that fits:
 >
 > | The answer | So |
 > |---|---|
@@ -117,6 +139,10 @@ word for word. Each code span stays on one line in the file.
 > | `Keep the story's wording` | nothing is written to the body, and the plan delivers the clause as worded |
 > | `Change it to the wording shown`, and a `# Departure written` comment names its `eN` | it is done |
 > | `Change it to the wording shown`, and none does | write it, below |
+>
+> **A departure is settled** when its line in force has its question, that question's escalation is answered, the
+> note gives no other wording than the one shown, and either the label is `Keep the story's wording`, or it is
+> `Change it to the wording shown` and a `# Departure written` comment names its `eN`.
 >
 > **Writing an accepted wording** is the one write this skill makes above *Technical criteria*, and it is made as
 > `<alias>/agent`, never as the planner: the yes to the wording shown is the hand that changes it. Read the
@@ -126,16 +152,17 @@ word for word. Each code span stays on one line in the file.
 > Then post a comment on the story, as `<alias>/agent`, opening `# Departure written`: the `eN`, the question's
 > `cN`, the `AC-n`, and the old clause and the new, both quoted. Where the clause is gone and the approved wording
 > is there, a session ended between the two writes: post the comment only. Where neither is there, or the clause
-> occurs twice, the body changed since the question: write nothing, and the departure is asked again in the next
-> round, quoting the clause as it now reads.
+> occurs twice, the body changed since the question: write nothing. Post a new list instead: its line quotes the
+> clause as it now reads, with as much of its rule as makes it occur once, or is a dropped line where the clause is
+> gone. A line that changed has no question, so it is asked again in the next round.
 >
 > **No word of an acceptance criterion changes any other way.** Not as the planner, not in step 3, not to make a
 > task fit, not on the answer to another question.
 >
-> **A departure seen later**, while designing, writing a `TC-n` or cutting tasks, halts that story's writing: a new
-> list is posted and the departure goes out as the next round, as a missed first-round decision does. Where a
-> wording is written for a story that already has a `TC-n` or a task, that is an `AC-n` the PO changed: recheck every
-> `TC-n` and task that serves it, as step 3 says for a re-plan.
+> **A departure seen later**, while designing, writing a `TC-n`, cutting tasks or at step 8, halts that story's
+> writing: a new list is posted and the departure goes out as the next round, as a missed first-round decision does.
+> Where a wording is written for a story that already has a `TC-n` or a task, that is an `AC-n` the PO changed:
+> recheck every `TC-n` and task that serves it, as step 3 says for a re-plan.
 
 Why each sentence is worded as it is:
 
@@ -145,9 +172,25 @@ Why each sentence is worded as it is:
 - "halts", not "stops": the word a wait's exit uses is kept for the exits.
 - The two labels are fixed and exact, so that a later session and the reviewer both tell an accepted wording from a
   kept one by comparing a string (`escalations[].answer.label`), not by reading a note.
-- A line is "asked" when a question comment holds it **as it now reads**, not when one exists for its number. So a
-  new list that only adds line 3 does not ask lines 1 and 2 again, and a line whose proposed wording changed (a
-  note gave other wording) is asked again. Both are read from Leeway by comparing text.
+- **A line in force, a line's question and "settled" are each defined once, and every other sentence uses the
+  three names.** A dropped line is still a line of the comment, so the rules say "a line in force" and a dropped one
+  is neither asked nor counted by step 3's guard. A line has its question only while the latest question comment of
+  its number holds the line **as it now reads**. So a new list that only adds line 3 does not ask lines 1 and 2
+  again (their text is kept, and so their questions hold), and a line that changed is asked again, because the
+  comment that asked it holds other text. Both are read from Leeway by comparing text.
+- **An answer counts only on a line's question.** An answer whose note gave other wording, and one whose clause was
+  gone or stood twice when it came to be written, each end in a new list with the line changed. From then on the
+  older question is superseded, so its `Change it to the wording shown` is not "an accepted wording" for the guard,
+  or for "On the answers", and nothing waits on a `# Departure written`
+  that will never be posted.
+- **A clause that stands twice gets a longer quote.** The line then reads otherwise, so the one rule "a line with no
+  question is asked" also makes this re-ask, with no rule of its own. A clause that is gone becomes a dropped line.
+- **"never left for a later plan" (e3).** One sentence says where an unasked line goes, for every place it can be
+  seen. The interview's table sends a story with a `# Interview closed` to step 3 (its fifth row), and step 3's
+  guard and step 8 both send an unasked line to "The next round" by this sentence.
+- **The 1,000-character sentence** is the cap rule `PROCESS.md` already has ("Longer context goes in a comment
+  first"), said for this question because its text otherwise says "quoted in full" and "word for word". The
+  question comment always holds the whole line, and the reviewer compares a written wording with that comment.
 - The line format is one line, so the list stays a list of quoted clauses and never becomes an account of coverage
   (the shared contract's reason for the exception to "Never your summary").
 
@@ -168,18 +211,21 @@ Why each sentence is worded as it is:
 - **"The first round", PI 277-280.** The pinned sentence "With no decision open, no floor question left to raise and
   no shared question naming it, post `# Interview closed` saying why, raise nothing, and carry on at step 3." stays.
   One sentence is added after it: "A departure is an open decision: a story with one is not past the interview
-  until it is answered and, where its wording was accepted, written."
+  until it is settled ("The departures")."
 - **"The next round", after PI 318-319** (after "it goes out here, its comment saying it was missed."), a new
   paragraph: "An answered departure is acted on before anything else of the round is read, as "The departures"
-  says: its wording written, or asked again. A line of the list in force that no question comment holds goes out in
-  this round."
+  says: its wording written, or asked again. A line in force with no question goes out in this round."
 - **"Close it", PI 323-326.** No edit. "one line per escalation (`<ref> eN`, and which question)" already lists a
   departure's escalation.
 - **Step 3's guard, PI 330-333.** The two pinned sentences stay. Added after "beyond what the interview needed.",
-  three sentences, one per condition: "Nor before the story's departures are settled ("The departures"). A story
-  with no `# Departures` comment gets its list first. A line of the list in force with no answered question goes
-  back to "The developer interview". An accepted wording with no `# Departure written` is written first." LWY-416
-  adds its own sentence after these.
+  six sentences, the first naming the rule and the other five one per condition: "Nor before the story's departures
+  are settled ("The departures"). A story with no `# Departures` comment gets its list first. A line in force with
+  no question goes out as the next round, whatever the story's `# Interview closed` says. A line in force whose
+  question is not answered goes back to "The developer interview". An answer whose note gives other wording is
+  acted on first, as "On the answers" says. An accepted wording with no `# Departure written` is written first."
+  "An accepted wording" is an answer `Change it to the wording shown` on a line's question, with no note giving
+  other wording: section 1 defines a line's question, so a superseded answer is not one. LWY-416 adds its own
+  sentence after these.
 - **Step 3, "Write only your section", PI 364-368.** One sentence added after "stop if it changed since you read
   it.": "An accepted departure is not written here: it was written before the design doc, as `<alias>/agent` ("The
   departures")."
@@ -191,29 +237,44 @@ section 1 decide every state:
 | State a new session finds | What decides it |
 |---|---|
 | no `# Departures` comment, interview not started | row 6, "The first round": the list is posted first |
-| no `# Departures` comment, and a `# Interview closed` (a story planned before this release, or returned to planning) | row 5 sends it to step 3; step 3's guard, first sentence: the list first. `None` goes on; a line goes out as the next round (row 5: "a decision nobody was asked") |
+| no `# Departures` comment, and a `# Interview closed` (a story planned before this release, or returned to planning) | row 5 sends it to step 3; step 3's guard, "gets its list first". `None` goes on; a line goes out as the next round ("A story with no list gets one") |
 | the list is posted and no question of the round is raised yet | row 6, "The first round": the list is in force, so only the questions are posted |
-| the list is posted, other questions of the round are open, and a line has no question comment (a session ended mid-round) | row 3 waits; then row 4, "The next round": the line goes out in that round |
+| the list is posted, other questions of the round are open, and a line in force has no question (a session ended mid-round) | row 3 waits; then row 4, "The next round": the line goes out in that round |
+| a later list is posted after a `# Interview closed`, and a line in force has no question (a session ended between the list and its question comment, or the line changed) | row 5 sends it to step 3; the guard's "A line in force with no question goes out as the next round, whatever the story's `# Interview closed` says", and "never left for a later plan". Its question comment then sits after the `# Interview closed`, so rows 1, 3 and 4 carry it from there, and "Close it" posts a new `# Interview closed` |
 | a `# Departure question` comment with no escalation (a session ended between the two calls) | row 1: "raise it now, with no second comment" |
 | its escalation is open | row 3: wait |
+| a dropped line, with or without an earlier question | nothing: it is not a line in force, so it is not asked and step 3's guard does not count it |
 | answered `Keep the story's wording` | row 4, "The next round", then "On the answers", row 2: nothing to write |
-| answered with a note that gives other wording, and the list still has the old proposed wording | "On the answers", row 1: a new list. The line as it now reads has no question, so it is asked again |
-| answered `Change it to the wording shown`, and the body still has the old clause | "On the answers", row 4: write it, then the comment |
+| answered with a note that gives other wording, and the list still has the old proposed wording | "On the answers", row 1: a new list. Reached through row 4, or, after a `# Interview closed`, through the guard's "An answer whose note gives other wording is acted on first" |
+| answered with a note, and the new list is posted with no question for the changed line | the older question is superseded and its answer counts for nothing; the line has no question, so the two rows above for an unasked line decide |
+| answered `Change it to the wording shown`, and the body still has the old clause once | "On the answers", row 4: write it, then the comment |
 | the body has the new wording and no `# Departure written` names the `eN` (a session ended between the two writes) | "Writing an accepted wording": "post the comment only" |
+| answered `Change it to the wording shown`, and the body has neither wording, or the clause twice | "write nothing", then a new list: the line quotes the clause as it now reads so that it occurs once, or is dropped. The old answer is superseded, and the changed line is asked again |
 | `# Departure written` names the `eN` | "On the answers", row 3: it is done |
+| at the plan step with tasks, a departure question raised at step 8 before the move, and the session gone (e3) | step 0 reads it as a re-plan, and the interview's table carries it: row 3 waits, row 4 acts on the answer, row 5 and step 3's guard after that. No person's move is needed |
+| at the plan gate with a departure question open: one seen while tracing or in an automatic round of the wording loop, and the session gone (e3) | step 0's plan-gate row, unedited: the story waits on the gate, as one whose "session ended before step 8 moved it" does today. When a person moves it to the plan step, the row above decides. The question and its answer stay on the story |
 
 ### 3. The plan gate (PI step 8)
 
-- **"Trace it yourself first", PI 604-609.** One sentence before "The mapping is written nowhere": "Read the plan
-  once more for a departure: a clause a task would not deliver as worded, on the list in force or not ("The
-  departures")." It names no mapping, trace or check, so `self-check.test.mjs` pin 5 does not read it.
-- **"Delegate to the divergence reviewer", PI 611-630.** Into the precondition paragraph LWY-265 adds at the top,
-  after its sentences, two sentences: "Nor is a story delegated with no `# Departures` comment on it: post its list
-  first ("The departures"). Where a list first posted at this point has a line, the story is not delegated: it stays
-  where it is, and the next plan asks the departure." A new list item after the sweeps item (PI 620) and LWY-265's compound-rules item:
-  "Per story, the `cN` of its `# Departures` comment in force." And in the fallback paste (PI 628-630), added to
-  what is pasted when the reviewer cannot read Leeway: "and each story's `# Departures` comment in force, its
-  `# Departure written` comments, and the question comment and the answer of each escalation those name".
+- **The head of step 8, before "**A type without a plan gate**" (PI 597) (e3).** A new paragraph: "**No story moves
+  with a departure not settled.** Before the move below, to the plan gate or to `ready`, read the plan once more
+  for a departure: a clause a task would not deliver as worded, on the list in force or not ("The departures"). A
+  story with no `# Departures` comment gets its list now. A line in force that is not settled goes out at once as
+  the next round, and the story moves after it is settled." The story is still at the plan step while its question
+  is open, so a session that ends there is resumed by the interview's table with no person's move.
+- **"Trace it yourself first", PI 604-609.** No edit. The first design added the read for a departure here, after
+  the move to the plan gate; it is in the head paragraph now, before the move. Pin P23c of the first design is gone
+  with it (P30b pins the read where it now is), and no pin is put on this part, so a later story's text there
+  trips nothing of this one.
+- **"Delegate to the divergence reviewer", PI 611-630 (e3).** Into the precondition paragraph LWY-265 adds at the
+  top, after its sentences, two sentences, one per condition: "Nor is a story delegated with no `# Departures`
+  comment on it: post its list first ("The departures"). Nor is one delegated with a line in force that is not
+  settled: the line goes out at once as the next round, and the story is delegated after it is settled." They hold
+  for every delegation, an automatic round of the wording loop included, as LWY-265's paragraph says of itself. A
+  new list item after the sweeps item (PI 620) and LWY-265's compound-rules item: "Per story, the `cN` of its
+  `# Departures` comment in force." And after the fallback paste's sentence (PI 628-630), one sentence: "Paste too
+  each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and the
+  answer of each escalation those name, and the story's `thread` entries of kind `step`."
 - **"Never your summary.", PI 632-635.** One sentence added at the end: "The `# Departures` list is the one text of
   yours the reviewer is given, by its `cN`: it quotes clauses and what the plan would do, and says nothing of which
   task covers what."
@@ -226,10 +287,11 @@ section 1 decide every state:
   `# Departure written` no accepted answer backs opens a decision, so it is never listed in a `# BLOCKERs fixed`
   reply: the story stays at the plan gate with its report, and the next plan asks it ("The departures"). It is the
   BLOCKER of the story it names and returns no other story." No sentence of the two loop paragraphs (PI 680-683) is
-  edited.
+  edited. This paragraph is about a departure the reviewer reports: the reviewer's finding is not asked from the
+  gate (see "Tradeoffs"). One the planner sees itself is asked at once, by the two sentences above.
 - **"Done when", PI 762-767.** Added after the `# Interview closed` sentence: "Every planned story has a
-  `# Departures` comment, posted before its design doc, every departure on it answered, and a `# Departure written`
-  for each wording that was accepted."
+  `# Departures` comment, posted before its design doc, and every line in force of it settled ("The
+  departures")."
 
 ### 4. The reviewer (DR)
 
@@ -246,8 +308,10 @@ section 1 decide every state:
   > which names an escalation `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted;
   > each escalation one of them names, for its answer's label, which is `Keep the story's wording` or
   > `Change it to the wording shown`; and the comment opening `# Departure question <n>: <ref>` that escalation is
-  > tied to, which holds the line that was shown. The list tells you what was asked. It never tells you what is
-  > covered: a clause is delivered when a task builds it, whatever the list says.
+  > tied to, which holds the line that was shown. The story's `thread`, which `issue get` returns, is Leeway's
+  > record and not the planner's: its `step` entries say when the story went back to `shape` (step 6). The list
+  > tells you what was asked. It never tells you what is covered: a clause is delivered when a task builds it,
+  > whatever the list says.
 
   The existing rule stays: the planner's replies to a report (`# QUESTIONs applied`, `# BLOCKERs fixed`) are never
   read (DR 32-35), and `# Interview closed` is not in the four.
@@ -269,10 +333,21 @@ section 1 decide every state:
   >   opening `# Departures` at the `cN` given is a BLOCKER. A `cN` that is not the story's latest comment opening
   >   `# Departures` is a BLOCKER: that list is not in force. A `# Departure written` comment that names no
   >   escalation of the story answered `Change it to the wording shown` is a BLOCKER. One whose new wording is not
-  >   the wording that question showed is a BLOCKER. One whose new wording is not in the body is a BLOCKER. In each
-  >   of the last three a clause changed and nobody said yes to it. A held story needs no list.
+  >   the wording that question showed is a BLOCKER. One in force whose new wording is not in the body is a BLOCKER.
+  >   In each of the last three a clause changed and nobody said yes to it. A `# Departure written` comment is in
+  >   force until a hand that may change the clause changes it again. A later `# Departure written` comment that
+  >   quotes its new clause, or a part of it, as its old clause ends it. A `step` entry into `shape` in the story's
+  >   `thread`, later than the comment, ends it too: the product owner has had the body since. One no longer in
+  >   force is still held to the two checks before, and never to the body. A held story needs no list.
 
-- **"Findings", the BLOCKER row (DR 200).** Appended to "Typical": "; a departure (an acceptance clause the plan
+  Why "in force": a comment is never edited, and a clause may be changed again by a later accepted departure or by
+  the product owner in shaping. Without the limit, the older comment's wording is missing from the body for good
+  and the story is returned at every review with nothing that could close it. The first two checks compare a
+  comment with its own question, and neither changes afterwards, so they hold for every such comment. A body
+  changed by hand at the plan step, with no shaping and no accepted departure, is still a BLOCKER: a person closes
+  it by sending the story through shaping or by a new departure question.
+
+- **"Findings", the BLOCKER row (DR 200).** Appended at the end of "Typical", after LWY-265's last case: "; a departure (an acceptance clause the plan
   would not deliver as worded), on the `# Departures` list or not; a story with no `# Departures` list in force; a
   `# Departure written` that no accepted answer backs". The QUESTION and NOTE rows do not change.
 - **"Verdict rules", the PASS line (DR 218-219).** "the three sweeps are present and complete" stays; added after
@@ -323,7 +398,8 @@ LWY-265 is the one story built before this one.
 | LWY-265: the report is divided by its `Story` column | Yes. `## Departures read` has the column, and PI says its rows go with their story | V20, P24 |
 | LWY-265: "Gate the reply" (every finding names a story; a verdict row per traced story) | Unchanged. This story adds no review and no check to "Gate the reply" | `report-per-story.test.mjs` green, unedited |
 | LWY-265: no `## Compound rules` section, no delegation | Unchanged. This story adds two sentences to the same paragraph and removes none | `compound-rules.test.mjs` green, unedited; P21, P22 |
-| LWY-418 itself: a story with no `# Departures` list in force is a BLOCKER | It applies to a story planned before this release too. The planner posts the list before step 3 and before any delegation, so such a story is not returned for it | P8, P29a, P21; the resume table above |
+| LWY-418 itself: a story with no `# Departures` list in force is a BLOCKER | It applies to a story planned before this release too. The planner posts the list before step 3, before the move to the gate and before any delegation, so such a story is not returned for it | P8, P29a, P30b, P21; the resume table above |
+| LWY-418 itself: a `# Departure written` whose wording is not in the body is a BLOCKER | Only for a comment in force. One followed by a later accepted departure on the same clause, or by a return through shaping, is not held to the body | V15c to V15g |
 | The wording loop's re-review | The reviewer reads the list and the `# Departure written` comments on every story, changed or not | V22, V23 |
 | QUESTIONs on a RETURN | Unchanged. A departure is never a QUESTION, so this story adds none | V12, V18 |
 
@@ -339,15 +415,23 @@ LWY-265 is the one story built before this one.
   case. An on-list one that still shows in the plan means the answer was `Keep the story's wording` and the plan
   departs anyway, or the wording was accepted and never written; both must stop the story too, and one rule is
   simpler than two.
-- **A departure found at the gate is not asked at the gate.** The story stays there, as any RETURN that needs a
-  decision does, and a person moves it back to the plan step. The other way, asking from the gate, would need a
-  second place that raises and waits and a rule for what an accepted wording does to tasks that already exist.
+- **A departure the reviewer finds is not asked from the gate.** The story stays there with its report, as any
+  RETURN that needs a decision does, and a person moves it back to the plan step. The other way, asking on the
+  reviewer's finding, would need a rule for whose words the question carries and what a report already posted
+  means after the answer.
+- **A departure the planner sees itself is asked at once, wherever it is seen (LWY-418 e3, suggested option).** AC-2
+  says "one found later is asked in the next round", and the session is running and can wait. So the read for a
+  departure sits before the move to the plan gate: the story is then still at the plan step, and the interview's
+  table resumes it. The cost is one paragraph at the head of step 8. One seen after the move (while tracing, or in
+  an automatic round) is asked at once too; if that session ends, the story waits at the gate until a person moves
+  it, which is what step 0 already does for a story whose session ended there.
+- **The reviewer learns of a return through shaping from the story's `thread`.** It is Leeway's record, so it is
+  not a text of the planner's. The cost is one more thing the reviewer reads, and the fallback paste carries it.
 - **The write is made by the same session that planned.** LWY-418 e1 chose that over a round trip through shaping.
   What holds it is narrow: the role is `agent`, the words are the ones the question showed, one clause changes, and
   the comment that follows names the answer.
 - **A dropped line stays in the list as `<n>. (dropped: <why>)`.** It keeps the numbers stable without reading
-  earlier lists. The shared contract's fixed form does not have this line yet: see the planner's report, "Contract
-  rows to add".
+  earlier lists. It is not a line in force: every rule that asks, counts or waits names "a line in force".
 - **A text pin proves what the skill says, not what a session does.** The reviewer's check of `# Departure written`
   is the one place a wrong write is caught after the fact. No live run is owed by a task: an implementer never
   writes to Leeway. The first plan made with the released plugin is a person's look, after the merge.
@@ -362,10 +446,13 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 |---|---|---|
 | V1 | DR "What you receive", first paragraph | "per story, the **`cN` of its `# Departures` comment**" |
 | V2 | DR "What you receive" | a paragraph opening "**The `# Departures` list is the planner's, and you read it for one thing.**" |
-| V3 | same paragraph | the line form: `The plan would:`, `Because:` and `Proposed wording:` in one code span; and "The one word `None` is a list too" |
+| V3a | same paragraph | the whole line form in one code span, equal to the shared contract's, character for character, from `<n>. <AC-n>:` to the closing `".` (as P5) |
+| V3b | same paragraph | "The one word `None` is a list too" |
 | V4 | same | "`<n>. (dropped: <why>)`" |
 | V5 | same | "The latest comment on the story opening `# Departures` is the list in force" |
 | V6a-d | same | what is read, one assertion each: "the list, by its `cN`"; "comments opening `# Departure written`"; "each escalation one of them names"; "the comment opening `# Departure question <n>: <ref>` that escalation is tied to" |
+| V6e | same | what a `# Departure written` comment holds: "each of which names an escalation `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted" |
+| V6f | same | "The story's `thread`, which `issue get` returns, is Leeway's record and not the planner's" with "its `step` entries" |
 | V7 | same | "and no other comment of the planner's" |
 | V8a-b | same | each label byte for byte: `Keep the story's wording`; `Change it to the wording shown` |
 | V9 | same | "It never tells you what is covered" |
@@ -378,7 +465,11 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 | V14c | same bullet | the sentence holding "is not the story's latest comment opening `# Departures`" and "BLOCKER" |
 | V15a | same bullet | the sentence holding "names no escalation of the story answered `Change it to the wording shown`" and "BLOCKER" |
 | V15b | same bullet | the sentence "One whose new wording is not the wording that question showed is a BLOCKER." |
-| V15c | same bullet | the sentence "One whose new wording is not in the body is a BLOCKER." |
+| V15c | same bullet | the sentence "One in force whose new wording is not in the body is a BLOCKER."; and the bullet has no sentence "One whose new wording is not in the body is a BLOCKER." |
+| V15d | same bullet | "A `# Departure written` comment is in force until a hand that may change the clause changes it again." |
+| V15e | same bullet | the sentence "A later `# Departure written` comment that quotes its new clause, or a part of it, as its old clause ends it." |
+| V15f | same bullet | the sentence holding "A `step` entry into `shape` in the story's `thread`, later than the comment, ends it too" |
+| V15g | same bullet | the accepted case: "One no longer in force is still held to the two checks before, and never to the body." |
 | V16 | same bullet | "A held story needs no list." |
 | V17a-c | DR "Findings", the BLOCKER row | one assertion each: "a departure (an acceptance clause the plan would not deliver as worded), on the `# Departures` list or not"; "a story with no `# Departures` list in force"; "a `# Departure written` that no accepted answer backs" |
 | V18 | DR "Findings" | the QUESTION row and the NOTE row match no `/departure/i` |
@@ -394,32 +485,51 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 | P4 | same | "`None` is a list and is posted too"; and "A body with no `AC-n` has the list `None`" |
 | P5 | same | the line form in one code span, equal to the shared contract's, character for character |
 | P6 | same | "**The latest `# Departures` comment on the story is the list in force.**" with "never an edit" |
-| P7 | same | "keeps the number of every line it keeps" and "`<n>. (dropped: <why>)`" |
+| P7a | same | "keeps the number and the text of every line it keeps" and "`<n>. (dropped: <why>)`" |
+| P7b | same | "**A line in force** is a numbered line of the list in force that is not a dropped one" |
+| P7c | same | "A dropped line is not asked and holds nothing back." |
 | P8 | same | "**A story with no list gets one before anything else is written for it**, whatever its `# Interview closed` says" |
-| P9 | same | "that no comment opening `# Departure question <n>: <ref>` holds as it now reads" |
-| P10 | same | the opening `# Departure question <n>: <ref>`; `"type": "clarification"`; "exactly two options" |
+| P9a | same | "**A line's question** is the latest comment on the story opening `# Departure question <n>: <ref>` with the line's number" |
+| P9b | same | "and only while that comment holds the line as it now reads" |
+| P9c | same | "is superseded: its answer accepts nothing, and nothing is written on it" |
+| P9d | same | "For each line in force that has no question" |
+| P10a | same | the opening `# Departure question <n>: <ref>`; `"type": "clarification"`; "exactly two options" |
+| P10b | same | the 1,000 characters: "says that the whole line is in the comment the escalation is tied to" and "The comment always holds the whole line." |
 | P11a-b | same | each label byte for byte |
 | P12 | same | "`Keep the story's wording` is one of the two every time a departure is asked" |
+| P13e | same, "On the answers" | "to its line's question and no other" |
 | P13a-d | same, "On the answers" | four rows in this order, one assertion per row: a note with other wording writes nothing and is asked again; `Keep the story's wording` writes nothing to the body; an accepted one with a `# Departure written` naming its `eN` is done; an accepted one with none is written |
 | P14a-e | same, "Writing an accepted wording" | one assertion per condition: "as `<alias>/agent`, never as the planner"; "change nothing else"; "read it back"; "post the comment only"; "write nothing" where "neither is there, or the clause occurs twice" |
 | P14f | same | the `# Departure written` comment holds "the `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted" |
+| P14g | same | the posting, its role and its opening: "Then post a comment on the story, as `<alias>/agent`, opening `# Departure written`" |
+| P14h | same | after "write nothing": "Post a new list instead" with "with as much of its rule as makes it occur once"; and "A line that changed has no question, so it is asked again in the next round." |
 | P15 | same | "**No word of an acceptance criterion changes any other way.**"; and the part prints no call with `<alias>/planner issue update` |
-| P16 | same | "**A departure seen later**" with "goes out as the next round"; and "recheck every `TC-n` and task that serves it" |
+| P16a-c | same | "**A departure seen later**", one assertion each: "halts that story's writing"; "goes out as the next round"; "recheck every `TC-n` and task that serves it" |
+| P31 | same | "**On a re-plan, a changed `AC-n` is walked again.**" with "before the design doc is changed" |
+| P32a-e | same, the sentence opening "**A departure is settled**" | one assertion per condition: "its line in force has its question"; "that question's escalation is answered"; "the note gives no other wording than the one shown"; "either the label is `Keep the story's wording`"; "`Change it to the wording shown` and a `# Departure written` comment names its `eN`" |
+| P33 | same | "**A line in force with no question is never left for a later plan.**" with "Whatever the story's `# Interview closed` says" and "it goes out as the next round" |
 | P17 | PI step 0, item 2 | "The one write this skill makes as `<alias>/agent` without being asked is an accepted departure's wording" |
 | P18 | PI "Where it stands" | "A comment on it opening `# Departure question <n>: <ref>` is one of them too" |
 | P19 | PI "What is asked" | "**A departure is asked here, and is not a gap.**" with "does not go back to `shape` for it" |
-| P20a-c | PI "The first round", "The next round" | "**The story's `# Departures` list is posted first**, unless one is in force"; "A departure is an open decision"; "An answered departure is acted on before anything else of the round is read" with "A line of the list in force that no question comment holds goes out in this round" |
+| P20a-d | PI "The first round", "The next round" | "**The story's `# Departures` list is posted first**, unless one is in force"; "A departure is an open decision" with "until it is settled"; "An answered departure is acted on before anything else of the round is read"; "A line in force with no question goes out in this round." |
 | P21 | PI "Delegate" | "Nor is a story delegated with no `# Departures` comment on it: post its list first", before the sentence "Delegate to the **sdlc-divergence-reviewer**" |
-| P22 | same | "Where a list first posted at this point has a line, the story is not delegated" |
-| P23a-b | same | the list item "Per story, the `cN` of its `# Departures` comment in force."; the fallback paste names "each story's `# Departures` comment in force" |
-| P23c | PI "Trace it yourself first" | "Read the plan once more for a departure" with "on the list in force or not" |
+| P22 | same | "Nor is one delegated with a line in force that is not settled" with "the story is delegated after it is settled", before the sentence "Delegate to the **sdlc-divergence-reviewer**" |
+| P23a-b | same | the list item "Per story, the `cN` of its `# Departures` comment in force."; the fallback paste names "each story's `# Departures` comment in force" and "the story's `thread` entries of kind `step`" |
+| P30a | PI step 8, its head | "**No story moves with a departure not settled.**", before "**A type without a plan gate**" |
+| P30b | same paragraph | "read the plan once more for a departure" with "on the list in force or not"; and "A story with no `# Departures` comment gets its list now." |
+| P30c | same paragraph | "A line in force that is not settled goes out at once as the next round, and the story moves after it is settled." |
 | P23d | PI "Never your summary." | "The `# Departures` list is the one text of yours the reviewer is given" with "says nothing of which task covers what" |
 | P24 | PI "Post the full report" | "S's comment also holds the rows that name S in `## Departures read`." |
 | P25 | same | "**A departure is never a wording fix.**" with "never listed in a `# BLOCKERs fixed` reply" and "the next plan asks it" |
 | P26 | same | "returns no other story" |
 | P27 | PI "Done when" | "Every planned story has a `# Departures` comment, posted before its design doc" |
 | P28a-d | PROCESS | the `plan` row names `# Departures`; the owner row holds "as `<alias>/agent`, on a yes to the wording a departure's question showed"; gate item 1 holds "the `cN` of the `# Departures` comment" and "never fixed as wording", and still holds "re-review" and "previous report"; the Records row `departures` names the three openings |
-| P29a-c | PI step 3, the guard | one assertion per sentence: "A story with no `# Departures` comment gets its list first."; "A line of the list in force with no answered question goes back to "The developer interview"."; "An accepted wording with no `# Departure written` is written first." The two older guard sentences are still there byte for byte |
+| P29a | PI step 3, the guard | the sentence "A story with no `# Departures` comment gets its list first." The two older guard sentences are still there byte for byte |
+| P29b | same | the sentence "A line in force with no question goes out as the next round, whatever the story's `# Interview closed` says." |
+| P29c | same | the sentence "An accepted wording with no `# Departure written` is written first." |
+| P29e | same | the sentence "A line in force whose question is not answered goes back to "The developer interview"." |
+| P29f | same | the sentence "An answer whose note gives other wording is acted on first, as "On the answers" says." |
+| P29g | same | the guard has no sentence holding "A line of the list in force with no answered question" (the first design's wording, which counted a dropped line) |
 | P29d | PI step 3, "Write only your section" | "An accepted departure is not written here" |
 
 **Existing pins a change trips.** Two, both in LWY-418.2, each changed in the same commit and named in the brief:
@@ -435,6 +545,13 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 No other existing pin needs an edit when the texts above are used as written. The ones a looser edit would trip are
 in "Blast radius".
 
+**Run, not only read.** On 2026-12-25 the texts of sections 1 to 4 (the reviewer's template aside) were put into a
+scratch copy of the plugin at 0.3.2 (`node scripts/scratch-copy.mjs`), and `node --test "plugin/test/*.test.mjs"`
+was run there. Before the two entries above were added, one test failed that passes on the unedited copy:
+`skills-wait.test.mjs`, "every raise in a skill that waits", on "raise that". With the two entries, the only
+failures were the four the shared contract names as older than this release. LWY-265's texts were not in that copy,
+so `report-per-story.test.mjs` and `compound-rules.test.mjs` were not part of the run.
+
 ## Hazards
 
 | Hazard | Owning task | The check that proves it closed | Rung |
@@ -442,40 +559,63 @@ in "Blast radius".
 | The reviewer still raises a departure as a QUESTION, so it reaches the product owner late | LWY-418.1 | V12, V18 | R1 |
 | The reviewer takes the planner's list as proof of coverage | LWY-418.1 | V9 | R1 |
 | The reviewer reads the planner's other comments as its account of the plan | LWY-418.1 | V6a-d, V7 | R1 |
-| A clause is reworded with no yes behind it and passes the gate | LWY-418.1 | V15a, V15b, V15c | R1 |
+| A clause is reworded with no yes behind it and passes the gate | LWY-418.1 | V15a, V15b, V15c. Stated limit: the reviewer can compare only where a `# Departure written` comment exists. A clause reworded with no such comment leaves it nothing to compare, and the one guard there is the planning skill's own rule, P15 (LWY-418.2) | R1 |
+| An older `# Departure written`, its clause since changed again by an accepted departure or by shaping, returns the story at every review | LWY-418.1 | V15c (only one in force is held to the body), V15d, V15e, V15f, V15g | R1 |
+| The reviewer cannot tell what a `# Departure written` comment holds, or reads the line form loosely | LWY-418.1 | V6e, V3a | R1 |
 | The reviewer is given an old list, not the one in force | LWY-418.1 | V14c | R1 |
 | A re-review skips the departures on an unchanged story | LWY-418.1 | V22, V23 | R1 |
-| The reviewer cannot read a list because its form is only in the planning skill | LWY-418.1 | V3, V4, V5, V8a-b | R1 |
+| The reviewer cannot read a list because its form is only in the planning skill | LWY-418.1 | V3a, V3b, V4, V5, V6e, V8a-b | R1 |
 | A real session lists nothing and writes `None` to get past | LWY-418.1 | V12 (a departure is a BLOCKER "on the planner's list or not"), V10. Stated limit: the pin proves the reviewer is told to look, not that a session looked | R1 |
 | A size word lands in the BLOCKER row | LWY-418.1 | `task-size.test.mjs` green, unedited | R1 |
 | The planner rewords a criterion as the planner | LWY-418.2 | P14a, P15, P17 | R1 |
-| A design doc is written while a departure is unanswered, or accepted and unwritten | LWY-418.2 | P29a, P29b, P29c | R1 |
+| A design doc is written while a departure is unanswered, or accepted and unwritten | LWY-418.2 | P29a, P29b, P29c, P29e, P29f; P32a-e | R1 |
+| A dropped line is asked, or holds step 3 for good | LWY-418.2 | P7b, P7c, P9d, P29g | R1 |
+| An answer that was superseded (a note gave other wording, or the clause was gone or stood twice) is counted as accepted, and step 3 waits on a `# Departure written` that never comes | LWY-418.2 | P9b, P9c, P13e | R1 |
+| A clause that stands twice is "asked again" with the same line, which reads as already asked | LWY-418.2 | P14h | R1 |
+| A line with no question is never asked once `# Interview closed` exists | LWY-418.2 | P29b, P33, P20d | R1 |
+| A departure first seen when the plan goes to review is left for a later plan, against AC-2 (e3) | LWY-418.2 | P30a-c, P22 | R1 |
+| A departure seen late does not halt the story's writing | LWY-418.2 | P16a | R1 |
+| `# Departure written` is posted as the planner, or under another opening | LWY-418.2 | P14g | R1 |
+| A clause and its wording over 1,000 characters make the raise fail, or are cut with nothing saying where the whole line is | LWY-418.2 | P10b | R1 |
+| A re-plan after shaping changed an `AC-n` designs on the old list | LWY-418.2 | P31 | R1 |
 | A session that ended between the body write and `# Departure written` writes the clause twice or never records it | LWY-418.2 | P14d | R1 |
 | The body changed between the question and the answer, and the write lands on the wrong text | LWY-418.2 | P14e | R1 |
-| A new list asks every earlier line again, or a changed line is never asked again | LWY-418.2 | P9 | R1 |
+| A new list asks every earlier line again, or a changed line is never asked again | LWY-418.2 | P7a (a kept line keeps its text), P9a, P9b | R1 |
 | A departure question is raised with no wait registered, so a session ends its turn on it | LWY-418.2 | `skills-wait.test.mjs` with the new `inRound` entry; removing the entry fails "every raise in a skill that waits" | R1 |
 | A departure BLOCKER is "fixed" by the wording loop without a person | LWY-418.2 | P25; `blocker-loop.test.mjs` green, unedited | R1 |
 | One story's departure returns another story | LWY-418.2 | P26; V13 (LWY-418.1) | R1 |
 | A story's `## Departures read` rows are dropped when the report is divided | LWY-418.2 | P24; `report-per-story.test.mjs` green, unedited | R1 |
 | The resume table grows a row and the interview's order shifts | LWY-418.2 | `developer-interview.test.mjs` green, unedited (`git diff --stat` shows no change to it) | R1 |
-| A story whose interview closed before this release is designed, or sent to the reviewer, with no list | LWY-418.2 | P8, P29a, P21 | R1 |
-| A repo on another agent keeps an old reviewer file that does not know the `# Departures` input | the release chore, the issue titled "Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets" (filed by the planner with this plan) | its `RELEASE_NOTES.md` "Upgrading" paragraph says such a repo must run `sync-repo` | R1 |
+| A story whose interview closed before this release is designed, or sent to the reviewer, with no list | LWY-418.2 | P8, P29a, P30b, P21 | R1 |
+| A repo on another agent keeps an old reviewer file that does not know the `# Departures` input | the release chore, LWY-439 ("Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets"), which names this hazard under "Serves" | LWY-439's negative case "The LWY-418 hazard": the notes' upgrade paragraph names `# Departures` with `sync-repo`, and a section that names the three modes and not `# Departures` is refused | R1 |
 
 ## Compound rules
 
 | Rule | Where in the code | Condition | The check in which only it fails | Task |
 |---|---|---|---|---|
-| A line of the list is asked | PI, "The departures" (built here) | a question comment holds the line as it now reads | P9 | LWY-418.2 |
-| An accepted wording is written | PI, "The departures" (built here) | the answer's label is `Change it to the wording shown` | P13b: `Keep the story's wording` writes nothing to the body | LWY-418.2 |
+| A line of the list is asked | PI, "The departures" (built here) | it is a line in force, not a dropped one | P7b, P7c | LWY-418.2 |
+| | | no comment of its number is the latest one | P9a | LWY-418.2 |
+| | | or the latest one does not hold the line as it now reads | P9b | LWY-418.2 |
+| An accepted wording is written | PI, "The departures" (built here) | the answer is on the line's question, not on a superseded one | P9c, P13e | LWY-418.2 |
+| | | the answer's label is `Change it to the wording shown` | P13b: `Keep the story's wording` writes nothing to the body | LWY-418.2 |
 | | | the note gives no other wording | P13a: a note with other wording writes nothing and is asked again | LWY-418.2 |
 | | | no `# Departure written` names its `eN` | P13c: with one, "it is done" | LWY-418.2 |
-| | | the quoted clause occurs once in the body | P14d (gone, with the new wording there: the comment only) and P14e (neither, or twice: nothing written) | LWY-418.2 |
-| Step 3 may start for a story | PI 330-333, and the three sentences built here | a `# Departures` comment is on it | P29a | LWY-418.2 |
-| | | every line of the list in force has an answered question | P29b | LWY-418.2 |
+| | | the quoted clause occurs once in the body | P14d (gone, with the new wording there: the comment only), P14e (neither, or twice: nothing written) and P14h (then a new list, and the line is asked again) | LWY-418.2 |
+| A departure is settled | PI, "The departures" (built here) | its line in force has its question | P32a | LWY-418.2 |
+| | | the question's escalation is answered | P32b | LWY-418.2 |
+| | | the note gives no other wording | P32c | LWY-418.2 |
+| | | the label is `Keep the story's wording` | P32d | LWY-418.2 |
+| | | or it is `Change it to the wording shown` and a `# Departure written` names its `eN` | P32e | LWY-418.2 |
+| Step 3 may start for a story | PI 330-333, and the sentences built here | a `# Departures` comment is on it | P29a | LWY-418.2 |
+| | | every line in force has its question (a dropped line counts for nothing: P29g, P7c) | P29b | LWY-418.2 |
+| | | each such question is answered | P29e | LWY-418.2 |
+| | | no answer's note gives other wording that is not yet acted on | P29f | LWY-418.2 |
 | | | every accepted wording has its `# Departure written` | P29c | LWY-418.2 |
 | | | the conditions the guard has today (no open escalation, no question comment after `# Interview closed`, a `# Interview closed`) | `developer-interview.test.mjs` "AC-6", unedited | none: unchanged |
+| A story may move to the plan gate or to `ready` (e3) | PI step 8, its head (built here) | it has a `# Departures` comment | P30b | LWY-418.2 |
+| | | every line in force is settled | P30c | LWY-418.2 |
 | A story may be delegated | PI, "Delegate" (LWY-265's paragraph, and the two sentences built here) | it has a `# Departures` comment | P21 | LWY-418.2 |
-| | | a list first posted at this point has no line (a list from the interview, with its lines answered, does not hold it) | P22 | LWY-418.2 |
+| | | every line in force is settled (e3) | P22 | LWY-418.2 |
 | | | LWY-265's three conditions | `compound-rules.test.mjs` C2a to C2c, unedited | none: unchanged |
 | A story's departures pass the gate | DR step 3 and step 6 (built here) | no clause is delivered otherwise than worded | V12 | LWY-418.1 |
 | | | a `cN` was given for its list | V14a | LWY-418.1 |
@@ -483,7 +623,10 @@ in "Blast radius".
 | | | that comment is the latest one | V14c | LWY-418.1 |
 | | | every `# Departure written` names an escalation answered `Change it to the wording shown` | V15a | LWY-418.1 |
 | | | its new wording is the wording the question showed | V15b | LWY-418.1 |
-| | | its new wording is in the body | V15c | LWY-418.1 |
+| | | where it is in force, its new wording is in the body | V15c | LWY-418.1 |
+| A `# Departure written` comment is in force | DR step 6 (built here) | no later `# Departure written` quotes its new clause, or a part of it, as its old clause | V15e | LWY-418.1 |
+| | | no `step` entry into `shape` in the story's `thread` is later than it | V15f | LWY-418.1 |
+| | | one not in force is still held to V15a and V15b, and not to the body | V15g | LWY-418.1 |
 
 ## Sequence
 
@@ -502,16 +645,19 @@ Every place that reads something this story adds or changes, with its criterion 
 
 | Reader | What it reads | Change | Criterion | Test |
 |---|---|---|---|---|
-| PI, "The departures" | the `# Departures` list in force; the question comments; `escalations[].answer` (label and note); `# Departure written`; the body | built here | AC-1, AC-2, TC-2 | P1 to P16 |
+| PI, "The departures" | the `# Departures` list in force and its lines in force; each line's question; `escalations[].answer` (label and note); `# Departure written`; the body | built here | AC-1, AC-2, TC-2 | P1 to P16, P31 to P33 |
 | PI, "Where it stands" and its six rows | a story's question comments, now a departure's too | one sentence | TC-3 | P18; `developer-interview.test.mjs` unedited |
-| PI, "Wait, then read", "The next round", "Close it" | the round's escalations | the next round gains a paragraph | AC-2 | P20c; `developer-interview.test.mjs` unedited |
-| PI step 3, the guard | the list, the questions' answers, `# Departure written` | three sentences | AC-2, second rule | P29a, P29b, P29c |
-| PI step 1 and step 3, on a re-plan | an `AC-n` that changed since planning | "A departure seen later": a written wording is such a change | AC-2 | P16 |
-| PI step 8, "Delegate" | the list's `cN` | two sentences, a list item, the fallback paste | AC-3, TC-1 | P21, P22, P23a-b |
+| PI, "Wait, then read", "The next round", "Close it" | the round's escalations | the next round gains a paragraph | AC-2 | P20c, P20d; `developer-interview.test.mjs` unedited |
+| PI step 3, the guard | the list, its lines in force, each line's question and its answer, `# Departure written` | six sentences | AC-2, second rule | P29a, P29b, P29c, P29e, P29f, P29g |
+| PI step 1 and step 3, on a re-plan | an `AC-n` that changed since planning | "On a re-plan, a changed `AC-n` is walked again"; "A departure seen later": a written wording is such a change | AC-1, AC-2 | P31, P16a-c |
+| PI step 8, its head (e3) | the list, its lines in force and whether each is settled | one paragraph, before the move | AC-2, first and second rule; TC-3 | P30a-c |
+| PI step 8, "Delegate" | the list's `cN`; whether each line in force is settled | two sentences, a list item, the fallback paste | AC-2, AC-3, TC-1, TC-3 | P21, P22, P23a-b |
+| PI step 0, the start table's plan-gate row (PI 63) | a story at the plan gate | no edit: a story whose departure question was raised after the move, and whose session ended, waits on the gate as the row says, and is resumed at the plan step | AC-2 | `plan-ends-at-planned.test.mjs`, unedited (it pins the row) |
 | PI step 8, "Post the full report" (LWY-265's division by story) | the report's rows by their `Story` column | one sentence for `## Departures read` | AC-3 | P24; `report-per-story.test.mjs` unedited |
 | PI step 8, the wording loop (PI 680-683) | the report's BLOCKERs | no edit; a paragraph after it | TC-4 | P25; `blocker-loop.test.mjs` unedited |
 | PI step 0, the count of coverage reports (PI 67-81) and the start-table rows (PI 61-63) | comments opening `# Plan coverage:`, the latest report's verdict | no edit: a departure BLOCKER makes the story's report a RETURN, counted as any RETURN is | AC-3, second rule | V12; `plan-ends-at-planned.test.mjs` and `blocker-loop.test.mjs` unedited |
-| DR, "What you receive", step 3, step 6, "Re-review" | the list by its `cN`, `# Departure written`, the escalations those name, the question comment, the body | built here | AC-3, TC-1, TC-4 | V1 to V23 |
+| DR, "What you receive", step 3, step 6, "Re-review" | the list by its `cN`, `# Departure written`, the escalations those name, the question comment, the body, and the `step` entries of the story's `thread` | built here | AC-3, TC-1, TC-4 | V1 to V23 |
+| Leeway's `issue get`, `thread` | entries of kind `step` with `data.from` and `data.to` | none: read on LWY-418's own record on 2026-12-25, which has `{"from":"shaped","to":"plan"}` and `{"from":"plan","to":"gate"}`. PI's "Choose the mode" already reads "a thread `step` into `shape`" | TC-4 | V15f |
 | LWY-420's mode `design` and LWY-416's "Shared names" bullet (later stories) | the `# Departures` comment's `cN`; the place after the "Departures" bullet and the `departures` Records row | none here; the names are the shared contract's | the shared contract, `## Names` | V14a (the bullet's opening), P28d (the row's name) |
 | `run`, preconditions (`plugin/skills/run/SKILL.md:1092-1102`) | a comment opening `# Plan coverage:`; comments opening `# QUESTION … of c<report>`; the reply `# QUESTIONs applied` | no edit: this story adds none of the three, changes none, and a departure is never a QUESTION | AC-3 | V12, V24; `plan-ends-at-planned.test.mjs` "run reads the plan gate from the step and from the record", unedited |
 | PROCESS, "The plan gate" (194-212), the `plan` row, the owner table, "Records" | what the plan step and the gate do | section 5 | AC-2, AC-3 | P28a-d; `re-review.test.mjs`, `plan-ends-at-planned.test.mjs` unedited |
@@ -527,8 +673,10 @@ Every place that reads something this story adds or changes, with its criterion 
 - `plugin/test/developer-interview.test.mjs`: unaffected, because every pinned sentence stays byte for byte and the
   table keeps six rows; the new part has its own `### ` heading, so `part()` of the others does not reach it, and
   the guard's new sentences come after its two pinned ones. LWY-418.2 runs it unedited.
-- `plugin/test/self-check.test.mjs`: unaffected, because the sentence added to "Trace it yourself first" names no
-  mapping, trace, check or map, and "**Never your summary.**" stays. LWY-418.2 runs it.
+- `plugin/test/self-check.test.mjs`: unaffected, because "Trace it yourself first" is not edited and "**Never your
+  summary.**" stays, with one sentence after its last. LWY-418.2 runs it.
+- `plugin/test/plan-ends-at-planned.test.mjs` and `plan-moves-on-its-own.test.mjs`: unaffected, because the new
+  paragraph at the head of step 8 prints no call and edits no sentence there. LWY-418.2 runs them.
 - `plugin/test/re-review.test.mjs`: unaffected, because "What you receive" keeps its three pinned blocks, "Re-review"
   keeps its bullets and gains one, and the report template keeps `## Earlier findings`; PROCESS gate item 1 keeps
   "re-review" and "previous report". LWY-418.1 and LWY-418.2 run it.
@@ -557,14 +705,18 @@ Every place that reads something this story adds or changes, with its criterion 
 - `plugin/skills/shape-feature/SKILL.md`: unaffected, because it reads the body as it stands and writes as
   `<alias>/agent` itself; an accepted wording is a body it would have written the same way.
 - The caps the touched flow already has: a comment's 20,000 characters (a list line is one line), an escalation's
-  1,000-character `context` and 60-character labels (the two labels are 24 and 30 characters; a clause and its
-  proposed wording that do not fit 1,000 characters together are cut to the clause's rule and the changed words,
-  with the full line in the question comment the escalation is tied to, which the reviewer reads). Owner:
-  LWY-418.2.
-- A story planned before this release: at the plan step it gets its list at step 3's guard; at the plan gate, before
-  its next delegation. One already at `ready` is not planned again and gets none. Owner: LWY-418.2 (P8, P29a, P21).
+  1,000-character `context` and argument and 60-character labels (the two labels are 24 and 30 characters). A
+  clause and its proposed wording that do not fit a field hold the words that change there, and the field says the
+  whole line is in the question comment, which always holds it and which the reviewer reads (section 1, P10b).
+  Owner: LWY-418.2.
+- A story planned before this release: at the plan step it gets its list at step 3's guard, or, where a returned
+  story goes from step 0 to step 8, at the head of step 8 before the move; at the plan gate, before its next
+  delegation. A line on such a list is asked at once (e3). One already at `ready` is not planned again and gets
+  none. Owner: LWY-418.2 (P8, P29a, P30b, P30c, P21, P22).
+- A `# Departure written` comment from before a later change of its clause (LWY-418's own c6 is the first such
+  comment, and it is in force): held to the body only while in force. Owner: LWY-418.1 (V15c to V15g).
 - A repo on another agent, before `sync-repo`: its wired reviewer file does not know the input. Owner: the release
-  chore (the hazard table's last row).
+  chore, LWY-439 (the hazard table's last row).
 - No migration. Nothing was timed.
 
 ### Completeness
