@@ -82,9 +82,6 @@ The three sentences are separate on purpose: each is one condition, with a pin o
 
 - Under `## Summary`, one added line: "With more than one story: one paragraph per story, opening with its ref."
 
-In `## Hazards` and `## Compound rules` the story is the owning task's. A hazard with no owner names the story
-that its BLOCKER names.
-
 **Text 1.1d, DR "The report", a new paragraph after the fenced template:**
 
 > **A report on more than one story is written to be divided by story.** The orchestrator posts each story its
@@ -93,7 +90,9 @@ that its BLOCKER names.
 > paragraph about the plan as a whole. In `## Sweeps read` and `## Not examined`, a line about one story (its
 > sweeps, an item of it you did not read) opens with that story's ref in backticks; a line about the whole review
 > opens with no ref and gives no story's result. Finding numbers run once through the whole report and are never
-> restarted per story.
+> restarted per story. In `## Hazards`, the story is the owning task's, and a hazard with no owner names the story
+> that its BLOCKER names. In `## Compound rules`, the story is the one whose criterion depends on the rule, and a
+> rule that criteria of two stories depend on has its rows once per story.
 
 **Text 1.1e, DR "Re-review" (`DR:99-109`), a new bullet after the `## Earlier findings` bullet (`DR:107`, which
 stays as it is: `plugin/test/re-review.test.mjs` pin 3 reads it):**
@@ -171,8 +170,12 @@ is divided.
 
 ### 1.3 A story is counted as returned only for its own findings (PI, step 0)
 
-**Text 1.3, the count paragraph (`PI:78`), three sentences added after "A report without a `# BLOCKERs fixed`
-reply is counted." and before "None in the window":**
+**Text 1.3, the count paragraph (`PI:78`).** The sentence "A report without a `# BLOCKERs fixed` reply is
+counted." would no longer be true as written, so it becomes:
+
+> A report titled RETURN, without a `# BLOCKERs fixed` reply, is counted.
+
+Three sentences follow it, before "None in the window":
 
 > A coverage report whose title line gives a verdict other than RETURN is not counted: the title line of a report
 > posted on a story is that story's own verdict (step 8), and a report from before the reports were divided by
@@ -189,10 +192,14 @@ reply is counted." and before "None in the window":**
   rule reads old and new reports, and no reader has to find a table row. The same line serves the start-table
   rows at `PI:61-62` ("the latest report's verdict"), which are not edited.
 - **The pins that already hold this paragraph stay green and unedited:** `blocker-loop.test.mjs:130` (needs a
-  sentence that a report with a `# BLOCKERs fixed` reply is not counted and one that a report without it is
-  counted; both sentences stay), `plan-ends-at-planned.test.mjs:146` (the four marks, "With no mark, count all of
+  sentence that a report with a `# BLOCKERs fixed` reply is not counted and one, with "without" and no "not" or
+  "never", that a report is counted; the reworded sentence is still that one, checked on a scratch copy), `plan-ends-at-planned.test.mjs:146` (the four marks, "With no mark, count all of
   them.", "None in the window: plan it afresh; … One or two: … Three or more: …"), and `round-trip.test.mjs`
   (no sentence ties a count to a round trip; the new sentences name coverage reports and no trip to shaping).
+
+- **"Three RETURNs" (`PI:730`) is not edited.** It says "Step 0 counts them, before any re-planning: three or
+  more coverage reports in its window", and two tests pin that sentence. It gives no rule of its own: the count
+  is step 0's, and step 0 now says which reports are counted.
 
 ### 1.4 PROCESS.md says the same
 
@@ -233,17 +240,51 @@ hazard table and before `## Sweeps`. For a type whose plan step writes no design
   place of a line number.
 - "none" is followed by the criteria that were checked and the files read for them.
 
-**Where the skill holds it (PI):**
+**Where the skill holds it (PI).** Each text is given word for word, because the pins quote it.
 
-- **Step 4.** The sentence at `PI:406-409` stays and points to the section. A short subsection "Compound rules"
-  after the hazard register says what goes in it. One sentence there says the table lists rules and checks and is
-  not the criterion-to-task mapping, which is still written nowhere.
-- **Step 8, "Trace it yourself first" (`PI:604-609`)**, a last step: for every AC and TC clause, name the rule in
-  the code it depends on; a rule with more than one condition has a row per condition in `## Compound rules`.
-- **Step 8, "Delegate to the divergence reviewer" (`PI:611`)**, a new first paragraph, before "Delegate to the
-  **sdlc-divergence-reviewer** agent": **No `## Compound rules` section, no delegation**: write it first. A table
-  with a condition that has no check is not sent. A table with one check for two conditions is not sent. This
-  holds for every delegation of this section, a re-review included. Three sentences, one per reason.
+**Text 2.1a, step 4, the paragraph "A rule made of conditions gets one row per condition." (`PI:406-409`).** Its
+four sentences stay as they are. One sentence is added at its end:
+
+> The rows go in `## Compound rules`, below.
+
+**Text 2.1b, step 4, a new subsection after the paragraph "Do not turn the hazard list into the task list." and
+before `### The three sweeps` (`PI:414`):**
+
+> ### Compound rules
+>
+> The design doc has a section `## Compound rules`, after the hazard table and before `## Sweeps`. Where the
+> type's plan step writes no design doc, it is a section of the story comment opening `# Sweeps`. It holds this
+> table, with one row per condition, never one row per rule:
+>
+> | Rule | Where in the code | Condition | The check in which only it fails | Task |
+> |---|---|---|---|---|
+> | who may open a report | `<file>:<line>` | the viewer is a member | `<test>`: a non-member, every other condition met | `<task>` |
+> | | | the report is published | `<test>`: a draft, every other condition met | `<task>` |
+>
+> List the conditions from the code (the predicate, the gate method, the query), not from the story. A rule the
+> plan builds is listed from the design, with the task that builds it in place of a line. Each condition has a
+> test or fixture of its own, and no test or fixture serves two conditions. With no such rule, the section holds
+> the one word "none", followed by the criteria that were checked and the files read for them. The table lists
+> rules and their checks. It is not the criterion-to-task mapping of step 8, which is still written nowhere.
+
+**Text 2.2, step 8, "Trace it yourself first" (`PI:604-609`), one sentence added after "Check your own three
+sweeps the same way (step 4): …" and before "The mapping is written nowhere: …", which stays last:**
+
+> Then name, for every AC and TC clause, the rule in the code it depends on: a rule with more than one condition
+> has a row per condition in `## Compound rules` (step 4), and each row has a test of its own.
+
+It holds none of the words `self-check.test.mjs` pin 5 looks for ("mapping", "self-check", "the trace", "the
+check", "the map"), so that test does not read it as an order to hand the mapping on.
+
+**Text 2.3, step 8, "Delegate to the divergence reviewer" (`PI:611`), a new first paragraph, before "Delegate to
+the **sdlc-divergence-reviewer** agent":**
+
+> **No `## Compound rules` section, no delegation**: write it first (step 4). A table with a condition that has
+> no check is not sent. A table with one check for two conditions is not sent. This holds for every delegation of
+> this section, a re-review included.
+
+Three sentences, one per reason, and a fourth for the re-review.
+
 - **The pass list**, a new bullet after `PI:620`: "Where the compound rules are: the design doc's
   `## Compound rules` section, or the story comment opening `# Sweeps`." The sweeps' own bullet is not edited
   (`planning-sweeps.test.mjs` pins it word for word).
@@ -257,11 +298,13 @@ hazard table and before `## Sweeps`. For a type whose plan step writes no design
   are** (the design doc's `## Compound rules` section or the story comment opening `# Sweeps`)". "Nothing else"
   stays true: the list names it. And at `DR:64`, after the sweeps sentence: "The compound rules are in the design
   doc's `## Compound rules` section or in that `# Sweeps` comment, where your prompt says."
-- **Step 5 (`DR:161-170`)**, a new paragraph after "**A condition with no isolating check is a BLOCKER.**": the
-  plan's `## Compound rules` section is the planner's claim; the conditions are still listed from the code, then
-  compared with it; a missing `## Compound rules` section is a BLOCKER, as a missing sweep is.
-- **The BLOCKER row of "Findings" (`DR:200`)** gains "a missing `## Compound rules` section" among its typical
-  cases.
+- **Text 2.4, step 5 (`DR:161-170`)**, a new paragraph after "**A condition with no isolating check is a
+  BLOCKER.**": "**The plan's `## Compound rules` section is the planner's claim, not your list.** Read it where
+  your prompt says, list the conditions from the code yourself as above, and compare. A missing
+  `## Compound rules` section is a BLOCKER, as a missing sweep is."
+- **The BLOCKER row of "Findings" (`DR:200`)** gains "; a missing `## Compound rules` section" **at the end of
+  its typical cases**, after "a blast-radius item with no owner or reason". Anywhere earlier breaks the phrase
+  `planning-sweeps.test.mjs` (TC-7) pins in that row.
 - **The template's `## Sweeps read` (`DR:258-259`)** gains a second sentence: "Then the plan's `## Compound rules`
   section: present / missing."
 
@@ -335,11 +378,14 @@ only. `R` and `P` pins are LWY-265.1's, in `plugin/test/report-per-story.test.mj
 | R11 | DR "The report" | "one paragraph per story, each opening with that story's ref" and "no paragraph about the plan as a whole" |
 | R12 | DR "The report" | "a line about one story" with "opens with that story's ref"; "a line about the whole review opens with no ref" |
 | R13 | DR "The report" | "never restarted per story" |
+| R16 | DR "The report" | "In `## Hazards`, the story is the owning task's" with "a hazard with no owner names the story that its BLOCKER names"; "In `## Compound rules`, the story is the one whose criterion depends on the rule" |
 | R14 | DR "Re-review" | "the story whose previous report (`cN`) the finding was read from" |
 | R15 | DR "Re-review" | "A previous report with no `Story` column" with "is read as before" |
 | P1 | PI "Post the full report" | "each story's comment holds that story's own part"; the section no longer holds "every finding" |
 | P2 | same | "the title line, with S's verdict from `## Verdict per story` and S's ref" |
-| P3a-e | same | one assertion per remaining list item: "the proof of life"; "the rows of S, of S's tasks, and of what is shared"; the item naming the six sections and "`## Tasks serving no criterion` whose task is S's"; "S's QUESTIONs under `## Questions for the human`"; "open with S's ref, and those that open with no ref" |
+| P3a-d | same | one assertion per list item: "the proof of life"; "the rows of S, of S's tasks, and of what is shared"; the item naming the six sections and "`## Tasks serving no criterion` whose task is S's"; "S's QUESTIONs under `## Questions for the human`" |
+| P3e | same, the last list item | "the lines and paragraphs that open with S's ref" |
+| P3f | same, the last list item | "those that open with no ref" |
 | P4 | same | "No row, line or paragraph that names another story is in S's comment." |
 | P5 | same | "Nothing is dropped: every row of the report lands on the story it names" |
 | P6 | same | "a finding keeps the number the report gave it" |
@@ -352,6 +398,7 @@ only. `R` and `P` pins are LWY-265.1's, in `plugin/test/report-per-story.test.mj
 | P13 | same | a bullet opening `- **Every traced story has a verdict.**` naming `## Verdict per story`; that bullet does not hold "finding" |
 | P14a | same, the "Truncated report" row | "a finding names no story" |
 | P14b | same row | "a traced story has no row in `## Verdict per story`" |
+| P20 | PI step 0, the same span as P15 | "A report titled RETURN, without a `# BLOCKERs fixed` reply, is counted." |
 | P15 | PI step 0, from "Count its coverage reports" to "Three or more: do not re-plan" | one sentence with "title line", "other than RETURN" and "is not counted" that does not hold "`# BLOCKERs fixed`" |
 | P16 | same | the worked case: "neither with a `# BLOCKERs fixed` reply, one titled RETURN and one titled PASS WITH DECISIONS, count as one" |
 | P17 | same | "a report from before the reports were divided by story has only the one verdict" |
@@ -364,8 +411,13 @@ only. `R` and `P` pins are LWY-265.1's, in `plugin/test/report-per-story.test.mj
 | C3 | same | the precondition holds for "a re-review included" |
 | C4 | same, the pass list | "Where the compound rules are: the design doc's `## Compound rules` section, or the story comment opening `# Sweeps`." |
 | C5 | PI step 4, "Compound rules" | the conditions are listed "from the code"; and "Trace it yourself first" names "the rule in the code" |
-| C6 | PI step 4 | the `# Sweeps` comment is the place where the type has no design doc |
-| C7 | PI step 4 | "none" comes with the criteria checked and the files read |
+| C13a | PI step 4, "Compound rules" | "with one row per condition, never one row per rule" |
+| C13b | same | the table header line, exactly `\| Rule \| Where in the code \| Condition \| The check in which only it fails \| Task \|` |
+| C13c | same | "Each condition has a test or fixture of its own, and no test or fixture serves two conditions." |
+| C14 | PI "Trace it yourself first" | "a rule with more than one condition has a row per condition in `## Compound rules`" |
+| C15 | PI step 4, the paragraph at 406 | "The rows go in `## Compound rules`, below." and, unchanged, "give each its own row, proven by a check in which **only that condition fails**" |
+| C6 | PI step 4 | "Where the type's plan step writes no design doc, it is a section of the story comment opening `# Sweeps`." |
+| C7 | PI step 4 | "the one word "none", followed by the criteria that were checked and the files read for them" |
 | C8 | PI "Done when" | "Every plan has its `## Compound rules` section" |
 | C9 | DR "What you receive" | "**where the compound rules are**" |
 | C10 | DR step 5 | "A missing `## Compound rules` section is a BLOCKER"; step 5 still holds "List its conditions from there, not from the plan's description of it" |
@@ -374,7 +426,8 @@ only. `R` and `P` pins are LWY-265.1's, in `plugin/test/report-per-story.test.mj
 
 **Existing pins a change trips: none, if the texts above are used as written.** The ones that would trip on a
 looser edit, each named in its task: `plan-ends-at-planned.test.mjs:114` (the opening words of "Post the full
-report") and `:146` (step 0's paragraph); `blocker-loop.test.mjs:130`; `planning-sweeps.test.mjs` (the sweeps'
+report") and `:146` (step 0's paragraph); `blocker-loop.test.mjs:130`; `planning-sweeps.test.mjs` TC-7 (the
+BLOCKER row's sweep phrase: the new case goes at the row's end); `planning-sweeps.test.mjs` (the sweeps'
 bullet, "Done when" sentence and DR sentence, word for word); `self-check.test.mjs` pin 5 (no sentence of "Trace
 it yourself first" may hold "the check", "the trace", "the map" or "mapping" together with a word such as list,
 write, record, add, design doc or comment); `moves-when-asked.test.mjs` (no new `--step` or `--status` text, and
@@ -386,7 +439,8 @@ text); `task-size.test.mjs` (no size word in DR's BLOCKER row).
 | Hazard | Owning task | The check that proves it closed | Rung |
 |---|---|---|---|
 | A story still receives another story's findings | LWY-265.1 | P1, P4 | R1 |
-| A story's comment carries another story's result in the summary or the limits | LWY-265.1 | R11, R12, P3e | R1 |
+| A story's comment carries another story's result in the summary or the limits | LWY-265.1 | R11, R12, P3e, P3f, P4 | R1 |
+| The reviewer has a `Story` column in `## Hazards` and `## Compound rules` and no rule for filling it | LWY-265.1 | R16 | R1 |
 | A finding is lost when the report is divided | LWY-265.1 | P5, P6, R6, P12 | R1 |
 | One story's BLOCKER still holds the others | LWY-265.1 | P9, P10, P11 | R1 |
 | A story is counted as returned for a report that did not return it | LWY-265.1 | P15, P16; `blocker-loop.test.mjs:130` and `plan-ends-at-planned.test.mjs:146` green and unedited | R1 |
@@ -399,6 +453,7 @@ text); `task-size.test.mjs` (no size word in DR's BLOCKER row).
 | PROCESS.md still says the full report goes on the story | LWY-265.1 | P19 | R1 |
 | A session ends between two stories' comments and one story has moved | LWY-265.1 | P8 | R1 |
 | A plan goes to review without the table | LWY-265.2 | C1, C2a, C3 | R1 |
+| The skill asks for one row per rule, not one per condition | LWY-265.2 | C13a, C13b, C13c, C14, C15 | R1 |
 | The table is written from the story, not the code | LWY-265.2 | C5 | R1 |
 | One check stands for two conditions | LWY-265.2 | C2c | R1 |
 | A type with no design doc has nowhere to put it | LWY-265.2 | C6 | R1 |
@@ -419,9 +474,9 @@ text); `task-size.test.mjs` (no size word in DR's BLOCKER row).
 | "Gate the reply" accepts the report (the two conditions Fix 1 adds; the three it has are unchanged) | `PI:646-657`, and Text 1.2e | every finding names a traced story | P12 (the bullet names no verdict table), P14a | LWY-265.1 |
 | | | every traced story has a verdict row | P13 (the bullet names no finding), P14b | LWY-265.1 |
 | A row or line is in S's comment | Text 1.2a (built here) | it names S: in | P3c for rows, P3e for lines | LWY-265.1 |
-| | | it names no story: in | P3b (shared read-log rows), P3e ("open with no ref") | LWY-265.1 |
+| | | it names no story: in | P3b for the shared read-log rows, P3f for lines | LWY-265.1 |
 | | | it names another story: out | P4 | LWY-265.1 |
-| The plan may be delegated | PI, "Delegate to the divergence reviewer" (built here) | the section exists | C2a | LWY-265.2 |
+| The plan may be delegated | Text 2.3 (built here) | the section exists | C2a | LWY-265.2 |
 | | | every condition has a check | C2b | LWY-265.2 |
 | | | no check serves two conditions | C2c | LWY-265.2 |
 
@@ -445,6 +500,7 @@ Every place that reads the reviewer's report or a posted report, with its criter
 | `run`, preconditions (`plugin/skills/run/SKILL.md:1092-1102`) | a comment by the reviewer opening `# Plan coverage:`; the comments opening `# QUESTION … of c<report>`; the reply `# QUESTIONs applied` | no edit: the three openings are unchanged, and a story with no QUESTION of its own gets a report with none | AC-3 | P2; `plan-ends-at-planned.test.mjs` "run reads the plan gate from the step and from the record" |
 | PROCESS.md, "The plan gate" item 3 (`:199`), read by every skill as the contract | where the report is posted | Text 1.4 | AC-1 | P19; `plan-ends-at-planned.test.mjs:179` |
 | DR step 1 and step 5 | the design doc's `## Compound rules`, where the prompt says | Fix 2: the pass list, "What you receive", step 5 | TC-2 | C4, C9, C10 |
+| The planner, at step 4 and at "Trace it yourself first" | the skill's own rule for the table | Texts 2.1a, 2.1b, 2.2 | AC-2, TC-2 | C13a, C13b, C13c, C14, C15 |
 | DR `## Sweeps read` | whether the section is there | Fix 2 | TC-2 | C11 |
 | A person on the story's page | the story's own report | Fix 1 | AC-1 | R2 evidence of LWY-265.1 (a real gate on two stories) |
 
