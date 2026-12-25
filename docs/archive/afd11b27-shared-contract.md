@@ -74,6 +74,15 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 
 ### Fixed forms inside those comments
 
+- **A dropped line of a `# Departures` list** reads `<n>. (dropped: <why>)`. A line is asked when no `# Departure question <n>: <ref>` comment holds it as it now reads.
+- **A `# Departure written` comment holds** the escalation's `eN`, the question comment's `cN`, the `AC-n`, and the old and the new clause quoted.
+- **What the reviewer may read of departures (LWY-418):** the `# Departures` comment in force, each `# Departure question` comment, the escalation a `# Departure written` names, and that comment. This is the whole of the exception to "Never your summary".
+- **The seam review in force** is the latest `# Seam review:` comment on the Plan record. A seam finding is open while it is a BLOCKER of that one. A `# Seam findings of` comment is posted for a NOTE too. A BLOCKER on a story past the gate, or of another project, holds nothing.
+- **What the `seams` mode reads of a story:** its body, its `# Technical criteria` comment where the body points to one, its tasks and blocking relations, and the part of a design doc a task points to for a value's wording. No other comment.
+- **The seam report** has a `Story` column of its own on its findings and carries LWY-416's `**Shared contract:**` line. The planner checks that every finding's `Story` is in the read log, beside proof of life, `git status` and the read log.
+- **PI's heading for the seam review** is `### The seam review`, in step 8 between "Gate the reply" and "Post the full report" (LWY-417; LWY-422 and LWY-421 place text by it).
+- **Names LWY-416 places its text by (LWY-418):** DR step 6's bullet `- **Departures.**` and the PROCESS Records row `departures`.
+
 - **`# Departures` (LWY-418; read by LWY-420 and by DR).** One numbered line per departure, or the one word
   `None`. A line reads: `<n>. <AC-n>: "<the clause, quoted byte for byte>". The plan would: <what instead>.
   Because: <why>. Proposed wording: "<the clause as it would read>".` The latest `# Departures` comment on a story
@@ -87,7 +96,7 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 - **The modes `contract` and `seams` have BLOCKER and NOTE only.** They ask no QUESTION, so LWY-422's mark has no place in them. A seam NOTE holds no story; only a seam BLOCKER does.
 - **A seam finding on a story with no coverage report** (a cited story never gated) is posted as a top-level comment on it, under the same opening `# Seam findings of <record ref> c<N>`.
 - **A design returned after its two automatic rounds** stops at the plan step with its `# Design review: RETURN` comment, as a plan returned at the gate does. No escalation is raised; a person asks in the session and `# Re-plan requested` opens a fresh window (decided in planning).
-- **A story alone at the gate, with siblings already past it, gets no seam review** (LWY-417 AC-1 as worded). Its coverage review reads the shared names it cites.
+- **A story alone at the gate, with siblings already past it, gets no seam review** (LWY-417 AC-1 as worded). Its coverage review reads the shared names it cites. The one exception: a story that a BLOCKER of the seam review in force names gets a seam review when its coverage report is newer, alone or not, or that BLOCKER could never be closed.
 
 ## The reviewer's report: what each story adds to DR's template
 
@@ -100,7 +109,7 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 | the line `**Changes what the user gets:** yes \| no` under each QUESTION | LWY-422 | written by the reviewer in every mode that can ask a QUESTION; unclear means `yes`; a QUESTION touching an `AC-n` is always `yes` |
 | the three new report templates | LWY-416, LWY-420, LWY-417 | each its own fenced template in DR, after the existing one |
 | the line `**Shared contract:** <path> and its fingerprint, or none` under the read log of the coverage report | LWY-416 | so a plan-gate report says which contract it was read against |
-| `## Departures read` sits after `## Sweeps read` | LWY-418 | position in the template |
+| `## Departures read` sits after `## Sweeps read`, before `## Compound rules` | LWY-418 | header `Story \| List \| Departure found \| On the list`; its rows go with their story when the report is divided |
 
 ## What the planner is given to the reviewer (PI "Delegate", DR "What you receive")
 
@@ -172,3 +181,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-25, before any review: a decided or reopened QUESTION may belong to a design review or an earlier report (from the LWY-422 draft); the task template's Parity sentence is left as it is. Read by LWY-420, LWY-422.
 - 2026-12-25, after LWY-265's first review (c6): the `Story` column on Earlier findings, the per-story prose sections, the per-story title line and the compound-rules input were added. Read by LWY-416, LWY-417, LWY-418, LWY-420, LWY-422.
 - 2026-12-25, after the first reviews of LWY-416 (c4) and LWY-420 (c5): the mode sections' names, the scope of LWY-265's rules, the design review's heading, QUESTIONs on a design review and the late `# Departures` were added. Read by LWY-416, LWY-417, LWY-420, LWY-421, LWY-422.
+- 2026-12-25, from the revised LWY-418 and LWY-417 plans: the dropped line, what `# Departure written` holds, what the reviewer reads of departures, the seam review in force, what `seams` reads, the seam report's `Story` column, two PI and DR placement names, and the exception for a story alone at the gate. Read by LWY-416, LWY-417, LWY-418, LWY-420, LWY-421, LWY-422.
