@@ -54,11 +54,10 @@ finds its place by the heading and the sentence quoted here, not by the number.
 - **LWY-418 e2 and c6** (`# Departure written`). AC-2's first rule now reads: "A departure seen before the first
   round is asked in that round with the plan's other questions; one found later is asked in the next round. Keeping
   the story's wording is always one of the answers." Section 1 delivers it as it reads.
-- **LWY-418 e3** (QUESTION 7 of the first plan-gate report, c7; open when this doc was revised). This doc is
-  written for its suggested option, "Ask it at once, as the next round": a departure the planner first sees when the
-  plan is about to go to review is asked there, and the story is moved and delegated after the answer. AC-2 stands
-  as worded. If the other option is picked, the sentences marked "(e3)" below change, and AC-2 is reworded through
-  the departure route.
+- **LWY-418 e3** (QUESTION 7 of the first plan-gate report, c7), answered "Ask it at once, as the next round". What it
+  means here: a departure the planner first sees when the plan is about to go to review is asked there, and the
+  story is moved and delegated after the answer. AC-2 stands as worded. The sentences that rest on this answer are
+  marked "(e3)" below.
 - **LWY-424 e1.** What it means here: this story is built on LWY-265's DR and PI, so the reviewer's findings already
   name a story, each story has its own verdict, and the delegation already has a precondition paragraph.
 - **The shared contract, "Comment openings", "Fixed forms inside those comments", "What the planner is given to the
@@ -146,13 +145,15 @@ word for word. Each code span stays on one line in the file.
 >
 > **Writing an accepted wording** is the one write this skill makes above *Technical criteria*, and it is made as
 > `<alias>/agent`, never as the planner: the yes to the wording shown is the hand that changes it. Read the
-> description again now. The quoted clause occurs in it once: put the approved wording in its place and change
-> nothing else, send it with `<cli> --server <server> --as <alias>/agent issue update <story> --stdin description`
-> from a file outside the repo by absolute path, and read it back: the body you read, with that one clause changed.
-> Then post a comment on the story, as `<alias>/agent`, opening `# Departure written`: the `eN`, the question's
-> `cN`, the `AC-n`, and the old clause and the new, both quoted. Where the clause is gone and the approved wording
-> is there, a session ended between the two writes: post the comment only. Where neither is there, or the clause
-> occurs twice, the body changed since the question: write nothing. Post a new list instead: its line quotes the
+> description again now, and take the first of these three that fits. **The approved wording stands in it, and the
+> old clause is gone, or every place it stands lies inside the approved wording:** the body is already written, by a session that
+> ended between the two writes. Write nothing to the body and post the comment only, the one described next. **The
+> quoted clause occurs in it once:** put the approved wording in its place and change nothing else, send it with
+> `<cli> --server <server> --as <alias>/agent issue update <story> --stdin description` from a file outside the repo
+> by absolute path, and read it back: the body you read, with that one clause changed. Then post a comment on the
+> story, as `<alias>/agent`, opening `# Departure written`: the `eN`, the question's `cN`, the `AC-n`, and the old
+> clause and the new, both quoted. **Neither fits**, because the clause is gone or occurs twice: the body changed
+> since the question, so write nothing. Post a new list instead: its line quotes the
 > clause as it now reads, with as much of its rule as makes it occur once, or is a dropped line where the clause is
 > gone. A line that changed has no question, so it is asked again in the next round.
 >
@@ -183,6 +184,15 @@ Why each sentence is worded as it is:
   older question is superseded, so its `Change it to the wording shown` is not "an accepted wording" for the guard,
   or for "On the answers", and nothing waits on a `# Departure written`
   that will never be posted.
+- **The write checks first whether it was already made.** An approved wording often holds the old clause whole (a
+  qualifier is added). After the body write the old clause is then still there once, inside the new wording, so a
+  rule that began with "the clause occurs once: replace it" would write a second time on resume. The first case
+  therefore asks whether the approved wording stands and every place the old clause stands lies inside it. A
+  wording that shortens its clause does not meet that case before the write (the old clause stands, and is longer
+  than the wording, so it does not lie inside it) and meets it after. Run on 2026-12-25 as a small script that
+  takes the three cases in order, with the plan-gate report's example, "on the step the person left" changed to
+  "on the step the person left, or the first one where that step is gone", and with a wording that shortens its
+  clause: each wrote once, and on the second pass chose "post the comment only".
 - **A clause that stands twice gets a longer quote.** The line then reads otherwise, so the one rule "a line with no
   question is asked" also makes this re-ask, with no rule of its own. A clause that is gone becomes a dropped line.
 - **"never left for a later plan" (e3).** One sentence says where an unasked line goes, for every place it can be
@@ -248,8 +258,8 @@ section 1 decide every state:
 | answered with a note that gives other wording, and the list still has the old proposed wording | "On the answers", row 1: a new list. Reached through row 4, or, after a `# Interview closed`, through the guard's "An answer whose note gives other wording is acted on first" |
 | answered with a note, and the new list is posted with no question for the changed line | the older question is superseded and its answer counts for nothing; the line has no question, so the two rows above for an unasked line decide |
 | answered `Change it to the wording shown`, and the body still has the old clause once | "On the answers", row 4: write it, then the comment |
-| the body has the new wording and no `# Departure written` names the `eN` (a session ended between the two writes) | "Writing an accepted wording": "post the comment only" |
-| answered `Change it to the wording shown`, and the body has neither wording, or the clause twice | "write nothing", then a new list: the line quotes the clause as it now reads so that it occurs once, or is dropped. The old answer is superseded, and the changed line is asked again |
+| the body has the approved wording, every place the old clause still stands lies inside it, and no `# Departure written` names the `eN` (a session ended between the two writes; the approved wording may hold the old clause) | "Writing an accepted wording", its first case, read before the second: "post the comment only" |
+| answered `Change it to the wording shown`, and neither of the first two cases fits: the clause is gone with no approved wording there, or it occurs twice | "write nothing", then a new list: the line quotes the clause as it now reads so that it occurs once, or is dropped. The old answer is superseded, and the changed line is asked again |
 | `# Departure written` names the `eN` | "On the answers", row 3: it is done |
 | at the plan step with tasks, a departure question raised at step 8 before the move, and the session gone (e3) | step 0 reads it as a re-plan, and the interview's table carries it: row 3 waits, row 4 acts on the answer, row 5 and step 3's guard after that. No person's move is needed |
 | at the plan gate with a departure question open: one seen while tracing or in an automatic round of the wording loop, and the session gone (e3) | step 0's plan-gate row, unedited: the story waits on the gate, as one whose "session ended before step 8 moved it" does today. When a person moves it to the plan step, the row above decides. The question and its answer stay on the story |
@@ -335,10 +345,14 @@ section 1 decide every state:
   >   escalation of the story answered `Change it to the wording shown` is a BLOCKER. One whose new wording is not
   >   the wording that question showed is a BLOCKER. One in force whose new wording is not in the body is a BLOCKER.
   >   In each of the last three a clause changed and nobody said yes to it. A `# Departure written` comment is in
-  >   force until a hand that may change the clause changes it again. A later `# Departure written` comment that
-  >   quotes its new clause, or a part of it, as its old clause ends it. A `step` entry into `shape` in the story's
+  >   force until a hand that may change the clause changes it again. A later `# Departure written` comment whose
+  >   old clause is its new clause, a part of it, or a stretch that holds it or a part of it, ends it. A `step` entry into `shape` in the story's
   >   `thread`, later than the comment, ends it too: the product owner has had the body since. One no longer in
   >   force is still held to the two checks before, and never to the body. A held story needs no list.
+
+  Why any overlap ends it: a later departure may quote a longer stretch than the earlier one wrote ("as much of
+  its rule as makes it occur once", section 1), or a shorter one. In each case the earlier comment's wording has
+  left the body by a yes, so it is no longer held to the body.
 
   Why "in force": a comment is never edited, and a clause may be changed again by a later accepted departure or by
   the product owner in shaping. Without the limit, the older comment's wording is missing from the body for good
@@ -419,7 +433,7 @@ LWY-265 is the one story built before this one.
   RETURN that needs a decision does, and a person moves it back to the plan step. The other way, asking on the
   reviewer's finding, would need a rule for whose words the question carries and what a report already posted
   means after the answer.
-- **A departure the planner sees itself is asked at once, wherever it is seen (LWY-418 e3, suggested option).** AC-2
+- **A departure the planner sees itself is asked at once, wherever it is seen (LWY-418 e3).** AC-2
   says "one found later is asked in the next round", and the session is running and can wait. So the read for a
   departure sits before the move to the plan gate: the story is then still at the plan step, and the interview's
   table resumes it. The cost is one paragraph at the head of step 8. One seen after the move (while tracing, or in
@@ -457,6 +471,7 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 | V8a-b | same | each label byte for byte: `Keep the story's wording`; `Change it to the wording shown` |
 | V9 | same | "It never tells you what is covered" |
 | V10 | DR step 3 | "**Read each clause as its reader would.**" with "as it stands in the body now" |
+| V10b | DR step 3 | the definition: "Where a reader of the clause would expect something the delivering task does not do, that is a **departure**." |
 | V11 | DR step 3 | "A task that adds detail the clause does not mention is not one" |
 | V12 | DR step 3 | "A departure is a BLOCKER, on the planner's list or not, answered or not"; and "It is never a QUESTION" |
 | V13 | DR step 3 | "The finding names the story whose clause it is" |
@@ -467,7 +482,7 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 | V15b | same bullet | the sentence "One whose new wording is not the wording that question showed is a BLOCKER." |
 | V15c | same bullet | the sentence "One in force whose new wording is not in the body is a BLOCKER."; and the bullet has no sentence "One whose new wording is not in the body is a BLOCKER." |
 | V15d | same bullet | "A `# Departure written` comment is in force until a hand that may change the clause changes it again." |
-| V15e | same bullet | the sentence "A later `# Departure written` comment that quotes its new clause, or a part of it, as its old clause ends it." |
+| V15e | same bullet | the sentence "A later `# Departure written` comment whose old clause is its new clause, a part of it, or a stretch that holds it or a part of it, ends it."; and the three cases, one assertion each: "is its new clause", "a part of it", "or a stretch that holds it or a part of it" |
 | V15f | same bullet | the sentence holding "A `step` entry into `shape` in the story's `thread`, later than the comment, ends it too" |
 | V15g | same bullet | the accepted case: "One no longer in force is still held to the two checks before, and never to the body." |
 | V16 | same bullet | "A held story needs no list." |
@@ -488,6 +503,8 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 | P7a | same | "keeps the number and the text of every line it keeps" and "`<n>. (dropped: <why>)`" |
 | P7b | same | "**A line in force** is a numbered line of the list in force that is not a dropped one" |
 | P7c | same | "A dropped line is not asked and holds nothing back." |
+| P6b | same | "A new one is posted only when a line is added, dropped or changed." |
+| P8b | same | "`None` lets step 3 go on. A list with a line goes out as the next round." |
 | P8 | same | "**A story with no list gets one before anything else is written for it**, whatever its `# Interview closed` says" |
 | P9a | same | "**A line's question** is the latest comment on the story opening `# Departure question <n>: <ref>` with the line's number" |
 | P9b | same | "and only while that comment holds the line as it now reads" |
@@ -499,7 +516,8 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 | P12 | same | "`Keep the story's wording` is one of the two every time a departure is asked" |
 | P13e | same, "On the answers" | "to its line's question and no other" |
 | P13a-d | same, "On the answers" | four rows in this order, one assertion per row: a note with other wording writes nothing and is asked again; `Keep the story's wording` writes nothing to the body; an accepted one with a `# Departure written` naming its `eN` is done; an accepted one with none is written |
-| P14a-e | same, "Writing an accepted wording" | one assertion per condition: "as `<alias>/agent`, never as the planner"; "change nothing else"; "read it back"; "post the comment only"; "write nothing" where "neither is there, or the clause occurs twice" |
+| P14a-e | same, "Writing an accepted wording" | one assertion per condition: "as `<alias>/agent`, never as the planner"; "change nothing else"; "read it back"; "Write nothing to the body and post the comment only"; "**Neither fits**, because the clause is gone or occurs twice" with "so write nothing" |
+| P14i | same | the already-written case, and its place: "**The approved wording stands in it, and the old clause is gone, or every place it stands lies inside the approved wording:**", after "take the first of these three that fits" and before "**The quoted clause occurs in it once:**" |
 | P14f | same | the `# Departure written` comment holds "the `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted" |
 | P14g | same | the posting, its role and its opening: "Then post a comment on the story, as `<alias>/agent`, opening `# Departure written`" |
 | P14h | same | after "write nothing": "Post a new list instead" with "with as much of its rule as makes it occur once"; and "A line that changed has no question, so it is asked again in the next round." |
@@ -524,6 +542,7 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 | P26 | same | "returns no other story" |
 | P27 | PI "Done when" | "Every planned story has a `# Departures` comment, posted before its design doc" |
 | P28a-d | PROCESS | the `plan` row names `# Departures`; the owner row holds "as `<alias>/agent`, on a yes to the wording a departure's question showed"; gate item 1 holds "the `cN` of the `# Departures` comment" and "never fixed as wording", and still holds "re-review" and "previous report"; the Records row `departures` names the three openings |
+| P29h | PI step 3, the guard | the sentence "Nor before the story's departures are settled ("The departures")." after "beyond what the interview needed." |
 | P29a | PI step 3, the guard | the sentence "A story with no `# Departures` comment gets its list first." The two older guard sentences are still there byte for byte |
 | P29b | same | the sentence "A line in force with no question goes out as the next round, whatever the story's `# Interview closed` says." |
 | P29c | same | the sentence "An accepted wording with no `# Departure written` is written first." |
@@ -560,7 +579,7 @@ so `report-per-story.test.mjs` and `compound-rules.test.mjs` were not part of th
 | The reviewer takes the planner's list as proof of coverage | LWY-418.1 | V9 | R1 |
 | The reviewer reads the planner's other comments as its account of the plan | LWY-418.1 | V6a-d, V7 | R1 |
 | A clause is reworded with no yes behind it and passes the gate | LWY-418.1 | V15a, V15b, V15c. Stated limit: the reviewer can compare only where a `# Departure written` comment exists. A clause reworded with no such comment leaves it nothing to compare, and the one guard there is the planning skill's own rule, P15 (LWY-418.2) | R1 |
-| An older `# Departure written`, its clause since changed again by an accepted departure or by shaping, returns the story at every review | LWY-418.1 | V15c (only one in force is held to the body), V15d, V15e, V15f, V15g | R1 |
+| An older `# Departure written`, its clause since changed again by an accepted departure (one that quotes the same text, a part of it or a longer stretch) or by shaping, returns the story at every review | LWY-418.1 | V15c (only one in force is held to the body), V15d, V15e, V15f, V15g | R1 |
 | The reviewer cannot tell what a `# Departure written` comment holds, or reads the line form loosely | LWY-418.1 | V6e, V3a | R1 |
 | The reviewer is given an old list, not the one in force | LWY-418.1 | V14c | R1 |
 | A re-review skips the departures on an unchanged story | LWY-418.1 | V22, V23 | R1 |
@@ -578,7 +597,7 @@ so `report-per-story.test.mjs` and `compound-rules.test.mjs` were not part of th
 | `# Departure written` is posted as the planner, or under another opening | LWY-418.2 | P14g | R1 |
 | A clause and its wording over 1,000 characters make the raise fail, or are cut with nothing saying where the whole line is | LWY-418.2 | P10b | R1 |
 | A re-plan after shaping changed an `AC-n` designs on the old list | LWY-418.2 | P31 | R1 |
-| A session that ended between the body write and `# Departure written` writes the clause twice or never records it | LWY-418.2 | P14d | R1 |
+| A session that ended between the body write and `# Departure written` writes the clause twice or never records it, the case where the approved wording holds the old clause included | LWY-418.2 | P14d, P14i (the already-written case is read before "occurs in it once") | R1 |
 | The body changed between the question and the answer, and the write lands on the wrong text | LWY-418.2 | P14e | R1 |
 | A new list asks every earlier line again, or a changed line is never asked again | LWY-418.2 | P7a (a kept line keeps its text), P9a, P9b | R1 |
 | A departure question is raised with no wait registered, so a session ends its turn on it | LWY-418.2 | `skills-wait.test.mjs` with the new `inRound` entry; removing the entry fails "every raise in a skill that waits" | R1 |
@@ -600,7 +619,8 @@ so `report-per-story.test.mjs` and `compound-rules.test.mjs` were not part of th
 | | | the answer's label is `Change it to the wording shown` | P13b: `Keep the story's wording` writes nothing to the body | LWY-418.2 |
 | | | the note gives no other wording | P13a: a note with other wording writes nothing and is asked again | LWY-418.2 |
 | | | no `# Departure written` names its `eN` | P13c: with one, "it is done" | LWY-418.2 |
-| | | the quoted clause occurs once in the body | P14d (gone, with the new wording there: the comment only), P14e (neither, or twice: nothing written) and P14h (then a new list, and the line is asked again) | LWY-418.2 |
+| | | the approved wording does not already stand in the body with the old clause nowhere outside it | P14i, P14d: where it does, the comment only | LWY-418.2 |
+| | | the quoted clause occurs once in the body | P14e (gone, or twice: nothing written) and P14h (then a new list, and the line is asked again) | LWY-418.2 |
 | A departure is settled | PI, "The departures" (built here) | its line in force has its question | P32a | LWY-418.2 |
 | | | the question's escalation is answered | P32b | LWY-418.2 |
 | | | the note gives no other wording | P32c | LWY-418.2 |
@@ -624,7 +644,7 @@ so `report-per-story.test.mjs` and `compound-rules.test.mjs` were not part of th
 | | | every `# Departure written` names an escalation answered `Change it to the wording shown` | V15a | LWY-418.1 |
 | | | its new wording is the wording the question showed | V15b | LWY-418.1 |
 | | | where it is in force, its new wording is in the body | V15c | LWY-418.1 |
-| A `# Departure written` comment is in force | DR step 6 (built here) | no later `# Departure written` quotes its new clause, or a part of it, as its old clause | V15e | LWY-418.1 |
+| A `# Departure written` comment is in force | DR step 6 (built here) | no later `# Departure written` has an old clause that overlaps its new clause: the same text, a part of it, or a longer stretch that holds it or a part of it | V15e | LWY-418.1 |
 | | | no `step` entry into `shape` in the story's `thread` is later than it | V15f | LWY-418.1 |
 | | | one not in force is still held to V15a and V15b, and not to the body | V15g | LWY-418.1 |
 
