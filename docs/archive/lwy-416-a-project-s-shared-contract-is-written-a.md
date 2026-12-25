@@ -64,7 +64,7 @@ design doc` (PI 328). Its text:
 
 > **A plan of more than one story gets one shared contract, written and reviewed before any of its stories is
 > designed.** The plan's stories are the project's issues that this session plans or that are planned already: one
-> with a `# Interview closed` comment, or with tasks. A `done` or `cancelled` issue is not counted. The Plan record
+> with a `# Interview closed` comment, or with tasks. A `cancelled` issue is not counted; a `done` story is. The Plan record
 > is not counted. A story of the project that nobody has started to plan is not counted yet: its names come into
 > the contract when it is planned ("A change is made in the file first"). With one story there is none: this
 > section is skipped, and nothing else in this skill changes.
@@ -216,15 +216,17 @@ Why each sentence is worded as it is:
   > When your prompt names the mode `contract`, there are no tasks and no design doc yet. You check one file
   > against the stories' bodies, and nothing of "The process, in order" applies. Read the file at the path given,
   > and every story your prompt names, in Leeway: its body, its `issue.repository`, and the latest `# Technical
-  > criteria` comment where the body points to one. Read no other comment. A held story is read and listed, and
+  > criteria` comment where the body points to one. Read no other comment, but for one thing: whether an issue
+  > has a comment opening `# Interview closed`, by its heading alone, never its body. A held story is read and listed, and
   > its names count. Every review in this mode is a whole one: you are given no earlier report and write no
   > `## Earlier findings`.
   >
   > **The plan's stories are the refs your prompt gives.** Check them against the project (`project get`, `issue
-  > list`). Each is an issue of the project that is not `done` or `cancelled`. None is the Plan record. An issue
-  > of the project that is not `done` or `cancelled`, has a `# Interview closed` comment or tasks, and is missing
-  > from your prompt is a BLOCKER: a planned story was left out. An issue nobody has started to plan is not one of
-  > the plan's stories, and is not read.
+  > list`). Each is an issue of the project that is not `cancelled`; a `done` story is one of them. None is the Plan
+  > record. An issue of the project that is not `cancelled`, has a `# Interview closed` comment or tasks, and is
+  > missing from your prompt is a BLOCKER: a planned story was left out. An issue nobody has started to plan is not
+  > one of the plan's stories, and is not read. Where the items were pasted and you cannot read the project, this
+  > check of the prompt against the project is skipped, and you say so under "Not examined".
   >
   > The file passes when all six hold. Each one that fails is a BLOCKER, and a finding has only two tags here,
   > BLOCKER and NOTE: the contract holds nothing a person decides, so what would be a QUESTION is a BLOCKER that
@@ -232,9 +234,8 @@ Why each sentence is worded as it is:
   >
   > 1. **The section is there.** `## Names`, with the header `Name | Kind | Written by | Read by`.
   > 2. **Every name has one writer.** `Written by` holds exactly one ref.
-  > 3. **Every ref is a story of the plan,** in `Written by` and in `Read by`. A `done` story of the project is a
-  >    valid ref too: its tasks are built. A `cancelled` issue, the Plan record and an issue of another project
-  >    are not.
+  > 3. **Every ref is a story of the plan,** in `Written by` and in `Read by`. A `done` story of the project is one
+  >    of them: its tasks are built. A `cancelled` issue, the Plan record and an issue of another project are not.
   > 4. **No shared name is missing, and no reader.** List from the bodies yourself the names two stories both use
   >    (a field, an option label, a step list, a file shape, an error code). One that is not a row is a BLOCKER,
   >    unless the code already has it and no story changes it: check the code. A story whose body uses a row's
@@ -270,22 +271,23 @@ Why each sentence is worded as it is:
   > - **Shared names.** With a shared contract in your prompt, check every story you trace against it. A task that
   >   reads a name of the contract when no task of the story its row's `Written by` names writes it is a BLOCKER
   >   on the reading story, and so it is when that story has no tasks yet. A story body (its `AC-n` and `TC-n`), a
-  >   design doc or a task that spells a name of the contract another way, or says of it something its row does
-  >   not, is a BLOCKER: a finding, never a variant. A design doc or a task that uses a name of the contract and
+  >   design doc or a task that spells a name of the contract another way, or says of it something that
+  >   contradicts its row or the file, is a BLOCKER: a finding, never a variant. Saying more about a name than its
+  >   row holds is not a finding. A design doc or a task that uses a name of the contract and
   >   does not cite the file is a BLOCKER. A name two stories' tasks both use that is not a row is a BLOCKER on
-  >   each of the two. A story whose tasks use a row's name when it is neither the row's `Written by` nor in its
+  >   each of the two, unless the code already has it and no story of the plan changes it: check the code. A story whose tasks use a row's name when it is neither the row's `Written by` nor in its
   >   `Read by` is a BLOCKER on that story. A plan of more than one story with `none` for the path is a BLOCKER on
   >   every story traced. So is one whose latest comment on the Plan record opening `# Shared contract review:`
   >   is not a PASS: an earlier PASS under a later RETURN does not count. So is one whose latest review carries a
   >   fingerprint that is not the file's now. Count the plan's stories as the planner does: the issues of the
-  >   project with a `# Interview closed` comment or tasks. A `done` or `cancelled` issue is not counted. The
-  >   Plan record is not counted. A restatement that agrees with its row word for word is a NOTE. To judge the
+  >   project with a `# Interview closed` comment or tasks. A `cancelled` issue is not counted; a `done` story is.
+  >   The Plan record is not counted. Where the items were pasted, count the stories you were given. A restatement that agrees with its row word for word is a NOTE. To judge the
   >   first case, read the tasks of the writing story in Leeway even when it is not a story you were asked to
   >   trace, and log them in the read log; where the items were pasted, they come pasted, and a writing story
   >   whose tasks you were not given is an item you cannot read.
 
 - **"Findings", the BLOCKER row (DR 200).** Appended: "; a contract name a task reads that no task writes; a
-  contract name spelled or described otherwise than its row; a contract name used with no citation of the file; a
+  contract name spelled otherwise than its row, or described in a way that contradicts it; a contract name used with no citation of the file; a
   shared name the contract lacks; a story that uses a contract name and is not in its row; a plan of more than one
   story with no shared contract whose latest review passed the file as it is".
 - **"The report".** In the existing template, one line under the read log's table and before `## Earlier findings`:
@@ -330,7 +332,7 @@ How LWY-265's and LWY-418's new rules meet this story, each with its pin (the pi
 
 | Earlier rule | In the mode `contract` | At the gate (`full`, `re-review`) |
 |---|---|---|
-| LWY-265: every finding names one story, in a `Story` column | not used: `Stories` column, one verdict (D17) | applies: each "Shared names" finding says which story it is a BLOCKER on (D21, D24, D25, D26a) |
+| LWY-265: every finding names one story, in a `Story` column | not used: `Stories` column, one verdict (D17) | applies: each "Shared names" finding says which story it is a BLOCKER on (D21, D24a, D25, D26a) |
 | LWY-265: `## Verdict per story`, per-story `## Summary`, the per-story title line | not used (D17, D32) | unchanged |
 | LWY-265: two more checks in "Gate the reply" | not applied (S12) | unchanged; the `**Shared contract:**` line goes on every story's comment (S33) |
 | LWY-265: no `## Compound rules` section, no delegation | not this mode's (S11, D3) | unchanged |
@@ -400,7 +402,7 @@ Pins are named as in "The pins" below. `D` pins are in `plugin/test/shared-contr
 |---|---|---|---|
 | A report of the new mode opens `# Plan coverage:`, is counted toward "Three RETURNs" and read by `run` as the gate | LWY-416.1 | D32 | R1 |
 | In the mode `contract` the reviewer runs the coverage process and returns a BLOCKER per criterion, there being no tasks | LWY-416.1 | D3, D4 | R1 |
-| A story's own spelling of a name is let through as a variant, in a task, a design doc or a story body | LWY-416.1 | D12 (the mode), D22 (the gate, the story body named) | R1 |
+| A story's own spelling of a name is let through as a variant, in a task, a design doc or a story body | LWY-416.1 | D12 (the mode), D22a (the gate, the story body named) | R1 |
 | A task reads a shared name nobody writes and the plan passes, on a first review or on a re-review of unchanged items | LWY-416.1 | D21, D20 | R1 |
 | A row leaves out a story that reads the name, so a later change does not name it | LWY-416.1, LWY-416.2 | D11c, D25 (DR); S7 (PI) | R1 |
 | A product decision is made in the contract, in a row or in a free section, unseen by the product owner | LWY-416.1, LWY-416.2 | D13a, D13b (DR); S9, S10 (PI) | R1 |
@@ -417,6 +419,8 @@ Pins are named as in "The pins" below. `D` pins are in `plugin/test/shared-contr
 | The new section adds a row or a part to the interview's pinned table | LWY-416.2 | S35; `developer-interview.test.mjs` green, unedited | R1 |
 | A new active "raise" with no registered wait | LWY-416.2 | `skills-wait.test.mjs` green, unedited | R1 |
 | A reviewer that cannot read Leeway is not given the Plan record's review or the writing story's tasks | LWY-416.2, LWY-416.1 | S32 (the paste); D29 (a missing one is an item it cannot read) | R1 |
+| The gate returns a correct plan: two stories that only read a name the code has, or a task that says more of a name than its row holds | LWY-416.1 | D24b, D22b | R1 |
+| The mode `contract` cannot see which issues are planned, or checks a project it was not given | LWY-416.1 | D5, D6e, D27d | R1 |
 | A harness for another agent runs an old reviewer file that does not know `mode: contract` | the release chore, the issue titled "Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets" | that issue's "Negative case": the notes' upgrade paragraph names `sync-repo` and "an agent other than Claude Code" | R1 in that issue; here a stated limit |
 
 ## Compound rules
@@ -425,7 +429,7 @@ Pins are named as in "The pins" below. `D` pins are in `plugin/test/shared-contr
 |---|---|---|---|---|
 | A shared contract passes its review | DR, "Mode contract" (built here) | the `## Names` section and header are there | D8 | LWY-416.1 |
 | | | every name has exactly one writer | D9 | LWY-416.1 |
-| | | every ref is a story of the plan, or a `done` story of the project | D10a (refused: another ref), D10b (accepted: `done`), D10c (refused: `cancelled`, the Plan record, another project) | LWY-416.1 |
+| | | every ref is a story of the plan, a `done` one included | D10a (refused: another ref), D10b (accepted: `done`), D10c (refused: `cancelled`, the Plan record, another project) | LWY-416.1 |
 | | | no shared name is missing | D11a, with its one accepted case D11b (the code has it and no story changes it) | LWY-416.1 |
 | | | every story that uses a row's name is its writer or in its `Read by` | D11c | LWY-416.1 |
 | | | no story words a name differently | D12 | LWY-416.1 |
@@ -433,9 +437,9 @@ Pins are named as in "The pins" below. `D` pins are in `plugin/test/shared-contr
 | | | no other sentence of the file says what the user gets | D13b | LWY-416.1 |
 | | | no planned story is missing from the prompt | D6c | LWY-416.1 |
 | A plan's shared names pass the gate | DR step 6, "Shared names" (built here) | every name a task reads has a writing task | D21 | LWY-416.1 |
-| | | every name is spelled and described as its row, in the body, the design doc and the tasks | D22 | LWY-416.1 |
+| | | every name is spelled as its row and nothing said of it contradicts the row or the file, in the body, the design doc and the tasks | D22a (refused), D22b (accepted: saying more than the row holds) | LWY-416.1 |
 | | | every use in a design doc or a task cites the file | D23 | LWY-416.1 |
-| | | every name two stories' tasks share is a row | D24 | LWY-416.1 |
+| | | every name two stories' tasks share is a row | D24a, with its one accepted case D24b (the code has it and no story of the plan changes it) | LWY-416.1 |
 | | | every story that uses a row's name is in the row | D25 | LWY-416.1 |
 | | | a plan of more than one story has a contract (the path is not `none`) | D26a | LWY-416.1 |
 | | | the latest review on the Plan record is a PASS | D26b | LWY-416.1 |
@@ -447,7 +451,7 @@ Pins are named as in "The pins" below. `D` pins are in `plugin/test/shared-contr
 | | | the review in force is a PASS | S18e | LWY-416.2 |
 | | | the review in force is the latest one | S16 (an earlier PASS under a later RETURN), S17 | LWY-416.2 |
 | An issue counts as a story of the plan | PI, "The shared contract", and DR, both places (built here) | this session plans it, or it has a `# Interview closed` comment or tasks | S2a, S2d (refused: nobody has started to plan it); D6d, D27a | LWY-416.2, LWY-416.1 |
-| | | it is not `done` or `cancelled` | S2b; D6a, D27b | LWY-416.2, LWY-416.1 |
+| | | it is not `cancelled` (a `done` story counts) | S2b; D6a, D27b | LWY-416.2, LWY-416.1 |
 | | | it is not the Plan record | S2c; D6b, D27c | LWY-416.2, LWY-416.1 |
 | A plan needs a shared contract | PI, "The shared contract" | it has more than one such story | S1 (accepted: one story has none), S18a | LWY-416.2 |
 
@@ -464,16 +468,17 @@ files only.
 | D2 | "What you receive", first paragraph | "the **shared contract's path**, or `none`" |
 | D3 | "What you receive", last paragraph | opens "**A mode other than `full` or `re-review` has its own inputs, and nothing else.**"; holds `mode: <name>`, the inputs of `contract`, "no `# Departures` `cN`", "no compound rules" and "their absence is not a finding" |
 | D4 | "Mode contract" | "nothing of "The process, in order" applies" |
-| D5 | same | "Read no other comment"; "you are given no earlier report" |
-| D6a | same, "The plan's stories" | "Each is an issue of the project that is not `done` or `cancelled`." |
+| D5 | same | "Read no other comment, but for one thing" with "by its heading alone, never its body"; "you are given no earlier report" |
+| D6a | same, "The plan's stories" | "Each is an issue of the project that is not `cancelled`; a `done` story is one of them."; the paragraph holds no "`done` or `cancelled`" |
 | D6b | same | "None is the Plan record." |
 | D6c | same | "is missing from your prompt is a BLOCKER", in a sentence that holds "`# Interview closed` comment or tasks" |
 | D6d | same | "An issue nobody has started to plan is not one of the plan's stories" |
+| D6e | same | "Where the items were pasted and you cannot read the project, this check of the prompt against the project is skipped" with "Not examined" |
 | D7 | same | "a finding has only two tags here, BLOCKER and NOTE"; the only "QUESTION" in the section is in "what would be a QUESTION is a BLOCKER" |
 | D8 | same, rule 1 | the header `Name \| Kind \| Written by \| Read by` |
 | D9 | same, rule 2 | "holds exactly one ref" |
 | D10a | same, rule 3 | "Every ref is a story of the plan" with "in `Written by` and in `Read by`" |
-| D10b | same, rule 3 | "A `done` story of the project is a valid ref too" |
+| D10b | same, rule 3 | "A `done` story of the project is one of them" |
 | D10c | same, rule 3 | "A `cancelled` issue, the Plan record and an issue of another project are not." |
 | D11a | same, rule 4 | "One that is not a row is a BLOCKER" |
 | D11b | same, rule 4 | "unless the code already has it and no story changes it" |
@@ -489,15 +494,18 @@ files only.
 | D19 | "1. Read everything before judging anything" | "and the shared contract, when your prompt gives its path" with "`# Shared contract review:`" |
 | D20 | "Re-review" | "it is read in full every time" and "changed or not"; the four existing bullets are still there (`re-review.test.mjs` unedited) |
 | D21 | step 6, "Shared names" | "when no task of the story its row's `Written by` names writes it is a BLOCKER on the reading story" and "and so it is when that story has no tasks yet" |
-| D22 | same | "A story body (its `AC-n` and `TC-n`), a design doc or a task that spells a name of the contract another way" and "a finding, never a variant" |
+| D22a | same | "A story body (its `AC-n` and `TC-n`), a design doc or a task that spells a name of the contract another way", "says of it something that contradicts its row or the file" and "a finding, never a variant"; the bullet holds no "something its row does not" |
+| D22b | same | "Saying more about a name than its row holds is not a finding." |
 | D23 | same | "A design doc or a task that uses a name of the contract and does not cite the file is a BLOCKER." |
-| D24 | same | "A name two stories' tasks both use that is not a row is a BLOCKER on each of the two." |
+| D24a | same | "A name two stories' tasks both use that is not a row is a BLOCKER on each of the two" |
+| D24b | same | in that sentence, "unless the code already has it and no story of the plan changes it: check the code" |
 | D25 | same | "A story whose tasks use a row's name when it is neither the row's `Written by` nor in its `Read by` is a BLOCKER on that story." |
 | D26a | same | "A plan of more than one story with `none` for the path is a BLOCKER on every story traced." This sentence holds no "PASS" and no "fingerprint" |
 | D26b | same | "is not a PASS: an earlier PASS under a later RETURN does not count". This sentence holds no "fingerprint" |
 | D26c | same | "So is one whose latest review carries a fingerprint that is not the file's now." This sentence holds no "PASS" |
 | D27a | same | "the issues of the project with a `# Interview closed` comment or tasks" |
-| D27b | same | "A `done` or `cancelled` issue is not counted." |
+| D27b | same | "A `cancelled` issue is not counted; a `done` story is."; the bullet holds no "`done` or `cancelled`" |
+| D27d | same | "Where the items were pasted, count the stories you were given." |
 | D27c | same | "The Plan record is not counted." |
 | D28 | same | "A restatement that agrees with its row word for word is a NOTE." |
 | D29 | same | "read the tasks of the writing story in Leeway even when it is not a story you were asked to trace, and log them in the read log"; "is an item you cannot read" |
@@ -512,7 +520,7 @@ PROCESS is named. "The section" is `## The shared contract`.
 |---|---|---|
 | S1 | the section | "With one story there is none: this section is skipped, and nothing else in this skill changes" |
 | S2a | the section | "that this session plans or that are planned already: one with a `# Interview closed` comment, or with tasks" |
-| S2b | the section | "A `done` or `cancelled` issue is not counted." |
+| S2b | the section | "A `cancelled` issue is not counted; a `done` story is."; the section holds no "`done` or `cancelled`" |
 | S2c | the section | "The Plan record is not counted." |
 | S2d | the section | "A story of the project that nobody has started to plan is not counted yet" |
 | S3 | the section, "When" | "Once every story this session plans that step 1 does not hold has its `# Interview closed`"; "is not waited for and is not interviewed here"; "Where the project has a contract already" |
@@ -580,7 +588,7 @@ Every place that reads a thing this story adds, with its criterion and its test.
 | PI step 8, "Post the full report" | the `**Shared contract:**` line of a coverage report | LWY-416.2 | TC-1 | S33 |
 | PI step 0, the count of coverage reports (PI 67-81), and its start-table rows (PI 61-62) | comments opening `# Plan coverage:` on a story | no edit: a contract review opens otherwise and is on the Plan record | TC-1 second rule | D32 |
 | DR, the mode `contract` | `mode: contract`, the refs, the path; the file; each story's body and repository | LWY-416.1 | AC-1, AC-3, TC-3 | D3 to D18 |
-| DR step 1, step 6 and "Re-review", at the gate | the path or `none`; the file; the Plan record's `# Shared contract review:` comments; the writing story's tasks | LWY-416.1 | AC-3 first and second rules, TC-2 | D19 to D29 |
+| DR step 1, step 6 and "Re-review", at the gate | the path or `none`; the file; the Plan record's `# Shared contract review:` comments; the writing story's tasks; the code, for a name no row holds | LWY-416.1 | AC-1 first rule, AC-3 first and second rules, TC-2 | D19 to D29 |
 | DR, the fallback when it cannot read Leeway | the pasted review comment and the writing stories' tasks | LWY-416.2 pastes, LWY-416.1 reads | AC-3 first rule | S32, D29 |
 | `run` (RUN 1092-1102) | a story's `# Plan coverage:` report, `# QUESTION … of c<report>`, `# QUESTIONs applied` | no edit: none of the three is written or changed here | TC-1 second rule | D32; `plan-ends-at-planned.test.mjs` and `run-refusals.test.mjs` unedited |
 | PROCESS, "The plan gate", "The cast" and "Records", read by every skill as the contract | where the review is posted and in which role | LWY-416.2 | TC-1 | S36 to S40 |
@@ -639,8 +647,8 @@ Every place that reads a thing this story adds, with its criterion and its test.
 - `run` keeps the plan branch current, merging the integration branch into it before the run starts, and reads
   "blocked by" as merged into the plan branch, not as a person's step.
 - A project planned before this release has no shared contract. Planning one more story into it makes the plan one
-  of more than one story when another is planned and not yet done, and the contract is written then, for those
-  stories. The gate checks only the stories it traces, so an earlier story's tasks are read as the writer's tasks
+  of more than one story when another is planned and not cancelled, a `done` one included, and the contract is
+  written then, for those stories. The gate checks only the stories it traces, so an earlier story's tasks are read as the writer's tasks
   and are not themselves returned for citing no file.
 - A later contract review is always a whole one by a fresh reviewer. The mode has no re-review, so there is no
   unchanged item to skip.
