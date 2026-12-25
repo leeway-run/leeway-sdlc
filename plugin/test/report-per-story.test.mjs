@@ -108,11 +108,15 @@ test('R1: the ## Findings table of the report has a Story column', { skip: 'red-
 test('R2: the ## Hazards table of the report has a Story column', { skip: 'red-test-TC-1' }, () => {
   assert.ok(part('## Hazards').lines.some((l) => l.startsWith('| Hazard | Story |')),
     'the ## Hazards header has no Story column after Hazard');
+  assert.ok(part('## Hazards').lines.includes('| Hazard | Story | Owning task | Closing check | Status |'),
+    'the ## Hazards header is not the whole header of the design');
 });
 
 test('R3: the ## Compound rules table of the report has a Story column', { skip: 'red-test-TC-1' }, () => {
   assert.ok(part('## Compound rules').lines.some((l) => l.startsWith('| Rule | Story |')),
     'the ## Compound rules header has no Story column after Rule');
+  assert.ok(part('## Compound rules').lines.includes('| Rule | Story | Where in the code | Condition | Isolating check | Status |'),
+    'the ## Compound rules header is not the whole header of the design');
 });
 
 test('R4: the ## Earlier findings table of the report has a Story column', { skip: 'red-test-TC-1' }, () => {
@@ -133,13 +137,13 @@ test('R6: every finding names exactly one story', { skip: 'red-test-TC-1' }, () 
 test('R7: a shared finding is written once per story it holds back, never for all stories', { skip: 'red-test-AC-1' }, () => {
   holds(findings(), 'once per story it holds back', 'DR "Findings"');
   holds(findings(), 'what in that story is affected', 'DR "Findings"');
-  const all = sentences(reviewer).filter((s) => s.includes('all stories'));
+  const all = sentences(reviewer).filter((s) => s.toLowerCase().includes('all stories'));
   assert.ok(all.length > 0, 'DR no longer mentions "all stories"');
   for (const s of all) assert.ok(s.includes('never'), `a sentence allows "all stories": ${s}`);
 });
 
 test('R8: a shared finding that holds back no story is a NOTE on the first traced story', { skip: 'red-test-AC-1' }, () => {
-  holds(findings(), 'is a NOTE on the first traced story of the read log', 'DR "Findings"');
+  holds(findings(), 'A shared finding that holds back no story is a NOTE on the first traced story of the read log', 'DR "Findings"');
 });
 
 // The verdict per story.
@@ -165,12 +169,13 @@ test('R10: the title line carries the worst verdict', { skip: 'red-test-AC-1' },
 test('R11: ## Summary is one paragraph per story with none about the plan as a whole', { skip: 'red-test-AC-1' }, () => {
   holds(afterTemplate(), "one paragraph per story, each opening with that story's ref", 'DR "The report"');
   holds(afterTemplate(), 'no paragraph about the plan as a whole', 'DR "The report"');
+  holds(afterTemplate(), "saying only that story's verdict and what in it must change", 'DR "The report"');
 });
 
 test('R12: a line of the sweeps or the limits says whose it is', { skip: 'red-test-AC-1' }, () => {
   assert.ok(sentences(afterTemplate()).some((s) => s.includes('a line about one story') && s.includes("opens with that story's ref")),
     "DR \"The report\" does not say a line about one story opens with that story's ref");
-  holds(afterTemplate(), 'a line about the whole review opens with no ref', 'DR "The report"');
+  holds(afterTemplate(), "a line about the whole review opens with no ref and gives no story's result", 'DR "The report"');
 });
 
 test('R13: finding numbers are never restarted per story', { skip: 'red-test-AC-1' }, () => {
@@ -192,6 +197,38 @@ test('R16: how the Story column of ## Hazards and ## Compound rules is filled', 
   holds(afterTemplate(), 'In `## Compound rules`, the story is the one whose criterion depends on the rule', 'DR "The report"');
 });
 
+// The reviewer's text the pins above leave open.
+
+test('R17: a rule two stories depend on has its rows once per story', { skip: 'red-test-TC-1' }, () => {
+  holds(afterTemplate(), 'a rule that criteria of two stories depend on has its rows once per story', 'DR "The report"');
+});
+
+test('R18: a story\'s verdict comes from the findings that name it and from nothing else', { skip: 'red-test-TC-1' }, () => {
+  holds(verdictRules(), "a story's verdict comes from the findings that name it and from nothing else", 'DR "Verdict rules"');
+});
+
+test('R19: the verdict table applies the rules to the story\'s own findings', { skip: 'red-test-TC-1' }, () => {
+  holds(part('## Verdict per story').lines.join('\n'),
+    "One row per story traced, the verdict rules applied to that story's own findings.", 'the template\'s ## Verdict per story');
+});
+
+test('R20: a held story has no row in the verdict table', { skip: 'red-test-TC-1' }, () => {
+  holds(part('## Verdict per story').lines.join('\n'), 'A held story has no row.', 'the template\'s ## Verdict per story');
+});
+
+test('R21: an old report\'s findings are listed under the story whose cN it was read from', { skip: 'red-test-AC-1' }, () => {
+  holds(reReview(), 'by its finding numbers: every finding of it is listed under the story whose `cN` it was read from', 'DR "Re-review"');
+});
+
+test('R22: an old report\'s one verdict is its title line\'s', { skip: 'red-test-AC-1' }, () => {
+  holds(reReview(), "its one verdict is its title line's", 'DR "Re-review"');
+});
+
+test('R23: the template\'s ## Summary asks for one paragraph per story', { skip: 'red-test-AC-1' }, () => {
+  holds(part('## Summary').lines.join('\n'),
+    'With more than one story: one paragraph per story, opening with its ref.', 'the template\'s ## Summary');
+});
+
 // The planner divides the report.
 
 test('P1: each story\'s comment holds that story\'s own part, not every finding', { skip: 'red-test-TC-1' }, () => {
@@ -208,7 +245,7 @@ test('P3a: the comment holds the proof of life', { skip: 'red-test-AC-1' }, () =
 });
 
 test('P3b: the comment holds the read-log rows of the story, its tasks and what is shared', { skip: 'red-test-TC-1' }, () => {
-  item("the rows of S, of S's tasks, and of what is shared");
+  item("from the read log: the rows of S, of S's tasks, and of what is shared");
 });
 
 test('P3c: the comment holds the rows that name the story in each table', { skip: 'red-test-TC-1' }, () => {
@@ -253,6 +290,10 @@ test('P8: every story\'s comment is posted before any story is moved', { skip: '
   holds(post(), "Post every story's comment before you move any story.", 'PI "Post the full report"');
 });
 
+test('P21: the planner attributes no row itself', { skip: 'red-test-TC-1' }, () => {
+  holds(post(), 'You divide by what it wrote and attribute nothing yourself.', 'PI "Post the full report"');
+});
+
 // Each story is moved on its own verdict.
 
 test('P9: each story is moved on its own verdict, never the worst of the report', { skip: 'red-test-TC-1' }, () => {
@@ -278,12 +319,15 @@ test('P11: a QUESTION is posted on the story it names', { skip: 'red-test-AC-1' 
 // The gate on the reply.
 
 test('P12: a bullet of "Gate the reply" says every finding names a story', { skip: 'red-test-TC-1' }, () => {
-  lacks(bullet('- **Every finding names a story.**'), 'Verdict per story', 'the bullet on findings');
+  const named = bullet('- **Every finding names a story.**');
+  holds(named, 'has, in its `Story` column, the ref of a story the reviewer traced', 'the bullet on findings');
+  lacks(named, 'Verdict per story', 'the bullet on findings');
 });
 
 test('P13: a bullet of "Gate the reply" says every traced story has a verdict', { skip: 'red-test-TC-1' }, () => {
   const verdicts = bullet('- **Every traced story has a verdict.**');
   assert.ok(verdicts.includes('`## Verdict per story`'), 'the bullet does not name `## Verdict per story`');
+  holds(verdicts, 'has one row for each story you passed that is not held', 'the bullet on verdicts');
   lacks(verdicts, 'finding', 'the bullet on verdicts');
 });
 
@@ -292,7 +336,7 @@ test('P14a: the "Truncated report" row names a finding with no story', { skip: '
 });
 
 test('P14b: the "Truncated report" row names a traced story with no verdict row', { skip: 'red-test-TC-1' }, () => {
-  holds(truncatedRow(), 'a traced story has no row in `## Verdict per story`', 'the "Truncated report" row');
+  holds(truncatedRow(), 'or a traced story has no row in `## Verdict per story`', 'the "Truncated report" row');
 });
 
 // Which reports are counted as returns.
@@ -313,6 +357,7 @@ test('P17: a report from before the change is read by its title line', { skip: '
 
 test('P18: a window with reports and none counted is not planned afresh', { skip: 'red-test-AC-1' }, () => {
   holds(countSpan(), 'Where the window holds reports and none is counted, do not plan it afresh', 'PI step 0');
+  holds(countSpan(), 'do not plan it afresh: read the latest report and the comments since it, and gate it again (step 8).', 'PI step 0');
 });
 
 test('P19: PROCESS.md posts each story its own part, not the full report', { skip: 'red-test-AC-1' }, () => {
@@ -323,4 +368,5 @@ test('P19: PROCESS.md posts each story its own part, not the full report', { ski
 
 test('P20: a report titled RETURN, without a reply, is counted', { skip: 'red-test-AC-1' }, () => {
   holds(countSpan(), 'A report titled RETURN, without a `# BLOCKERs fixed` reply, is counted.', 'PI step 0');
+  lacks(countSpan(), 'A report without a `# BLOCKERs fixed` reply is counted', 'PI step 0');
 });
