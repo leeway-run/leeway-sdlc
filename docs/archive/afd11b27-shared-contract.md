@@ -67,10 +67,11 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 - It holds no product decision.
 - It has a `## Changes` section: one line per change after its first review (the date, the name, what changed, the
   stories that read it).
-- **Which stories count toward "more than one":** stories of the project that are not `done` or `cancelled`, the
-  Plan record aside (decided in planning).
+- **Which stories count toward "more than one":** the stories this session plans or that are planned already (a
+  `# Interview closed` comment, or tasks), not `cancelled`, the Plan record aside (LWY-416 e1). A story nobody has
+  started to plan is not counted and is not interviewed for it. A story planned later enters the contract as a change.
 - **A name the code already has, that stories only read, gets no row:** it is read from the code. A row is for a
-  name at least one story of the plan writes (decided in planning).
+  name at least one story of the plan writes (LWY-416 e2).
 
 ### Fixed forms inside those comments
 
@@ -191,3 +192,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-25, after the first reviews of LWY-416 (c4) and LWY-420 (c5): the mode sections' names, the scope of LWY-265's rules, the design review's heading, QUESTIONs on a design review and the late `# Departures` were added. Read by LWY-416, LWY-417, LWY-420, LWY-421, LWY-422.
 - 2026-12-25, from the revised LWY-418 and LWY-417 plans: the dropped line, what `# Departure written` holds, what the reviewer reads of departures, the seam review in force, what `seams` reads, the seam report's `Story` column, two PI and DR placement names, and the exception for a story alone at the gate. Read by LWY-416, LWY-417, LWY-418, LWY-420, LWY-421, LWY-422.
 - 2026-12-25, from the revised LWY-422, LWY-421 and LWY-419 plans: the decided comment's form, a QUESTION comment with no escalation, the `## Planning order` section, step 0's row order, the `shaped by` date, the release chore's hazard and the list of new test files. Read by every story.
+- 2026-12-25, on the answers to LWY-416 e1 and e2: which stories count, and that a later story enters as a change. Read by LWY-416, LWY-417, LWY-421.
