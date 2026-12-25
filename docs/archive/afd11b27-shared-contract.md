@@ -32,6 +32,9 @@ Abbreviations: **PI** `plugin/skills/plan-implementation/SKILL.md`, **SF** `plug
 
 - A mode is passed in the delegation as `mode: <name>`. DR's "What you receive" lists the inputs of each mode;
   "Nothing else" stays true per mode.
+- **Each new mode has its own section in DR**, named `## Mode contract: the shared contract alone`, `## Mode design: one story's design, before its tasks` and `## Mode seams: where the stories meet`, in that order, before `## The process, in order`. Its report template follows the existing one under the line "In the mode `<name>` the report is this instead". Later stories place their text by these.
+- **LWY-265's rules apply to `full` and `re-review` only:** its two "Gate the reply" checks, the `Story` column, `## Verdict per story`, the per-story `## Summary` and the `## Compound rules` precondition of delegation. A review in mode `contract`, `design` or `seams` is gated by proof of life, `git status` and the read log, and each of those stories says so with a check.
+- **PI's heading for the design review** is `### The design review`, the last subsection of step 3, with its paragraph "Where it stands, from Leeway alone" (LWY-420; read by LWY-421's resume).
 - **No new report opens with `# Plan coverage:`.** PI step 0 counts those toward "Three RETURNs" and RUN reads one
   as proof the plan gate ran. Only `full` and `re-review` write that heading.
 - The modes are added to DR in this order, each task editing DR after the one before it: LWY-265, LWY-418 (an
@@ -45,14 +48,14 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 |---|---|---|---|
 | `# Planning order` | LWY-421 | planner, on the Plan record: which story waits on which and the dependency named | PI resume. LWY-421 also adds the sentence that the shared contract comes before any story; LWY-416 is built earlier and does not read this comment |
 | `# Shared contract review: …` | LWY-416 | reviewer role, on the Plan record | LWY-421 (stories start when it passes), LWY-417 |
-| `# Departures` | LWY-418 | planner, on the story, before the design doc: the list, or the one word `None` | LWY-420 and DR `full`/`re-review` (a departure not on it is a BLOCKER) |
+| `# Departures` | LWY-418 | planner, on the story, before the design doc: the list, or the one word `None`. A story whose interview closed before LWY-418 gets it before its design review (LWY-420) | LWY-420 and DR `full`/`re-review` (a departure not on it is a BLOCKER) |
 | `# Departure question <n>: <ref>` | LWY-418 | planner, on the story, one per departure, with one escalation | PI resume; counted as a question comment of the interview |
 | `# Departure written` | LWY-418 | the session as `<alias>/agent`, on the story, after writing approved wording | DR (the criterion changed since shaping) |
 | `# Design review: …` | LWY-420 | reviewer role, on the story | PI resume (no task before a pass), LWY-421 |
 | `# Design BLOCKERs fixed` | LWY-420 | planner, as a reply to a design review | PI resume (round count) |
 | `# Seam review: …` and `# Seam findings of …` | LWY-417 | reviewer role | PI step 8 (a story with an open seam BLOCKER is not moved to ready) |
 | `# Decided at the gate, of c<report>` | LWY-422 | planner, on the story: one line per decided QUESTION (number, question, the reviewer's pick, its reason). `c<report>` is a coverage report or a design review | the person; PI step 8 |
-| `# QUESTION <n> of c<report>` | exists | planner | unchanged. A **reopened** decided QUESTION is raised under this same opening (LWY-422), so RUN's check holds |
+| `# QUESTION <n> of c<report>` | exists | planner | unchanged. With LWY-420 it and `# QUESTIONs applied` can also sit on a design review, a RETURN included. A **reopened** decided QUESTION is raised under this same opening (LWY-422), so RUN's check holds |
 | `# QUESTIONs applied` | exists | planner, reply to the report | LWY-422 changes one rule: it lists decided QUESTIONs too, and RUN accepts it only when it is newer than the newest `# QUESTION … of c<report>` comment. A line reopened from an earlier report of the story (an earlier coverage report or a design review) holds the build on the same two conditions |
 
 ## The shared contract file (what LWY-416 builds for every project)
@@ -168,3 +171,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-25, before any review: the `seams` row reads cited stories past the gate; the seam NOTE, the no-report case, the design stop and the story-alone case were added from the LWY-420 and LWY-417 drafts. Read by LWY-417, LWY-420, LWY-422.
 - 2026-12-25, before any review: a decided or reopened QUESTION may belong to a design review or an earlier report (from the LWY-422 draft); the task template's Parity sentence is left as it is. Read by LWY-420, LWY-422.
 - 2026-12-25, after LWY-265's first review (c6): the `Story` column on Earlier findings, the per-story prose sections, the per-story title line and the compound-rules input were added. Read by LWY-416, LWY-417, LWY-418, LWY-420, LWY-422.
+- 2026-12-25, after the first reviews of LWY-416 (c4) and LWY-420 (c5): the mode sections' names, the scope of LWY-265's rules, the design review's heading, QUESTIONs on a design review and the late `# Departures` were added. Read by LWY-416, LWY-417, LWY-420, LWY-421, LWY-422.
