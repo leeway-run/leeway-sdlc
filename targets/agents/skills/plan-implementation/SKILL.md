@@ -87,7 +87,8 @@ whatever happened.
    a report from before the reports were divided by story has only the one verdict, read the same way. Two reports in
    the window, neither with a `# BLOCKERs fixed` reply, one titled RETURN and one titled PASS WITH DECISIONS, count as
    one. Where the window holds reports and none is counted, do not plan it afresh: read the latest report and the
-   comments since it, and gate it again (step 8). None in the window: plan it afresh; the latest report before the
+   comments since it, and gate it again (step 8). The next case is a window
+   with no report of any verdict. None in the window: plan it afresh; the latest report before the
    window, if there is one, says what the last plan missed. One or two: it was returned from the gate. Read the latest report
    and the comments since it, fix what its BLOCKERs name, and gate it again (step 8). Three or more: do not re-plan;
    step 8, "Three RETURNs".
@@ -689,7 +690,12 @@ comment on story S holds, in the report's order and the reviewer's words:
 - from `## Sweeps read`, `## Not examined` and `## Summary`: the lines and paragraphs that open with S's ref,
   and those that open with no ref.
 
-**No row, line or paragraph that names another story is in S's comment.** **Nothing is dropped: every row of
+**No row, line or paragraph that names another story is in S's comment.**
+A row names a story by its `Story` column or, in a table with none, by the item it is about. A line or paragraph names
+one by the ref that opens it, and a QUESTION by its finding's story. A task's ref counts as its story's. A ref
+elsewhere in the text does not count. A held story gets no comment and counts as none. Apart from the title line,
+whatever names no story of the plan is shared and goes on every story's comment.
+**Nothing is dropped: every row of
 the report lands on the story it names**, and a finding keeps the number the report gave it. A report on one
 story is posted whole. Post every story's comment before you move any story. Not a summary: the report reaches
 you as the agent's final message and is written nowhere else. A report over the 20,000-character comment cap
@@ -747,6 +753,16 @@ that reply alone. Every other QUESTION goes out now, together.
 in this order: answer every QUESTION; this session applies the answers as they come, then moves the story to
 `ready` (if it has ended, run plan-implementation to apply them and move it). `run` refuses the story until they are applied.
 
+**A QUESTION that two stories share is asked once.** One that stands for numbers of more than one story is posted and
+raised on the story of its lowest number, `c<report>` there being that story's own report, and its comment names the
+other stories and their numbers. It is not posted or raised on those. Each of them gets instead a comment, as
+`<alias>/planner`, opening `# Held on <ref> eN for c<report>`, its own report, and naming its numbers. For that story
+`<ref> eN` counts as one of its report's QUESTIONs, though it sits on another issue, and its answer is that story's
+too: open until it is answered, then answered and not applied until that story's own `# QUESTIONs applied` reply says
+what the answer settled. Until that reply the story is not moved.
+A QUESTION a `# Held on` comment names is not held. Before a held one is raised, the QUESTION comments on the plan's
+other stories are read: where one stands for it, its story gets the missing `# Held on` comment instead.
+
 Wait on every QUESTION's escalation at once (step 0, "Wait, then read"). On an answer, or on resume, raise a held QUESTION (one the
 report has with no comment yet), unless an answer settled it, and wait on it the same way. When every one is
 answered, change what an answer changes in a description or a task, then **reply to the report** (`comment add
@@ -766,7 +782,8 @@ A story already at `ready` is not moved again.
 moving.
 
 **Three RETURNs mean the story is wrong, not the plan.** Step 0 counts them, before any re-planning: three or more
-coverage reports in its window. Then stop re-planning. When the type has `shape`, take step 1's gap path: what
+coverage reports in its window. Then stop re-planning.
+Here and below, only the reports step 0 counts are meant. When the type has `shape`, take step 1's gap path: what
 the rounds could not trace as its gap comment to the PO, the story set back to `shape`, and step 1's escalation tied to that comment. When it has no `shape`, **raise one
 escalation on the story**, tied to the latest report with `"comment"` its `cN`, asking the person how to go on:
 *"`<ref>` has three or more coverage reports and none passed: how do we go on?"* The reviewer is tracing a story that
@@ -806,4 +823,5 @@ a story planned before and not re-planned, pointed to from it, in the latest `# 
 And, for a type with a plan gate, the report is posted, every QUESTION in it is a comment of its own with an
 escalation on it, or held for the next round as "The QUESTIONs" says, and the story waits at
 the plan gate where its report did not pass (a RETURN, or a QUESTION open or unapplied), and is at `ready` where it did (a PASS, or PASS WITH
-DECISIONS with every QUESTION applied); for a type without one, the story is `--status ready`.
+DECISIONS with every QUESTION applied); for a type without one, the story is `--status ready`. A story whose QUESTION is asked on another story has its
+`# Held on` comment in place of that QUESTION's own.
