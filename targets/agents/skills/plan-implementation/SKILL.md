@@ -81,8 +81,15 @@ whatever happened.
    - the latest comment opening `# Re-plan requested`, posted when a person asks to plan a stopped story again
      (step 8): count only the reports after it.
 
-   With no mark, count all of them. A coverage report with a `# BLOCKERs fixed` reply is not counted. A report without a `# BLOCKERs fixed` reply is counted. None in the window: plan it afresh; the latest report before the window, if
-   there is one, says what the last plan missed. One or two: it was returned from the gate. Read the latest report
+   With no mark, count all of them. A coverage report with a `# BLOCKERs fixed` reply is not counted. A report titled
+   RETURN, without a `# BLOCKERs fixed` reply, is counted. A coverage report whose title line gives a verdict other
+   than RETURN is not counted: the title line of a report posted on a story is that story's own verdict (step 8), and
+   a report from before the reports were divided by story has only the one verdict, read the same way. Two reports in
+   the window, neither with a `# BLOCKERs fixed` reply, one titled RETURN and one titled PASS WITH DECISIONS, count as
+   one. Where the window holds reports and none is counted, do not plan it afresh: read the latest report and the
+   comments since it, and gate it again (step 8). The next case is a window
+   with no report of any verdict. None in the window: plan it afresh; the latest report before the
+   window, if there is one, says what the last plan missed. One or two: it was returned from the gate. Read the latest report
    and the comments since it, fix what its BLOCKERs name, and gate it again (step 8). Three or more: do not re-plan;
    step 8, "Three RETURNs".
 5. **Where the human is asked.** This repo has a `.sdlc/leeway.md`, so a question for the human is never a
@@ -656,30 +663,60 @@ An item missing from the previous read log counts as changed, and the reviewer r
   the tree did something it was not allowed to.
 - **The read log matches what you created.** Every project, story and task ref you made is in it, with the title
   as Leeway holds it, and the `# Technical criteria` comment is a row of its own when a body points to one.
+- **Every finding names a story.** Each row of `## Findings` has, in its `Story` column, the ref of a story the
+  reviewer traced.
+- **Every traced story has a verdict.** `## Verdict per story` has one row for each story you passed that is
+  not held.
 
 | | Symptom | Response |
 |---|---|---|
 | **Hallucination** | read log missing, refs or titles that do not match Leeway, a tree that changed | re-spawn with the prefix *"You hallucinated tool calls in your previous run. Use real tool invocations only."* Second failure → **do not run the review yourself.** Tell the human the gate degraded and put the hierarchy in front of them to trace by hand |
-| **Truncated report** | the read log matches, the report is cut short | re-spawn: there is no staged work to lose |
+| **Truncated report** | the read log matches, and the report is cut short, a finding names no story, or a traced story has no row in `## Verdict per story` | re-spawn: there is no staged work to lose |
 
 ### Post the full report, then stop at the gate
 
-Post the **full report** as a comment on each story it covers, **`--as <alias>/reviewer`**: every row of that
-story's coverage table, every finding. Not a summary: the report reaches you as the agent's final message and is
-written nowhere else. A report over the 20,000-character comment cap goes across the comment and a reply
-(`comment add <ref> --parent cN --stdin body`), never cut.
+Post the **full report** as a comment on each story it covers, **`--as <alias>/reviewer`**, divided by story:
+each story's comment holds that story's own part, and the parts together are the whole report. The reviewer
+wrote which story each row counts against. You divide by what it wrote and attribute nothing yourself. The
+comment on story S holds, in the report's order and the reviewer's words:
+
+- the title line, with S's verdict from `## Verdict per story` and S's ref. These are the only words you set,
+  copied from S's row;
+- the proof of life;
+- from the read log: the rows of S, of S's tasks, and of what is shared (the project, the Plan record);
+- the rows that name S in `## Earlier findings`, `## Coverage`, `## Hazards`, `## Compound rules`,
+  `## Verdict per story` and `## Findings`, and the rows of `## Tasks serving no criterion` whose task is S's;
+- S's QUESTIONs under `## Questions for the human`;
+- from `## Sweeps read`, `## Not examined` and `## Summary`: the lines and paragraphs that open with S's ref,
+  and those that open with no ref.
+
+**No row, line or paragraph that names another story is in S's comment.**
+A row names a story by its `Story` column or, in a table with none, by the item it is about. A line or paragraph names
+one by the ref that opens it, and a QUESTION by its finding's story. A task's ref counts as its story's. A ref
+elsewhere in the text does not count. A held story gets no comment and counts as none. Apart from the title line,
+whatever names no story of the plan is shared and goes on every story's comment.
+**Nothing is dropped: every row of
+the report lands on the story it names**, and a finding keeps the number the report gave it. A report on one
+story is posted whole. Post every story's comment before you move any story. Not a summary: the report reaches
+you as the agent's final message and is written nowhere else. A report over the 20,000-character comment cap
+goes across the comment and a reply (`comment add <ref> --parent cN --stdin body`), never cut.
 
 **Planning ends here, with the story at the plan gate or at `ready`.** No escalation asks for the gate decision: the
 verdict decides, and this skill makes the move. The gate is passed per story: one story of a plan moves to `ready`
 while another stays at the plan gate. Say in the session, per story, the report's `cN`, its verdict and what
 happens to it.
 
+**Each story is moved on its own verdict.** A story's verdict is its row of `## Verdict per story`, the one in
+the title line of its comment. The PASS, the RETURN and the PASS WITH DECISIONS below are that row, never the
+worst verdict of the whole report.
+
 On a PASS, move the story to `ready` with `<cli> --as <alias>/planner issue update <story> --status ready` (no step), and
 post a comment opening `# Moved to ready` naming the report's `cN` and its verdict. `run` sets the build step when it
 starts, so a story is never `in_progress` with nobody on it. **No task starts before that move.**
 
 A RETURN is not moved to `ready`: the story stays at the plan gate with its report, and a person moves it back to the
-plan step to return it to planning. The next `plan-implementation` fixes the items the BLOCKERs name (step 0) and spawns a
+plan step to return it to planning. The RETURN is the story's own: a BLOCKER that names another story returns
+that story and leaves this one to its own row. The next `plan-implementation` fixes the items the BLOCKERs name (step 0) and spawns a
 **fresh** reviewer — never the same one with a note about what changed. It is still a fresh agent, given the
 previous report's `cN` and the mode. The next round posts its own report comment.
 
@@ -693,7 +730,8 @@ or none, say where each story is, at `ready` or at the plan gate. A round trip s
 
 ### The QUESTIONs
 
-A verdict of PASS WITH DECISIONS has QUESTIONs only a human can answer. Post each QUESTION as **its own top-level
+A verdict of PASS WITH DECISIONS has QUESTIONs only a human can answer. The verdict is the story's own row of
+`## Verdict per story`, and a QUESTION is posted on the story it names and on no other. Post each QUESTION as **its own top-level
 comment** on the story, as `<alias>/planner` (`comment add <story> --stdin body`), with a body opening
 `# QUESTION <n> of c<report>`, where `c<report>` is the report's first comment. Then raise its escalation with
 `"comment"` set to that QUESTION comment's `cN` (the options, the pick and the advice are the report's, as written: an independent
@@ -715,6 +753,16 @@ that reply alone. Every other QUESTION goes out now, together.
 in this order: answer every QUESTION; this session applies the answers as they come, then moves the story to
 `ready` (if it has ended, run plan-implementation to apply them and move it). `run` refuses the story until they are applied.
 
+**A QUESTION that two stories share is asked once.** One that stands for numbers of more than one story is posted and
+raised on the story of its lowest number, `c<report>` there being that story's own report, and its comment names the
+other stories and their numbers. It is not posted or raised on those. Each of them gets instead a comment, as
+`<alias>/planner`, opening `# Held on <ref> eN for c<report>`, its own report, and naming its numbers. For that story
+`<ref> eN` counts as one of its report's QUESTIONs, though it sits on another issue, and its answer is that story's
+too: open until it is answered, then answered and not applied until that story's own `# QUESTIONs applied` reply says
+what the answer settled. Until that reply the story is not moved.
+A QUESTION a `# Held on` comment names is not held. Before a held one is raised, the QUESTION comments on the plan's
+other stories are read: where one stands for it, its story gets the missing `# Held on` comment instead.
+
 Wait on every QUESTION's escalation at once (step 0, "Wait, then read"). On an answer, or on resume, raise a held QUESTION (one the
 report has with no comment yet), unless an answer settled it, and wait on it the same way. When every one is
 answered, change what an answer changes in a description or a task, then **reply to the report** (`comment add
@@ -734,7 +782,8 @@ A story already at `ready` is not moved again.
 moving.
 
 **Three RETURNs mean the story is wrong, not the plan.** Step 0 counts them, before any re-planning: three or more
-coverage reports in its window. Then stop re-planning. When the type has `shape`, take step 1's gap path: what
+coverage reports in its window. Then stop re-planning.
+Here and below, only the reports step 0 counts are meant. When the type has `shape`, take step 1's gap path: what
 the rounds could not trace as its gap comment to the PO, the story set back to `shape`, and step 1's escalation tied to that comment. When it has no `shape`, **raise one
 escalation on the story**, tied to the latest report with `"comment"` its `cN`, asking the person how to go on:
 *"`<ref>` has three or more coverage reports and none passed: how do we go on?"* The reviewer is tracing a story that
@@ -774,4 +823,5 @@ a story planned before and not re-planned, pointed to from it, in the latest `# 
 And, for a type with a plan gate, the report is posted, every QUESTION in it is a comment of its own with an
 escalation on it, or held for the next round as "The QUESTIONs" says, and the story waits at
 the plan gate where its report did not pass (a RETURN, or a QUESTION open or unapplied), and is at `ready` where it did (a PASS, or PASS WITH
-DECISIONS with every QUESTION applied); for a type without one, the story is `--status ready`.
+DECISIONS with every QUESTION applied); for a type without one, the story is `--status ready`. A story whose QUESTION is asked on another story has its
+`# Held on` comment in place of that QUESTION's own.
