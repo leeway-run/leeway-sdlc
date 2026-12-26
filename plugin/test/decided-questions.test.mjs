@@ -364,22 +364,26 @@ const NOT_YET = 'A design review that is out of rounds (step 3, "Out of rounds")
 const ONCE_MORE = 'On *Review the design once more* its QUESTIONs are sorted first, as "Fixing a RETURN" says.';
 const STOPPED = 'On *Stop planning it* nothing of it is sorted.';
 const COUNTS = 'Wherever this skill says every QUESTION of a report is answered, one decided here counts as answered, by ' +
-  'its line in that comment.';
+  'its line in that comment, until a person reopens that line.';
 const UNSORTED = 'On resume, a report with QUESTIONs, no such comment, no `# QUESTION` comment and ' + HELD + ' has not ' +
   'been sorted: do it now, unless it is a design review out of rounds.';
-const NOT_THERE = 'With the comment posted, put each pick it lists into the plan where it is not there yet.';
+const NOT_THERE = 'With the comment posted, put each pick it lists, but for a line a person has reopened, into the ' +
+  'plan where it is not there yet.';
 
-// The last line of the decided comment, which LWY-422.3 adds after "each as the report words it.".
-const LAST_LINE = 'Its last line reads: *To reopen a line, ask plan-implementation in a session: reopen `<n>` of `c<report>` ' +
-  "on `<ref>`.*, with the report's `cN` and the story's ref written out.";
-// A later story's text is taken out of its one place, so that the rest is held whole with it or without it.
-const without = (text, before, later) => text.replace(`${before} ${later}`, () => before);
+// A later story's sentences are taken out of their one place, so that the rest is held whole with them or without them.
+// They are told by how they open, one each and in order: their words are the later story's to pin.
+const without = (text, after, openings) => {
+  const all = text.split(/(?<=[.!?](?:\*\*)?)\s+/);
+  const next = all.findIndex((s) => s.endsWith(after)) + 1;
+  if (next && openings.every((opening, i) => all[next + i]?.startsWith(opening))) all.splice(next, openings.length);
+  return all.join(' ');
+};
 
 test('G0: "Decided at the gate" is these sentences and no other', { skip: 'red-test-AC-4: no "Decided at the gate" paragraph yet' }, () => {
   const whole = ['**Decided at the gate.**', LINE_UNDER, ALL_FOUR, FAILS, C_LINE, C_PICK, C_WHERE, C_ROUND, PICK, ONLY_REPORTS,
     UNMARKED, FIRSTLY, POST, PER_STORY, THEN, ONCE, SAID, WHICH, RETURNED, NOT_YET, ONCE_MORE, STOPPED, COUNTS, UNSORTED,
     NOT_THERE].join(' ');
-  assert.equal(without(norm(decided()), 'each as the report words it.', LAST_LINE), norm(whole));
+  assert.equal(without(norm(decided()), 'each as the report words it.', ['Its last line ']), norm(whole));
 });
 
 test('G1: all four conditions decide a QUESTION', { skip: 'red-test-AC-1: a marked QUESTION is not decided yet' }, () => {
@@ -527,8 +531,8 @@ test('G17b: no QUESTION is one only a human can answer', { skip: 'red-test-AC-2:
   assert.ok(!norm(questions()).includes('QUESTIONs only a human can answer'), 'the old sentence is still there');
 });
 
-const ALL_DECIDED = 'A report whose QUESTIONs were all decided at the gate has nothing to wait on: the reply is posted as ' +
-  'soon as the picks are in the plan.';
+const ALL_DECIDED = 'A report whose QUESTIONs were all decided at the gate, with no line reopened, has nothing to wait ' +
+  'on: the reply is posted as soon as the picks are in the plan.';
 const WAIT_PARAGRAPH = ['Wait on every QUESTION\'s escalation at once (step 0, "Wait, then read").',
   'On an answer, or on resume, raise a held QUESTION (one the report has with no comment yet), unless an answer settled ' +
     'it, and wait on it the same way.',
@@ -556,11 +560,6 @@ test('G20: a decided QUESTION is not a held one', { skip: 'red-test-TC-2: a deci
   follow(questions(), WAIT_PARAGRAPH[0], NOT_HELD, WAIT_PARAGRAPH[1]);
 });
 
-// The three sentences LWY-422.3 adds after those on a comment with no escalation.
-const REOPENED = "A reopened line is a comment opening `# QUESTION <n> of c<report>` whose number is a line of the story's " +
-  COMMENT + ' comment. For the move to `ready` and for `run`, the latest coverage report\'s QUESTIONs include every ' +
-  'reopened line of another report of the story, whenever it was posted. A report\'s QUESTIONs are applied when it has a ' +
-  '`# QUESTIONs applied` reply newer than its newest `# QUESTION` comment.';
 const OPEN_ONE = 'It is a QUESTION open, never an answered one: its escalation is raised now, with no second comment, and ' +
   'waited on with the others.';
 
@@ -572,13 +571,14 @@ test('G21: a QUESTION comment with no escalation is a QUESTION open', { skip: 'r
     'Say in the session, in this order: answer every QUESTION; this session applies the answers as they come, then moves ' +
       'the story to `ready` (if it has ended, run plan-implementation to apply them and move it).',
     '`run` refuses the story until they are applied.'].join(' ');
-  assert.equal(without(blockStarting(questions(), "**A report's QUESTIONs are"), OPEN_ONE, REOPENED), whole);
+  assert.equal(without(blockStarting(questions(), "**A report's QUESTIONs are"), OPEN_ONE,
+    ['A reopened line ', 'For the move ', "A report's QUESTIONs are applied "]), whole);
 });
 
 test('G22: a decided QUESTION is not raised', { skip: 'red-test-AC-2: every QUESTION is still raised' }, () => {
   follow(section(planner(), '### Post the full report, then stop at the gate'),
     'Raise the QUESTIONs, when the report has any (below), wait on them and apply their answers.',
-    'A QUESTION decided at the gate (below) is not raised.',
+    'A QUESTION decided at the gate (below) is not raised, unless a person reopens its line.',
     'Then, with QUESTIONs or none, say where each story is, at `ready` or at the plan gate.');
 });
 
@@ -634,8 +634,8 @@ test('G24c: the others are raised, with the move only where one is given', { ski
   holds(unsortedRow()[1], REST);
 });
 
-const EXCEPT = "A QUESTION decided at the gate is the one exception: it is a line of the story's " + COMMENT +
-  ' comment, with no comment of its own and no escalation.';
+const EXCEPT = 'A QUESTION decided at the gate, and not reopened, is the one exception: it is a line of the ' +
+  "story's " + COMMENT + ' comment, with no comment of its own and no escalation.';
 
 test('G25: "Done when" excepts a decided QUESTION', { skip: 'red-test-AC-2: "Done when" still asks a comment for every QUESTION' }, () => {
   const done = section(planner(), '## Done when');
@@ -706,11 +706,8 @@ const RAISED = 'Every other QUESTION is raised: it posts each QUESTION as its ow
   "`# QUESTION <n> of c<report>` (`c<report>` the report's first comment) with one escalation on it, and waits on them.";
 const RUN_READS = '`run` reads the gate from the step and the record: it refuses a story with no coverage report, one still at ' +
   'the plan gate, and one whose latest report has a QUESTION open, or answered and not applied.';
-const NO_ANSWER = 'A QUESTION decided at the gate needs no answer: its pick is put in the plan once it is listed, and the ' +
-  'same reply names it.';
-// What LWY-422.3 adds after it, at the end of item 3.
-const HOLDS_RUN = 'A reopened line is a QUESTION open again: `run` refuses the story, and a task of it run on its own, until ' +
-  'it is answered and applied.';
+const NO_ANSWER = 'A QUESTION decided at the gate needs no answer unless a person reopens its line: its pick is put in ' +
+  'the plan once it is listed, and the same reply names it.';
 
 test('C5: the plan gate decides the marked ones and raises the others', { skip: 'red-test-AC-1: PROCESS raises every QUESTION' }, () => {
   follow(gate(), POSTS, RAISED, "A report's QUESTIONs are the escalations on those comments.");
@@ -723,7 +720,7 @@ test('C6: a decided QUESTION needs no answer', { skip: 'red-test-TC-2: PROCESS d
     '`ready` on PASS WITH DECISIONS, with the same comment.',
   NO_ANSWER, RUN_READS);
   const item = blocks(gate()).find((b) => b.includes(NO_ANSWER));
-  assert.equal(without(item, RUN_READS, HOLDS_RUN).split(NO_ANSWER)[1], ` ${RUN_READS}`);
+  assert.equal(without(item, RUN_READS, ['A reopened line ']).split(NO_ANSWER)[1], ` ${RUN_READS}`);
 });
 
 test('C7: why a pick may decide it', { skip: 'red-test-AC-2: "Why" still sends every QUESTION to a person' }, () => {
@@ -743,24 +740,17 @@ test('C8: the Records row holds the decided line', { skip: 'red-test-AC-2: Recor
   assert.equal(row?.[1].slice(0, head.length), head);
 });
 
+const FIRST_READ = '- **The latest report\'s QUESTIONs are answered and applied**: every escalation on a comment opening ' +
+  "`# QUESTION … of c<report>`, where `c<report>` is that report's first comment, has an answer (`escalations[].answer`), " +
+  'and the report has a reply opening `# QUESTIONs applied`.';
 const DECIDED_BY = "Each QUESTION is answered by a person, or decided by the planner with the reviewer's pick and listed " +
   'in a comment opening ' + COMMENT + ', before any task starts.';
 const applied = () => blockStarting(section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start'),
   "- **The latest report's QUESTIONs are answered and applied**");
 
-// The four sentences LWY-422.3 adds after the bullet's first one.
-const FIRST_READ = '- **The latest report\'s QUESTIONs are answered and applied**: every escalation on a comment opening ' +
-  "`# QUESTION … of c<report>`, where `c<report>` is that report's first comment, has an answer (`escalations[].answer`), " +
-  'and the report has a reply opening `# QUESTIONs applied`.';
-const NEWER = 'The reply counts only when it is newer than the newest of those comments: a line reopened after it is a ' +
-  'QUESTION open again. A comment opening `# QUESTION` with no escalation on it is a QUESTION open. A comment opening ' +
-  '`# QUESTION <n> of c<other>` that names another report of the story (an earlier coverage report, or a design review), ' +
-  "where `<n>` is a line of the story's comment opening `# Decided at the gate, of c<other>`, is a reopened line of that " +
-  'report, whenever it was posted, and is held to the same two conditions against it. Any other `# QUESTION` comment of ' +
-  'another report belongs to a review the latest report replaced, and holds nothing.';
-
 test('K1: run\'s precondition takes a decided QUESTION', { skip: 'red-test-AC-2: run still asks a human answer for each' }, () => {
-  assert.equal(without(applied(), FIRST_READ, NEWER), [FIRST_READ, DECIDED_BY,
+  assert.equal(without(applied(), FIRST_READ,
+    ['The reply ', 'A comment opening `# QUESTION` ', 'A comment opening `# QUESTION <n>', 'Any other ']), [FIRST_READ, DECIDED_BY,
     'One open waits on that answer; answered and not applied waits on `plan-implementation`, which applies them.',
     'A report with no QUESTION needs no reply.'].join(' '));
 });

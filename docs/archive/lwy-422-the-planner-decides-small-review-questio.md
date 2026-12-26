@@ -203,6 +203,10 @@ QUESTIONs alone, since that rest also speaks of the decided ones: the reply, its
 Changed while LWY-422.2 was built: the sentence on a design out of rounds no longer calls it "the one report" not
 sorted yet, since a review held by a halt is not sorted either (LWY-421, "A review already out"; pin G12b).
 
+Changed while LWY-422.2 was built: a reopened line no longer counts as answered and its pick is not put into the
+plan again, and the sentences that a decided QUESTION is not raised, needs no answer, has no comment or escalation
+and leaves a report nothing to wait on now except a reopened line (AC-3, pins G13, G15, G19, G22, G25, C6).
+
 **The first paragraph (`:690`).** Its first sentence, "A verdict of PASS WITH DECISIONS has QUESTIONs only a human
 can answer.", becomes two: "A verdict of PASS WITH DECISIONS has QUESTIONs. Some are decided at the gate (above);
 only the others are posted, raised and waited on, unless a person reopens a line." LWY-265's
@@ -243,9 +247,10 @@ A design review that is out of rounds (step 3, "Out of rounds") is not sorted ye
 is decided, listed or changed while the person is asked how to go on. On *Review the design once more* its
 QUESTIONs are sorted first, as "Fixing a RETURN" says. On *Stop planning it* nothing of it is sorted.
 Wherever this skill says every QUESTION of a report is answered, one decided here counts as answered, by its line
-in that comment. On resume, a report with QUESTIONs, no such comment, no `# QUESTION` comment and no
-`# Held on … for c<report>` comment has not been sorted: do it now, unless it is a design review out of rounds.
-With the comment posted, put each pick it lists into the plan where it is not there yet.
+in that comment, until a person reopens that line. On resume, a report with QUESTIONs, no such comment, no
+`# QUESTION` comment and no `# Held on … for c<report>` comment has not been sorted: do it now, unless it is a
+design review out of rounds. With the comment posted, put each pick it lists, but for a line a person has reopened,
+into the plan where it is not there yet.
 ```
 
 It holds no "your pick first" (`question-options.test.mjs` refuses the phrase in this part), no active "raise"
@@ -261,8 +266,8 @@ fixed` for a design review.
 **The applied reply (`:714-717`).** The list of its lines gains one item, before the pinned tail: "one line per
 escalation, its answer and what it changed, or that it changed nothing, one line per QUESTION decided at the
 gate, its pick and what it changed, and one line per held QUESTION an answer settled. That reply is what makes them
-applied." After "Say so.": "A report whose QUESTIONs were all decided at the gate has nothing to wait on: the
-reply is posted as soon as the picks are in the plan."
+applied." After "Say so.": "A report whose QUESTIONs were all decided at the gate, with no line reopened, has
+nothing to wait on: the reply is posted as soon as the picks are in the plan."
 
 **The move (`:719-725`).** Not edited. No sentence with `--status` is added or changed anywhere, so the tally
 stays `{plan: 3, ready: 5, build: 0}`. What else holds a move stays as the earlier stories wrote it: LWY-418's
@@ -280,9 +285,9 @@ escalation on it is a session that ended between the two calls. It is a QUESTION
 its escalation is raised now, with no second comment, and waited on with the others."
 
 **"Post the full report" (`:685`).** After the pinned sentence "Raise the QUESTIONs, when the report has any
-(below), wait on them and apply their answers.": "A QUESTION decided at the gate (below) is not raised." The
-wording loop's paragraphs (`:680-683`) are not edited: a decided QUESTION is in the plan before any re-review, and
-it is never "still open".
+(below), wait on them and apply their answers.": "A QUESTION decided at the gate (below) is not raised, unless a
+person reopens its line." The wording loop's paragraphs (`:680-683`) are not edited: a decided QUESTION is in the
+plan before any re-review, and it is never "still open".
 
 **"Delegate to the divergence reviewer", the paragraph "Never your summary" (`:632-635`).** One sentence added
 directly after "… are your account, and the reviewer never reads them.", and before the sentence LWY-418 put at
@@ -313,9 +318,9 @@ The two rows below it are pinned and stay word for word.
 
 **Done when (`:768-771`).** The last paragraph's two pinned phrases stay ("every QUESTION in it is a comment of its
 own with an escalation on it", "or held for the next round as "The QUESTIONs" says, and the story waits"). One
-sentence is added after the paragraph, with no `--status` in it: "A QUESTION decided at the gate is the one
-exception: it is a line of the story's `# Decided at the gate, of c<report>` comment, with no comment of its own
-and no escalation."
+sentence is added after the paragraph, with no `--status` in it: "A QUESTION decided at the gate, and not
+reopened, is the one exception: it is a line of the story's `# Decided at the gate, of c<report>` comment, with no
+comment of its own and no escalation."
 
 ### 3. A person may reopen any line (PI, RUN)
 
@@ -520,10 +525,10 @@ comment is posted first, and a session can end between the two (TC-2, pin C6).
   `# Decided at the gate, of c<report>`. Every other QUESTION is raised: it". The pinned text follows, word for
   word.
 - The same item, after the pinned "… and then moves the story to `ready` on PASS WITH DECISIONS, with the same
-  comment.": "A QUESTION decided at the gate needs no answer: its pick is put in the plan once it is listed, and
-  the same reply names it." After the pinned "… a QUESTION open, or answered and not applied.": "A reopened line is a
-  QUESTION open again: `run` refuses the story, and a task of it run on its own, until it is answered and
-  applied."
+  comment.": "A QUESTION decided at the gate needs no answer unless a person reopens its line: its pick is put in
+  the plan once it is listed, and the same reply names it." After the pinned "… a QUESTION open, or answered and not
+  applied.": "A reopened line is a QUESTION open again: `run` refuses the story, and a task of it run on its own,
+  until it is answered and applied."
 - **"Why"** (`:219`), after "the story does not move until it is answered.": "A QUESTION whose answer changes
   nothing the user gets is not a judgement about intent: the reviewer's pick decides it, on a list the person can
   overrule."
@@ -701,7 +706,7 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | M18 | DR "Re-review" | "its mark written afresh from the items as they are now and never copied from the previous report" |
 | M19 | DR "Re-review" | "Every QUESTION of this report carries the line, one marked `missed earlier` included." |
 | M20 | DR "Re-review" | "This whole bullet holds on a later design review too, where the design doc counts as one of the items." |
-| G0 | PI "The QUESTIONs", "Decided at the gate" | the paragraph, its list included, whole: no sentence but the design's, and LWY-422.3's last line, word for word, after "each as the report words it." |
+| G0 | PI "The QUESTIONs", "Decided at the gate" | the paragraph, its list included, whole: no sentence but the design's, and one sentence opening "Its last line " (LWY-422.3's) after "each as the report words it." |
 | G1 | PI "The QUESTIONs", "Decided at the gate" | "A QUESTION is decided at the gate, with no comment of its own and no escalation, only when all four hold." |
 | G2a | same, bullet 1 | "its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`" |
 | G2b | same, bullet 2 | "the report marks one of its options `(suggested)`: the reviewer has a pick" |
@@ -719,30 +724,30 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | G11 | same | "On a RETURN the decided QUESTIONs are listed and put in the plan before the reply that lists the fixed BLOCKERs and before the next review" and "every other QUESTION goes out and is waited on as before" |
 | G12 | same | "The report is a coverage report or a design review" with "whatever its verdict" |
 | G12b | same | "A design review that is out of rounds (step 3, "Out of rounds") is not sorted yet: nothing of it is decided, listed or changed while the person is asked how to go on."; "On *Review the design once more* its QUESTIONs are sorted first"; "On *Stop planning it* nothing of it is sorted."; and, in the resume sentence, "unless it is a design review out of rounds" |
-| G13 | same | "one decided here counts as answered, by its line in that comment" |
+| G13 | same | "one decided here counts as answered, by its line in that comment, until a person reopens that line" |
 | G14 | same | "has not been sorted: do it now" |
 | G14b | same | the same sentence holds "no `# Held on … for c<report>` comment": a report whose QUESTION is asked on another story counts as sorted |
-| G15 | same | "put each pick it lists into the plan where it is not there yet" |
+| G15 | same | "put each pick it lists, but for a line a person has reopened, into the plan where it is not there yet" |
 | G16 | same; PI "Gate the reply" | "A report with no such line under a QUESTION is not a truncated report"; refused: "Gate the reply" holds no "Changes what the user gets" |
 | G17 | PI "The QUESTIONs" | "Some are decided at the gate (above); only the others are posted, raised and waited on, unless a person reopens a line."; refused: the section holds no "QUESTIONs only a human can answer" |
 | G18 | same | "one line per QUESTION decided at the gate, its pick and what it changed" |
-| G19 | same | "A report whose QUESTIONs were all decided at the gate has nothing to wait on: the reply is posted as soon as the picks are in the plan." |
+| G19 | same | "A report whose QUESTIONs were all decided at the gate, with no line reopened, has nothing to wait on: the reply is posted as soon as the picks are in the plan." |
 | G20 | same | "is decided, not held" |
 | G21 | same | "A comment opening `# QUESTION` with no escalation on it" with "It is a QUESTION open, never an answered one" and "with no second comment" |
-| G22 | PI "Post the full report" | "A QUESTION decided at the gate (below) is not raised." |
+| G22 | PI "Post the full report" | "A QUESTION decided at the gate (below) is not raised, unless a person reopens its line." |
 | G23 | PI step 0, the start table | a row whose first cell is "the plan gate, with the latest report holding QUESTIONs, no `# QUESTION … of c<report>` comment for it, no `# Held on … for c<report>` comment and no `# QUESTIONs applied` reply (step 8, "The QUESTIONs")"; it stands above the row "… answered and not applied" |
 | G23b | same row | its first cell holds "no `# Held on … for c<report>` comment", asserted on its own; refused: a first cell that reads "comment for it and no `# QUESTIONs applied` reply" |
 | G24a | same row | "With a `# Decided at the gate, of c<report>` comment for that report: put each pick it lists into the plan where it is not there yet." |
 | G24b | same row | "With none: the session ended before its QUESTIONs were sorted, so sort them now" |
 | G24c | same row | "Every QUESTION not on that comment is then raised and waited on as the section says, and the reply follows, with the move where that section gives one" |
-| G25 | PI "Done when" | "A QUESTION decided at the gate is the one exception" with "with no comment of its own and no escalation" |
+| G25 | PI "Done when" | "A QUESTION decided at the gate, and not reopened, is the one exception" with "with no comment of its own and no escalation" |
 | G26 | PI "Delegate to the divergence reviewer" | "Neither does it read your `# Decided at the gate` comment." |
 | C1 | PROCESS "Questions to the human are escalations" | "**One kind of question is not put to the human at all.**", in a paragraph that says the skill "still sends some of those to a person" |
 | C2 | same | "Nothing about it is asked in the terminal." |
 | C3 | same | "No other question is decided this way: not an agent's own, and not one the reviewer did not mark." |
 | C4 | same | the section's first paragraph, from the line under the heading to the first blank line, is word for word the four lines design 4 quotes, from "**No agent asks the human a question in the terminal.**" to "under *Uncertainties*."; the paragraph C1 pins is the next one |
 | C5 | PROCESS "The plan gate" | "decides each QUESTION the reviewer marked as not changing what the user gets and gave a pick for, unless `plan-implementation` ("The QUESTIONs") still sends it to a person" with "one comment per story opening `# Decided at the gate, of c<report>`" |
-| C6 | same | "A QUESTION decided at the gate needs no answer: its pick is put in the plan once it is listed, and the same reply names it." |
+| C6 | same | "A QUESTION decided at the gate needs no answer unless a person reopens its line: its pick is put in the plan once it is listed, and the same reply names it." |
 | C7 | same, "Why" | "is not a judgement about intent: the reviewer's pick decides it, on a list the person can overrule" |
 | C8 | PROCESS "Records", the plan-gate row | "a QUESTION decided at the gate as a line of the one comment by `<alias>/planner` opening `# Decided at the gate, of c<report>`, otherwise" |
 | K1 | RUN "Preconditions" | "Each QUESTION is answered by a person, or decided by the planner with the reviewer's pick and listed in a comment opening `# Decided at the gate, of c<report>`, before any task starts."; refused: the bullet holds no "needs a human answer" |
@@ -846,6 +851,8 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | A session ends between the report and the decided comment, or between the comment and the edits | LWY-422.2 | G23, G24a, G24b, G24c | R1 |
 | The new step 0 row takes a story whose only QUESTION is asked on another story, and sorts its report twice | LWY-422.2 | G23b, G14b | R1 |
 | The rest of PROCESS's first paragraph on escalations is edited and every check stays green | LWY-422.2 | C4 (the whole paragraph), and `git diff` of that paragraph empty | R1 |
+| A reopened line's old pick is put back over the person's answer | LWY-422.2 | G15 | R1 |
+| A reopened line is counted as answered | LWY-422.2 | G13 | R1 |
 | A report never sorted is read as "answered and not applied" and gets its reply with nothing decided | LWY-422.2 | G23 (the row's place), G14 | R1 |
 | A report with no mark is refused as truncated | LWY-422.2 | G16 | R1 |
 | A new `--status` sentence shifts the move tally | LWY-422.2 | `moves-when-asked.test.mjs` green with no edit to its `TALLY` | R1 |
@@ -954,7 +961,7 @@ Every state is read from Leeway alone. The writes, in order, and what a later se
 | a design review's line was reopened at the plan step and applied | the coverage report | the reopened comment and a newer reply, both older than the coverage report | nothing to resume. Had the reply been missing, `run` would still hold the story: the line is told by its number, whenever it was posted | K6b, K6c |
 | the person asked to reopen | the reopen's `# QUESTION` comment | nothing: the request was in a session that ended | nothing is lost and nothing is held: the person asks again, in any session, and the first row at the head of step 0's table takes it | O17 |
 | a design review was posted, PASS WITH DECISIONS or a RETURN being fixed | its decided comment | the story at the plan step, the review with QUESTIONs, no decided comment, no `# QUESTION` comment | LWY-420's table in step 3 (its PASS WITH DECISIONS row, or "Fixing a RETURN"), which leads to "The QUESTIONs"; its first paragraph sorts | G12, G14 |
-| a design review's decided comment | the picks were put in the design doc | the comment, no reply | the same path; "put each pick it lists into the plan where it is not there yet" | G15, G7b |
+| a design review's decided comment | the picks were put in the design doc | the comment, no reply | the same path; "put each pick it lists, but for a line a person has reopened, into the plan where it is not there yet" | G15, G7b |
 | the third RETURN of a design came back | the person's answer on how to go on | a design out of rounds, its review with QUESTIONs and nothing sorted | LWY-420's table, its last row: nothing is fixed; this story sorts nothing | G12b |
 | the answer *Review the design once more* | the sorting of that review's QUESTIONs | `# Re-plan requested`, or only the answer | LWY-420's "Out of rounds" and its first table row, then "Fixing a RETURN": its QUESTIONs first, sorted as here | G12b, G11 |
 
