@@ -26,7 +26,7 @@ Five roles, three of them subagents:
 |---|---|---|---|
 | Orchestrator | the main session | Leeway writes, branches and worktrees, commits, merges and pushes, delegation, the verification gate | writes feature code inline; skips the review; writes without `--as` |
 | Planner | the orchestrator, before work starts | the design doc and the task breakdown | starts coding before the breakdown exists and the plan gate (if the type has one) has passed |
-| Divergence reviewer | `sdlc-divergence-reviewer` subagent | the coverage report: each acceptance and technical criterion to the task that delivers it and the check that proves it, and a recommended verdict; for a plan of more than one story, the review of its shared contract before any story is designed; and, before a story's tasks exist, the design review of its design doc | edit anything, write to Leeway, approve its own gate |
+| Divergence reviewer | `sdlc-divergence-reviewer` subagent | the coverage report: each acceptance and technical criterion to the task that delivers it and the check that proves it, and a recommended verdict; for a plan of more than one story, the review of its shared contract before any story is designed; and, before a story's tasks exist, the design review of its design doc; and, where a project has more than one story at the plan gate, the seam review | edit anything, write to Leeway, approve its own gate |
 | Implementer | `sdlc-implementer` subagent | code, tests, `git -C <worktree> add <paths>`, the handoff brief | commit, merge, push, write to Leeway |
 | Reviewer | `sdlc-reviewer` subagent | running the lanes, the diff review at the depth the process sets, the verdict | fix code, commit, write to Leeway |
 
@@ -230,6 +230,18 @@ to the person as one escalation on the story, typed `blocker`, tied to the lates
 them, are posted, waited on and applied as the plan gate's are, before the next review. A PASS WITH DECISIONS
 passes once they are applied, with no further review. No step is added, no person approves the design, and the
 plan gate's review still runs on the finished task list.
+
+**Where a project has more than one story at the plan gate, one more review reads only the seams.** The
+divergence reviewer, in mode `seams`, gets the refs and reads the stories and their tasks itself, never the
+planner's account of them. It checks that every value a task reads from another story is written by a task,
+under the same name, label and shape, and that two tasks of different stories that change the same file are
+ordered by a blocking relation. It does not trace a story's own criteria again. The whole report is a comment on
+the Plan record opening `# Seam review:`, and each story's findings are also a reply to that story's latest
+coverage report, opening `# Seam findings of`, or a comment of their own where the story has no report. A story
+that a seam BLOCKER names is not moved to `ready` on its own PASS. A NOTE holds no story. A story of another
+project gets the finding as a comment and is not held. A seam BLOCKER is fixed as a RETURN's BLOCKER is, and
+only a later seam review that read the story closes it. A story that review releases is moved to `ready` by
+`plan-implementation` where its own verdict lets it. A project with one story gets no seam review.
 
 **Why.** An artifact cannot audit itself. The planner reads its own breakdown with the story it had in
 mind, not the story as written, and fills every gap from memory without seeing one. A fresh context with
@@ -506,6 +518,7 @@ saying what the issue is and why, in plain words. An issue a skill adopts with a
 | dispute needing a human; a hard stop of `run` on an issue | an escalation, raised by `<raise>` from a file of its fields: `type`, `question`, `context`, `tradeoff`, `advice`, `options`, `meanwhile` (Needs you is the one interrupt) |
 | plan gate | the coverage report as a comment per story by `<div>/reviewer` (`<div>` is the divergence reviewer's alias); each QUESTION in it a top-level comment of its own opening `# QUESTION <n> of c<report>` (`c<report>` the report's first comment), with one escalation tied to that comment with `--comment cN`, and the answers applied as a reply to it opening `# QUESTIONs applied`; the story at the plan gate step, then `--status ready` by `plan-implementation` on a PASS (on PASS WITH DECISIONS after `# QUESTIONs applied`), with a comment opening `# Moved to ready` that names the report's `cN` and its verdict; a RETURN stays at the plan gate, and moving it back to the plan step returns it |
 | design review | the report as a comment on the story by `<div>/reviewer`, opening `# Design review:`; the planner's fix as a reply to it opening `# Design BLOCKERs fixed`; its QUESTIONs as the plan gate's; a design out of rounds as one `blocker` escalation tied to the latest design review's comment; no step and no status is set |
+| seam review | the whole report as a comment on the Plan record by `<div>/reviewer`, opening `# Seam review:`, latest wins; each named story's findings as a reply to its latest coverage report by `<div>/reviewer`, or a top-level comment where it has none, opening `# Seam findings of <record ref> c<N>`; no step and no status is set |
 | shaped step to plan step | `plan-implementation`'s move of the story from the shaped step to the plan step, with a comment opening `# Planning started` saying running it was the approval of the body |
 | technical criteria a story body points to | the comment opening `# Technical criteria`, latest wins |
 | departures | the list as a comment on the story by `<alias>/planner` opening `# Departures`, latest wins; one comment per departure opening `# Departure question <n>: <ref>` with one escalation on it; an accepted wording written into the criterion with `issue update <story> --stdin description` as `<alias>/agent`, then a comment opening `# Departure written` |

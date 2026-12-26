@@ -26,9 +26,10 @@ whatever happened.
    (`quiet-wren`), one per session, chosen as `PROCESS.md`, "The cast", says, against the `activeAgents` of the story's
    project (`project.id`, from `issue get` in the next item) and the story's `agents`. Planning into a project this
    session is about to create, there is no project to read: a pair at random. The reviewer's reports (the gate's
-   coverage report, the shared contract's review, and a story's design review) are the only writes made `--as
-   <alias>/reviewer`. Reads carry no `--as`. The one write this skill makes as `<alias>/agent` without being asked is an
-   accepted departure's wording, with its `# Departure written` comment ("The departures").
+   coverage report, the shared contract's review, the seam review with each story's seam findings, and a story's design
+   review) are the only writes made `--as <alias>/reviewer`. Reads carry no `--as`. The one write this skill makes as
+   `<alias>/agent` without being asked is an accepted departure's wording, with its `# Departure written` comment ("The
+   departures").
 3. **The process, and the story's type.** `<cli> --json process get <KEY>`, then `<cli> --json issue get <story>`:
    `issue.type`, `issue.step` (an object: `issue.step.id`, or null), `issue.description`, `comments`, `escalations`. **In this skill an issue's escalations are only the entries whose
    `ref` is that issue:** a story's list also carries its sub-issues', with numbers that collide. A sub-issue's open one, on
@@ -60,6 +61,7 @@ whatever happened.
    | `shape`, or no step at `backlog`, on a type with a shaped step | **say shaping is not finished, and stop.** Write nothing: planning starts once `shape-feature` has set the shaped step |
    | the shaped step, with a shaping escalation open | **say shaping is not finished, and stop.** Write nothing: the PO's open escalation comes first |
    | the shaped step, with no shaping escalation open | `<cli> --as <alias>/planner issue update <story> --step <the plan step's id>`, say so in the session, and post a comment opening `# Planning started` saying running plan-implementation was the approval of the body, then carry on, and in a round trip it says the PO's answers to shaping were the approval of the body instead |
+   | the plan gate, in a project with a seam review due or with a `# Seam findings of` comment not posted (step 8, "The seam review") | carry on at step 8, "The seam review": post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says. This row writes no move of its own. Where the story is then at `ready`, say so and stop; otherwise read this table again, without this row |
    | the plan gate, or `ready` with no step, with the latest report's QUESTIONs answered and not applied (step 8, "The QUESTIONs") | carry on at step 8, "The QUESTIONs": apply them, and where the latest report's verdict is PASS WITH DECISIONS and the story is still at the plan gate, move it to `ready` as that section says |
    | the plan gate, or `ready` with no step, with a QUESTION of the latest report open (step 8, "The QUESTIONs") | carry on at step 8, "The QUESTIONs": wait on every open one at once ("Wait, then read"), raise a held one as it says, and apply them once every one is answered. The story moves only after they are applied |
    | the plan gate | **say it waits on the gate, and stop**: it was returned, or its session ended before step 8 moved it. Write nothing, and move it only if the person asks (step 7) |
@@ -92,6 +94,20 @@ whatever happened.
    window, if there is one, says what the last plan missed. One or two: it was returned from the gate. Read the latest report
    and the comments since it, fix what its BLOCKERs name, and gate it again (step 8). Three or more: do not re-plan;
    step 8, "Three RETURNs".
+
+   **A seam BLOCKER returns its story too.** Where the window holds a coverage report and an open seam BLOCKER
+   names the story (step 8, "The seam review"), the story was returned from the gate, whatever the title line of
+   its latest coverage report says. With none counted, or with one or two, handle it as the case "One or two": read
+   the latest report, the comment on the story opening `# Seam findings of` and the comments since, fix what the
+   seam BLOCKERs name together with the report's own, and gate it again (step 8). A seam BLOCKER that a
+   `# BLOCKERs fixed` reply to the latest report already lists is not fixed twice. Where what a seam BLOCKER names
+   was changed in the other story of the seam, a story of another project included, nothing is changed here: gating
+   the story again gives it a newer report, and the seam review that report makes due reads the other story as it
+   now stands. One whose fix needs a decision nobody was asked goes out first as the interview's next round ("Where
+   it stands, from Leeway alone"). Step 3 reads such a story as one that came back from the plan gate ("The design
+   review"). The count itself is not changed: a seam BLOCKER adds no report to it, and with three or more counted,
+   "Three RETURNs" comes first.
+
 5. **Where the human is asked.** This repo has a `.sdlc/leeway.md`, so a question for the human is never a
    terminal question: it is a Leeway escalation on the story, and then you wait for its answer; one that stories share goes on their Plan record. Post the context first
    (`comment add <ref> --stdin body`), then write the escalation's fields as JSON to a file outside the repo, by
@@ -1038,6 +1054,102 @@ An item missing from the previous read log counts as changed, and the reviewer r
 | **Hallucination** | read log missing, refs or titles that do not match Leeway, a tree that changed | re-spawn with the prefix *"You hallucinated tool calls in your previous run. Use real tool invocations only."* Second failure → **do not run the review yourself.** Tell the human the gate degraded and put the hierarchy in front of them to trace by hand |
 | **Truncated report** | the read log matches, and the report is cut short, a finding names no story, or a traced story has no row in `## Verdict per story` | re-spawn: there is no staged work to lose |
 
+### The seam review
+
+**One more review, of the seams only, when more than one story of the project is at the plan gate.** A project with
+one story gets none. Neither does a story with no project of its own. A `cancelled` issue is not counted, and the
+Plan record is not a story. It runs after each story's own report is posted ("Post the full report", below) and
+before any story is moved.
+
+**Which review counts.** For a story, the seam review in force is the latest comment on the Plan record opening
+`# Seam review:` whose read log lists the story with the kind `story`; an earlier one decides nothing for it. A
+seam BLOCKER on a story is open until a later seam review lists that story so: a review that did not check a story
+neither closes nor drops its BLOCKER.
+
+**When one is due.** Read the Plan record's comments opening `# Seam review:` and each story's coverage reports. A
+seam review is due when either holds:
+
+- more than one story of the project is at the plan gate with a coverage report, and one of those stories has a
+  coverage report newer than the seam review in force for it, or has none in force;
+- an open seam BLOCKER names a story of the project still at the plan gate, and that story has a coverage report
+  newer than the review the BLOCKER is of. This one holds for a story alone at the gate too.
+
+A story held at step 1 has no coverage report and is not waited for. A story that reaches the gate alone, with no
+open seam BLOCKER naming it, gets no seam review.
+
+**Delegate** to a fresh **sdlc-divergence-reviewer**, with the marker as "Delegate to the divergence reviewer"
+says, and pass: `mode: seams`; the project id; the refs of the project's stories at the plan gate that have a
+coverage report; listed apart as stories to read beside them, each other story that an open seam BLOCKER on one of
+those names in its row, unless `cancelled`, as a ref with nothing of what was found; the shared contract's path, or
+"none"; the doc map; whether it can read Leeway, and how. If it cannot read Leeway, paste the title and the
+verbatim description of each of those stories and of every task of each, the latest `# Technical criteria` comment
+of each story whose body points to one, their blocking relations, and the same for each story they cite and for
+each story listed beside them, and each story's step and status and each task's status. **Never your summary**, and
+here that includes which value you think comes from where: what "Trace it yourself first" mapped stays written
+nowhere. It gets no design doc path, no task-size guidance, no sweeps' location, no `# Departures` `cN` and no
+earlier report. The `## Compound rules` precondition of a plan's delegation is not part of this one: no plan is
+traced. Neither are the two departure preconditions of that section: each story named has passed them for its own
+report.
+
+**Gate the reply** with the first three checks of "Gate the reply" above: the report is the agent's final message
+with the proof of life and a read log; `git status --short` is what it was; the read log holds every story at the
+plan gate you named and every task of each, with the titles as Leeway holds them. The two checks that section has
+for a plan's report, **Every finding names a story** and **Every traced story has a verdict**, are not applied: a
+seam report has no `## Verdict per story`, and its absence is not a truncated report. The seam review has one check
+of its own: every row of its `## Findings` names, in its `Story` column, a story that is in the read log. A reply
+that fails one of the three is handled as that section's table says. One that fails the seam review's own check is
+re-spawned, as a truncated report is, and is not posted. A second failure of that check is not re-spawned: as after
+a second failure in that table's **Hallucination** row, do not run the review yourself, tell the human the gate
+degraded and put the hierarchy in front of them to trace by hand.
+
+**Post it twice, in this order.** First the whole report on the Plan record, `--as <alias>/reviewer`
+(`comment add <record ref> --stdin body`). It opens `# Seam review:`, and its `cN` there is `c<N>` below. A report
+over the 20,000-character comment cap goes across that comment and a reply to it, never cut. Then, on every story a
+finding names in its `Story` column, the cited ones too, a reply to that story's latest coverage report
+(`comment add <story> --parent cN --stdin body`, `--as <alias>/reviewer`) with a body opening
+`# Seam findings of <record ref> c<N>`: the finding rows that name the story and the rows of the report's two
+tables that name it, in the report's words. A named story with no coverage report gets it as a top-level comment. A
+session that ended between the two is seen from Leeway: a finding of the latest seam review names in its `Story`
+column a story that has no comment opening `# Seam findings of <record ref> c<N>`. Post what is missing, from the
+report on the Plan record, before anything else. A report that came back and was not posted on the Plan record is
+lost with its session: the review is still due, and it runs again.
+
+**What it holds.** No story of the project is moved to `ready` while a seam review is due. A story of the project
+that an open seam BLOCKER names is not moved to `ready`, whatever its own verdict: for the steps below it is a
+RETURN, and its seam BLOCKERs are BLOCKERs of its latest coverage report. A story no open seam BLOCKER names moves
+on its own verdict. One story's seam BLOCKER never holds a story it does not name. For what is held, the story a
+BLOCKER names is the one in its row's `Story` column: the other story the row gives by ref is not held by that row.
+A NOTE holds nothing. A BLOCKER that names a story past the gate is a comment on that story and holds nothing while
+it is there. A story of another project is never held by it: it gets the finding as a comment, and the story of
+this project that the same finding names stays held.
+
+**After it is posted, the stories it releases go on.** A story of the project at the plan gate is released when no
+seam review is due and no open seam BLOCKER names it. The stories this session gates go on below, each on its own
+verdict. A released story that an earlier session gated has no session on it: read its latest coverage report.
+Where it reads PASS, or PASS WITH DECISIONS with every QUESTION answered and the `# QUESTIONs applied` reply
+posted, the story is moved to `ready` as "Post the full report" and "The QUESTIONs" say, with the same
+`# Moved to ready` comment. Any other stays where it is, and step 0 reads it when a session is run on it. This adds
+no move of its own: it is the move of those two sections, made after the review, and the head of this step holds
+for it. A session that ended after the posts and before such a move is read by step 0's row for the plan gate, as
+for any story whose session ended before it was moved.
+
+**Fixing one** is the wording loop's (below), per story: the same test of what a wording fix is, the same reply
+`# BLOCKERs fixed` on the story whose items you changed, one line per seam BLOCKER naming the seam review's `c<N>`
+and its number, and the same limit of 2 automatic rounds. A missing order between two existing tasks is a wording
+fix: a blocking relation between existing tasks. A value no task writes needs a new task or a decision, so its
+story stays at the plan gate with its report, and the next plan asks it as the interview's next round. A fix that
+belongs to a story of another project is not made here: this session changes no item of another project, and the
+story of this project stays at the plan gate with its report. Nor is a description, a test or a hazard owner
+changed in a story of this project that is past the plan gate, and the story held for that fix stays at the plan
+gate with its report. A blocking relation between such a story and a held one only ever makes the held story's task
+wait. Where the fix belongs to a story of another project, or to one of this project past the plan gate, say in the
+session which story needs the change, and that the held story can be released once it is changed there, a person
+has moved the held story back to the plan step and it is gated again. The seam review asks no QUESTION of its own.
+In the wording loop, only a story whose items changed is reviewed again. Its new report makes a seam review due,
+and that seam review is what closes the BLOCKER for every story it read as a `story`: no reply, no coverage report
+and no review that did not read the story closes one. A story returned to the plan step is fixed as step 0 says ("A
+seam BLOCKER returns its story too"), its seam BLOCKERs with its report's own.
+
 ### Post the full report, then stop at the gate
 
 Post the **full report** as a comment on each story it covers, **`--as <alias>/reviewer`**, divided by story:
@@ -1077,6 +1189,10 @@ happens to it.
 **Each story is moved on its own verdict.** A story's verdict is its row of `## Verdict per story`, the one in
 the title line of its comment. The PASS, the RETURN and the PASS WITH DECISIONS below are that row, never the
 worst verdict of the whole report.
+
+**In a project with more than one story at the gate, the seam review comes before any move** ("The seam review",
+above). The moves and the loop below read the story's own verdict and its open seam BLOCKERs together: a story a
+seam BLOCKER names is a RETURN.
 
 On a PASS, move the story to `ready` with `<cli> --as <alias>/planner issue update <story> --status ready` (no step), and
 post a comment opening `# Moved to ready` naming the report's `cN` and its verdict. `run` sets the build step when it
@@ -1150,6 +1266,7 @@ the same `# Moved to ready` comment as a PASS, naming the report's `cN` and its 
 still open, the story is not moved: it stays at the plan gate while it waits. On PASS WITH DECISIONS with every QUESTION
 answered and no `# QUESTIONs applied` reply, the story is not moved: it stays at the plan gate until the reply is posted.
 A story already at `ready` is not moved again.
+A story that an open seam BLOCKER names is not moved by this either ("The seam review").
 
 **A design review's QUESTIONs** (step 3, "The design review"), of a PASS WITH DECISIONS or of a RETURN, are
 posted, waited on and applied by this section, with the design review as the report. They move no story: the
@@ -1210,3 +1327,7 @@ escalation on it, or held for the next round as "The QUESTIONs" says, and the st
 the plan gate where its report did not pass (a RETURN, or a QUESTION open or unapplied), and is at `ready` where it did (a PASS, or PASS WITH
 DECISIONS with every QUESTION applied); for a type without one, the story is `--status ready`. A story whose QUESTION is asked on another story has its
 `# Held on` comment in place of that QUESTION's own.
+
+In a project with more than one story at the gate, the seam review is posted on the Plan record, each named story
+has its findings under its coverage report or in a comment of their own, no story it holds was moved to `ready`,
+and each story it released whose own report lets it move is at `ready`.
