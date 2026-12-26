@@ -21,14 +21,18 @@ belongs to — the empty state under the criterion for the list it empties.
 |---|---|---|
 | Data scope | it shows or acts on records | Which records — and is there an "all", and who may see it? |
 | Roles and permissions | not everyone may see it or do it | Who can see it, who can act on it, and what does everyone else see? |
+| Other roles | more than one role can open it | For each role that can open it, what do they see and what can they do? |
 | Placement | it adds something a user sees or calls | Where does it live in the UI or API, and what does it sit next to? |
 | Availability | the surrounding feature is on only for some — a toggle, a setting, a licence, a location | Where is it offered, and where is it not? Does it follow the same switch as the feature it extends? |
 | Checks and limits | the user sends, uploads or enters data | Which checks and limits will they hit — size, format, a scan, a quota, a duplicate — and what do they see when they do? |
 | Default on load | a view or control has a starting state | What is shown or selected before the user does anything? |
+| Before and after | its main state has a start or an end: something is set up, published or started, or it expires, closes or completes | What shows before the main state exists, and after it has ended? |
 | Empty state | a view can have nothing to show | What does the user see when there is nothing? |
 | Error state | it can fail where the user sees it | What does the user see when it fails? |
+| Something it depends on is gone | it needs another record, setting or allowance that can be deleted, archived or at its limit | What happens when that thing was deleted, archived or is at its limit? |
 | Loading state | the user waits for data | What does the user see while it is fetching? |
 | Reset / clear | the user can change a selection, filter or setting | How does the user get back to the default? |
+| Coming back | it takes more than one step, or can be done more than once | What does a person find who leaves half-way and returns, or does it a second time? |
 | Pagination and sort | a list can grow | How many, in what order, and can the user change either? |
 | Search and filter semantics | it has search or filters | Live or on submit? Several filters combined with AND or OR? |
 | Fallback | part of it may not be built in this story | What the user gets if part of this is not built in this story |
@@ -79,3 +83,10 @@ The seven kinds of gap a story can have.
 
 A checklist row the story leaves open is **missing** only when it applies, by its *Applies when*. **Not gaps:**
 *Open questions for dev*, which are your input for the interview and step 3, and a missing Status line.
+
+**Four rows are newer than some stories.** *Other roles*, *Before and after*, *Something it depends on is gone*
+and *Coming back* came with the release of 2026-12-26. `plan-implementation` counts one of them as **missing**
+on a story whose Status line gives a shaping date on or after that day. The shaping date is the one after
+`shaped by`, never the one after `planned by`. A story with no shaping date is held to the four rows too. A story
+shaped before that day is not sent back for them. `shape-feature` asks them whenever it shapes a story, a story
+it shapes again included, and the Status line then carries the new date.
