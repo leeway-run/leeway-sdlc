@@ -22,6 +22,22 @@ its place by the heading or sentence quoted here, not by the number.
 
 **LWY-421 e6 is answered** "Stories with no question and no dependency start"; design 7 is built on it.
 
+**Changed while LWY-421.1 was built** (2026-12-26), in the texts of design 1, before the pins froze:
+
+- A story of a type with no plan gate has passed at `ready` "or later", not only at `ready` (TC-1: past the plan
+  step).
+- A story others wait on reaches its plan gate without their tasks, one whose type writes no design doc too, and
+  each story that still waits is named to the reviewer as held (AC-2; TC-1).
+- The fourth condition's exception for a story the session does not plan is the line that names both stories, as
+  the condition says, not only "names it as waited on".
+- "On resume" posts nothing before the section runs: a first invocation has no comment either.
+- The resume rule for a stale line reads a `## Names` change as well as an answer (TC-1), and finds a line that no
+  longer meets the four conditions, a ring an answer makes among them, not only one whose dependency was taken away.
+- "Done when" leaves aside a wait named after its story had started step 3 (TC-1: the order holds a story only
+  before that), and the two things still written for a halted story (TC-3).
+- A wait or a halt that a new comment repeats counts in the third condition, so no new one closes a ring with it.
+  Without that, a story back from shaping could make two stories wait on each other for ever (AC-1, AC-2).
+
 **After the second plan-gate review (c-report `a6a9ca7d2ae999d38`)** the section says when a line leaves the
 comment and who may take it out, what a session of one story does with a line whose answer is in, and how a halt
 stands beside the shared contract's change rule and a review already out. **After the third (`a6688f40ae9beb0e9`)**: one
@@ -142,10 +158,12 @@ on** story A only when all four hold:
 - the thing can be named in one line. A dependency that cannot be named holds nothing back;
 - A does not build on B as well, directly or through other stories. Stories that define things for each other, two
   of them or a ring of any length (A for B, B for C, C for A), are planned together: no story of the ring waits on
-  another of it, and the names they share go in the shared contract;
+  another of it, and the names they share go in the shared contract. A wait or a halt that a new comment repeats ("Post it, and say
+  it") counts here too, as the held story building on the one it waits on or is halted for: no new wait or halt
+  closes a ring with it;
 - A has not passed ("Who may start"), and A is a story this session plans or the comment in force already has a
   line that names B and A. A story that has passed holds nothing back. Neither does a story this session does not plan, unless the
-  comment in force names it as waited on.
+  comment in force has that line.
 
 **Size holds no story back**, and neither does a guess that one story is harder than another. With no dependency
 that can be named, every story is planned together: one story at a time is never the default.
@@ -199,7 +217,7 @@ A story **may start** step 3 when all three hold:
 - every story it waits on, by the latest `# Planning order` comment, has passed or has left the project. A story
   has passed when its design has passed, as step 3, "The design review", reads it from that story's comments
   opening `# Design review:` ("Where it stands, from Leeway alone", there), or when it is past the plan step: at
-  its plan gate or later, or at `ready` on a type that has no plan gate. The second is how a story whose type
+  its plan gate or later, or at `ready` or later on a type that has no plan gate. The second is how a story whose type
   writes no design doc passes, with technical criteria or without, and a story that reached its plan gate before
   design reviews were made. A story has left the project
   when it is `cancelled` or is no longer an issue of this project. A story that waits on nothing meets this at
@@ -229,8 +247,9 @@ Then:
   report where the plan is.
 - **A story held at step 1 still holds the stories that wait on it.** What it defines is read from its body as it
   stands, and it has no design to pass until it is back from shaping. Say so.
-- A story that has passed its design review goes on to its tasks and its plan gate. It does not wait for the
-  stories that wait on it.
+- A story that has passed its design review goes on to its tasks and its plan gate, and so does one whose type
+  writes no design doc: each story that still waits is named to the reviewer there as held. It does not wait for
+  the stories that wait on it.
 - **A question open on one story holds that story, the stories that wait on it and the stories that wait on its
   answer, and no other.** The rest of the pass goes on first, and the session waits after ("Wait, then read").
 - **The order holds a story only before it starts step 3, or by a halt (below).** A story that already has a
@@ -265,7 +284,8 @@ review yet, its design is reviewed; with one that passed, its tasks follow.
 
 ### On resume
 
-From Leeway alone, after the interview's "Where it stands". **With one story to plan**, read the latest
+From Leeway alone, after the interview's "Where it stands". Nothing is posted before this section runs, as its
+first paragraph says. **With one story to plan**, read the latest
 `# Planning order` comment on its project's Plan record, where there is one: a line that names the story as
 waiting or halted holds it as "Who may start" says, and with no such line, or no comment, it is planned as before.
 **With more than one story** and no `# Planning order` comment on the Plan record, a session ended before it was
@@ -275,8 +295,8 @@ start, and say it: nothing is carried from the earlier session. A story of the s
 name was added since: post a new one. Where an escalation of the interview was answered after the latest comment
 was posted, find the order again with that answer, and post a new one where a wait was added, removed or settled.
 **With one story or several**, whatever the dates of the comment and the answers: where a line that holds a story
-of this session waits on an answer that is in, or an answer of the interview took away what that line waits on or
-is halted for, find that story's lines again and post a new comment. It is the one comment a session of one story
+of this session waits on an answer that is in, or an answer of the interview or a `## Names`
+change shows that line no longer meets the four conditions, find that story's lines again and post a new comment. It is the one comment a session of one story
 posts, and there it adds no wait for another story.
 ```
 
@@ -285,8 +305,8 @@ and 7): the bullet of "Who may start" that opens "**A question open on one story
 ", or by a halt (below)" in the last bullet's bold opening, which LWY-421.1 writes as "**The order holds a story
 only before it starts step 3.**"; the line form "one line per halted story, …" in "Post it, and say it"; and the
 three paragraphs on a halted story that close "Who may start". LWY-421.2 adds the subsection of design 2. LWY-421.1
-does write the words "or halted" in "On resume" and in "Done when": until LWY-421.3 is built no comment has a halt
-line, so they match nothing.
+does write the words "or halted" in "On resume" and in "Done when", and in "Done when" the two things a halted
+story still gets: until LWY-421.3 is built no comment has a halt line, so they match nothing.
 
 It holds no active "raise" (`skills-wait.test.mjs`), no `--step` or `--status`, no sentence with both "cannot" or
 "may not" and "move" (`moves-when-asked.test.mjs`), no "wait … one after another" inside one sentence
@@ -301,6 +321,12 @@ It holds no active "raise" (`skills-wait.test.mjs`), no `--step` or `--status`, 
   story of a ring waits on another of it, they are planned together, and the shared contract carries the names. A
   story outside the ring that reads from a story of it still waits on that story, and a story of the ring that
   reads from outside still waits on the outside one.
+  **A repeated line counts too.** A line goes only as TC-1 allows, so after a story comes back from shaping, or in a
+  session that may not drop it, a new wait the other way would hold both for ever. Only a line the new comment
+  repeats counts: the lines that go are taken out first, so an answer or a `## Names` change that turns a dependency
+  round drops the old line and adds the new one. New waits found in one pass are each read against the same repeated
+  lines, so no comment holds a ring. The story left without a wait is planned with the other, and the shared
+  contract carries the names.
 - **A wait in force binds every session (LWY-421 e4).** The person decided that stories waiting on a stopped
   story stay held until a person asks to plan the stopped story again, or moves them out of the project. Asking to
   plan the waiting story alone is the skill's usual resume, so a rule that counted waits only inside one session
@@ -323,7 +349,7 @@ It holds no active "raise" (`skills-wait.test.mjs`), no `--step` or `--status`, 
   goes and neither is halted; they are planned together.
 - **One resume rule for a stale line, in a session of one story or of several (third review).** The rule is keyed
   on the line and the answer, not on dates: a line that holds a story of this session and waits on an answer that
-  is in, or whose dependency an answer took away, is found again. A date test ("answered after the latest
+  is in, or that an answer or a `## Names` change shows no longer meets the four conditions, is found again. A date test ("answered after the latest
   comment") misses the line a session that does not plan the story repeated in a newer comment, which S33g makes
   it do. The date sentence stays for what it still does: an answer that adds a wait has no line to find.
 - **A session of one story keeps its own lines up.** It finds and posts no order. But where the comment in force
@@ -388,7 +414,7 @@ closed`, posted before its design doc, and no escalation of its interview open."
 put behind it ("Every planned story has a `# Departures` comment, …"):
 
 ```
-Where more than one story was planned together, the Plan record has a `# Planning order` comment, posted before the first design doc, and nothing was written for a story while the comment in force named it as waiting or halted and that wait was not released.
+Where more than one story was planned together, the Plan record has a `# Planning order` comment, posted before the first design doc, and nothing was written for a story while the comment in force named it as waiting or halted and that wait was not released, but for a wait named after the story had started step 3 and for the two things a halted story still gets: a design review of it already delegated is posted, and a `TC-n` of it that a review of the shared contract returns is corrected.
 ```
 
 ### 2. Reviews that are due together are delegated together
@@ -810,14 +836,15 @@ that read each. As they must read:
   comment in force already names is different: it binds every session that plans the waiting story, a session of
   one story too, until the story waited on has passed or has left the project (it is `cancelled`, or is no longer
   an issue of the project), and a new comment repeats every line that still holds (LWY-421 e4). So a session can
-  have a shared contract and post no planning order, and still be held by one. A line goes from a new comment
-  when the story it waits on or is halted for has passed or a story it names has left the project; and, only in a
-  session that plans the story it holds, when its answer is in or when an answer or a `## Names` change shows it
+  have a shared contract and post no planning order, and still be held by one. A wait or a halt it repeats
+  counts as the held story building on the other, so no new one closes a ring with it. A line goes from a new
+  comment when the story it waits on or is halted for has passed or a story it names has left the project; and, only
+  in a session that plans the story it holds, when its answer is in or when an answer or a `## Names` change shows it
   no longer meets the four conditions. A session of one story posts a comment only to keep up the lines of its
-  own story after an answer. Every line names each of its stories by its ref; the line that waits on an answer
+  own story after an answer or a `## Names` change. Every line names each of its stories by its ref; the line that waits on an answer
   reads `<B> waits on the answer to <ref> eN: <A> would define <the thing>`. On resume, a session of one story or
-  of several finds again a line that holds one of its stories and waits on an answer that is in, or whose
-  dependency an answer took away, whatever the dates of the comment and the answers."
+  of several finds again a line that holds one of its stories and waits on an answer that is in, or that an answer or a `## Names` change shows no longer meets the four conditions, whatever the dates of the comment
+  and the answers."
 - "Fixed forms", **The wait rule after LWY-421 (PI, "Wait, then read"):** "the wait sentence ends "…says, polling
   nothing." While a question is open, in every round, the interview's first one too, every wait of the round is
   started first, nothing is written for a story the question holds (its escalation is on it, or on the Plan record
@@ -963,6 +990,7 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | S2b | same | "A new order is found among the stories this session plans." with "A `cancelled` issue is not counted, and the Plan record is not a story." and "planned already or not started, is not counted and adds no wait" |
 | S3 | same | "each story that passed has its `# Interview closed`, or has its `# Departures` list posted and every question of its first round asked" (e6) |
 | S3e | same; PI "The shared contract", "When" | "asked, but for the ones it holds for a later round", in both |
+| S3f | PI "The shared contract", "When" | the second half of S3e, as a test of its own |
 | S3b | same | "It does not wait for the round's answers." (e6) |
 | S3c | same | "In a session of more than one story, nothing of step 3 is written for a story before a `# Planning order` comment names it." |
 | S4 | same, second paragraph | "**With one story to plan no planning order is found or posted**" with "it is planned as before, unless the comment in force on its project's Plan record names it" |
@@ -974,8 +1002,9 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | S7b | same, bullet 2 | "A dependency that cannot be named holds nothing back" |
 | S7c | same, bullet 3 | "A does not build on B as well, directly or through other stories." |
 | S7c2 | same, bullet 3 | "two of them or a ring of any length (A for B, B for C, C for A), are planned together: no story of the ring waits on another of it, and the names they share go in the shared contract" |
+| S7c3 | same, bullet 3 | "A wait or a halt that a new comment repeats ("Post it, and say it") counts here too, as the held story building on the one it waits on or is halted for: no new wait or halt closes a ring with it" |
 | S7d | same, bullet 4 | "A has not passed ("Who may start"), and A is a story this session plans or the comment in force already has a line that names B and A" with "A story that has passed holds nothing back." |
-| S7e | same, bullet 4 | "Neither does a story this session does not plan, unless the comment in force names it as waited on." |
+| S7e | same, bullet 4 | "Neither does a story this session does not plan, unless the comment in force has that line." |
 | S8 | same | "**Size holds no story back**" |
 | S9 | same | "one story at a time is never the default" |
 | S38 | same | "**An order that hangs on an open answer.**" with "would have a story define a thing that another story reads or changes" and "the second story waits on that answer" (e6) |
@@ -1000,8 +1029,8 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | S33f | same | the ring made by an answer: "where an answer makes two stories define things for each other, the line between them goes and neither is halted" |
 | S33g | same | "The last two are for a session that plans the story the line holds; any other session repeats the line." |
 | S16 | "Who may start" | the third condition: "that contract has passed its review" with `# Shared contract review:` |
-| S17 | same | the first condition: "every story it waits on, by the latest `# Planning order` comment, has passed or has left the project" with "The design review" and `# Design review:` |
-| S18 | same | "or when it is past the plan step: at its plan gate or later, or at `ready` on a type that has no plan gate" |
+| S17 | same | the first condition: "every story it waits on, by the latest `# Planning order` comment, has passed or has left the project" with "when its design has passed", "The design review" and `# Design review:` |
+| S18 | same | "or when it is past the plan step: at its plan gate or later, or at `ready` or later on a type that has no plan gate" |
 | S18b | same | "The second is how a story whose type writes no design doc passes, with technical criteria or without" |
 | S18c | same | "and a story that reached its plan gate before design reviews were made" |
 | S34 | same | "A story has left the project when it is `cancelled` or is no longer an issue of this project." |
@@ -1017,23 +1046,36 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | S20 | same | "**Every story that may start is worked on in the same pass.**" with "wait for no review of one before writing the next" and "Their interview questions went out in one round" |
 | S21 | same | "the stories whose waits are now all released start together in the next pass" with "The next pass begins once the reviews delegated in the current pass have all come back." |
 | S22 | same | "It does not wait for the stories that wait on it." |
+| S22b | same | "and so does one whose type writes no design doc: each story that still waits is named to the reviewer there as held" |
 | S37 | same | "**A story held at step 1 still holds the stories that wait on it.**" with "it has no design to pass until it is back from shaping. Say so." |
-| S23 | same | "**The order holds a story only before it starts step 3", matched up to "step 3" so that LWY-421.3's four words do not trip it, with "a RETURN at its plan gate, a re-plan" |
+| S23 | same | "**The order holds a story only before it starts step 3", matched up to "step 3" so that LWY-421.3's four words do not trip it, with "A story that already has a design doc or technical criteria is not held again" and "a RETURN at its plan gate, a re-plan" |
 | S24 | "Post it, and say it" | "**It is not the build order.** It adds no blocking relation between stories or between tasks, and `run` reads none of it."; the section holds no `dependency add`, no `--step` and no `--status` |
+| S25h | "On resume" | "Nothing is posted before this section runs, as its first paragraph says." |
 | S25a | "On resume" | "**With more than one story** and no `# Planning order` comment on the Plan record, a session ended before it was posted: find the order and post it now" |
-| S25b | same | "With one, read the latest and each story's `# Design review:` comments" with "and the shared contract's review where the plan has one" and "nothing is carried from the earlier session" |
+| S25b | same | "With one, read the latest and each story's `# Design review:` comments" with "and the shared contract's review where the plan has one", "work out again who may start, and say it" and "nothing is carried from the earlier session" |
 | S25c | same | "A story of the session the latest comment does not name was added since: post a new one." |
 | S25d | same | "Where an escalation of the interview was answered after the latest comment was posted, find the order again with that answer" with "post a new one where a wait was added, removed or settled" (e6) |
 | S25e | same | "**With one story to plan**, read the latest `# Planning order` comment on its project's Plan record, where there is one: a line that names the story as waiting or halted holds it" with "with no such line, or no comment, it is planned as before" |
 | S25f | same | "**With one story or several**, whatever the dates of the comment and the answers: where a line that holds a story of this session waits on an answer that is in" with "find that story's lines again and post a new comment" |
-| S25f2 | same | "or an answer of the interview took away what that line waits on or is halted for" |
+| S25f2 | same | "or an answer of the interview or a `## Names` change shows that line no longer meets the four conditions" |
 | S25g | same | "It is the one comment a session of one story posts, and there it adds no wait for another story." |
 | S26 | PI step 0, item 4 | "With more than one story to plan, or one story of a project whose Plan record has a `# Planning order` comment, read where the planning order stands as well", after "come after the pass." (LWY-420's second sentence) and before "Count its coverage reports" |
 | S27 | DR; RUN | refused: neither file holds "Planning order" |
 | S28 | PI "Done when" | "Where more than one story was planned together, the Plan record has a `# Planning order` comment, posted before the first design doc" with "nothing was written for a story while the comment in force named it as waiting or halted and that wait was not released" |
+| S28b | same | "but for a wait named after the story had started step 3" |
+| S28c | same | "and for the two things a halted story still gets: a design review of it already delegated is posted, and a `TC-n` of it that a review of the shared contract returns is corrected" |
 | S29 | PROCESS, the `plan` row; "Records" | "it first posts the planning order on the Plan record"; a Records row whose first cell is `planning order` |
 | S36 | PI step 0, the start table (the rows between "4. **Start where shaping ends.**" and "A story at the plan step that already has tasks"); the interview's resume table | refused: no row of either holds "planning order", in any case |
 | S40 | PI "The shared contract", "When" | "The file is written from what the stories' bodies, the answers so far and the code fix." with "A name only an open answer would add or change is not waited for: it comes into the file as a change" (e6) |
+| S29b | PROCESS "Records" | the second half of S29, as a test of its own: the row, whole |
+| S41 | PI "Planning order", opening | the paragraphs, whole: these sentences and no other |
+| S42 | "Find what each story builds on" | whole, the same way |
+| S43 | "Post it, and say it" | whole; one gap, for LWY-421.3's halted line, keyed on "- one line per halted story" after the line that waits on an answer |
+| S44 | "Who may start" | whole; gaps for LWY-421.3: a bullet opening "- **A question open on one story" after the passed-story bullet, the words ", or by a halt (below)", exactly, in the last bullet's bold opening, and after that bullet three paragraphs opening "**A story halted", "**Nothing more is written", "**A halted story" |
+| S45 | "On resume" | whole |
+| S46 | PI "Planning order" | its `###` headings, in order; "Reviews due together run together" may stand between "Who may start" and "On resume", or not be there (LWY-421.2) |
+| S47 | PI "The shared contract", "When" | the paragraph, whole |
+| S48 | PI "Planning order" | refused: a table row anywhere in the section |
 | W1 | PI "Wait, then read" | "**While a question is open, the stories it does not hold are worked on first.**", after "an edited description is not." and before "**An answer is acted on under the skill" |
 | W2 | same | "Start every wait of the round before any of that work." |
 | W3a | same | "An open question holds a story in two cases: its escalation is on that story" |
@@ -1126,6 +1168,7 @@ brief.
 | A plan of one story gets a planning order of its own | LWY-421.1 | S4 | R1 |
 | Two stories wait on each other and neither starts | LWY-421.1 | S7c | R1 |
 | Three or more stories wait on each other in a ring and none starts | LWY-421.1 | S7c ("directly or through other stories"), S7c2 (the ring of three) | R1 |
+| A new wait closes a ring with a repeated line (a story back from shaping, or a line this session may not drop), and neither story starts | LWY-421.1 | S7c3 | R1 |
 | Two stories that change the same existing thing are put in sequence | LWY-421.1 | S7a | R1 |
 | A held story's wait is silent | LWY-421.1 | S12, S13, S19e | R1 |
 | A dependent starts before its story's design passed | LWY-421.1 | S17 | R1 |
@@ -1135,6 +1178,7 @@ brief.
 | A story waits for ever on a story whose type writes no design doc and that has no `TC-n`, or whose criteria are in a comment | LWY-421.1 | S18, S18b | R1 |
 | A story waits for ever on a story that was at its plan gate or `ready` before design reviews were made | LWY-421.1 | S18, S18c | R1 |
 | A wait that an answer or a `## Names` change removed must be repeated, so the story stays held | LWY-421.1 | S33e | R1 |
+| An answer makes a ring, and a resumed session does not find the line again, since nothing was taken away | LWY-421.1 | S25f2 | R1 |
 | An answer makes two stories a ring and the old line still holds one of them, or one is halted for the other | LWY-421.1 | S33f; S7c for the ring; H3b for the halt | R1 |
 | A session that plans neither story drops a wait, or settles a line that waited on an answer without finding the wait behind it | LWY-421.1 | S33g | R1 |
 | A line names a story that left the project (the one that waits, the one an answer would have define the thing, or the one the question is on), and is repeated for ever | LWY-421.1 | S33b | R1 |
@@ -1159,6 +1203,11 @@ brief.
 | A story already designed is held again after a gate RETURN of the story it waited on | LWY-421.1 | S23 | R1 |
 | A later round of the interview on one story holds stories a comment already names | LWY-421.1, LWY-421.3 | S3c (worded per story); W9, W9b, W12c | R1 |
 | A pass never ends because a story of it was halted by a question and never delegated | LWY-421.1 | S21 ("the reviews delegated in the current pass") | R1 |
+| A story whose type writes no design doc is waited on, and its plan gate waits for the tasks of the stories that wait on it, so none of them starts | LWY-421.1 | S22b | R1 |
+| A story of a type with no plan gate that is past `ready` is read as not passed, and its dependents wait for ever | LWY-421.1 | S18 ("or at `ready` or later") | R1 |
+| A first invocation reads "no comment yet" as a session that ended, and posts an order before the first round is out | LWY-421.1 | S25h | R1 |
+| "Done when" reads false for a re-planned story that a later comment names as waiting, though the order does not hold it | LWY-421.1 | S28b | R1 |
+| "Done when" reads false for a halted story whose returned review was posted, or whose `TC-n` was corrected | LWY-421.1 | S28c | R1 |
 | The planning order is taken for the build order | LWY-421.1 | S24, S27; `git diff --stat` shows no change to RUN | R1 |
 | A row for the planning order is added to step 0's start table or the interview's table | LWY-421.1 | S36; `git diff` of PI shows no added or removed table row in either | R1 |
 | A session ends between the first round going out and the order, or between a pass and its dependents' start | LWY-421.1 | S25a, S25b, S26 | R1 |
@@ -1206,6 +1255,7 @@ brief.
 | | | the thing can be named in one line | S7b | LWY-421.1 |
 | | | A does not build on B as well, directly | S7c, with the two-story case | LWY-421.1 |
 | | | nor through other stories, in a ring of any length | S7c2, with the ring of three | LWY-421.1 |
+| | | where a wait or a halt the new comment repeats counts as the held story building on the other | S7c3 | LWY-421.1 |
 | | | A has not passed | S7d | LWY-421.1 |
 | | | A is a story this session plans, or the comment in force already has a line that names B and A | S7d (accepted), S7e (refused: neither) | LWY-421.1 |
 | | | all four hold (accepted) | S6 | LWY-421.1 |
@@ -1232,9 +1282,9 @@ brief.
 | | | or the answer or `## Names` change behind the comment shows it no longer meets the four conditions, and this session plans the story it holds | S33e, S33f, S33g | LWY-421.1 |
 | | | (refused) this session does not plan one of its stories | S33 | LWY-421.1 |
 | A session of one story posts a comment | PI, "On resume" (built here) | the comment in force has a line for its story | S25e | LWY-421.1 |
-| | | that line waits on an answer that is in, or an answer took away what it waits on or is halted for, whatever the dates | S25f, S25f2 | LWY-421.1 |
+| | | that line waits on an answer that is in, or an answer or a `## Names` change shows it no longer meets the four conditions, whatever the dates | S25f, S25f2 | LWY-421.1 |
 | A session of several stories finds a line again | PI, "On resume" (built here) | the line holds a story of this session | S25f | LWY-421.1 |
-| | | its answer is in, or an answer took away what it waits on or is halted for | S25f, S25f2 | LWY-421.1 |
+| | | its answer is in, or an answer or a `## Names` change shows it no longer meets the four conditions | S25f, S25f2 | LWY-421.1 |
 | | | (not a condition) the answer is newer than the latest comment | S25f: "whatever the dates" | LWY-421.1 |
 | | | (refused) a wait for another story | S25g | LWY-421.1 |
 | A story may start step 3 | PI, "Who may start" (built here) | every story it waits on has passed or has left the project | S17, S34 | LWY-421.1 |
