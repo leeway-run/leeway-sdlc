@@ -99,6 +99,19 @@ holds LWY-265, LWY-418 and LWY-416 built.
 
 ### 1. The reviewer marks each QUESTION (DR)
 
+Changed while LWY-422.1 was built: the bullet's last sentence says a QUESTION that asks what the user gets is always
+`yes` too, since AC-4 and the shared contract ("The reviewer's report") say so and in the mode `design` nothing else
+did: check 3 stands in place of step 2's "Mark it `yes`." (AC-4, TC-1, pin M5b).
+
+Changed while LWY-422.1 was built: the "Re-review" bullet says it holds on a later design review, where the design doc
+counts as one of the items. That mode is not `re-review`, and a design review's pick is put in the design doc, which
+"Re-review" tells apart from the items, so a decided QUESTION read as not closed (TC-1, pin M20).
+
+Changed while LWY-422.1 was built: an earlier QUESTION is also closed where the items settle it in a way they did not
+when it was asked. A person who reopens a line may answer in their own words, which is none of the options put; read
+as not closed, it was asked again and could be decided with the reviewer's pick over that answer. It is still judged
+from the items, and items that have not changed settle nothing new (AC-3, TC-1, pin M17e).
+
 **The report.** In `## Questions for the human` of DR's report template (`:272-279`), a third bullet after
 **Advice**, and the closing sentence replaced. The same bullet goes in every fenced template of DR that has a
 `## Questions for the human` heading: the coverage report's, and the one LWY-420 adds for mode `design` under the
@@ -108,8 +121,8 @@ with no such heading (modes `contract` and `seams`) gets nothing.
 ```
 - `**Changes what the user gets:** yes | no`, on a line of its own, for every QUESTION, with or without a pick.
   `no` only when no option you put changes anything a person sees, gets or may do. `yes` when one does, and
-  `yes` when you cannot tell. A QUESTION whose Location names an `AC-n`, or that asks what an `AC-n` means, is
-  always `yes`.
+  `yes` when you cannot tell. A QUESTION whose Location names an `AC-n`, or that asks what an `AC-n` means or what
+  the user gets, is always `yes`.
 ```
 
 The closing sentence (`:279`) becomes:
@@ -157,13 +170,14 @@ mark:
 ```
 - An earlier QUESTION you marked `**Changes what the user gets:** no` and gave a pick for may have been decided
   with that pick, with no person asked. Check it as any earlier finding, from the items: it is closed where the
-  items now hold one of the options you put, or your pick changes no item. Where it is not closed, ask it again,
-  with its mark written afresh from the items as they are now and never copied from the previous report. Every
-  QUESTION of this report carries the line, one marked `missed earlier` included.
+  items now hold one of the options you put or settle it in a way they did not when you asked, or your pick changes
+  no item. Where it is not closed, ask it again, with its mark written afresh from the items as they are now and never
+  copied from the previous report. Every QUESTION of this report carries the line, one marked `missed earlier`
+  included. This whole bullet holds on a later design review too, where the design doc counts as one of the items.
 ```
 
-LWY-420's mode `design` says its later round "adds `## Earlier findings` as a re-review does", so the bullet holds
-there with no second copy.
+LWY-420's mode `design` says its later round "adds `## Earlier findings` as a re-review does", and the bullet's last
+sentence says it holds there, so there is no second copy.
 
 **What the mark is not.** It is not a tag and not a verdict input: a `no` QUESTION is still a QUESTION and still
 makes the story's verdict PASS WITH DECISIONS (LWY-265's per-story rule, unchanged). "If the tag is unclear, take
@@ -174,9 +188,28 @@ the more severe one" (`:204`) is the precedent for "cannot tell means `yes`".
 All of it is in step 8 ("The QUESTIONs", `:688-725`; one sentence in "Post the full report"; one in "Delegate to
 the divergence reviewer"), plus one row in step 0 and one sentence in "Done when".
 
+Changed while LWY-422.2 was built: the fourth condition holds for both halves of a held pair, and for any QUESTION a
+`# QUESTION` comment has already asked, on this story or another, answered or not. Before, the one that another was held
+on could be decided, and its pick then settled a QUESTION a person owed; a session that ended before a `# Held on`
+comment could decide a shared QUESTION that was already asked; and a later report's re-asked QUESTION could be decided
+with the reviewer's pick over a person's answer (AC-4, TC-1, pin G2d).
+
+Changed while LWY-422.2 was built: the decided comment is posted before a `# Held on` comment of the report too, as
+step 0's row assumes (TC-2, pin G8).
+
+Changed while LWY-422.2 was built: the first paragraph no longer gives "the rest of this section" to the undecided
+QUESTIONs alone, since that rest also speaks of the decided ones: the reply, its lines and what is not held (pin G17).
+
+Changed while LWY-422.2 was built: the sentence on a design out of rounds no longer calls it "the one report" not
+sorted yet, since a review held by a halt is not sorted either (LWY-421, "A review already out"; pin G12b).
+
+Changed while LWY-422.2 was built: a reopened line no longer counts as answered and its pick is not put into the
+plan again, and the sentences that a decided QUESTION is not raised, needs no answer, has no comment or escalation
+and leaves a report nothing to wait on now except a reopened line (AC-3, pins G13, G15, G19, G22, G25, C6).
+
 **The first paragraph (`:690`).** Its first sentence, "A verdict of PASS WITH DECISIONS has QUESTIONs only a human
 can answer.", becomes two: "A verdict of PASS WITH DECISIONS has QUESTIONs. Some are decided at the gate (above);
-the rest of this section, down to "A person may reopen any line", is for every QUESTION that is not." LWY-265's
+only the others are posted, raised and waited on, unless a person reopens a line." LWY-265's
 sentence after it stays where it is. The sentence "Post each QUESTION as **its own top-level comment** …" is
 pinned and stays word for word.
 
@@ -190,7 +223,8 @@ any one fails, it goes out as below:
 - its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`;
 - the report marks one of its options `(suggested)`: the reviewer has a pick;
 - its row in the report's findings table names no `AC-n` under Location;
-- the round check (below) would neither merge it with another QUESTION nor hold it on one.
+- the round check (below) would neither merge it with another QUESTION nor hold either of the two on the other,
+  and no `# QUESTION` comment, on this story or another, has asked it already.
 
 The pick taken is the reviewer's, never one of your own. This is for a report's QUESTIONs only: the product gaps,
 the interview with its departure questions, the floor and repository questions, "Three RETURNs" and a design out
@@ -203,19 +237,20 @@ one line per decided QUESTION, with its number, the question, the reviewer's pic
 as the report words it. With several stories, each story that has a decided QUESTION gets its own comment, and a
 comment lists that story's QUESTIONs and no other story's. Then change what each pick changes, as an answer
 would: in a description or a task, or, for a design review, in the design doc or the technical criteria. There is one such comment per report on a story: it is posted before any
-`# QUESTION` comment of that report, and no line is added to it later. Say in the session, with the report's `cN`
+`# QUESTION` or `# Held on` comment of that report, and no line is added to it later. Say in the session, with the report's `cN`
 and verdict, this comment's `cN` and how many QUESTIONs it decides.
 
 The report is a coverage report or a design review (step 3, "The design review"), whatever its verdict: the rule
 is the same for all. On a RETURN the decided QUESTIONs are listed and put in the plan before the reply that lists
 the fixed BLOCKERs and before the next review, and every other QUESTION goes out and is waited on as before.
-A design review that is out of rounds (step 3, "Out of rounds") is the one report not sorted yet: nothing of it
+A design review that is out of rounds (step 3, "Out of rounds") is not sorted yet: nothing of it
 is decided, listed or changed while the person is asked how to go on. On *Review the design once more* its
 QUESTIONs are sorted first, as "Fixing a RETURN" says. On *Stop planning it* nothing of it is sorted.
 Wherever this skill says every QUESTION of a report is answered, one decided here counts as answered, by its line
-in that comment. On resume, a report with QUESTIONs, no such comment, no `# QUESTION` comment and no
-`# Held on … for c<report>` comment has not been sorted: do it now, unless it is a design review out of rounds.
-With the comment posted, put each pick it lists into the plan where it is not there yet.
+in that comment, until a person reopens that line. On resume, a report with QUESTIONs, no such comment, no
+`# QUESTION` comment and no `# Held on … for c<report>` comment has not been sorted: do it now, unless it is a
+design review out of rounds. With the comment posted, put each pick it lists, but for a line a person has reopened,
+into the plan where it is not there yet.
 ```
 
 It holds no "your pick first" (`question-options.test.mjs` refuses the phrase in this part), no active "raise"
@@ -231,8 +266,8 @@ fixed` for a design review.
 **The applied reply (`:714-717`).** The list of its lines gains one item, before the pinned tail: "one line per
 escalation, its answer and what it changed, or that it changed nothing, one line per QUESTION decided at the
 gate, its pick and what it changed, and one line per held QUESTION an answer settled. That reply is what makes them
-applied." After "Say so.": "A report whose QUESTIONs were all decided at the gate has nothing to wait on: the
-reply is posted as soon as the picks are in the plan."
+applied." After "Say so.": "A report whose QUESTIONs were all decided at the gate, with no line reopened, has
+nothing to wait on: the reply is posted as soon as the picks are in the plan."
 
 **The move (`:719-725`).** Not edited. No sentence with `--status` is added or changed anywhere, so the tally
 stays `{plan: 3, ready: 5, build: 0}`. What else holds a move stays as the earlier stories wrote it: LWY-418's
@@ -250,9 +285,9 @@ escalation on it is a session that ended between the two calls. It is a QUESTION
 its escalation is raised now, with no second comment, and waited on with the others."
 
 **"Post the full report" (`:685`).** After the pinned sentence "Raise the QUESTIONs, when the report has any
-(below), wait on them and apply their answers.": "A QUESTION decided at the gate (below) is not raised." The
-wording loop's paragraphs (`:680-683`) are not edited: a decided QUESTION is in the plan before any re-review, and
-it is never "still open".
+(below), wait on them and apply their answers.": "A QUESTION decided at the gate (below) is not raised, unless a
+person reopens its line." The wording loop's paragraphs (`:680-683`) are not edited: a decided QUESTION is in the
+plan before any re-review, and it is never "still open".
 
 **"Delegate to the divergence reviewer", the paragraph "Never your summary" (`:632-635`).** One sentence added
 directly after "… are your account, and the reviewer never reads them.", and before the sentence LWY-418 put at
@@ -283,9 +318,9 @@ The two rows below it are pinned and stay word for word.
 
 **Done when (`:768-771`).** The last paragraph's two pinned phrases stay ("every QUESTION in it is a comment of its
 own with an escalation on it", "or held for the next round as "The QUESTIONs" says, and the story waits"). One
-sentence is added after the paragraph, with no `--status` in it: "A QUESTION decided at the gate is the one
-exception: it is a line of the story's `# Decided at the gate, of c<report>` comment, with no comment of its own
-and no escalation."
+sentence is added after the paragraph, with no `--status` in it: "A QUESTION decided at the gate, and not
+reopened, is the one exception: it is a line of the story's `# Decided at the gate, of c<report>` comment, with no
+comment of its own and no escalation."
 
 ### 3. A person may reopen any line (PI, RUN)
 
@@ -293,6 +328,43 @@ and no escalation."
 by c6): "Asking for it in a planning session reopens that QUESTION as an escalation, and the plan is changed on
 its answer. A line can be reopened until the story starts building." A comment reopens nothing. The precedent is
 `# Re-plan requested` (PI `:745-749`).
+
+Changed while LWY-422.3 was built: the reopened answer is written into an item with its `<ref> eN`, also where it
+changes nothing else. A person may answer "leave it as it is", and a later review, which reads the items and not the
+escalation, asked it again and could decide it with the reviewer's pick over that answer (AC-3, TC-1, pins O7b, O7c).
+
+Changed while LWY-422.3 was built: "the pick is already in the plan, so the same answer changes nothing" was false
+where a session had ended between the decided comment and the edits. An answer that keeps the pick puts it in where it
+is missing, and the reply also waits for the picks of the lines not reopened, which no row of step 0 puts in once a
+`# QUESTION` comment exists (AC-3, TC-2, pins O7, O8g).
+
+Changed while LWY-422.3 was built: no reply gives a reopened QUESTION as decided at the gate, so an overruled pick
+does not read as if it stood beside the person's answer (AC-3, pin O8h).
+
+Changed while LWY-422.3 was built: a marked line is read again once nothing of its report is open or held. The mark
+took it out of step 0's second row for good, so where no other row read its report (a replaced one, or a coverage
+report of a story back at the plan step), no session posted the reply and `run` refused the story for ever. "Until it
+is posted the QUESTIONs are answered and not applied" now says "not applied": one may still be open (AC-3, TC-2, pins
+O16e, O18c, O9b). The next note but one narrows "open or held" to a raised QUESTION left open.
+
+Changed while LWY-422.3 was built: several lines asked for together are all posted and raised before any is waited on,
+since the first one's reply moved the story before the second was posted; a line reopened and not yet applied is not
+posted again; and the request row is taken once for a request, which "read this table again" did not say (AC-3, pins
+O2c, O2d, O17b).
+
+Changed while LWY-422.3 was built (round 0, second attempt): a held QUESTION does not keep a marked line from being read
+again. No step 0 row reads a report that has only a held one left and is not the latest at the gate, so the reply never
+came. The row now asks for no raised QUESTION of the report left open, and the paragraph raises a comment that has no
+escalation, raises a held one once what holds it is answered, and waits on what holds it until then (AC-3, TC-2, pins
+O16e to O16h, O18c).
+
+Changed while LWY-422.3 was built (round 0, second attempt): the reopened answer's change to an existing task is named
+as an exception to step 3's "do that after its design has passed". A design-review line's design passes only on the
+reply, and the reply waits for that change (AC-3, pin O7d).
+
+Changed while LWY-422.3 was built (round 0, second attempt): a type with no plan gate is refused for a reopened line in
+"Preconditions" too. The check in "Run a sub-issue" alone let an issue run set the story to its build step first, and
+the head rows of step 0 then no longer fit (AC-3, pin K10).
 
 **A new paragraph in PI, "The QUESTIONs", after the paragraph that begins "The move follows `# QUESTIONs
 applied`" (which now ends with LWY-417's sentence on a seam BLOCKER) and after LWY-420's paragraph "A design
@@ -304,32 +376,47 @@ review's QUESTIONs", before "A person may pass the gate over a BLOCKER":**
 with no step, post that QUESTION as a top-level comment on the story, as `<alias>/planner`, with a body opening
 `# QUESTION <n> of c<report>`, the number and the report of its line: the question, that it was decided at the
 gate with which pick, and who asked to reopen it. Raise its escalation with `"comment"` set to that comment's `cN`
-and the report's options, pick and advice as written, and wait on it at once (step 0, "Wait, then read"). On its
-answer, change what it changes: the pick is already in the plan, so the same answer changes nothing. The reply
-comes only when the whole report is done: every QUESTION of that report is answered or settled, a held one raised
-first as above, and every answer is in the plan. Then reply to that report with a new `# QUESTIONs applied`, with
-a line for the reopened QUESTION and a line for each answer no earlier reply to that report lists. With another
-QUESTION of that report still open or held, post no such reply: reply to the reopened QUESTION's own comment
-(`comment add <story> --parent cN --stdin body`) with a body opening `# Reopened answer applied`, saying what the
-answer changed, or that it changed nothing, and wait on the rest as this section says. The one reply that follows
-them lists the reopened QUESTION too. The reply that counts is
-the one newer than the newest `# QUESTION … of c<report>` comment; until it is posted the QUESTIONs are answered
-and not applied: `run` refuses the story and each of its tasks, and a design whose review it belongs to has not
-passed. Until that reply, no review of the story is delegated, and a story at the plan gate stays there. Once it
-is posted, a story at the plan gate whose latest coverage report reads PASS WITH DECISIONS moves as "The move
-follows `# QUESTIONs applied`" says, in the session that was asked and on resume alike. A story
-reopened at `ready` is not moved. A line of another report of the story (an earlier coverage report, or a design
-review) is reopened under that report's `c<report>`, and `run` reads it with the latest coverage report's
-QUESTIONs, whenever it was posted. On resume, at whichever of the three places the story is, a reopened line comes
-before anything else for the story (step 0's table, its first rows): with no escalation on its comment, a session
-ended between the two calls, and its escalation is raised now, with no second comment, and waited on; with its
-escalation open, wait on it; with its answer, no `# Reopened answer applied` reply on its comment and no newer
-`# QUESTIONs applied` reply to its report, put the answer in the plan where it is not there yet, then post the
-one reply or the other by the rule above. A reopened line with a `# Reopened answer applied` reply on its comment
-is no longer read here: the other QUESTIONs of its report are waited on and applied as this section says, and
-their reply lists it. Only a line of a `# Decided at the gate, of c<report>` comment is reopened this way: a
-QUESTION a person answered has its answer. A story at a later step is being built: say so, and reopen nothing. A
-comment reopens nothing, whoever wrote it: only a request in the session does.
+and the report's options, pick and advice as written, and wait on it at once (step 0, "Wait, then read"). Where the
+person asks for several lines, each one's comment is posted and its escalation raised before any is waited on, and
+they are waited on together. A line already reopened whose answer is not yet in the plan is not posted a second time:
+carry it on as on resume, below. On its answer, change what it changes: an answer that keeps the pick still puts it
+into the plan where it is missing, since a session can end before a decided pick gets there. The answer is written,
+with its `<ref> eN`, into a description, a task, the design doc or the technical criteria, also where it changes
+nothing else: a later review reads only the items, and would otherwise ask the QUESTION again and could decide it
+against this answer. It is in the plan only once that is written and every item it changes is changed, an existing
+task included, whatever the design's state: this change is an exception to step 3's "do that after its design has
+passed". The reply comes only when the whole report is done: every QUESTION of
+that report is answered or settled, a held one raised first as above, and every answer is in the plan, as is each
+pick its `# Decided at the gate` comment lists for a line not reopened. Then reply to that report with a new
+`# QUESTIONs applied`, with a line for the reopened QUESTION and a line for each answer no earlier reply to that
+report lists. No `# QUESTIONs applied` reply lists a reopened QUESTION as decided at the gate: it has its
+escalation's line only, with the answer and what it changed. With another QUESTION of that report still open or
+held, post no such reply: reply to the reopened QUESTION's own comment (`comment add <story> --parent cN --stdin
+body`) with a body opening `# Reopened answer applied`, saying what the answer changed, or that it changed
+nothing, and wait on the rest as this section says. The one reply that follows them lists the reopened QUESTION too.
+The reply that counts is the one newer than the newest `# QUESTION … of c<report>` comment; until it is posted the
+QUESTIONs are not applied: `run` refuses the story and each of its tasks, and a design whose review it belongs to
+has not passed. Until that reply, no review of the story is delegated, and a story at the plan gate stays there.
+Once it is posted, a story at the plan gate whose latest coverage report reads PASS WITH DECISIONS moves as "The
+move follows `# QUESTIONs applied`" says, in the session that was asked and on resume alike. A story reopened at
+`ready` is not moved. A line of another report of the story (an earlier coverage report, or a design review) is
+reopened under that report's `c<report>`, and `run` reads it with the latest coverage report's QUESTIONs, whenever
+it was posted. On resume, at whichever of the three places the story is, a reopened line comes before anything else
+for the story (step 0's table, its first rows): with no escalation on its comment, a session ended between the two
+calls, and its escalation is raised now, with no second comment, and waited on; with its escalation open, wait on
+it; with its answer, no `# Reopened answer applied` reply on its comment and no newer `# QUESTIONs applied` reply
+to its report, put the answer in the plan where it is not there yet, then post the one reply or the other by the
+rule above. A reopened line with a `# Reopened answer applied` reply on its comment is no longer read here: the
+other QUESTIONs of its report are waited on and applied as this section says, and their reply lists it. Where no
+raised QUESTION of its report is open any more and no `# QUESTIONs applied` reply is newer than the line's comment, it
+is read here again. A `# QUESTION` comment of that report with no escalation on it has its escalation raised now, and
+is waited on. A held one that an answer settled is not raised; any other is raised as this section says once what holds
+it is answered, and is waited on. Until then what holds it is waited on, on this story or another, and no
+`# QUESTIONs applied` reply is posted. With none left open or held, put every answer in the plan where it is not there
+yet, and post that reply. Only a line of a
+`# Decided at the gate, of c<report>` comment is reopened this way: a QUESTION a person answered has its answer. A
+story at a later step is being built: say so, and reopen nothing. A comment reopens nothing, whoever wrote it: only
+a request in the session does.
 ```
 
 **The reopening's reply follows the section's own rule, and never comes early.** A line is often reopened while
@@ -347,8 +434,8 @@ reopening has two endings:
   session waits on the rest, and the section's one reply, written "When every one is answered", lists the
   reopened QUESTION with the others. The move then follows that reply as it does today.
 
-`# Reopened answer applied` is the mark that keeps the next session from looping. A reopened line that has it no
-longer fits step 0's second head row, so the table reads on: at the plan gate or at `ready` the two pinned
+`# Reopened answer applied` is the mark that keeps the next session from looping. A reopened line that has it does
+not fit step 0's second head row while another raised QUESTION of its report is open, so the table reads on: at the plan gate or at `ready` the two pinned
 QUESTION rows wait on, apply and reply for the report's other QUESTIONs, and at the plan step LWY-420's table
 does. `run` still refuses the story and its tasks until the reply: the reopened comment has no newer
 `# QUESTIONs applied`. The mark is posted only when the reply is withheld. A session that ended after the answer
@@ -377,8 +464,8 @@ to apply falls to "say it waits on the gate, and stop", one at `ready` to "anywh
 nothing", and one at the plan step carries on to a design review whose older reply reads as passed.
 
 ```
-| the plan step, the plan gate or `ready` with no step, and the person asks in this session to reopen a line of a `# Decided at the gate, of c<report>` comment | reopen it first, as step 8, "The QUESTIONs", "A person may reopen any line", says. Then read this table again for the story |
-| the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered with neither a `# Reopened answer applied` reply on its comment nor a newer `# QUESTIONs applied` reply to its report (step 8, "The QUESTIONs", "A person may reopen any line") | carry on there, at "On resume", before anything else for the story, with the reply and the move where that paragraph gives them. Then read this table again for the story |
+| the plan step, the plan gate or `ready` with no step, and the person asks in this session to reopen a line of a `# Decided at the gate, of c<report>` comment | reopen it first, as step 8, "The QUESTIONs", "A person may reopen any line", says. Then read this table again for the story, without this row for that request |
+| the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered with neither a `# Reopened answer applied` reply on its comment nor a newer `# QUESTIONs applied` reply to its report, or with that mark, no newer such reply and no raised QUESTION of its report left open (step 8, "The QUESTIONs", "A person may reopen any line") | carry on there, at "On resume", before anything else for the story, with the reply and the move where that paragraph gives them. Then read this table again for the story |
 ```
 
 - The request row comes first. A story at a later step fits neither row and falls to "anywhere else", which
@@ -388,7 +475,12 @@ nothing", and one at the plan step carries on to a design review whose older rep
   table would read the report's older `# QUESTIONs applied` reply.
 - The second row stops fitting on either mark: a `# QUESTIONs applied` reply to the report newer than the line's
   comment, or a `# Reopened answer applied` reply on the comment itself. With the second mark the report's other
-  QUESTIONs are still open, and the rows below take them.
+  QUESTIONs are still open, and the rows below take them; once no raised one is open and that reply is still not
+  posted, the row fits again, held ones or not.
+- The row fitting again is no loop. Carrying on there ends in one of three ways: a raise, which is waited on (or, in
+  place of the raise of a held one, the missing `# Held on` comment, after which that QUESTION is waited on while it is
+  open); a wait on what holds a held QUESTION, which blocks or ends the turn (a timed-out wait, or `wait: stop`); or
+  the reply, after which the row does not fit. The table is read again only after that.
 - Both end "read this table again": once the line is dealt with, the rows below decide as they do today. Neither
   holds a `--step`, a `--status`, a raise or the word "`shape`".
 - The two pinned QUESTION rows, the row of design 2 and LWY-417's seam row are not edited and keep their order.
@@ -449,15 +541,30 @@ It checks reopened lines and nothing else of the gate: a coverage report and its
 by a run of one task today, and this story does not change that ("Tradeoffs"). Items 1, 2, 4 and 5 are not
 edited: the paragraph names the two fields it reads. It holds neither "Design review" nor "Seam".
 
+**RUN, "Preconditions", the sentence on a type without a plan gate.** It gets the reopened-line condition, so an issue
+run refuses before "Story start" sets the build step. It becomes:
+
+```
+   A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned, and that no line
+   reopened on it is open or not applied ("Run a sub-issue", step 0, item 3, says how that is read).
+```
+
 ### 4. How PROCESS words the exception (the story's second open question for dev)
+
+Changed while LWY-422.2 was built: the new paragraph and item 3 say the skill still sends some marked QUESTIONs to a
+person, where they read as deciding every marked one with a pick, one under an `AC-n` or merged included (AC-4,
+TC-1, pins C0, C5).
+
+Changed while LWY-422.2 was built: a decided pick is put in the plan once it is listed, not "when it is listed": the
+comment is posted first, and a session can end between the two (TC-2, pin C6).
 
 - **"Questions to the human are escalations"** (`:323-328`), a paragraph after the first:
 
   ```
   **One kind of question is not put to the human at all.** A QUESTION of a plan review that the reviewer marks as
   not changing what the user gets, and gives a pick for, is decided with that pick by the planner and listed in a
-  comment opening `# Decided at the gate, of c<report>` (`plan-implementation`, "The QUESTIONs"). It is still a
-  record on the issue, a person may reopen any line, and a reopened line is an escalation like any other. Nothing
+  comment opening `# Decided at the gate, of c<report>` (`plan-implementation`, "The QUESTIONs", which still sends
+  some of those to a person). It is still a record on the issue, a person may reopen any line, and a reopened line is an escalation like any other. Nothing
   about it is asked in the terminal. No other question is decided this way: not an agent's own, and not one the
   reviewer did not mark.
   ```
@@ -478,14 +585,15 @@ edited: the paragraph names the two fields it reads. It holds neither "Design re
   (TC-3, fourth bullet).
 - **"The plan gate", item 3** (`:199-201`). After the clause LWY-265 left there, which ends ``"Post the full
   report"),``, and before "posts each QUESTION as its own top-level comment": "decides each QUESTION the reviewer
-  marked as not changing what the user gets and gave a pick for, listing them in one comment per story opening
+  marked as not changing what the user gets and gave a pick for, unless `plan-implementation` ("The QUESTIONs")
+  still sends it to a person, listing them in one comment per story opening
   `# Decided at the gate, of c<report>`. Every other QUESTION is raised: it". The pinned text follows, word for
   word.
 - The same item, after the pinned "… and then moves the story to `ready` on PASS WITH DECISIONS, with the same
-  comment.": "A QUESTION decided at the gate needs no answer: it is in the plan when it is listed, and the same
-  reply names it." After the pinned "… a QUESTION open, or answered and not applied.": "A reopened line is a
-  QUESTION open again: `run` refuses the story, and a task of it run on its own, until it is answered and
-  applied."
+  comment.": "A QUESTION decided at the gate needs no answer unless a person reopens its line: its pick is put in
+  the plan once it is listed, and the same reply names it." After the pinned "… a QUESTION open, or answered and not
+  applied.": "A reopened line is a QUESTION open again: `run` refuses the story, and a task of it run on its own,
+  until it is answered and applied."
 - **"Why"** (`:219`), after "the story does not move until it is answered.": "A QUESTION whose answer changes
   nothing the user gets is not a judgement about intent: the reviewer's pick decides it, on a list the person can
   overrule."
@@ -641,6 +749,7 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | M3 | same | "`no` only when no option you put changes anything a person sees, gets or may do" |
 | M4 | same | "`yes` when you cannot tell" |
 | M5 | same | the sentence that names `AC-n` holds "is always `yes`" |
+| M5b | same | that sentence holds "or what the user gets", asserted on its own |
 | M6 | DR, every fenced template | each one that holds `## Questions for the human` holds the mark line before its next `## ` heading; the test finds at least two (the coverage report's and the design review's) |
 | M7 | DR, every fenced template | refused: one with no `## Questions for the human` heading holds no "Changes what the user gets" |
 | M8 | DR, first template | "except a QUESTION you mark `no` and give a pick for" and "lists for the person, and the person may reopen it" |
@@ -648,54 +757,62 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | M10 | DR | refused: the file holds none of "The planner raises these as you write them.", "Only a human can decide it", "Each QUESTION needs a human answer", "is the human's call" |
 | M11 | DR "Findings", the QUESTION row | "The plan cannot settle it, and the answer changes the plan" and "unless you mark it as not changing what the user gets and give a pick" |
 | M12 | DR "Verdict rules" | "Each QUESTION is answered by a person, or decided with your pick where you marked it `no`, before any task starts." |
-| M13 | DR "Verdict rules" | still "when there is no BLOCKER and at least one QUESTION"; refused: the section holds no "Changes what the user gets" |
+| M13 | DR "Verdict rules" | still "**PASS WITH DECISIONS** when there is no BLOCKER and at least one QUESTION."; refused: the section holds no "Changes what the user gets" |
+| M13c | same | still "**PASS** when every criterion is delivered and proven, every task serves something, every hazard is owned and closed, the three sweeps are present and complete, no departure is found, and the findings are NOTEs only." |
+| M13d | same | still "**With more than one story, the rules are applied per story**: a story's verdict comes from the findings that name it and from nothing else." |
+| M13e | same | still "A story with no BLOCKER and a QUESTION of its own is PASS WITH DECISIONS." |
+| M13f | same | still "A story with neither is PASS, whatever another story's verdict is." |
+| M13g | DR "Mode design" | still "The tags and the verdict rules below apply as written: RETURN on any BLOCKER, PASS WITH DECISIONS on a QUESTION and no BLOCKER, PASS when every clause is placed and the findings are NOTEs only." |
 | M14 | DR step 2 | "it is not the developer's to decide. Mark it `yes`." |
 | M15 | DR step 6 | "is not the planner's call: put your pick" |
 | M16 | DR "What you receive" | one sentence with "`# Decided at the gate`" and "you never read it" |
-| M17 | DR "Re-review" | "it is closed where the items now hold one of the options you put, or your pick changes no item" |
+| M17 | DR "Re-review" | "it is closed where the items now hold one of the options you put" and ", or your pick changes no item", each asserted on its own |
+| M17e | same | "or settle it in a way they did not when you asked", asserted on its own |
 | M18 | DR "Re-review" | "its mark written afresh from the items as they are now and never copied from the previous report" |
 | M19 | DR "Re-review" | "Every QUESTION of this report carries the line, one marked `missed earlier` included." |
+| M20 | DR "Re-review" | "This whole bullet holds on a later design review too, where the design doc counts as one of the items." |
+| G0 | PI "The QUESTIONs", "Decided at the gate" | the paragraph, its list included, whole: no sentence but the design's, and one sentence opening "Its last line " (LWY-422.3's) after "each as the report words it." |
 | G1 | PI "The QUESTIONs", "Decided at the gate" | "A QUESTION is decided at the gate, with no comment of its own and no escalation, only when all four hold." |
 | G2a | same, bullet 1 | "its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`" |
 | G2b | same, bullet 2 | "the report marks one of its options `(suggested)`: the reviewer has a pick" |
 | G2c | same, bullet 3 | "its row in the report's findings table names no `AC-n` under Location" |
-| G2d | same, bullet 4 | "the round check (below) would neither merge it with another QUESTION nor hold it on one"; the list has exactly four bullets |
+| G2d | same, bullet 4 | "the round check (below) would neither merge it with another QUESTION nor hold either of the two on the other, and no `# QUESTION` comment, on this story or another, has asked it already"; the list has exactly four bullets |
 | G3 | same | "Where any one fails, it goes out as below" |
 | G4 | same | "The pick taken is the reviewer's, never one of your own." |
 | G5 | same | "This is for a report's QUESTIONs only", in a sentence that names the product gaps, the interview with its departure questions, the floor and repository questions, "Three RETURNs" and "a design out of rounds", and ends "each is always an escalation" |
 | G6 | same | the opening `# Decided at the gate, of c<report>` and "posted" as `<alias>/planner` |
 | G7 | same | "one line per decided QUESTION, with its number, the question, the reviewer's pick and the reviewer's reason" |
 | G7b | same | "Then change what each pick changes, as an answer would" with "for a design review, in the design doc or the technical criteria" |
-| G8 | same | "it is posted before any `# QUESTION` comment of that report, and no line is added to it later" |
+| G8 | same | "it is posted before any `# QUESTION` or `# Held on` comment of that report, and no line is added to it later" |
 | G9 | same | "a comment lists that story's QUESTIONs and no other story's" and "the first comment of that story's own report" |
 | G10 | same | "Say in the session, with the report's `cN` and verdict, this comment's `cN` and how many QUESTIONs it decides." |
 | G11 | same | "On a RETURN the decided QUESTIONs are listed and put in the plan before the reply that lists the fixed BLOCKERs and before the next review" and "every other QUESTION goes out and is waited on as before" |
 | G12 | same | "The report is a coverage report or a design review" with "whatever its verdict" |
-| G12b | same | "A design review that is out of rounds (step 3, "Out of rounds") is the one report not sorted yet: nothing of it is decided, listed or changed while the person is asked how to go on."; "On *Review the design once more* its QUESTIONs are sorted first"; "On *Stop planning it* nothing of it is sorted."; and, in the resume sentence, "unless it is a design review out of rounds" |
-| G13 | same | "one decided here counts as answered, by its line in that comment" |
+| G12b | same | "A design review that is out of rounds (step 3, "Out of rounds") is not sorted yet: nothing of it is decided, listed or changed while the person is asked how to go on."; "On *Review the design once more* its QUESTIONs are sorted first"; "On *Stop planning it* nothing of it is sorted."; and, in the resume sentence, "unless it is a design review out of rounds" |
+| G13 | same | "one decided here counts as answered, by its line in that comment, until a person reopens that line" |
 | G14 | same | "has not been sorted: do it now" |
 | G14b | same | the same sentence holds "no `# Held on … for c<report>` comment": a report whose QUESTION is asked on another story counts as sorted |
-| G15 | same | "put each pick it lists into the plan where it is not there yet" |
+| G15 | same | "put each pick it lists, but for a line a person has reopened, into the plan where it is not there yet" |
 | G16 | same; PI "Gate the reply" | "A report with no such line under a QUESTION is not a truncated report"; refused: "Gate the reply" holds no "Changes what the user gets" |
-| G17 | PI "The QUESTIONs" | "Some are decided at the gate (above)"; refused: the section holds no "QUESTIONs only a human can answer" |
+| G17 | PI "The QUESTIONs" | "Some are decided at the gate (above); only the others are posted, raised and waited on, unless a person reopens a line."; refused: the section holds no "QUESTIONs only a human can answer" |
 | G18 | same | "one line per QUESTION decided at the gate, its pick and what it changed" |
-| G19 | same | "A report whose QUESTIONs were all decided at the gate has nothing to wait on: the reply is posted as soon as the picks are in the plan." |
+| G19 | same | "A report whose QUESTIONs were all decided at the gate, with no line reopened, has nothing to wait on: the reply is posted as soon as the picks are in the plan." |
 | G20 | same | "is decided, not held" |
 | G21 | same | "A comment opening `# QUESTION` with no escalation on it" with "It is a QUESTION open, never an answered one" and "with no second comment" |
-| G22 | PI "Post the full report" | "A QUESTION decided at the gate (below) is not raised." |
+| G22 | PI "Post the full report" | "A QUESTION decided at the gate (below) is not raised, unless a person reopens its line." |
 | G23 | PI step 0, the start table | a row whose first cell is "the plan gate, with the latest report holding QUESTIONs, no `# QUESTION … of c<report>` comment for it, no `# Held on … for c<report>` comment and no `# QUESTIONs applied` reply (step 8, "The QUESTIONs")"; it stands above the row "… answered and not applied" |
 | G23b | same row | its first cell holds "no `# Held on … for c<report>` comment", asserted on its own; refused: a first cell that reads "comment for it and no `# QUESTIONs applied` reply" |
 | G24a | same row | "With a `# Decided at the gate, of c<report>` comment for that report: put each pick it lists into the plan where it is not there yet." |
 | G24b | same row | "With none: the session ended before its QUESTIONs were sorted, so sort them now" |
 | G24c | same row | "Every QUESTION not on that comment is then raised and waited on as the section says, and the reply follows, with the move where that section gives one" |
-| G25 | PI "Done when" | "A QUESTION decided at the gate is the one exception" with "with no comment of its own and no escalation" |
+| G25 | PI "Done when" | "A QUESTION decided at the gate, and not reopened, is the one exception" with "with no comment of its own and no escalation" |
 | G26 | PI "Delegate to the divergence reviewer" | "Neither does it read your `# Decided at the gate` comment." |
-| C1 | PROCESS "Questions to the human are escalations" | "**One kind of question is not put to the human at all.**" |
+| C1 | PROCESS "Questions to the human are escalations" | "**One kind of question is not put to the human at all.**", in a paragraph that says the skill "still sends some of those to a person" |
 | C2 | same | "Nothing about it is asked in the terminal." |
 | C3 | same | "No other question is decided this way: not an agent's own, and not one the reviewer did not mark." |
 | C4 | same | the section's first paragraph, from the line under the heading to the first blank line, is word for word the four lines design 4 quotes, from "**No agent asks the human a question in the terminal.**" to "under *Uncertainties*."; the paragraph C1 pins is the next one |
-| C5 | PROCESS "The plan gate" | "decides each QUESTION the reviewer marked as not changing what the user gets and gave a pick for" with "one comment per story opening `# Decided at the gate, of c<report>`" |
-| C6 | same | "A QUESTION decided at the gate needs no answer: it is in the plan when it is listed, and the same reply names it." |
+| C5 | PROCESS "The plan gate" | "decides each QUESTION the reviewer marked as not changing what the user gets and gave a pick for, unless `plan-implementation` ("The QUESTIONs") still sends it to a person" with "one comment per story opening `# Decided at the gate, of c<report>`" |
+| C6 | same | "A QUESTION decided at the gate needs no answer unless a person reopens its line: its pick is put in the plan once it is listed, and the same reply names it." |
 | C7 | same, "Why" | "is not a judgement about intent: the reviewer's pick decides it, on a list the person can overrule" |
 | C8 | PROCESS "Records", the plan-gate row | "a QUESTION decided at the gate as a line of the one comment by `<alias>/planner` opening `# Decided at the gate, of c<report>`, otherwise" |
 | K1 | RUN "Preconditions" | "Each QUESTION is answered by a person, or decided by the planner with the reviewer's pick and listed in a comment opening `# Decided at the gate, of c<report>`, before any task starts."; refused: the bullet holds no "needs a human answer" |
@@ -707,15 +824,24 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | O4b | same | "at the plan step, at the plan gate or at `ready` with no step" |
 | O5 | same | "Only a line of a `# Decided at the gate, of c<report>` comment is reopened this way" |
 | O6 | same | "A story reopened at `ready` is not moved."; the paragraph holds no `--status` and no `--step` |
-| O7 | same | "the pick is already in the plan, so the same answer changes nothing" |
+| O0 | same paragraph | the paragraph whole: design 3's sentences in their order, and no other |
+| O2c | same | "Where the person asks for several lines, each one's comment is posted and its escalation raised before any is waited on, and they are waited on together." |
+| O2d | same | "A line already reopened whose answer is not yet in the plan is not posted a second time: carry it on as on resume, below." |
+| O7 | same | "On its answer, change what it changes: an answer that keeps the pick still puts it into the plan where it is missing, since a session can end before a decided pick gets there."; refused: the paragraph holds no "the same answer changes nothing" |
+| O7b | same | "The answer is written, with its `<ref> eN`, into a description, a task, the design doc or the technical criteria, also where it changes nothing else: a later review reads only the items, and would otherwise ask the QUESTION again and could decide it against this answer." |
+| O7c | same | "It is in the plan only once that is written and every item it changes is changed, an existing task included, whatever the design's state: this change is an exception to step 3's "do that after its design has passed"." |
+| O7d | same | "whatever the design's state: this change is an exception to step 3's "do that after its design has passed"." |
 | O8 | same | "Then reply to that report with a new `# QUESTIONs applied`, with a line for the reopened QUESTION and a line for each answer no earlier reply to that report lists."; refused: the paragraph holds no "reply to that report again" |
 | O8a | same | "The reply comes only when the whole report is done: every QUESTION of that report is answered or settled" |
 | O8b | same | "a held one raised first as above", in that sentence, asserted on its own |
 | O8c | same | "and every answer is in the plan", in that sentence, asserted on its own |
+| O8g | same | "as is each pick its `# Decided at the gate` comment lists for a line not reopened", in the sentence on the whole report |
+| O8h | same | "No `# QUESTIONs applied` reply lists a reopened QUESTION as decided at the gate: it has its escalation's line only, with the answer and what it changed." |
 | O8d | same | "With another QUESTION of that report still open or held, post no such reply" with "a body opening `# Reopened answer applied`" on "the reopened QUESTION's own comment" and "wait on the rest as this section says" |
 | O8e | same | "The one reply that follows them lists the reopened QUESTION too." |
 | O8f | same | "Once it is posted, a story at the plan gate whose latest coverage report reads PASS WITH DECISIONS moves as "The move follows `# QUESTIONs applied`" says, in the session that was asked and on resume alike."; the paragraph still holds no `--status` and no `--step` |
 | O9 | same | "The reply that counts is the one newer than the newest `# QUESTION … of c<report>` comment" |
+| O9b | same | "until it is posted the QUESTIONs are not applied"; refused: "the QUESTIONs are answered and not applied" |
 | O10 | same | "`run` refuses the story and each of its tasks, and a design whose review it belongs to has not passed" |
 | O11 | same | "A line of another report of the story (an earlier coverage report, or a design review) is reopened under that report's `c<report>`" with "whenever it was posted" |
 | O12 | PI "The QUESTIONs" | "A reopened line is a comment opening `# QUESTION <n> of c<report>` whose number is a line of the story's `# Decided at the gate, of c<report>` comment."; "the latest coverage report's QUESTIONs include every reopened line of another report of the story, whenever it was posted"; "A report's QUESTIONs are applied when it has a `# QUESTIONs applied` reply newer than its newest `# QUESTION` comment."; refused: the section holds no "posted after the latest coverage report" |
@@ -727,10 +853,23 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | O16b | same | "with its escalation open, wait on it" |
 | O16c | same | "with its answer, no `# Reopened answer applied` reply on its comment and no newer `# QUESTIONs applied` reply to its report, put the answer in the plan where it is not there yet, then post the one reply or the other by the rule above"; refused: the paragraph holds no "apply the answer and post that reply" |
 | O16d | same | "A reopened line with a `# Reopened answer applied` reply on its comment is no longer read here" with "their reply lists it" |
+| O16e | same | "Where no raised QUESTION of its report is open any more and no `# QUESTIONs applied` reply is newer than the line's comment, it is read here again." |
+| O16f | same | "A `# QUESTION` comment of that report with no escalation on it has its escalation raised now, and is waited on." |
+| O16g | same | "A held one that an answer settled is not raised; any other is raised as this section says once what holds it is answered, and is waited on." |
+| O16h | same | "Until then what holds it is waited on, on this story or another, and no `# QUESTIONs applied` reply is posted." with "With none left open or held, put every answer in the plan where it is not there yet, and post that reply." |
 | O17 | PI step 0, the start table | a row whose first cell is "the plan step, the plan gate or `ready` with no step, and the person asks in this session to reopen a line of a `# Decided at the gate, of c<report>` comment"; it is the first row under the header, above "the plan step"; it holds "reopen it first" and "Then read this table again for the story" |
-| O18 | same | a row whose first cell is "the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered with neither a `# Reopened answer applied` reply on its comment nor a newer `# QUESTIONs applied` reply to its report (step 8, "The QUESTIONs", "A person may reopen any line")"; it is the second row, above "the plan step"; it holds "at "On resume", before anything else for the story", "with the reply and the move where that paragraph gives them" and "read this table again for the story" |
+| O17b | the request row | its second cell, whole, ending "without this row for that request" |
+| O18 | same | a row whose first cell is "the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered with neither a `# Reopened answer applied` reply on its comment nor a newer `# QUESTIONs applied` reply to its report, or with that mark, no newer such reply and no raised QUESTION of its report left open (step 8, "The QUESTIONs", "A person may reopen any line")"; it is the second row, above "the plan step"; it holds "at "On resume", before anything else for the story", "with the reply and the move where that paragraph gives them" and "read this table again for the story" |
 | O18b | same row | its first cell holds "neither a `# Reopened answer applied` reply on its comment", asserted on its own; refused: a first cell that reads "open, or answered and not applied (step 8" |
+| O18c | the resume row | its first cell holds "or with that mark, no newer such reply and no raised QUESTION of its report left open (step 8" |
+| O18d | the resume row | its second cell, whole |
 | O19 | the same two rows | refused: neither holds `--step`, `--status`, "`shape`", or a raise in the active voice |
+| O12b | PI "The QUESTIONs" | design 3's three sentences, whole and in order, between LWY-422.2's sentence on a `# QUESTION` comment with no escalation and "Say in the session, in this order", and nothing else there |
+| O13b | PI "Decided at the gate" | the sentence on the last line, whole, between "each as the report words it." and "With several stories", and nothing else there |
+| K0 | RUN "Preconditions", the QUESTIONs bullet | design 3's four sentences, whole and in order, between the bullet's first sentence and "Each QUESTION is answered", and nothing else there |
+| K7b | PROCESS "The plan gate", item 3 | the item ends with the pinned "… a QUESTION open, or answered and not applied." and K7's sentence, with nothing after |
+| K9g | RUN "Run a sub-issue", step 0, item 3 | the new paragraph whole, and it is the last thing of item 3 |
+| K10 | RUN "Preconditions" | "A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned, and that no line reopened on it is open or not applied ("Run a sub-issue", step 0, item 3, says how that is read)."; the paragraph holds no other sentence |
 | K2 | RUN "Preconditions" | "One open waits on that answer" (existing sentence, asserted on its own: the case where only "every escalation has an answer" fails) |
 | K3 | same | "answered and not applied waits on `plan-implementation`" (existing sentence, asserted on its own: the case where only the reply is missing) |
 | K4 | same | "The reply counts only when it is newer than the newest of those comments: a line reopened after it is a QUESTION open again." |
@@ -781,22 +920,26 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | The text is right and a session still raises a QUESTION marked `no`, or decides one that is not | LWY-421.2, for this story (LWY-424 e2) | the `# Live proof` comment on LWY-421.2, facts 5 to 8 of LWY-421's design doc, "The live proof" | R2 |
 | The reviewer marks a QUESTION about an `AC-n` as `no` | LWY-422.1 | M5 | R1 |
 | An unclear QUESTION is marked `no` | LWY-422.1 | M4 | R1 |
-| The mark changes the verdict or the tag | LWY-422.1 | M13; `task-size.test.mjs` and `question-options.test.mjs` green unedited | R1 |
+| The mark changes the verdict or the tag | LWY-422.1 | M13 to M13g; `task-size.test.mjs` and `question-options.test.mjs` green unedited | R1 |
 | The design review's template has no mark | LWY-422.1 | M6 | R1 |
 | A template of a mode that asks no QUESTION gets the mark | LWY-422.1 | M7 | R1 |
 | The reviewer reads the planner's decided comment as if it were a finding | LWY-422.1, LWY-422.2 | M16, G26 | R1 |
 | A later review asks a decided QUESTION again on every round, or copies an old mark | LWY-422.1 | M17, M18, M19 | R1 |
+| A later review asks a reopened QUESTION again, which a person answered in their own words, and the reviewer's pick replaces that answer | LWY-422.1 | M17e | R1 |
 | The planner decides a QUESTION the reviewer did not mark `no` | LWY-422.2 | G2a | R1 |
 | The planner decides with a pick of its own | LWY-422.2 | G2b, G4 | R1 |
 | The planner decides one of its own questions this way | LWY-422.2 | G5 | R1 |
 | A decided QUESTION leaves no record | LWY-422.2 | G6, G7, G10 | R1 |
 | One story's decided comment lists another story's QUESTIONs | LWY-422.2 | G9 | R1 |
 | A decided QUESTION is also raised, or raised later as held | LWY-422.2 | G22, G20 | R1 |
+| A QUESTION already put to a person, answered or not, is decided with the reviewer's pick | LWY-422.2 | G2d | R1 |
 | A RETURN's marked QUESTIONs are neither decided nor raised before the next review | LWY-422.2 | G11, G12; `blocker-loop.test.mjs` green unedited | R1 |
 | `run` starts a story whose decided picks are not in the plan | LWY-422.2 | G18, G19; K3 | R1 |
 | A session ends between the report and the decided comment, or between the comment and the edits | LWY-422.2 | G23, G24a, G24b, G24c | R1 |
 | The new step 0 row takes a story whose only QUESTION is asked on another story, and sorts its report twice | LWY-422.2 | G23b, G14b | R1 |
 | The rest of PROCESS's first paragraph on escalations is edited and every check stays green | LWY-422.2 | C4 (the whole paragraph), and `git diff` of that paragraph empty | R1 |
+| A reopened line's old pick is put back over the person's answer | LWY-422.2 | G15 | R1 |
+| A reopened line is counted as answered | LWY-422.2 | G13 | R1 |
 | A report never sorted is read as "answered and not applied" and gets its reply with nothing decided | LWY-422.2 | G23 (the row's place), G14 | R1 |
 | A report with no mark is refused as truncated | LWY-422.2 | G16 | R1 |
 | A new `--status` sentence shifts the move tally | LWY-422.2 | `moves-when-asked.test.mjs` green with no edit to its `TALLY` | R1 |
@@ -820,6 +963,15 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | The reopening's reply is posted at the plan gate on PASS WITH DECISIONS and the story is left there | LWY-422.3 | O8f, O18 ("with the reply and the move where that paragraph gives them") | R1 |
 | A request names a number that two decided comments of the story hold | LWY-422.3 | O13 (the list's last line names the report) | R1 |
 | The two new step 0 rows add a move or an unpaired raise, or trip a pin on the table | LWY-422.3 | O19; `moves-when-asked.test.mjs`, `plan-moves-on-its-own.test.mjs`, `round-trip-strength.test.mjs` and `plan-ends-at-planned.test.mjs` green, unedited | R1 |
+| A person's "leave it as it is" is left in no item, so a later review asks again and the reviewer's pick replaces the answer | LWY-422.3 | O7b, O7c | R1 |
+| A decided pick not yet in the plan when a line is reopened never gets there: the reopening answer keeps it, or the reply is posted over it | LWY-422.3 | O7, O8g | R1 |
+| The reply shows an overruled pick as if it stood | LWY-422.3 | O8h | R1 |
+| A marked line whose report no other row reads never gets its reply, and `run` refuses the story for ever | LWY-422.3 | O16e, O18c | R1 |
+| A marked line whose report has only a held QUESTION left never gets its reply; or the held one is raised before what holds it is answered, or after an answer settled it | LWY-422.3 | O16e, O16g, O16h, O18c | R1 |
+| A marked line's report has a `# QUESTION` comment with no escalation that no row reads, and it is never raised | LWY-422.3 | O16f, O18c | R1 |
+| An issue run of a type with no plan gate sets the build step before a task is refused, and the head rows of step 0 no longer fit | LWY-422.3 | K10 | R1 |
+| The first of several reopened lines gets its reply and the story moves before the next is posted; a line is posted twice; the request row is taken again and again | LWY-422.3 | O2c, O2d, O17b | R1 |
+| A sentence that undoes a condition is added beside a pinned one | LWY-422.3 | O0, O12b, O13b, O18d, K0, K7b, K9g | R1 |
 | RUN's new sentences trip the earlier stories' pins on that file | LWY-422.3 | K8; `design-review.test.mjs` and `seam-review.test.mjs` green, unedited | R1 |
 | A reopened line goes out with options or a pick of the planner's | LWY-422.3 | O2b | R1 |
 | A reopen raises and does not wait | LWY-422.3 | O14 | R1 |
@@ -836,7 +988,7 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | A QUESTION is decided at the gate | PI, "The QUESTIONs", "Decided at the gate" (built here) | its line reads `**Changes what the user gets:** no` | G2a: a QUESTION with a pick, no `AC-n` and no merge, marked `yes` or with no line, goes out | LWY-422.2 |
 | | | one option is marked `(suggested)` | G2b: marked `no`, no `AC-n`, no merge, no pick, goes out | LWY-422.2 |
 | | | its findings row names no `AC-n` under Location | G2c: marked `no` with a pick and no merge, Location `AC-2`, goes out | LWY-422.2 |
-| | | the round check neither merges nor holds it | G2d: marked `no` with a pick and no `AC-n`, merged with another, goes out | LWY-422.2 |
+| | | the round check neither merges it nor holds either of the two, and no `# QUESTION` comment, on this story or another, has asked it already | G2d: marked `no` with a pick and no `AC-n`, merged with another, with another held on it, or already asked, goes out | LWY-422.2 |
 | | | all four hold (accepted) | G1 | LWY-422.2 |
 | A report's QUESTIONs are sorted | PI, "The QUESTIONs", "Decided at the gate" (built here) | the report is a coverage report or a design review, of any verdict | G12 | LWY-422.2 |
 | | | it is not a design review out of rounds | G12b | LWY-422.2 |
@@ -849,8 +1001,10 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | The reviewer marks `no` | DR, "Questions for the human" (built here) | no option changes what a person sees, gets or may do | M3 | LWY-422.1 |
 | | | the reviewer can tell | M4 | LWY-422.1 |
 | | | the QUESTION is not about an `AC-n` | M5 | LWY-422.1 |
+| | | it does not ask what the user gets | M5b | LWY-422.1 |
 | An earlier marked QUESTION is closed on a later review | DR, "Re-review" (built here) | the items hold one of the options put | M17, first half | LWY-422.1 |
 | | | or the pick changes no item | M17, second half, asserted on its own | LWY-422.1 |
+| | | or they settle it in a way they did not when it was asked | M17e | LWY-422.1 |
 | The planner posts `# QUESTIONs applied` | PI `:713-717` | every QUESTION is answered, or decided by its line | G13 (decided counts); `escalation-rounds.test.mjs:52` (exists) | LWY-422.2 |
 | | | the decided picks are in the plan | G19 | LWY-422.2 |
 | `run` reads a report's QUESTIONs as applied | RUN `:1098-1102` | every escalation on its `# QUESTION` comments has an answer | K2 | LWY-422.3 |
@@ -860,6 +1014,11 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | `run` reads a `# QUESTION <n> of c<other>` comment with the latest report | RUN, the same bullet (built here) | it names another report of this story | K6a | LWY-422.3 |
 | | | its number is a line of the story's `# Decided at the gate, of c<other>` comment | K6b, with its refused case ("Any other … holds nothing") | LWY-422.3 |
 | | | when it was posted is not a condition | K6c: the bullet holds no "posted after" and no "posted before the latest coverage report" | LWY-422.3 |
+| A marked line's held or bare QUESTION is carried on | PI, "A person may reopen any line", "On resume" (built here) | a comment with no escalation is raised | O16f | LWY-422.3 |
+| | | a held one that an answer settled is not raised | O16g | LWY-422.3 |
+| | | any other is raised only once what holds it is answered | O16g | LWY-422.3 |
+| | | until then what holds it is waited on and no reply is posted | O16h | LWY-422.3 |
+| An issue run of a type with no plan gate starts | RUN, "Preconditions" (built here) | the story has tasks and is planned, and no line reopened on it is open or not applied | K10 | LWY-422.3 |
 | A run of one task is refused for a reopened line | RUN, "Run a sub-issue", step 0, item 3 (built here) | the comment's number is a line of that report's `# Decided at the gate` comment | K9e; accepted: K9f, a story with no such comment | LWY-422.3 |
 | | | it has no escalation on it | K9a | LWY-422.3 |
 | | | or its escalation has no answer | K9b | LWY-422.3 |
@@ -872,12 +1031,14 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | Step 0 resumes a reopened line | PI step 0, the second row at the head of the table, and "On resume" in the paragraph (built here) | its comment has no escalation | O16a | LWY-422.3 |
 | | | its escalation is open | O16b | LWY-422.3 |
 | | | it is answered, with no newer `# QUESTIONs applied` reply to its report | O16c | LWY-422.3 |
-| | | and with no `# Reopened answer applied` reply on its comment | O16d, O18b: with that reply the row does not fit and the rows below take the report's other QUESTIONs | LWY-422.3 |
+| | | and with no `# Reopened answer applied` reply on its comment | O16d, O18b: with that reply, while another raised QUESTION of the report is open, the row does not fit and the rows below take the report's other QUESTIONs | LWY-422.3 |
+| | | or with that reply, no newer `# QUESTIONs applied` one and no raised QUESTION of its report open, a held one or not | O16e, O18c | LWY-422.3 |
 | | | none of these: the line is applied by a newer reply, and the row does not fit | O18 (the whole cell) | LWY-422.3 |
 | The reopening posts `# QUESTIONs applied` | PI, "A person may reopen any line" (built here); the rule is PI `:1007-1011` and `:1028-1033`, unedited | the reopened line is answered | O7, O8 | LWY-422.3 |
 | | | every other QUESTION of that report is answered or settled | O8a; refused case O8d: one still open, no reply | LWY-422.3 |
 | | | none is held: a held one is raised first | O8b; refused case O8d ("open or held") | LWY-422.3 |
-| | | every answer is in the plan | O8c | LWY-422.3 |
+| | | every answer is in the plan | O8c, O7c | LWY-422.3 |
+| | | every decided pick of a line not reopened is in the plan | O8g | LWY-422.3 |
 | The story moves after the reopening's reply | PI, the same paragraph, by "The move follows" (unedited) | the reply is posted | O8f | LWY-422.3 |
 | | | the story is at the plan gate and its latest coverage report reads PASS WITH DECISIONS | O8f; O6: a story at `ready` is not moved; a RETURN is not moved, by "The move follows", `plan-ends-at-planned.test.mjs` unedited | LWY-422.3 |
 
@@ -893,17 +1054,18 @@ Every state is read from Leeway alone. The writes, in order, and what a later se
 | a `# QUESTION` comment | its escalation | a `# QUESTION` comment with no escalation | the row "with a QUESTION of the latest report open": it is a QUESTION open | G21, K5 |
 | some `# QUESTION` comments | the others | open escalations, a QUESTION with no comment and no line | the two existing rows; the held-QUESTION sentence | G20; `escalation-rounds.test.mjs:52` |
 | every answer and pick | the reply | answered, decided, no reply | the existing row "answered and not applied" | G13; `plan-ends-at-planned.test.mjs:134-143` |
-| the reply | the move | the reply, the story at the plan gate | the existing row "answered and not applied", its second half | `plan-ends-at-planned.test.mjs:143` |
+| the reply | the move | the reply, the story at the plan gate | the existing row "the plan gate": the reply is posted, so the row "answered and not applied" no longer fits. The session says the story waits on the gate and stops, and moves it only if the person asks | `plan-ends-at-planned.test.mjs:72` |
 | a reopen's `# QUESTION` comment, the story at the plan step, the plan gate or `ready` | its escalation | a `# QUESTION <n> of c<report>` comment whose number is on that report's decided comment, with no escalation | the second row at the head of step 0's table, then "On resume" in "A person may reopen any line": the escalation goes out now, with no second comment. `run` refuses the story and each task | O18, O16a; K5, K9a |
 | a reopen's escalation | its answer | the same comment with an open escalation | the same row: wait on it. At the plan step the interview's table also holds the story on any open escalation of it (unedited) | O18, O16b; K2, K9b |
 | a reopened answer | its being put in the plan, or the reply after it | answered, with no `# QUESTIONs applied` reply to that report newer than the comment and no `# Reopened answer applied` reply on the comment | the same row: put the answer in where it is not there yet, then the one reply or the other. At the plan step this is what keeps LWY-420's table from reading the older reply as "the design has passed" | O18, O16c, O9, O12; K4, K9c |
-| a reopened answer applied, with another QUESTION of the report open or held: the `# Reopened answer applied` reply | the other answers | that reply on the reopened comment, no `# QUESTIONs applied` newer than it, other escalations open or a QUESTION held | the head row does not fit. At the plan gate or `ready`: the row "with a QUESTION of the latest report open", which waits, raises a held one and applies. At the plan step: LWY-420's table, its PASS WITH DECISIONS row or "Fixing a RETURN". `run` refuses meanwhile | O16d, O18b; K4, K9c; `plan-ends-at-planned.test.mjs:134-143` unedited |
-| the others' answers, the reopened one applied before them | the report's reply | every escalation answered, the `# Reopened answer applied` reply, no `# QUESTIONs applied` newer than the reopened comment | the row "answered and not applied": apply, reply, and move on PASS WITH DECISIONS at the plan gate. The reply lists the reopened QUESTION | O8e, O12; `plan-ends-at-planned.test.mjs:143` unedited |
+| a reopened answer applied, with another QUESTION of the report open or held: the `# Reopened answer applied` reply | the other answers | that reply on the reopened comment, no `# QUESTIONs applied` newer than it, other escalations open | the head row does not fit. At the plan gate or `ready`: the row "with a QUESTION of the latest report open", which waits, raises a held one and applies. At the plan step: LWY-420's table, its PASS WITH DECISIONS row or "Fixing a RETURN". `run` refuses meanwhile | O16d, O18b; K4, K9c; `plan-ends-at-planned.test.mjs:134-143` unedited |
+| the same, with no raised QUESTION of the report open and one held, or a comment with no escalation | that QUESTION's escalation | the `# Reopened answer applied` reply and a QUESTION not yet raised | the second head row: raise what can be, wait on it or on what holds the held one; no reply until then | O16f, O16g, O16h, O18c |
+| the others' answers, the reopened one applied before them | the report's reply | every escalation answered, the `# Reopened answer applied` reply, no `# QUESTIONs applied` newer than the reopened comment | the second head row, which fits again: apply, reply, and move on PASS WITH DECISIONS at the plan gate. The reply lists the reopened QUESTION | O8e, O12, O16e, O18c |
 | the reopening's own `# QUESTIONs applied` reply, posted by a resumed session | the move | the story at the plan gate, PASS WITH DECISIONS, the reply posted | the same session moves it: the head row's "with the reply and the move where that paragraph gives them" | O8f, O18 |
 | a design review's line was reopened at the plan step and applied | the coverage report | the reopened comment and a newer reply, both older than the coverage report | nothing to resume. Had the reply been missing, `run` would still hold the story: the line is told by its number, whenever it was posted | K6b, K6c |
 | the person asked to reopen | the reopen's `# QUESTION` comment | nothing: the request was in a session that ended | nothing is lost and nothing is held: the person asks again, in any session, and the first row at the head of step 0's table takes it | O17 |
 | a design review was posted, PASS WITH DECISIONS or a RETURN being fixed | its decided comment | the story at the plan step, the review with QUESTIONs, no decided comment, no `# QUESTION` comment | LWY-420's table in step 3 (its PASS WITH DECISIONS row, or "Fixing a RETURN"), which leads to "The QUESTIONs"; its first paragraph sorts | G12, G14 |
-| a design review's decided comment | the picks were put in the design doc | the comment, no reply | the same path; "put each pick it lists into the plan where it is not there yet" | G15, G7b |
+| a design review's decided comment | the picks were put in the design doc | the comment, no reply | the same path; "put each pick it lists, but for a line a person has reopened, into the plan where it is not there yet" | G15, G7b |
 | the third RETURN of a design came back | the person's answer on how to go on | a design out of rounds, its review with QUESTIONs and nothing sorted | LWY-420's table, its last row: nothing is fixed; this story sorts nothing | G12b |
 | the answer *Review the design once more* | the sorting of that review's QUESTIONs | `# Re-plan requested`, or only the answer | LWY-420's "Out of rounds" and its first table row, then "Fixing a RETURN": its QUESTIONs first, sorted as here | G12b, G11 |
 
@@ -936,6 +1098,7 @@ Every place that reads a report's QUESTIONs or their state, with its criterion a
 | PI "Done when" (`:768-771`) | "every QUESTION in it is a comment of its own" | one sentence | AC-2 | G25; `plan-ends-at-planned.test.mjs:131` unedited |
 | RUN "Preconditions", "The gate is recorded" (`:1092-1094`) | a comment by the reviewer opening `# Plan coverage:` | no edit | AC-3 rule 2 | `plan-ends-at-planned.test.mjs:172` unedited |
 | RUN "Preconditions", the QUESTIONs bullet (`:1098-1102`) | `# QUESTION … of c<report>` comments, their escalations, the reply `# QUESTIONs applied`, and the story's `# Decided at the gate` comments for a line's number | LWY-422.2 replaces "needs a human answer"; LWY-422.3 adds the four sentences | AC-3 rule 2, TC-2 | K1 to K6c; `plan-ends-at-planned.test.mjs:175-176` unedited |
+| RUN "Preconditions", the sentence on a type without a plan gate | the same comments as item 3 of "Run a sub-issue" | edited: a reopened line holds it | AC-3 | K10 |
 | RUN "Run a sub-issue", step 0, items 1 and 3 (the plan branch, `:223-246`) | today: the story's type, step, base and description, and the task's `blockedBy`. Nothing of the gate or of a QUESTION | LWY-422.3 adds one paragraph to item 3: a task does not start while a line reopened on its story is open or not applied. It is the only way to build a type that is not unattended, and an issue run goes through it once per task | AC-3 rule 2 | K9, K9a to K9f; `plan-branch-current.test.mjs` unedited |
 | RUN "Run a project" | each issue through "Run an issue" | no edit: it reaches both checks through the issue run | AC-3 rule 2 | K4, K9 |
 | PROCESS "The plan gate" (`:199-212`), "Why" (`:219`), "Questions to the human are escalations" (`:323`), Records (`:487`), read by every skill as the contract | where a QUESTION goes; what `run` refuses | design 4; the first paragraph of the escalations section is not edited | AC-1 rule 3, AC-3 rule 2, AC-4 rule 3, TC-3 | C1 to C8, K7; `plan-ends-at-planned.test.mjs:179` unedited |

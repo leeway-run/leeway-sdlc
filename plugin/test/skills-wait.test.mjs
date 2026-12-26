@@ -53,6 +53,7 @@ const sites = {
   'plan-implementation: three RETURNs': ['plan-implementation', '**raise one escalation on the story**', 'Give two options'],
   'plan-implementation: a design out of rounds': ['plan-implementation', '**raise one escalation on the story for the returned design**', 'Give it two options'],
   'plan-implementation: a QUESTION open on a re-invoke at the plan gate': ['plan-implementation', 'with a QUESTION of the latest report open', '| the plan gate | '],
+  'plan-implementation: a reopened QUESTION': ['plan-implementation', '**A person may reopen any line.**', 'A comment reopens nothing, whoever wrote it'],
   'sync-repo: the round': ['sync-repo', '2. Raise every one of them in the same turn', 'On every answer'],
   'sync-repo: an open question on resume': ['sync-repo', '**While any question is open', 'So the tree stays clean'],
   'sdlc-install: the interview': ['sdlc-install', 'raise each interview question as an escalation', 'Each is raised with `<raise>`'],

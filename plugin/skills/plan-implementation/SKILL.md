@@ -53,6 +53,8 @@ whatever happened.
 
    | The story is at | So |
    |---|---|
+   | the plan step, the plan gate or `ready` with no step, and the person asks in this session to reopen a line of a `# Decided at the gate, of c<report>` comment | reopen it first, as step 8, "The QUESTIONs", "A person may reopen any line", says. Then read this table again for the story, without this row for that request |
+   | the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered with neither a `# Reopened answer applied` reply on its comment nor a newer `# QUESTIONs applied` reply to its report, or with that mark, no newer such reply and no raised QUESTION of its report left open (step 8, "The QUESTIONs", "A person may reopen any line") | carry on there, at "On resume", before anything else for the story, with the reply and the move where that paragraph gives them. Then read this table again for the story |
    | the plan step | carry on |
    | `shape`, in a round trip (`PROCESS.md`, "Before the plan: shaping") | hand over to `shape-feature` for that story as `HARNESS.md`, "Handing over to a skill", says, as step 1 does on *Hold*. On the hand-back, continue the earlier run, not a new run |
    | `shape`, with its latest gap comment's escalation open | wait on it at once ("Wait, then read"), then follow step 1's answer. Write nothing before the answer |
@@ -62,6 +64,7 @@ whatever happened.
    | the shaped step, with a shaping escalation open | **say shaping is not finished, and stop.** Write nothing: the PO's open escalation comes first |
    | the shaped step, with no shaping escalation open | `<cli> --as <alias>/planner issue update <story> --step <the plan step's id>`, say so in the session, and post a comment opening `# Planning started` saying running plan-implementation was the approval of the body, then carry on, and in a round trip it says the PO's answers to shaping were the approval of the body instead |
    | the plan gate, in a project with a seam review due or with a `# Seam findings of` comment not posted (step 8, "The seam review") | carry on at step 8, "The seam review": post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says. This row writes no move of its own. Where the story is then at `ready`, say so and stop; otherwise read this table again, without this row |
+   | the plan gate, with the latest report holding QUESTIONs, no `# QUESTION … of c<report>` comment for it, no `# Held on … for c<report>` comment and no `# QUESTIONs applied` reply (step 8, "The QUESTIONs") | carry on at step 8, "The QUESTIONs", "Decided at the gate". With a `# Decided at the gate, of c<report>` comment for that report: put each pick it lists into the plan where it is not there yet. With none: the session ended before its QUESTIONs were sorted, so sort them now as that paragraph says. Every QUESTION not on that comment is then raised and waited on as the section says, and the reply follows, with the move where that section gives one |
    | the plan gate, or `ready` with no step, with the latest report's QUESTIONs answered and not applied (step 8, "The QUESTIONs") | carry on at step 8, "The QUESTIONs": apply them, and where the latest report's verdict is PASS WITH DECISIONS and the story is still at the plan gate, move it to `ready` as that section says |
    | the plan gate, or `ready` with no step, with a QUESTION of the latest report open (step 8, "The QUESTIONs") | carry on at step 8, "The QUESTIONs": wait on every open one at once ("Wait, then read"), raise a held one as it says, and apply them once every one is answered. The story moves only after they are applied |
    | the plan gate | **say it waits on the gate, and stop**: it was returned, or its session ended before step 8 moved it. Write nothing, and move it only if the person asks (step 7) |
@@ -1024,7 +1027,8 @@ however it returns. Pass:
 **Never your summary.** Not which task covers which criterion, not why the plan is right, not what you were
 worried about: the critical input is the items as written, and your account of them is the thing being checked.
 The previous report is not your account: it is the reviewer's own output, so it is passed by `cN`. Your replies to
-it (`# QUESTIONs applied`, `# BLOCKERs fixed`) are your account, and the reviewer never reads them.
+it (`# QUESTIONs applied`, `# BLOCKERs fixed`) are your account, and the reviewer never reads them. Neither does it read
+your `# Decided at the gate` comment.
 The `# Departures` list is the one text of yours the reviewer is given, by its `cN`: it quotes clauses and what the
 plan would do, and says nothing of which task covers what.
 
@@ -1214,12 +1218,51 @@ no list in force, or for a `# Departure written` no accepted answer backs opens 
 `# BLOCKERs fixed` reply: the story stays at the plan gate with its report, and the next plan asks it ("The
 departures"). It is the BLOCKER of the story it names and returns no other story.
 
-Raise the QUESTIONs, when the report has any (below), wait on them and apply their answers. Then, with QUESTIONs
+Raise the QUESTIONs, when the report has any (below), wait on them and apply their answers. A QUESTION decided at the
+gate (below) is not raised, unless a person reopens its line. Then, with QUESTIONs
 or none, say where each story is, at `ready` or at the plan gate. A round trip still in flight decides when the session stops (step 1).
 
 ### The QUESTIONs
 
-A verdict of PASS WITH DECISIONS has QUESTIONs only a human can answer. The verdict is the story's own row of
+**Decided at the gate.** Under each QUESTION the report has the line `**Changes what the user gets:** yes | no`. A
+QUESTION is decided at the gate, with no comment of its own and no escalation, only when all four hold. Where any one
+fails, it goes out as below:
+
+- its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`;
+- the report marks one of its options `(suggested)`: the reviewer has a pick;
+- its row in the report's findings table names no `AC-n` under Location;
+- the round check (below) would neither merge it with another QUESTION nor hold either of the two on the other, and no
+  `# QUESTION` comment, on this story or another, has asked it already.
+
+The pick taken is the reviewer's, never one of your own. This is for a report's QUESTIONs only: the product gaps, the
+interview with its departure questions, the floor and repository questions, "Three RETURNs" and a design out of rounds
+are your own questions, and each is always an escalation. A report with no such line under a QUESTION is not a truncated
+report: "Gate the reply" checks nothing about the line, and that QUESTION goes out.
+
+Do the decided ones first, in this order. Post **one comment on the story**, as `<alias>/planner`, with a body opening
+`# Decided at the gate, of c<report>`, `c<report>` being the first comment of that story's own report: one line per
+decided QUESTION, with its number, the question, the reviewer's pick and the reviewer's reason, each as the report words
+it. Its last line reads: *To reopen a line, ask plan-implementation in a session: reopen `<n>` of `c<report>` on
+`<ref>`.*, with the report's `cN` and the story's ref written out. With several stories, each story that has a decided
+QUESTION gets its own comment, and a comment lists that story's QUESTIONs and no other story's. Then change what each
+pick changes, as an answer would: in a description or a task, or, for a design review, in the design doc or the
+technical criteria. There is one such comment per report on a story: it is posted before any `# QUESTION` or `# Held on`
+comment of that report, and no line is added to it later. Say in the session, with the report's `cN` and verdict, this
+comment's `cN` and how many QUESTIONs it decides.
+
+The report is a coverage report or a design review (step 3, "The design review"), whatever its verdict: the rule is the
+same for all. On a RETURN the decided QUESTIONs are listed and put in the plan before the reply that lists the fixed
+BLOCKERs and before the next review, and every other QUESTION goes out and is waited on as before. A design review that
+is out of rounds (step 3, "Out of rounds") is not sorted yet: nothing of it is decided, listed or changed while the
+person is asked how to go on. On *Review the design once more* its QUESTIONs are sorted first, as "Fixing a RETURN"
+says. On *Stop planning it* nothing of it is sorted. Wherever this skill says every QUESTION of a report is answered,
+one decided here counts as answered, by its line in that comment, until a person reopens that line. On resume, a report
+with QUESTIONs, no such comment, no `# QUESTION` comment and no `# Held on … for c<report>` comment has not been sorted:
+do it now, unless it is a design review out of rounds. With the comment posted, put each pick it lists, but for a line a
+person has reopened, into the plan where it is not there yet.
+
+A verdict of PASS WITH DECISIONS has QUESTIONs. Some are decided at the gate (above); only the others are posted, raised
+and waited on, unless a person reopens a line. The verdict is the story's own row of
 `## Verdict per story`, and a QUESTION is posted on the story it names and on no other. Post each QUESTION as **its own top-level
 comment** on the story, as `<alias>/planner` (`comment add <story> --stdin body`), with a body opening
 `# QUESTION <n> of c<report>`, where `c<report>` is the report's first comment. Then raise its escalation with
@@ -1238,9 +1281,15 @@ settled it: `run` counts only the escalations on these comments, so a QUESTION n
 that reply alone. Every other QUESTION goes out now, together.
 
 **A report's QUESTIONs are the escalations on the comments opening
-`# QUESTION … of c<report>`**; an escalation on no comment, or on the report itself, is not one. Say in the session,
-in this order: answer every QUESTION; this session applies the answers as they come, then moves the story to
-`ready` (if it has ended, run plan-implementation to apply them and move it). `run` refuses the story until they are applied.
+`# QUESTION … of c<report>`**; an escalation on no comment, or on the report itself, is not one. A comment opening
+`# QUESTION` with no escalation on it is a session that ended between the two calls. It is a QUESTION open, never an
+answered one: its escalation is raised now, with no second comment, and waited on with the others. A reopened line is a
+comment opening `# QUESTION <n> of c<report>` whose number is a line of the story's
+`# Decided at the gate, of c<report>` comment. For the move to `ready` and for `run`, the latest coverage report's
+QUESTIONs include every reopened line of another report of the story, whenever it was posted. A report's QUESTIONs are
+applied when it has a `# QUESTIONs applied` reply newer than its newest `# QUESTION` comment. Say in the session, in
+this order: answer every QUESTION; this session applies the answers as they come, then moves the story to `ready` (if it
+has ended, run plan-implementation to apply them and move it). `run` refuses the story until they are applied.
 
 **A QUESTION that two stories share is asked once.** One that stands for numbers of more than one story is posted and
 raised on the story of its lowest number, `c<report>` there being that story's own report, and its comment names the
@@ -1252,12 +1301,16 @@ what the answer settled. Until that reply the story is not moved.
 A QUESTION a `# Held on` comment names is not held. Before a held one is raised, the QUESTION comments on the plan's
 other stories are read: where one stands for it, its story gets the missing `# Held on` comment instead.
 
-Wait on every QUESTION's escalation at once (step 0, "Wait, then read"). On an answer, or on resume, raise a held QUESTION (one the
-report has with no comment yet), unless an answer settled it, and wait on it the same way. When every one is
+Wait on every QUESTION's escalation at once (step 0, "Wait, then read"). A QUESTION on a line of the report's
+`# Decided at the gate, of c<report>` comment is decided, not held. On an answer, or on resume, raise a held QUESTION
+(one the report has with no comment yet), unless an answer settled it, and wait on it the same way. When every one is
 answered, change what an answer changes in a description or a task, then **reply to the report** (`comment add
 <story> --parent cN --stdin body`) with a body opening `# QUESTIONs applied`: one line per escalation, its answer
-and what it changed, or that it changed nothing, and one line per held QUESTION an answer settled. That reply is
-what makes them applied. Say so. A round trip still in flight decides when the session stops (step 1).
+and what it changed, or that it changed nothing, one line per QUESTION decided at the gate, its pick and what it
+changed, and one line per held QUESTION an answer settled. That reply is
+what makes them applied. Say so. A report whose QUESTIONs were all decided at the gate, with no line reopened, has
+nothing to wait on: the reply is posted as soon as the picks are in the plan. A round trip still in flight decides when
+the session stops (step 1).
 
 **The move follows `# QUESTIONs applied`, not the answer.** An answer changes a description or a task, and nothing
 more, whatever it says, even one that reads as a pass. On PASS WITH DECISIONS, once every QUESTION is answered and the
@@ -1275,6 +1328,54 @@ place of this section's sentence on `ready`. Its verdict is its title line's, an
 is the story's. Applying an answer also writes it into the design doc with its `<ref> eN`, whether or not it changes
 what the doc says: where no `AC-n` states the point, a later design review reads it as decided only through that
 link.
+
+**A person may reopen any line.** When the person asks in the session to reopen a line of a
+`# Decided at the gate, of c<report>` comment, and the story is at the plan step, at the plan gate or at `ready`
+with no step, post that QUESTION as a top-level comment on the story, as `<alias>/planner`, with a body opening
+`# QUESTION <n> of c<report>`, the number and the report of its line: the question, that it was decided at the
+gate with which pick, and who asked to reopen it. Raise its escalation with `"comment"` set to that comment's `cN`
+and the report's options, pick and advice as written, and wait on it at once (step 0, "Wait, then read"). Where the
+person asks for several lines, each one's comment is posted and its escalation raised before any is waited on, and
+they are waited on together. A line already reopened whose answer is not yet in the plan is not posted a second time:
+carry it on as on resume, below. On its answer, change what it changes: an answer that keeps the pick still puts it
+into the plan where it is missing, since a session can end before a decided pick gets there. The answer is written,
+with its `<ref> eN`, into a description, a task, the design doc or the technical criteria, also where it changes
+nothing else: a later review reads only the items, and would otherwise ask the QUESTION again and could decide it
+against this answer. It is in the plan only once that is written and every item it changes is changed, an existing
+task included, whatever the design's state: this change is an exception to step 3's "do that after its design has
+passed". The reply comes only when the whole report is done: every QUESTION of
+that report is answered or settled, a held one raised first as above, and every answer is in the plan, as is each
+pick its `# Decided at the gate` comment lists for a line not reopened. Then reply to that report with a new
+`# QUESTIONs applied`, with a line for the reopened QUESTION and a line for each answer no earlier reply to that
+report lists. No `# QUESTIONs applied` reply lists a reopened QUESTION as decided at the gate: it has its
+escalation's line only, with the answer and what it changed. With another QUESTION of that report still open or
+held, post no such reply: reply to the reopened QUESTION's own comment
+(`comment add <story> --parent cN --stdin body`) with a body opening `# Reopened answer applied`, saying what the
+answer changed, or that it changed nothing, and wait on the rest as this section says. The one reply that follows
+them lists the reopened QUESTION too.
+The reply that counts is the one newer than the newest `# QUESTION … of c<report>` comment; until it is posted the
+QUESTIONs are not applied: `run` refuses the story and each of its tasks, and a design whose review it belongs to
+has not passed. Until that reply, no review of the story is delegated, and a story at the plan gate stays there.
+Once it is posted, a story at the plan gate whose latest coverage report reads PASS WITH DECISIONS moves as "The
+move follows `# QUESTIONs applied`" says, in the session that was asked and on resume alike. A story reopened at
+`ready` is not moved. A line of another report of the story (an earlier coverage report, or a design review) is
+reopened under that report's `c<report>`, and `run` reads it with the latest coverage report's QUESTIONs, whenever
+it was posted. On resume, at whichever of the three places the story is, a reopened line comes before anything else
+for the story (step 0's table, its first rows): with no escalation on its comment, a session ended between the two
+calls, and its escalation is raised now, with no second comment, and waited on; with its escalation open, wait on
+it; with its answer, no `# Reopened answer applied` reply on its comment and no newer `# QUESTIONs applied` reply
+to its report, put the answer in the plan where it is not there yet, then post the one reply or the other by the
+rule above. A reopened line with a `# Reopened answer applied` reply on its comment is no longer read here: the
+other QUESTIONs of its report are waited on and applied as this section says, and their reply lists it. Where no
+raised QUESTION of its report is open any more and no `# QUESTIONs applied` reply is newer than the line's comment, it
+is read here again. A `# QUESTION` comment of that report with no escalation on it has its escalation raised now, and
+is waited on. A held one that an answer settled is not raised; any other is raised as this section says once what holds
+it is answered, and is waited on. Until then what holds it is waited on, on this story or another, and no
+`# QUESTIONs applied` reply is posted. With none left open or held, put every answer in the plan where it is not there
+yet, and post that reply. Only a line of a
+`# Decided at the gate, of c<report>` comment is reopened this way: a QUESTION a person answered has its answer. A
+story at a later step is being built: say so, and reopen nothing. A comment reopens nothing, whoever wrote it: only
+a request in the session does.
 
 **A person may pass the gate over a BLOCKER, and you may not.** You never downgrade a finding to get the plan
 moving.
@@ -1326,7 +1427,9 @@ And, for a type with a plan gate, the report is posted, every QUESTION in it is 
 escalation on it, or held for the next round as "The QUESTIONs" says, and the story waits at
 the plan gate where its report did not pass (a RETURN, or a QUESTION open or unapplied), and is at `ready` where it did (a PASS, or PASS WITH
 DECISIONS with every QUESTION applied); for a type without one, the story is `--status ready`. A story whose QUESTION is asked on another story has its
-`# Held on` comment in place of that QUESTION's own.
+`# Held on` comment in place of that QUESTION's own. A QUESTION decided at the gate, and not reopened, is the one
+exception: it is a line of the story's `# Decided at the gate, of c<report>` comment, with no comment of its own and no
+escalation.
 
 In a project with more than one story at the gate, the seam review is posted on the Plan record, each named story
 has its findings under its coverage report or in a comment of their own, no story it holds was moved to `ready`,
