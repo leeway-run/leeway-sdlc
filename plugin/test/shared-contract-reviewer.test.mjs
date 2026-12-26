@@ -109,6 +109,8 @@ test('D33: that input follows the compound rules inside the list "Nothing else" 
   const closed = text.indexOf('Nothing else, ');
   assert.ok(rules >= 0 && path >= 0 && closed >= 0, 'a marker of the first paragraph is missing');
   assert.ok(rules < path && path < closed, 'the path is not between the compound rules and "Nothing else"');
+  // Both joins, so that nothing is put between the input and its neighbours.
+  holds(text, `opening \`# Sweeps\`), ${PATH_INPUT}, and, per story, the **\`cN\``, 'the first paragraph of DR "What you receive"');
 });
 
 const MODES_OPENING = '**A mode other than `full` or `re-review` has its own inputs, and nothing else.**';
@@ -535,6 +537,18 @@ test('D18b: and another 12 hex characters for another file', skip('TC-2', 'the f
 });
 
 // ---------------------------------------------------------------------------------------------------------------
+// In this mode the read log also has a row for the contract file.
+
+const CONTRACT_ROW = 'In this mode the read log also has a row for the contract file: its path under `Item`, `contract` ' +
+  'as its `Kind`, and its fingerprint.';
+
+test("D76: the mode's read log has a row for the contract file", skip('AC-2', 'the row for the file'), () => {
+  const all = sentences(block(mode(), "**The report is this mode's own**"));
+  const at = indexIn(all, (s) => s === CONTRACT_ROW, CONTRACT_ROW);
+  assert.deepEqual([all[at - 1], all[at + 1]], [NOT_USED, COMPUTE]);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
 // Step 1 and "Re-review".
 
 const CONTRACT_READ = 'and the shared contract, when your prompt gives its path';
@@ -693,6 +707,14 @@ test('D60: "So is one" follows the plan it speaks of', skip('TC-2', 'the review 
   const all = sentences(shared());
   const at = indexIn(all, (s) => s === NO_PATH, NO_PATH);
   assert.deepEqual(all.slice(at + 1, at + 3), [NOT_PASSED, STALE]);
+});
+
+const WHICH_COMMAND = 'The file\'s fingerprint is what the command under "Mode contract" prints for it.';
+
+test('D77: the bullet says which command gives the file\'s fingerprint', skip('TC-2', 'the one command'), () => {
+  const all = sentences(shared());
+  const at = indexIn(all, (s) => s === WHICH_COMMAND, WHICH_COMMAND);
+  assert.equal(all[at - 1], STALE);
 });
 
 const COUNT = "Count the plan's stories as the planner does: the issues of the project with a `# Interview closed` " +
