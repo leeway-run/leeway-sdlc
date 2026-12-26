@@ -99,6 +99,19 @@ holds LWY-265, LWY-418 and LWY-416 built.
 
 ### 1. The reviewer marks each QUESTION (DR)
 
+Changed while LWY-422.1 was built: the bullet's last sentence says a QUESTION that asks what the user gets is always
+`yes` too, since AC-4 and the shared contract ("The reviewer's report") say so and in the mode `design` nothing else
+did: check 3 stands in place of step 2's "Mark it `yes`." (AC-4, TC-1, pin M5b).
+
+Changed while LWY-422.1 was built: the "Re-review" bullet says it holds on a later design review, where the design doc
+counts as one of the items. That mode is not `re-review`, and a design review's pick is put in the design doc, which
+"Re-review" tells apart from the items, so a decided QUESTION read as not closed (TC-1, pin M20).
+
+Changed while LWY-422.1 was built: an earlier QUESTION is also closed where the items settle it in a way they did not
+when it was asked. A person who reopens a line may answer in their own words, which is none of the options put; read
+as not closed, it was asked again and could be decided with the reviewer's pick over that answer. It is still judged
+from the items, and items that have not changed settle nothing new (AC-3, TC-1, pin M17e).
+
 **The report.** In `## Questions for the human` of DR's report template (`:272-279`), a third bullet after
 **Advice**, and the closing sentence replaced. The same bullet goes in every fenced template of DR that has a
 `## Questions for the human` heading: the coverage report's, and the one LWY-420 adds for mode `design` under the
@@ -108,8 +121,8 @@ with no such heading (modes `contract` and `seams`) gets nothing.
 ```
 - `**Changes what the user gets:** yes | no`, on a line of its own, for every QUESTION, with or without a pick.
   `no` only when no option you put changes anything a person sees, gets or may do. `yes` when one does, and
-  `yes` when you cannot tell. A QUESTION whose Location names an `AC-n`, or that asks what an `AC-n` means, is
-  always `yes`.
+  `yes` when you cannot tell. A QUESTION whose Location names an `AC-n`, or that asks what an `AC-n` means or what
+  the user gets, is always `yes`.
 ```
 
 The closing sentence (`:279`) becomes:
@@ -157,13 +170,14 @@ mark:
 ```
 - An earlier QUESTION you marked `**Changes what the user gets:** no` and gave a pick for may have been decided
   with that pick, with no person asked. Check it as any earlier finding, from the items: it is closed where the
-  items now hold one of the options you put, or your pick changes no item. Where it is not closed, ask it again,
-  with its mark written afresh from the items as they are now and never copied from the previous report. Every
-  QUESTION of this report carries the line, one marked `missed earlier` included.
+  items now hold one of the options you put or settle it in a way they did not when you asked, or your pick changes
+  no item. Where it is not closed, ask it again, with its mark written afresh from the items as they are now and never
+  copied from the previous report. Every QUESTION of this report carries the line, one marked `missed earlier`
+  included. This holds on a later design review too, where the design doc counts as one of the items.
 ```
 
-LWY-420's mode `design` says its later round "adds `## Earlier findings` as a re-review does", so the bullet holds
-there with no second copy.
+LWY-420's mode `design` says its later round "adds `## Earlier findings` as a re-review does", and the bullet's last
+sentence says it holds there, so there is no second copy.
 
 **What the mark is not.** It is not a tag and not a verdict input: a `no` QUESTION is still a QUESTION and still
 makes the story's verdict PASS WITH DECISIONS (LWY-265's per-story rule, unchanged). "If the tag is unclear, take
@@ -641,6 +655,7 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | M3 | same | "`no` only when no option you put changes anything a person sees, gets or may do" |
 | M4 | same | "`yes` when you cannot tell" |
 | M5 | same | the sentence that names `AC-n` holds "is always `yes`" |
+| M5b | same | that sentence holds "or what the user gets", asserted on its own |
 | M6 | DR, every fenced template | each one that holds `## Questions for the human` holds the mark line before its next `## ` heading; the test finds at least two (the coverage report's and the design review's) |
 | M7 | DR, every fenced template | refused: one with no `## Questions for the human` heading holds no "Changes what the user gets" |
 | M8 | DR, first template | "except a QUESTION you mark `no` and give a pick for" and "lists for the person, and the person may reopen it" |
@@ -652,9 +667,11 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | M14 | DR step 2 | "it is not the developer's to decide. Mark it `yes`." |
 | M15 | DR step 6 | "is not the planner's call: put your pick" |
 | M16 | DR "What you receive" | one sentence with "`# Decided at the gate`" and "you never read it" |
-| M17 | DR "Re-review" | "it is closed where the items now hold one of the options you put, or your pick changes no item" |
+| M17 | DR "Re-review" | "it is closed where the items now hold one of the options you put" and ", or your pick changes no item", each asserted on its own |
+| M17e | same | "or settle it in a way they did not when you asked", asserted on its own |
 | M18 | DR "Re-review" | "its mark written afresh from the items as they are now and never copied from the previous report" |
 | M19 | DR "Re-review" | "Every QUESTION of this report carries the line, one marked `missed earlier` included." |
+| M20 | DR "Re-review" | "This holds on a later design review too, where the design doc counts as one of the items." |
 | G1 | PI "The QUESTIONs", "Decided at the gate" | "A QUESTION is decided at the gate, with no comment of its own and no escalation, only when all four hold." |
 | G2a | same, bullet 1 | "its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`" |
 | G2b | same, bullet 2 | "the report marks one of its options `(suggested)`: the reviewer has a pick" |
@@ -786,6 +803,7 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | A template of a mode that asks no QUESTION gets the mark | LWY-422.1 | M7 | R1 |
 | The reviewer reads the planner's decided comment as if it were a finding | LWY-422.1, LWY-422.2 | M16, G26 | R1 |
 | A later review asks a decided QUESTION again on every round, or copies an old mark | LWY-422.1 | M17, M18, M19 | R1 |
+| A later review asks a reopened QUESTION again, which a person answered in their own words, and the reviewer's pick replaces that answer | LWY-422.1 | M17e | R1 |
 | The planner decides a QUESTION the reviewer did not mark `no` | LWY-422.2 | G2a | R1 |
 | The planner decides with a pick of its own | LWY-422.2 | G2b, G4 | R1 |
 | The planner decides one of its own questions this way | LWY-422.2 | G5 | R1 |
@@ -849,8 +867,10 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | The reviewer marks `no` | DR, "Questions for the human" (built here) | no option changes what a person sees, gets or may do | M3 | LWY-422.1 |
 | | | the reviewer can tell | M4 | LWY-422.1 |
 | | | the QUESTION is not about an `AC-n` | M5 | LWY-422.1 |
+| | | it does not ask what the user gets | M5b | LWY-422.1 |
 | An earlier marked QUESTION is closed on a later review | DR, "Re-review" (built here) | the items hold one of the options put | M17, first half | LWY-422.1 |
 | | | or the pick changes no item | M17, second half, asserted on its own | LWY-422.1 |
+| | | or they settle it in a way they did not when it was asked | M17e | LWY-422.1 |
 | The planner posts `# QUESTIONs applied` | PI `:713-717` | every QUESTION is answered, or decided by its line | G13 (decided counts); `escalation-rounds.test.mjs:52` (exists) | LWY-422.2 |
 | | | the decided picks are in the plan | G19 | LWY-422.2 |
 | `run` reads a report's QUESTIONs as applied | RUN `:1098-1102` | every escalation on its `# QUESTION` comments has an answer | K2 | LWY-422.3 |
