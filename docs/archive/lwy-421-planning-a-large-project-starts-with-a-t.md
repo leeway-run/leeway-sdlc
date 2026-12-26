@@ -835,11 +835,11 @@ that read each. As they must read:
   does not plan, planned already or not started, is not counted and adds no wait. A wait the `# Planning order`
   comment in force already names is different: it binds every session that plans the waiting story, a session of
   one story too, until the story waited on has passed or has left the project (it is `cancelled`, or is no longer
-  an issue of the project), and a new comment repeats every line that still holds (LWY-421 e4). A wait or a halt it repeats counts as the held
-  story building on the other, so no new one closes a ring with it. So a session can
-  have a shared contract and post no planning order, and still be held by one. A line goes from a new comment
-  when the story it waits on or is halted for has passed or a story it names has left the project; and, only in a
-  session that plans the story it holds, when its answer is in or when an answer or a `## Names` change shows it
+  an issue of the project), and a new comment repeats every line that still holds (LWY-421 e4). So a session can
+  have a shared contract and post no planning order, and still be held by one. A wait or a halt it repeats
+  counts as the held story building on the other, so no new one closes a ring with it. A line goes from a new
+  comment when the story it waits on or is halted for has passed or a story it names has left the project; and, only
+  in a session that plans the story it holds, when its answer is in or when an answer or a `## Names` change shows it
   no longer meets the four conditions. A session of one story posts a comment only to keep up the lines of its
   own story after an answer or a `## Names` change. Every line names each of its stories by its ref; the line that waits on an answer
   reads `<B> waits on the answer to <ref> eN: <A> would define <the thing>`. On resume, a session of one story or
