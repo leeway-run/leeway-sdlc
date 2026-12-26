@@ -189,12 +189,43 @@ test('M12: a QUESTION is answered, or decided with the pick', { skip: 'red-test-
     'Each QUESTION is answered by a person, or decided with your pick where you marked it `no`, before any task starts.');
 });
 
+// The sentences that give a verdict, each whole, so that none can be narrowed by the mark.
+const ONE = '**PASS WITH DECISIONS** when there is no BLOCKER and at least one QUESTION.';
+const PASS = '**PASS** when every criterion is delivered and proven, every task serves something, every hazard is owned and ' +
+  'closed, the three sweeps are present and complete, no departure is found, and the findings are NOTEs only.';
+const NAMED = '**With more than one story, the rules are applied per story**: a story\'s verdict comes from the findings ' +
+  'that name it and from nothing else.';
+const OWN = 'A story with no BLOCKER and a QUESTION of its own is PASS WITH DECISIONS.';
+const NEITHER = 'A story with neither is PASS, whatever another story\'s verdict is.';
+const DESIGN_VERDICT = 'The tags and the verdict rules below apply as written: RETURN on any BLOCKER, PASS WITH DECISIONS ' +
+  'on a QUESTION and no BLOCKER, PASS when every clause is placed and the findings are NOTEs only.';
+
 test('M13: one QUESTION still makes PASS WITH DECISIONS', { skip: 'red-test-TC-1: the mark changes no verdict' }, () => {
-  holds(blockStarting(verdicts(), DECISIONS), 'when there is no BLOCKER and at least one QUESTION');
+  says(verdicts(), ONE);
 });
 
 test('M13b: the verdict rules do not read the mark', { skip: 'red-test-TC-1: the mark is no verdict input' }, () => {
   assert.ok(!norm(verdicts()).includes(MARK), '"Verdict rules" names the mark');
+});
+
+test('M13c: PASS still takes NOTEs only', { skip: 'red-test-TC-1: a marked QUESTION is no PASS' }, () => {
+  says(verdicts(), PASS);
+});
+
+test('M13d: a story\'s verdict comes from every finding that names it', { skip: 'red-test-TC-1: no finding is left out for its mark' }, () => {
+  says(verdicts(), NAMED);
+});
+
+test('M13e: a QUESTION of its own still makes a story PASS WITH DECISIONS', { skip: 'red-test-TC-1: the mark changes no story\'s verdict' }, () => {
+  says(verdicts(), OWN);
+});
+
+test('M13f: a story is PASS only with neither', { skip: 'red-test-TC-1: a story with a marked QUESTION is no PASS' }, () => {
+  says(verdicts(), NEITHER);
+});
+
+test('M13g: the design review\'s verdicts', { skip: 'red-test-TC-1: the mark changes no verdict of a design review' }, () => {
+  says(section(reviewer(), '## Mode design: one story\'s design, before its tasks'), DESIGN_VERDICT);
 });
 
 test('M14: step 2, a TC that changes what the user gets is yes', { skip: 'red-test-AC-4: a QUESTION about what the user gets is never marked no' }, () => {
@@ -230,7 +261,7 @@ const reReview = () => section(reviewer(), '## Re-review');
 const EARLIER = '- An earlier QUESTION you marked';
 const earlier = () => blockStarting(reReview(), EARLIER);
 const CARRIES = 'Every QUESTION of this report carries the line, one marked `missed earlier` included.';
-const DESIGN = 'This holds on a later design review too, where the design doc counts as one of the items.';
+const DESIGN = 'This whole bullet holds on a later design review too, where the design doc counts as one of the items.';
 const AGAIN = `${EARLIER} \`**Changes what the user gets:** no\` and gave a pick for may have been decided with that ` +
   'pick, with no person asked. Check it as any earlier finding, from the items: it is closed where the items now hold ' +
   'one of the options you put or settle it in a way they did not when you asked, or your pick changes no item. ' +

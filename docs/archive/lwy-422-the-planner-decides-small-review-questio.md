@@ -173,7 +173,7 @@ mark:
   items now hold one of the options you put or settle it in a way they did not when you asked, or your pick changes
   no item. Where it is not closed, ask it again, with its mark written afresh from the items as they are now and never
   copied from the previous report. Every QUESTION of this report carries the line, one marked `missed earlier`
-  included. This holds on a later design review too, where the design doc counts as one of the items.
+  included. This whole bullet holds on a later design review too, where the design doc counts as one of the items.
 ```
 
 LWY-420's mode `design` says its later round "adds `## Earlier findings` as a re-review does", and the bullet's last
@@ -663,7 +663,12 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | M10 | DR | refused: the file holds none of "The planner raises these as you write them.", "Only a human can decide it", "Each QUESTION needs a human answer", "is the human's call" |
 | M11 | DR "Findings", the QUESTION row | "The plan cannot settle it, and the answer changes the plan" and "unless you mark it as not changing what the user gets and give a pick" |
 | M12 | DR "Verdict rules" | "Each QUESTION is answered by a person, or decided with your pick where you marked it `no`, before any task starts." |
-| M13 | DR "Verdict rules" | still "when there is no BLOCKER and at least one QUESTION"; refused: the section holds no "Changes what the user gets" |
+| M13 | DR "Verdict rules" | still "**PASS WITH DECISIONS** when there is no BLOCKER and at least one QUESTION."; refused: the section holds no "Changes what the user gets" |
+| M13c | same | still "**PASS** when every criterion is delivered and proven, every task serves something, every hazard is owned and closed, the three sweeps are present and complete, no departure is found, and the findings are NOTEs only." |
+| M13d | same | still "**With more than one story, the rules are applied per story**: a story's verdict comes from the findings that name it and from nothing else." |
+| M13e | same | still "A story with no BLOCKER and a QUESTION of its own is PASS WITH DECISIONS." |
+| M13f | same | still "A story with neither is PASS, whatever another story's verdict is." |
+| M13g | DR "Mode design" | still "The tags and the verdict rules below apply as written: RETURN on any BLOCKER, PASS WITH DECISIONS on a QUESTION and no BLOCKER, PASS when every clause is placed and the findings are NOTEs only." |
 | M14 | DR step 2 | "it is not the developer's to decide. Mark it `yes`." |
 | M15 | DR step 6 | "is not the planner's call: put your pick" |
 | M16 | DR "What you receive" | one sentence with "`# Decided at the gate`" and "you never read it" |
@@ -671,7 +676,7 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | M17e | same | "or settle it in a way they did not when you asked", asserted on its own |
 | M18 | DR "Re-review" | "its mark written afresh from the items as they are now and never copied from the previous report" |
 | M19 | DR "Re-review" | "Every QUESTION of this report carries the line, one marked `missed earlier` included." |
-| M20 | DR "Re-review" | "This holds on a later design review too, where the design doc counts as one of the items." |
+| M20 | DR "Re-review" | "This whole bullet holds on a later design review too, where the design doc counts as one of the items." |
 | G1 | PI "The QUESTIONs", "Decided at the gate" | "A QUESTION is decided at the gate, with no comment of its own and no escalation, only when all four hold." |
 | G2a | same, bullet 1 | "its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`" |
 | G2b | same, bullet 2 | "the report marks one of its options `(suggested)`: the reviewer has a pick" |
@@ -798,7 +803,7 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | The text is right and a session still raises a QUESTION marked `no`, or decides one that is not | LWY-421.2, for this story (LWY-424 e2) | the `# Live proof` comment on LWY-421.2, facts 5 to 8 of LWY-421's design doc, "The live proof" | R2 |
 | The reviewer marks a QUESTION about an `AC-n` as `no` | LWY-422.1 | M5 | R1 |
 | An unclear QUESTION is marked `no` | LWY-422.1 | M4 | R1 |
-| The mark changes the verdict or the tag | LWY-422.1 | M13; `task-size.test.mjs` and `question-options.test.mjs` green unedited | R1 |
+| The mark changes the verdict or the tag | LWY-422.1 | M13 to M13g; `task-size.test.mjs` and `question-options.test.mjs` green unedited | R1 |
 | The design review's template has no mark | LWY-422.1 | M6 | R1 |
 | A template of a mode that asks no QUESTION gets the mark | LWY-422.1 | M7 | R1 |
 | The reviewer reads the planner's decided comment as if it were a finding | LWY-422.1, LWY-422.2 | M16, G26 | R1 |
