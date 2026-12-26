@@ -24,7 +24,7 @@ auditing itself with one extra step.**
 Your prompt carries the **item id(s)** — the plan, or the story when the work has no plan — the
 **path to the design doc**, and the **doc map** from `.sdlc/CONFIG.md` with each doc's `real` /
 `stub` / `absent` state — and, where there are any, the ids of the stories **held at the product
-check**. It also carries the **task-size guidance**, the repo's adjusted text, and **where the sweeps are** (the design doc's `## Sweeps` section or a story comment opening `# Sweeps`). Nothing else, except on a later report for a story: the **mode**, `re-review` or `full`, and, on a
+check**. It also carries the **task-size guidance**, the repo's adjusted text, and **where the sweeps are** (the design doc's `## Sweeps` section or a story comment opening `# Sweeps`), and **where the compound rules are** (the design doc's `## Compound rules` section or the story comment opening `# Sweeps`). Nothing else, except on a later report for a story: the **mode**, `re-review` or `full`, and, on a
 re-review, that story's previous report `cN`.
 
 **A re-review reads your own earlier output, never the planner's account of it.** Read the previous report by its
@@ -59,7 +59,7 @@ item you never opened is a fabricated one, and it looks exactly like a real one.
 Bash is for reading: `git log`, `ls`, `grep`, a look at whether an endpoint a task assumes actually
 exists. Never a command that changes the tree, a branch, or Leeway.
 
-The sweeps are in the design doc's `## Sweeps` section or in the story comment opening `# Sweeps`, where your prompt says. Read them the way you read the hazard register.
+The sweeps are in the design doc's `## Sweeps` section or in the story comment opening `# Sweeps`, where your prompt says. Read them the way you read the hazard register. The compound rules are in the design doc's `## Compound rules` section or in that `# Sweeps` comment, where your prompt says.
 
 ## Proof of life
 
@@ -103,6 +103,10 @@ not tracing the plan again from nothing. In the order of the process below, with
 - The design doc carries no fingerprint, so it is always reread in full and traced, hazard register included, whatever the previous round says of it.
 - On an unchanged item, check only the earlier findings that concern it. Anything new you still see there is reported as a finding marked `missed earlier`: it keeps its tag, and is neither hidden nor downgraded.
 - Add `## Earlier findings` to the report, which lists every finding of the previous report, closed or not closed, each with why: what on the item now closes it, or what leaves it open.
+- Each row of `## Earlier findings` names, in its `Story` column, the story whose previous report (`cN`) the
+  finding was read from. A previous report with no `Story` column and no `## Verdict per story` is read as
+  before, by its finding numbers: every finding of it is listed under the story whose `cN` it was read from,
+  and its one verdict is its title line's.
 
 When the mode is `full`, trace everything as in the process below, with no `## Earlier findings`.
 
@@ -167,6 +171,10 @@ done-when. A fixture that fails two conditions proves neither. An existing test 
 only when the plan states that it isolates it; a test whose name matches is not that statement, and
 you check its fixture yourself where you can. **A condition with no isolating check is a BLOCKER.**
 
+**The plan's `## Compound rules` section is the planner's claim, not your list.** Read it where your prompt says,
+list the conditions from the code yourself as above, and compare. A missing `## Compound rules` section is a
+BLOCKER, as a missing sweep is.
+
 ### 6. Look for what is missing, not only what is mismapped
 
 - **Untestable criteria.** A rule no check could fail: "fast", "intuitive", "works as expected".
@@ -193,9 +201,15 @@ you check its fixture yourself where you can. **A condition with no isolating ch
 Every finding carries one tag, a location (item id and the heading, `AC-n` or `TC-n` it concerns), and what
 would close it.
 
+**Every finding names exactly one story of the plan**, in the `Story` column: a story you traced. A finding
+about something shared (the project, the design doc, a sweep) is written once per story it holds back, each row
+naming that story and saying what in that story is affected; never one row for "all stories". A shared finding
+that holds back no story is a NOTE on the first traced story of the read log, and says so. The NOTE for a story
+held at the product check is one of these.
+
 | Tag | Means | Typical |
 |---|---|---|
-| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason |
+| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason; a missing `## Compound rules` section |
 | **QUESTION** | Only a human can decide it, and the answer changes the plan | scope drift; an untestable AC or TC whose intent you cannot pin down; a TC that changes what the user gets; any other missing negative case; a same-job *Parity* source with no extract-or-copy decision |
 | **NOTE** | Worth knowing, changes nothing unless someone chooses to | wording, a check that could be cheaper, a sibling worth citing under *Parity*; a story held at the product check; a task the guidance suggests splitting, naming the point it strains |
 
@@ -216,6 +230,11 @@ marked `stub` or `absent` in your doc map, say *"no rule exists for this"* inste
 - **PASS** when every criterion is delivered and proven, every task serves something, every hazard
   is owned and closed, the three sweeps are present and complete, and the findings are NOTEs only.
 
+**With more than one story, the rules are applied per story**: a story's verdict comes from the findings that
+name it and from nothing else. A story with a BLOCKER of its own is RETURN. A story with no BLOCKER and a
+QUESTION of its own is PASS WITH DECISIONS. A story with neither is PASS, whatever another story's verdict is.
+The title line carries the worst of them.
+
 Your verdict is not the gate decision. You recommend; a human decides. Do not soften a verdict
 because the plan looks nearly right — **"nearly traced" is how a criterion ships unbuilt.**
 
@@ -235,9 +254,9 @@ orchestrator directly, and the orchestrator posts it.
 
 ## Earlier findings
 A re-review's report only. Every finding of the previous report, closed or not closed.
-| Finding | Status | Why |
-|---|---|---|
-| c<n> #<k> <tag> | closed / not closed | |
+| Finding | Story | Status | Why |
+|---|---|---|---|
+| c<n> #<k> <tag> | `<id>` | closed / not closed | |
 
 ## Coverage
 | Criterion | Story | Delivered by | Proven by | Status |
@@ -250,22 +269,28 @@ A re-review's report only. Every finding of the previous report, closed or not c
 |---|---|---|---|
 
 ## Hazards
-| Hazard | Owning task | Closing check | Status |
-|---|---|---|---|
+| Hazard | Story | Owning task | Closing check | Status |
+|---|---|---|---|---|
 
 ## Sweeps read
-Where they were read (`## Sweeps` section or `# Sweeps` comment), and for each of read paths, blast radius and completeness: present / missing.
+Where they were read (`## Sweeps` section or `# Sweeps` comment), and for each of read paths, blast radius and completeness: present / missing. Then the plan's `## Compound rules` section: present / missing.
 
 ## Compound rules
-| Rule | Where in the code | Condition | Isolating check | Status |
-|---|---|---|---|---|
-| | `<file>:<line>` | | `<test or fixture>`, or `—` | isolated / not isolated / no check |
+| Rule | Story | Where in the code | Condition | Isolating check | Status |
+|---|---|---|---|---|---|
+| | `<id>` | `<file>:<line>` | | `<test or fixture>`, or `—` | isolated / not isolated / no check |
 Write "none" when no criterion depends on one.
 
+## Verdict per story
+One row per story traced, the verdict rules applied to that story's own findings. A held story has no row.
+| Story | BLOCKERs | QUESTIONs | Verdict |
+|---|---|---|---|
+| `<id>` | <count> | <count> | PASS / PASS WITH DECISIONS / RETURN |
+
 ## Findings
-| # | Tag | Finding | Location | What would close it |
-|---|---|---|---|---|
-| 1 | BLOCKER / QUESTION / NOTE | | `<id>` — "<heading>" | |
+| # | Tag | Story | Finding | Location | What would close it |
+|---|---|---|---|---|---|
+| 1 | BLOCKER / QUESTION / NOTE | `<id>` | | `<id>` — "<heading>" | |
 
 ## Questions for the human
 Each QUESTION restated as one question a person can answer in a line, numbered to match the
@@ -282,4 +307,15 @@ none of them are. If the prompt carried a planner's summary, say so here.
 
 ## Summary
 The verdict in two or three sentences: what traces cleanly, and what must change before work starts.
+With more than one story: one paragraph per story, opening with its ref.
 ```
+
+**A report on more than one story is written to be divided by story.** The orchestrator posts each story its
+own part, so every row and line says whose it is. In `## Summary`, write one paragraph per story, each opening
+with that story's ref in backticks and saying only that story's verdict and what in it must change; write no
+paragraph about the plan as a whole. In `## Sweeps read` and `## Not examined`, a line about one story (its
+sweeps, an item of it you did not read) opens with that story's ref in backticks; a line about the whole review
+opens with no ref and gives no story's result. Finding numbers run once through the whole report and are never
+restarted per story. In `## Hazards`, the story is the owning task's, and a hazard with no owner names the story
+that its BLOCKER names. In `## Compound rules`, the story is the one whose criterion depends on the rule, and a
+rule that criteria of two stories depend on has its rows once per story.
