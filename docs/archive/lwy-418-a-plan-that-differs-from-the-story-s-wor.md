@@ -72,6 +72,13 @@ finds its place by the heading and the sentence quoted here, not by the number.
 
 ## The design
 
+Added while LWY-418.2 was built, from its round 0 review: in "The departures", that a departure question is never
+merged, shared or left out (a shared or settled question would leave a story with no escalation of its own, which the
+reviewer returns); in step 3's `TC-n` bullet, that a technical finding against a clause is a departure (the bullet
+sent every such finding back to `shape`, against AC-2); and in PROCESS "The cast", that an accepted wording and its
+`# Departure written` are written as `<alias>/agent` (the sentence there gave planning the `planner` role only,
+against TC-2).
+
 ### 1. A departure, defined once (PI, a new part of the interview)
 
 A new part, `### The departures`, between "What is asked" (ends PI 259) and "The first round" (PI 261). Its text,

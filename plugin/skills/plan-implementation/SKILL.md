@@ -27,6 +27,8 @@ whatever happened.
    project (`project.id`, from `issue get` in the next item) and the story's `agents`. Planning into a project this
    session is about to create, there is no project to read: a pair at random. The gate's coverage
    report is the one write made `--as <alias>/reviewer`. Reads carry no `--as`.
+   The one write this skill makes as `<alias>/agent` without being asked is an accepted departure's wording, with its
+   `# Departure written` comment ("The departures").
 3. **The process, and the story's type.** `<cli> --json process get <KEY>`, then `<cli> --json issue get <story>`:
    `issue.type`, `issue.step` (an object: `issue.step.id`, or null), `issue.description`, `comments`, `escalations`. **In this skill an issue's escalations are only the entries whose
    `ref` is that issue:** a story's list also carries its sub-issues', with numbers that collide. A sub-issue's open one, on
@@ -225,8 +227,9 @@ A question is **its own top-level comment**, its body opening `# Interview quest
 it binds, with its escalation's `"comment"` set to that comment's `cN`. A comment's own escalation is
 `comments[].escalation`, `{number, open}` or null. A question's comment holding `Held on <ref> eN`, with none on it, has
 not been raised. **A story's question comments** are these and any `# Floor question: <refs>`, on it or on the Plan record
-naming it. Its interview ends at a comment on it opening `# Interview closed`, and "after" goes by `createdAt`. The first
-row that fits decides:
+naming it. A comment on it opening `# Departure question <n>: <ref>` is one of them too ("The departures"). Its
+interview ends at a comment on it opening `# Interview closed`, and "after" goes by `createdAt`. The first row that fits
+decides:
 
 | The story has | So |
 |---|---|
@@ -265,7 +268,106 @@ shaped step, and they must be answered too. On a type without `shape` there
 is no PO: decide it with the human by escalation, as step 3 says, in this round, and say in its comment that it is a
 product decision.
 
+**A departure is asked here, and is not a gap.** The story says something and the plan would do otherwise: that goes
+to the person as "The departures" says, in this round, and the story does not go back to `shape` for it.
+
+### The departures
+
+**A departure is an acceptance clause the plan would not deliver as worded**: a reader of the clause would expect
+something the plan you are about to write does not do. A plan that adds detail the clause does not mention is not
+one. It is not a product gap: a gap is something the story does not say (step 1), a departure is something it says
+and the plan would do otherwise. You do not design around it and you do not reword it: it is asked.
+
+**List them before the first round goes out.** Walk every rule under every `AC-n` of the story, the lines of a
+"What must not happen" criterion too, against what step 2 showed and what you mean to build. Post the list as one
+comment on the story, as `<alias>/planner`, its body opening `# Departures`: one numbered line per departure, or
+the one word `None`. `None` is a list and is posted too. A body with no `AC-n` has the list `None`. Each line
+holds four things:
+
+`<n>. <AC-n>: "<the clause, quoted byte for byte>". The plan would: <what instead>. Because: <why>. Proposed wording: "<the clause as it would read>".`
+
+**The latest `# Departures` comment on the story is the list in force.** A later list is a new comment, never an
+edit. It keeps the number and the text of every line it keeps, numbers a new one after the last, and writes a
+dropped one as `<n>. (dropped: <why>)`. A new one is posted only when a line is added, dropped or changed. **A line
+in force** is a numbered line of the list in force that is not a dropped one. A dropped line is not asked and holds
+nothing back.
+
+**A story with no list gets one before anything else is written for it**, whatever its `# Interview closed` says:
+its interview closed before this rule, or a session ended before the list was posted. Post it now. `None` lets
+step 3 go on. A list with a line goes out as the next round.
+
+**On a re-plan, a changed `AC-n` is walked again.** Where the PO changed an `AC-n` after the list in force was
+posted, walk its rules again before the design doc is changed, and post a new list where a line is added, dropped
+or changed.
+
+**A line's question** is the latest comment on the story opening `# Departure question <n>: <ref>` with the line's
+number, and only while that comment holds the line as it now reads. An earlier comment of that number, and one that
+holds other text, is superseded: its answer accepts nothing, and nothing is written on it.
+
+**Each departure is a question, in the round its list is posted in.** For each line in force that has no question,
+post one top-level comment on the story opening `# Departure question <n>: <ref>`, holding the line, then raise
+that departure's escalation with `<raise>` as step 0 says, `"type": "clarification"`, on the story, with
+`"comment"` that comment's `cN`, the clause and the proposed wording quoted in full in `"context"`, the round's
+`"meanwhile"`, and exactly two options, your pick first:
+
+- `Keep the story's wording`: the plan delivers the clause as it stands; its argument says what that costs.
+- `Change it to the wording shown`: its argument repeats the proposed wording, word for word.
+
+Where the clause and the proposed wording do not fit a field's 1,000 characters, that field holds the words that
+change, with enough around them to find them, and says that the whole line is in the comment the escalation is tied
+to. The comment always holds the whole line.
+
+`Keep the story's wording` is one of the two every time a departure is asked, the first time and again. They go
+out with "The first round" and are waited on with it. A story with a departure and no other open decision still
+has a round: its `# Interview closed` comes after the answers. On a type without `shape` the question goes to the
+human the same way.
+
+**A line in force with no question is never left for a later plan.** Whatever the story's `# Interview closed`
+says, and wherever it is seen (on resume, at step 3 or at step 8), it goes out as the next round: its question
+comment, its escalation and the wait, then a new `# Interview closed` once the answer is acted on.
+
+A departure question is never merged, shared or left out because another answer settles it: each line in force has its
+own comment and escalation on its own story.
+
+**On the answers,** per departure, to its line's question and no other, the first row that fits:
+
+| The answer | So |
+|---|---|
+| a note that gives other wording than the one shown, whichever option was picked | nothing is written. A new list keeps the line under its number with the note's wording as proposed, and the departure is asked again in the next round, on a new `# Departure question <n>: <ref>` comment naming the `eN` it follows |
+| `Keep the story's wording` | nothing is written to the body, and the plan delivers the clause as worded |
+| `Change it to the wording shown`, and a `# Departure written` comment names its `eN` | it is done |
+| `Change it to the wording shown`, and none does | write it, below |
+
+**A departure is settled** when its line in force has its question, that question's escalation is answered, the
+note gives no other wording than the one shown, and either the label is `Keep the story's wording`, or it is
+`Change it to the wording shown` and a `# Departure written` comment names its `eN`.
+
+**Writing an accepted wording** is the one write this skill makes above *Technical criteria*, and it is made as
+`<alias>/agent`, never as the planner: the yes to the wording shown is the hand that changes it. Read the
+description again now, and take the first of these three that fits. **The approved wording stands in it, and the
+old clause is gone, or every place it stands lies inside the approved wording:** the body is already written, by a session that
+ended between the two writes. Write nothing to the body and post the comment only, the one described next. **The
+quoted clause occurs in it once:** put the approved wording in its place and change nothing else, send it with
+`<cli> --server <server> --as <alias>/agent issue update <story> --stdin description` from a file outside the repo
+by absolute path, and read it back: the body you read, with that one clause changed. Then post a comment on the
+story, as `<alias>/agent`, opening `# Departure written`: the `eN`, the question's `cN`, the `AC-n`, and the old
+clause and the new, both quoted. **Neither fits**, because the clause is gone or occurs twice: the body changed
+since the question, so write nothing. Post a new list instead: its line quotes the
+clause as it now reads, with as much of its rule as makes it occur once, or is a dropped line where the clause is
+gone. A line that changed has no question, so it is asked again in the next round.
+
+**No word of an acceptance criterion changes any other way.** Not as the planner, not in step 3, not to make a
+task fit, not on the answer to another question.
+
+**A departure seen later**, while designing, writing a `TC-n`, cutting tasks or at step 8, halts that story's
+writing: a new list is posted and the departure goes out as the next round, as a missed first-round decision does.
+Where a wording is written for a story that already has a `TC-n` or a task, that is an `AC-n` the PO changed:
+recheck every `TC-n` and task that serves it, as step 3 says for a re-plan.
+
 ### The first round
+
+**The story's `# Departures` list is posted first**, unless one is in force, and each of its departures is a question
+of this round ("The departures").
 
 **Every open decision that depends on no other answer goes out together**, so one sitting answers them, and the ones
 that shape the plan most are among them. Check the round first (step 0): where one answer would settle or change
@@ -285,6 +387,7 @@ show the second will be asked. They are not interview questions, and are raised 
 here ("Does this need planning at all?"); a story that does get here has its trigger, however few its lines. With no
 decision open, no floor question left to raise and no shared question naming it, post `# Interview closed` saying why, raise nothing, and carry on at
 step 3.
+A departure is an open decision: a story with one is not past the interview until it is settled ("The departures").
 
 ### Wait, then read
 
@@ -325,6 +428,9 @@ asked again, and it is not raised for confirmation. Raise it and wait as above, 
 A first-round decision a crash or a miss left out is not decided alone in the design doc: it goes out here, its
 comment saying it was missed.
 
+An answered departure is acted on before anything else of the round is read, as "The departures" says: its wording
+written, or asked again. A line in force with no question goes out in this round.
+
 ### Close it
 
 With nothing open for the story and nothing left to raise for it, post one comment on it opening `# Interview
@@ -338,6 +444,11 @@ QUESTION from the divergence review (step 8) is not this interview: it comes aft
 its question comments, or one a `Held on` names), a question comment after its latest `# Interview closed`, or no `# Interview closed` at all goes back
 to "The developer interview". Nothing from here on is written first: no design doc, no `TC-n`, no task, and no project or Plan record
 beyond what the interview needed.
+Nor before the story's departures are settled ("The departures"). A story with no `# Departures` comment gets its list
+first. A line in force with no question goes out as the next round, whatever the story's `# Interview closed` says. A
+line in force whose question is not answered goes back to "The developer interview". An answer whose note gives other
+wording is acted on first, as "On the answers" says. An accepted wording with no `# Departure written` is written
+first.
 
 **The design doc, when the type's `plan` step has `params.designDoc: true`.** In the repo, versioned with the
 code, at *Plans directory* in `.sdlc/CONFIG.md`: `<dir>/<story ref lower>-<slug>.md`. Cover: data model, layer
@@ -362,17 +473,19 @@ work over stays in the design doc. **A small change or a trivial implementation 
   "Performant" is not a criterion; "one query per page" is.
 - **Short, and by reference.** A TC states the rule and points at where the detail lives; the rationale goes in
   the design doc.
-- **A `TC-n` never changes what the user gets.** If a technical finding does, it is a step 1 gap with your
-  proposed wording, not a TC. On a type without `shape` there is no PO: decide it with the human by escalation.
+- **A `TC-n` never changes what the user gets.** If a technical finding does, it is a departure where a
+  clause says otherwise ("The departures"), and else a step 1 gap with your proposed wording, not a TC. On a type
+  without `shape` there is no PO: decide it with the human by escalation.
 - **Numbers are stable**, as for ACs: a new one at the end, a dropped one as `TC-n (removed: <why>)`.
 - **On a re-plan**, for each `AC-n` the PO changed, recheck every `TC-n` that serves it and every task — change,
   drop or keep each, and say which.
 
 **Write only your section.** The body is the PO's part **byte for byte as you read it**, your *Technical
 criteria* after *Open questions for dev*, and the Status line's second half: `· planned by <developer> on
-<today>`. Re-read the description immediately before writing and stop if it changed since you read it. The
-developer's yes is not asked here; the plan gate (step 8) is the human's look at the TCs, and a type without a
-gate is watched by the developer in this session.
+<today>`. Re-read the description immediately before writing and stop if it changed since you read it. An
+accepted departure is not written here: it was written before the design doc, as `<alias>/agent` ("The departures").
+The developer's yes is not asked here; the plan gate (step 8) is the human's look at the TCs, and a type without a gate
+is watched by the developer in this session.
 
 ### A story whose criteria are in a comment
 
@@ -618,6 +731,11 @@ make no further move of your own.
 
 The last step, once the whole hierarchy exists. **No task starts before it.**
 
+**No story moves with a departure not settled.** Before the move below, to the plan gate or to `ready`, read the plan
+once more for a departure: a clause a task would not deliver as worded, on the list in force or not ("The
+departures"). A story with no `# Departures` comment gets its list now. A line in force that is not settled goes out
+at once as the next round, and the story moves after it is settled.
+
 **A type without a plan gate** goes from plan to ready with no gate: `issue update <story> --status ready` (no
 step), story by story. A round trip still in flight decides when the session stops (step 1).
 
@@ -639,6 +757,9 @@ has a row per condition in `## Compound rules` (step 4), and each row has a test
 **No `## Compound rules` section, no delegation**: write it first (step 4). A table with a condition that has
 no check is not sent. A table with one check for two conditions is not sent. This holds for every delegation of
 this section, a re-review included.
+Nor is a story delegated with no `# Departures` comment on it: post its list first ("The departures"). Nor is one
+delegated with a line in force that is not settled: the line goes out at once as the next round, and the story is
+delegated after it is settled.
 
 Delegate to the **sdlc-divergence-reviewer** agent, fresh, as `HARNESS.md` describes; where it says
 `governed-marker: required`, run its `on` command first and its `off` command as soon as the agent returns,
@@ -649,6 +770,7 @@ however it returns. Pass:
 - The **path to the design doc**, or that there is none.
 - Where the sweeps are: the design doc's `## Sweeps` section, or the story comment opening `# Sweeps`.
 - Where the compound rules are: the design doc's `## Compound rules` section, or the story comment opening `# Sweeps`.
+- Per story, the `cN` of its `# Departures` comment in force.
 - The **doc map** from `.sdlc/CONFIG.md`, with each doc's `real` / `stub` / `absent` state.
 - The **task-size guidance**: the text of `references/task-size.md`, with each `off` row's point removed and each
   `added` row's text appended, from the `## Task size` section of `.sdlc/CONFIG.md`. No section, or an empty table,
@@ -659,11 +781,15 @@ however it returns. Pass:
 - Whether it can read Leeway, and how: the real `<cli>`, `--server <server>`, read verbs only. **If it cannot,
   paste the verbatim description of every project, story and task, and the latest `# Technical criteria` comment
   of every story whose body points to one.**
+  Paste too each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and
+  the answer of each escalation those name, and the story's `thread` entries of kind `step`.
 
 **Never your summary.** Not which task covers which criterion, not why the plan is right, not what you were
 worried about: the critical input is the items as written, and your account of them is the thing being checked.
 The previous report is not your account: it is the reviewer's own output, so it is passed by `cN`. Your replies to
 it (`# QUESTIONs applied`, `# BLOCKERs fixed`) are your account, and the reviewer never reads them.
+The `# Departures` list is the one text of yours the reviewer is given, by its `cN`: it quotes clauses and what the
+plan would do, and says nothing of which task covers what.
 
 **Choose the mode, per story.** The mode is `full` when a thread `step` into `shape` follows the previous report (the
 story went back through shaping). The mode is also `full` when the person asks in the session for a full review. It is
@@ -708,6 +834,8 @@ comment on story S holds, in the report's order and the reviewer's words:
 - from `## Sweeps read`, `## Not examined` and `## Summary`: the lines and paragraphs that open with S's ref,
   and those that open with no ref.
 
+S's comment also holds the rows that name S in `## Departures read`.
+
 **No row, line or paragraph that names another story is in S's comment.**
 A row names a story by its `Story` column or, in a table with none, by the item it is about. A line or paragraph names
 one by the ref that opens it, and a QUESTION by its finding's story. A task's ref counts as its story's. A ref
@@ -742,6 +870,11 @@ previous report's `cN` and the mode. The next round posts its own report comment
 all small fixes, you fix them and have the plan reviewed again, without a person moving the story back first. At most 2 automatic rounds follow the gate's first report. A third automatic round never starts. After the 2 automatic rounds, the story stops at the plan gate with the latest report. Each automatic round returns through "Post the full report": its report is posted `--as <alias>/reviewer` before any item is fixed. You judge each BLOCKER, and a round starts only when every BLOCKER is a fix to existing items that opens no decision. A wording fix edits existing items only: a description, a test, a blocking relation between existing tasks or a hazard owner. A BLOCKER that needs a new task or a decision is never listed in a `# BLOCKERs fixed` reply, and the story stops at the plan gate. A QUESTION still open stops the loop, and the story stays at the plan gate.
 
 For each round, edit the items, then reply to the report (`comment add <story> --parent cN --stdin body`) with a body opening `# BLOCKERs fixed`, one line per BLOCKER: number, item, change. Each automatic round applies the answered QUESTIONs before the re-review. Each automatic round delegates a re-review to a fresh sdlc-divergence-reviewer, passed the previous report's `cN` and the mode `re-review`. A PASS from any automatic round moves the story to `ready` like a first-report PASS, with the same `# Moved to ready` comment naming that report's `cN`. The loop runs per story: one story's loop never holds or moves another story.
+
+**A departure is never a wording fix.** A BLOCKER for a clause the plan would not deliver as worded, for a story with
+no list in force, or for a `# Departure written` no accepted answer backs opens a decision, so it is never listed in a
+`# BLOCKERs fixed` reply: the story stays at the plan gate with its report, and the next plan asks it ("The
+departures"). It is the BLOCKER of the story it names and returns no other story.
 
 Raise the QUESTIONs, when the report has any (below), wait on them and apply their answers. Then, with QUESTIONs
 or none, say where each story is, at `ready` or at the plan gate. A round trip still in flight decides when the session stops (step 1).
@@ -835,8 +968,9 @@ someone could pick up from its description alone.
 Plus: Every plan has its three sweeps recorded: read paths, blast radius and completeness, under `## Sweeps` or in a story comment opening `# Sweeps`. Every plan has its `## Compound rules` section, the table or "none" with what was read, in the design doc or in the story comment opening `# Sweeps`. **Every hazard names an owning task**, or the doc says which one does not and why. Every task's done-when
 names at least one thing that must be proven false. Every story passed the product check, or its gaps went back
 to the PO as one comment tied to a "how do we proceed?" escalation, and on *Hold* it was handed to shape-feature with a `# Shaping started` comment and planned again on the hand-back (nothing is handed over on *Split* or *Accept*). Every planned story, a new one too, has a `# Interview closed`, posted before its
-design doc, and no escalation of its interview open. Every planned story has its *Technical criteria* in the body (or, on
-a story planned before and not re-planned, pointed to from it, in the latest `# Technical criteria` comment), and a
+design doc, and no escalation of its interview open. Every planned
+story has a `# Departures` comment, posted before its design doc, and every line in force of it settled ("The
+departures"). Every planned story has its *Technical criteria* in the body (or, on a story planned before and not re-planned, pointed to from it, in the latest `# Technical criteria` comment), and a
 *planned by* half on its Status line. Every story and task, and the Plan record, has a summary.
 And, for a type with a plan gate, the report is posted, every QUESTION in it is a comment of its own with an
 escalation on it, or held for the next round as "The QUESTIONs" says, and the story waits at

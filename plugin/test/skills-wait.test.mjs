@@ -75,6 +75,7 @@ for (const [name, [s, lead, until]] of Object.entries(sites)) {
 // A raise the sites above do not cover is one of these: raised in a round whose wait a site pins, or not a raise of
 // this skill at all. Each names the text that says so.
 const inRound = [
+  ['plan-implementation', "raise that departure's escalation with `<raise>` as step 0 says", 'Then wait on the round as `run` does: start one background wait per open escalation of the round, all together'],
   ['plan-implementation', 'a session ended between the two calls: raise it now', 'Then wait on the round as `run` does: start one background wait per open escalation of the round, all together'],
   ['plan-implementation', 'then raise it with `<raise>` as step 0 says, `"type": "clarification"`, on `<ref>`', 'Then wait on the round as `run` does: start one background wait per open escalation of the round, all together'],
   ['plan-implementation', 'Then raise its escalation with `"comment"` set to that QUESTION', 'Wait on every QUESTION\'s escalation at once'],
