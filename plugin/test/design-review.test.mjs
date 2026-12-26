@@ -13,7 +13,6 @@ const skill = load('skills', 'plan-implementation', 'SKILL.md');
 const processDoc = load('PROCESS.md');
 const runSkill = load('skills', 'run', 'SKILL.md');
 
-const skip = (criterion, what) => ({ skip: `red-test-${criterion}: ${what}` });
 
 // The lines from the line that opens with `start` up to the line that opens with `end`; both must be there.
 function between(text, start, end) {
@@ -52,7 +51,7 @@ const para = (head) => block(subsection(), head);
 const inPara = (head, sentence) => says(para(head), sentence, `the paragraph opening ${head}`);
 function pinSentences(criterion, what, head, list) {
   for (const [id, sentence] of list) {
-    test(`${id}: ${sentence.slice(0, 70)}`, skip(criterion, what), () => inPara(head, sentence));
+    test(`${id}: ${sentence.slice(0, 70)}`, () => inPara(head, sentence));
   }
 }
 
@@ -64,31 +63,31 @@ const item3 = () => between(skill, '3. **The process', '4. **Start where shaping
 const item4 = () => between(skill, '4. **Start where shaping ends.**', '5. **Where the human is asked.**');
 const item5 = () => between(skill, '5. **Where the human is asked.**', '## Does this need planning at all?');
 
-test('T1: step 0 lists a design review among the reviewer\'s writes', skip('AC-1', 'the report is the reviewer\'s write'), () => {
+test('T1: step 0 lists a design review among the reviewer\'s writes', () => {
   holds(item2(), "and a story's design review) are the only writes made `--as <alias>/reviewer`.", 'step 0, item 2');
 });
 
-test('T2: the designDoc row has the design reviewed before any task', skip('AC-1', 'reviewed before any task'), () => {
+test('T2: the designDoc row has the design reviewed before any task', () => {
   const row = item3().split('\n').map(norm).find((l) => l.startsWith('| a `plan` step with `params.designDoc: true` |'));
   assert.equal(row, '| a `plan` step with `params.designDoc: true` | step 3 writes the design doc, and has it reviewed before any task is created ("The design review") |');
 });
 
 const replan = () => block(item4(), 'A story at the plan step that already has tasks or technical criteria is a re-plan');
-test('T3a: a story whose design has not passed gets no task yet', skip('AC-3', 'no task before a pass, on a re-plan'), () => {
+test('T3a: a story whose design has not passed gets no task yet', () => {
   says(replan(), 'Where its type writes a design doc, read where its design review stands as well (step 3, "The design review"): a story with criteria and a design that has not passed gets no task yet.', 'step 0, item 4');
 });
-test('T3b: a gate return fixes the design before the review and the tasks after', skip('AC-3', 'the old design is not the one reviewed'), () => {
+test('T3b: a gate return fixes the design before the review and the tasks after', () => {
   says(replan(), 'On a return from the plan gate, the fixes its report names in the design doc and the technical criteria come before the design review, and the fixes it names in tasks come after the pass.', 'step 0, item 4');
 });
 
-test('T37: the escalation of a design out of rounds is a blocker', skip('TC-2', 'typed blocker'), () => {
+test('T37: the escalation of a design out of rounds is a blocker', () => {
   holds(item5(), 'and `blocker` for "Three RETURNs" and for a design out of rounds, where planning the story has stopped.', 'step 0, item 5');
 });
 
 // ---------------------------------------------------------------------------------------------------------------
 // The subsection: when it applies, what it does not set, what it is given and what comes back.
 
-test('the subsection stands after the criteria in a comment and before step 4', skip('AC-1', 'its place'), () => {
+test('the subsection stands after the criteria in a comment and before step 4', () => {
   assert.ok(between(skill, '### A story whose criteria are in a comment', '## 4.').includes(`\n${HEADING}\n`), `${HEADING} is not the end of step 3`);
 });
 
@@ -97,7 +96,7 @@ pinSentences('AC-3', 'a type with no design doc gets no design review', WHEN, [
   ['T4a', WHEN],
   ['T4b', 'A type whose plan step writes no design doc gets no design review: its tasks are written from the technical criteria, as before.'],
 ]);
-test('T5: its tasks are written as before', skip('AC-3', 'no design doc, tasks as before'), () => {
+test('T5: its tasks are written as before', () => {
   holds(para(WHEN), 'its tasks are written from the technical criteria, as before.', 'the condition');
 });
 
@@ -114,10 +113,10 @@ pinSentences('AC-2', 'the verdict decides, with no step and no approval', HOLD, 
   ['T7b', 'The one escalation of this subsection ("Out of rounds") asks only how to go on once the automatic rounds are used up.'],
 ]);
 for (const [id, phrase] of [['T7c', 'no step and no status is set here'], ['T7d', 'no person approves the design'], ['T7e', 'no escalation asks for the verdict']]) {
-  test(`${id}: ${phrase}`, skip('AC-2', phrase), () => holds(para(HOLD), phrase, 'the rule'));
+  test(`${id}: ${phrase}`, () => holds(para(HOLD), phrase, 'the rule'));
 }
 for (const [id, flag] of [['T7f', '--step'], ['T7g', '--status']]) {
-  test(`${id}: the subsection holds no ${flag}`, skip('TC-3', `no ${flag} write is added`), () => {
+  test(`${id}: the subsection holds no ${flag}`, () => {
     assert.ok(!subsection().includes(flag), `the subsection holds ${flag}`);
   });
 }
@@ -146,7 +145,7 @@ for (const [id, what, phrase] of [
   ['T9c', 'the shared contract', 'the shared contract\'s path, or "none";'],
   ['T9d', 'the previous review', 'on a later round, the `cN` of the previous design review.'],
 ]) {
-  test(`${id}: the delegation passes ${what}`, skip('TC-2', `the delegation passes ${what}`), () => holds(para(PASSED), phrase, 'the delegation'));
+  test(`${id}: the delegation passes ${what}`, () => holds(para(PASSED), phrase, 'the delegation'));
 }
 
 const UNREAD = '**Where it cannot read Leeway**';
@@ -190,7 +189,7 @@ const FIRST = [
   'a latest that reads RETURN with no such reply, and 2 design reviews of the window with one',
 ];
 const row = (i) => pick(rows(), ([first]) => first === FIRST[i], `the row "${FIRST[i]}"`)[1];
-test('T16: exactly six rows, in order', skip('TC-2', 'the six states'), () => {
+test('T16: exactly six rows, in order', () => {
   assert.deepEqual(rows().map(([first]) => first), FIRST);
 });
 const CELLS = [
@@ -202,7 +201,7 @@ const CELLS = [
   'the design is out of rounds: fix nothing and delegate nothing, and ask the person how to go on ("Out of rounds", below)',
 ];
 CELLS.forEach((cell, i) => {
-  test(`T16 row ${i + 1}: the whole of "${FIRST[i].slice(0, 50)}"`, skip('TC-2', 'what the state leads to'), () => {
+  test(`T16 row ${i + 1}: the whole of "${FIRST[i].slice(0, 50)}"`, () => {
     assert.equal(row(i), cell);
   });
 });
@@ -219,13 +218,13 @@ for (const [id, i, what, phrase] of [
   ['T16g1', 5, 'two rounds end it', 'fix nothing and delegate nothing'],
   ['T16g2', 5, 'the person is asked', '("Out of rounds", below)'],
 ]) {
-  test(`${id}: ${what}`, skip('TC-2', what), () => holds(row(i), phrase, `the row "${FIRST[i]}"`));
+  test(`${id}: ${what}`, () => holds(row(i), phrase, `the row "${FIRST[i]}"`));
 }
-test('T16an: the row with no review does not name step 4', skip('AC-3', 'no task with no review'), () => {
+test('T16an: the row with no review does not name step 4', () => {
   assert.doesNotMatch(row(0), /step 4/);
 });
 for (const [id, i] of [['T16e', 3], ['T16f', 4], ['T16g', 5]]) {
-  test(`${id}n: a RETURN row does not name step 4`, skip('AC-3', 'a RETURN never leads to the tasks'), () => {
+  test(`${id}n: a RETURN row does not name step 4`, () => {
     assert.doesNotMatch(row(i), /step 4/);
   });
 }
@@ -276,9 +275,9 @@ for (const [id, what, phrase] of [
   ['T35b', 'typed blocker', '**raise one escalation on the story for the returned design**, typed `blocker`'],
   ['T35c', 'tied to that review', 'with `"comment"` set to that review\'s `cN`'],
 ]) {
-  test(`${id}: ${what}`, skip('TC-2', what), () => holds(para(OUT), phrase, 'Out of rounds'));
+  test(`${id}: ${what}`, () => holds(para(OUT), phrase, 'Out of rounds'));
 }
-test('T35d: the wait comes after the raise and before the options', skip('TC-2', 'the question is waited on'), () => {
+test('T35d: the wait comes after the raise and before the options', () => {
   const text = norm(subsection());
   const at = [
     '**raise one escalation on the story for the returned design**',
@@ -295,7 +294,7 @@ pinSentences('AC-2', 'the answer that stops', DROP, [
   ['T35e3', '*Stop planning it*: say the story is stopped, and write nothing more.'],
   ['T35e4', 'To plan it again the person asks in a session, and the same `# Re-plan requested` comment is posted then.'],
 ]);
-test('T24: once more posts the re-plan comment and starts a fresh window', skip('TC-2', 'the window is reopened'), () => {
+test('T24: once more posts the re-plan comment and starts a fresh window', () => {
   const option = para(AGAIN);
   holds(option, '`# Re-plan requested`', 'the option');
   holds(option, 'starts a fresh window', 'the option');
@@ -314,7 +313,7 @@ for (const [id, what, phrase] of [
   ['T36c', 'once more, not acted on', 'with one answered *Review the design once more* and no `# Re-plan requested` after it, post that comment and carry on;'],
   ['T36d', 'stopped', 'with one answered *Stop planning it*, say so and write nothing, unless the person asks in this session to plan the story again: then post that comment and carry on.'],
 ]) {
-  test(`${id}: on a re-invoke, ${what}`, skip('TC-2', `on a re-invoke, ${what}`), () => holds(para(PICK), phrase, 'Where it stands, on a re-invoke'));
+  test(`${id}: on a re-invoke, ${what}`, () => holds(para(PICK), phrase, 'Where it stands, on a re-invoke'));
 }
 
 pinSentences('AC-3', 'the plan gate still runs', '**It does not replace the plan gate.**', [
@@ -338,7 +337,7 @@ pinSentences('AC-2', 'a design question does not hold the other stories', 'Each 
 // ---------------------------------------------------------------------------------------------------------------
 // The sentences around the subsection, and run.
 
-test('T27: step 5 creates no task before the design has passed', skip('AC-3', 'no task before a pass'), () => {
+test('T27: step 5 creates no task before the design has passed', () => {
   const item = block(between(skill, '5. **The tasks**', '6. **Order is the blocking relation**'), '5. **The tasks**');
   says(item, 'Where the type writes a design doc, not before the story\'s design has passed (step 3, "The design review").', 'step 5, item 5');
 });
@@ -352,12 +351,12 @@ for (const [id, criterion, sentence] of [
   ['T38', 'AC-2', "Its verdict is its title line's, and every QUESTION in it is the story's."],
   ['T39', 'AC-1', 'Applying an answer also writes it into the design doc with its `<ref> eN`, whether or not it changes what the doc says: where no `AC-n` states the point, a later design review reads it as decided only through that link.'],
 ]) {
-  test(`${id}: ${sentence.slice(0, 70)}`, skip(criterion, 'the QUESTIONs of a design review'), () => {
+  test(`${id}: ${sentence.slice(0, 70)}`, () => {
     says(questions(), sentence, 'the paragraph on a design review\'s QUESTIONs');
   });
 }
 
-test('T29: done when every such story has a passed design review', skip('AC-3', 'done only after a passed review'), () => {
+test('T29: done when every such story has a passed design review', () => {
   const done = between(`${skill}\n## end`, '## Done when', '## end');
   assert.ok(blocks(done).flatMap(sentences).includes('Every planned story whose type writes a design doc has a design review that passed, posted before its first task.'), '"Done when" does not name the passed review');
 });
@@ -371,13 +370,13 @@ test('T34: run does not name the design review', () => {
 
 const tableRow = (part, head) => pick(part.split('\n').map(norm), (l) => l.startsWith(head), `the row opening ${head}`);
 
-test('T30: the reviewer owns the design review', skip('AC-1', 'the cast names it'), () => {
+test('T30: the reviewer owns the design review', () => {
   const row = tableRow(between(processDoc, '## The cast', '## How the plugin reaches Leeway'), '| Divergence reviewer |');
   // Another review may follow in the cell; words that qualify this one may not.
   assert.match(row.split(' | ')[2], /; and, before a story's tasks exist, the design review of its design doc($|; and, where )/);
 });
 
-test('T31: the plan step has the design reviewed', skip('AC-1', 'the plan row names it'), () => {
+test('T31: the plan step has the design reviewed', () => {
   holds(tableRow(between(processDoc, '## The process, read at runtime', '## Before the plan: shaping'), '| `plan` |'),
     'Where the step writes a design doc, the divergence reviewer reviews it against the story before any task is created, and its verdict decides inside this step ("The plan gate").', 'the plan row');
 });
@@ -397,12 +396,12 @@ for (const [id, criterion, sentence] of [
   ['T42', 'AC-2', 'A PASS WITH DECISIONS passes once they are applied, with no further review.'],
   ['T32h', 'AC-3', "No step is added, no person approves the design, and the plan gate's review still runs on the finished task list."],
 ]) {
-  test(`${id}: ${sentence.slice(0, 70)}`, skip(criterion, 'PROCESS records the design review'), () => {
+  test(`${id}: ${sentence.slice(0, 70)}`, () => {
     says(gatePara(), sentence, 'PROCESS, "The plan gate"');
   });
 }
 
-test('T33: Records has the design review row', skip('TC-2', 'what is recorded'), () => {
+test('T33: Records has the design review row', () => {
   assert.equal(tableRow(between(processDoc, '## Records', '## Where a finding goes'), '| design review |'),
     "| design review | the report as a comment on the story by `<div>/reviewer`, opening `# Design review:`; the planner's fix as a reply to it opening `# Design BLOCKERs fixed`; its QUESTIONs as the plan gate's; a design out of rounds as one `blocker` escalation tied to the latest design review's comment; no step and no status is set |");
 });
