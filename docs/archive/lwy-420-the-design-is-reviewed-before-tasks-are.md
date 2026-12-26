@@ -55,6 +55,12 @@ heading or the quoted sentence, not by the number.
 
 ### 1. The reviewer's mode `design` (DR)
 
+Changed while LWY-420.1 was built: the mode's section says its own reading replaces that of step 1 and of "What you
+receive", which both name every task (TC-1, pin A20).
+
+Changed while LWY-420.1 was built: the mode's section says a design doc without a hazard register, compound rules or
+sweeps is not a finding, since they are written after this review (TC-1, AC-2, pin A21).
+
 **"What you receive, and what you must not"** (`DR:24-64`). LWY-416 adds a last paragraph there, "A mode other than
 `full` or `re-review` has its own inputs, and nothing else", which lists mode `contract`. This story adds the next
 mode to that paragraph, in the same form:
@@ -78,8 +84,9 @@ contract: the shared contract alone` and placed after it, before `## The process
 > design review at its `cN`. **Read no other comment of the story, in any round, the first included.** The
 > planner's replies and notes (`# Design BLOCKERs fixed`, `# BLOCKERs fixed`, `# QUESTIONs applied`, `# Interview
 > closed`) are its account of the plan, and a story planned before carries old ones. **Read no task, even where the
-> story has some:** a re-plan's tasks were cut from the last design. Steps 3 to 6 below are not run, and a
-> criterion with no task is not a finding in this mode.
+> story has some:** a re-plan's tasks were cut from the last design. What you read here replaces the reading in
+> step 1 and the walk down the plan under "What you receive". Steps 3 to 6 below are not run, and a criterion with
+> no task is not a finding in this mode.
 >
 > Four checks, each on every clause:
 >
@@ -100,7 +107,8 @@ contract: the shared contract alone` and placed after it, before `## The process
 >    alternatives with no pick) is a BLOCKER: every task cut from it would make the choice again.
 >
 > The hazard register, `## Compound rules` and `## Sweeps`, where the doc already has them, are not judged in this
-> mode: they name tasks and tests, and the plan gate's review traces them. Say so under "Not examined".
+> mode: they name tasks and tests, and the plan gate's review traces them. Say so under "Not examined". A doc
+> without them is not a finding either: they are written after this review.
 >
 > **A later round** reads your previous design review by its `cN`, rereads the story body and the design doc in
 > full (the doc has no fingerprint), and adds `## Earlier findings` as a re-review does. You never read the
@@ -446,6 +454,8 @@ section" is `## Mode design: one story's design, before its tasks`.
 | A17 | "The report" | the line "In the mode `design` the report is this instead" precedes a fenced block whose first line is `# Design review: PASS \| PASS WITH DECISIONS \| RETURN — <story>`; `# Plan coverage:` is the first line of exactly one fenced block of the file |
 | A18 | the design template | its headings, in order: Read log, Earlier findings, Departures read, Where each criterion sits, Product decisions in the design, Left open, Findings, Questions for the human, Not examined, Summary; the findings header has no `Story`; it holds no `## Verdict per story`; `## Questions for the human` holds "2 to 5" and "`(suggested)`" |
 | A19 | the frontmatter description | LWY-416's pin D1 passes with `shared-contract-reviewer.test.mjs` unedited |
+| A20 | the section | "What you read here replaces the reading in step 1 and the walk down the plan under "What you receive"." |
+| A21 | the section | "A doc without them is not a finding either: they are written after this review." |
 
 `plugin/test/design-review.test.mjs` (LWY-420.2), on `plugin/skills/plan-implementation/SKILL.md` unless another
 file is named. "The subsection" is `### The design review`.
