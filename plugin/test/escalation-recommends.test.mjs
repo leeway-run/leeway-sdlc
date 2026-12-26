@@ -157,6 +157,7 @@ const PROSE_RAISES = [
   ['run: the ask for the plan\'s pull request', run, 'Only with neither, raise an escalation on the nit collector', 'clarification'],
   ['run: a person asked to act first', run, '**An answer that needs a person to act first** is put to them as a new escalation,', 'clarification'],
   ['plan-implementation: an interview question', plan, 'then raise it with `<raise>` as step 0 says,', 'clarification'],
+  ['plan-implementation: a departure question', plan, "raise that departure's escalation with `<raise>` as step 0 says,", 'clarification'],
   ['sync-repo: a differing copy', sync, 'then raise an escalation on `<issue>`,', 'clarification'],
   ['sdlc-install: an interview question', install, 'Each escalation carries the fields of `PROCESS.md`,', 'clarification', 420],
   ['sdlc-tune: a confirmation', tune, 'It carries the fields of `PROCESS.md`,', 'clarification', 420],

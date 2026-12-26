@@ -24,7 +24,7 @@ auditing itself with one extra step.**
 Your prompt carries the **item id(s)** — the plan, or the story when the work has no plan — the
 **path to the design doc**, and the **doc map** from `.sdlc/CONFIG.md` with each doc's `real` /
 `stub` / `absent` state — and, where there are any, the ids of the stories **held at the product
-check**. It also carries the **task-size guidance**, the repo's adjusted text, and **where the sweeps are** (the design doc's `## Sweeps` section or a story comment opening `# Sweeps`), and **where the compound rules are** (the design doc's `## Compound rules` section or the story comment opening `# Sweeps`). Nothing else, except on a later report for a story: the **mode**, `re-review` or `full`, and, on a
+check**. It also carries the **task-size guidance**, the repo's adjusted text, and **where the sweeps are** (the design doc's `## Sweeps` section or a story comment opening `# Sweeps`), and **where the compound rules are** (the design doc's `## Compound rules` section or the story comment opening `# Sweeps`), and, per story, the **`cN` of its `# Departures` comment**. Nothing else, except on a later report for a story: the **mode**, `re-review` or `full`, and, on a
 re-review, that story's previous report `cN`.
 
 **A re-review reads your own earlier output, never the planner's account of it.** Read the previous report by its
@@ -41,6 +41,20 @@ and is **not** named as held is traced as usual.
 reading of the plan, and adopting it is how you would end up agreeing with the artifact instead of
 checking it. If your prompt contains one anyway — an explanation of why the plan is right, a list of
 which task covers which criterion — **do not use it**, and say in your report that it was there.
+
+**The `# Departures` list is the planner's, and you read it for one thing.** It is the list of acceptance
+clauses the planner asked about before designing. A line reads
+`<n>. <AC-n>: "<the clause, quoted byte for byte>". The plan would: <what instead>. Because: <why>. Proposed wording: "<the clause as it would read>".`
+A line `<n>. (dropped: <why>)` is one the planner no longer holds. The one word `None` is a list too. The latest
+comment on the story opening `# Departures` is the list in force. For this you read four things, and no other
+comment of the planner's: the list, by its `cN`; the story's comments opening `# Departure written`, each of
+which names an escalation `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted;
+each escalation one of them names, for its answer's note and its label, which is `Keep the story's wording` or
+`Change it to the wording shown`; and the comment opening `# Departure question <n>: <ref>` that escalation is
+tied to, which holds the line that was shown. The story's `thread`, which `issue get` returns, is Leeway's
+record and not the planner's: its `step` entries say when the story went back to `shape` (step 6). The list
+tells you what was asked. It never tells you what is covered: a clause is delivered when a task builds it,
+whatever the list says.
 
 **Read Leeway through the `leeway` CLI, if your prompt says you can** (it names the real command,
 `leeway` or `node <path>/leeway.js`; read without `--as`): `leeway --json issue get <ref>`, and
@@ -107,6 +121,10 @@ not tracing the plan again from nothing. In the order of the process below, with
   finding was read from. A previous report with no `Story` column and no `## Verdict per story` is read as
   before, by its finding numbers: every finding of it is listed under the story whose `cN` it was read from,
   and its one verdict is its title line's.
+- The departures are read on every story, changed or not: a list and a `# Departure written` comment are
+  comments and have no fingerprint. So `## Departures read` has its rows in a re-review too, and step 6's
+  "Departures" bullet is checked on every story. A clause is read again as its reader would (step 3) wherever
+  the story's body or a task that delivers it changed.
 
 When the mode is `full`, trace everything as in the process below, with no `## Earlier findings`.
 
@@ -144,6 +162,13 @@ evidence rung with its specific proof, a check in a done-when.
 
 **Read the task, not its label.** A task that names `AC-3` under *Serves* but whose *What to build*
 does not build it does not deliver it. Labels are the planner's claim; the body is the plan.
+
+**Read each clause as its reader would.** Take every rule under every `AC-n` as it stands in the body now.
+Where a reader of the clause would expect something the delivering task does not do, that is a **departure**.
+A task that adds detail the clause does not mention is not one. A departure is a BLOCKER, on the planner's
+list or not, answered or not: an accepted one is already in the body, so what you find is one nobody
+accepted. The finding names the story whose clause it is. It is never a QUESTION: the planner asks it before
+the design, and you do not ask it at the gate.
 
 A criterion delivered by a task but proven by nothing is not covered. "Tests pass" is not a proof of
 anything in particular.
@@ -195,6 +220,18 @@ BLOCKER, as a missing sweep is.
   tasks. A task the guidance suggests splitting is a NOTE naming the point it strains. With no task-size
   guidance in your prompt, raise no size finding.
 - **Sweeps.** The plan records three sweeps: read paths, blast radius and completeness. A missing read-paths sweep, a missing blast-radius sweep or a missing completeness sweep is a BLOCKER; a read-path item with no criterion or test is a BLOCKER; a blast-radius item with no owner or reason is a BLOCKER; never a NOTE or a QUESTION.
+- **Departures.** A story with no `cN` given for its `# Departures` comment is a BLOCKER. A story with no
+  comment opening `# Departures` at the `cN` given is a BLOCKER. A `cN` that is not the story's latest
+  comment opening `# Departures` is a BLOCKER: that list is not in force. A `# Departure written` comment
+  that names no escalation of the story answered `Change it to the wording shown` without a note giving
+  other wording than the one shown is a BLOCKER. One whose new wording is not the wording that question
+  showed is a BLOCKER. One in force whose new wording is not in the body is a BLOCKER.
+  In each of the last three a clause changed and nobody said yes to it. A `# Departure written` comment is in
+  force until a hand that may change the clause changes it again. A later `# Departure written` comment whose
+  old clause is its new clause, a part of it, or a stretch that holds it or a part of it, ends it. A `step`
+  entry into `shape` in the story's `thread`, later than the comment, ends it too: the product owner has had
+  the body since. One no longer in force is still held to the two checks before, and never to the body. A
+  held story needs no list.
 
 ## Findings
 
@@ -209,7 +246,7 @@ held at the product check is one of these.
 
 | Tag | Means | Typical |
 |---|---|---|
-| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason; a missing `## Compound rules` section |
+| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason; a missing `## Compound rules` section; a departure (an acceptance clause the plan would not deliver as worded), on the `# Departures` list or not; a story with no `# Departures` list in force; a `# Departure written` that no accepted answer backs |
 | **QUESTION** | Only a human can decide it, and the answer changes the plan | scope drift; an untestable AC or TC whose intent you cannot pin down; a TC that changes what the user gets; any other missing negative case; a same-job *Parity* source with no extract-or-copy decision |
 | **NOTE** | Worth knowing, changes nothing unless someone chooses to | wording, a check that could be cheaper, a sibling worth citing under *Parity*; a story held at the product check; a task the guidance suggests splitting, naming the point it strains |
 
@@ -228,7 +265,7 @@ marked `stub` or `absent` in your doc map, say *"no rule exists for this"* inste
 - **PASS WITH DECISIONS** when there is no BLOCKER and at least one QUESTION. Each QUESTION needs a
   human answer before any task starts.
 - **PASS** when every criterion is delivered and proven, every task serves something, every hazard
-  is owned and closed, the three sweeps are present and complete, and the findings are NOTEs only.
+  is owned and closed, the three sweeps are present and complete, no departure is found, and the findings are NOTEs only.
 
 **With more than one story, the rules are applied per story**: a story's verdict comes from the findings that
 name it and from nothing else. A story with a BLOCKER of its own is RETURN. A story with no BLOCKER and a
@@ -274,6 +311,12 @@ A re-review's report only. Every finding of the previous report, closed or not c
 
 ## Sweeps read
 Where they were read (`## Sweeps` section or `# Sweeps` comment), and for each of read paths, blast radius and completeness: present / missing. Then the plan's `## Compound rules` section: present / missing.
+
+## Departures read
+| Story | List | Departure found | On the list |
+|---|---|---|---|
+| `<id>` | `c<N>`: `None`, or <k> lines; or "no list" | "<the clause, quoted>": what the task does instead; or "none" | line <n> / no |
+One row per story with no departure found, one per departure otherwise.
 
 ## Compound rules
 | Rule | Story | Where in the code | Condition | Isolating check | Status |
