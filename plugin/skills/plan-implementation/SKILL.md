@@ -25,10 +25,10 @@ whatever happened.
 2. **Who writes.** `--as <alias>/planner` on every write, the alias this session's: an adjective and a bird
    (`quiet-wren`), one per session, chosen as `PROCESS.md`, "The cast", says, against the `activeAgents` of the story's
    project (`project.id`, from `issue get` in the next item) and the story's `agents`. Planning into a project this
-   session is about to create, there is no project to read: a pair at random. The gate's coverage
-   report is the one write made `--as <alias>/reviewer`. Reads carry no `--as`.
-   The one write this skill makes as `<alias>/agent` without being asked is an accepted departure's wording, with its
-   `# Departure written` comment ("The departures").
+   session is about to create, there is no project to read: a pair at random. The reviewer's reports (the gate's
+   coverage report, and the shared contract's review) are the only writes made `--as <alias>/reviewer`. Reads carry no
+   `--as`. The one write this skill makes as `<alias>/agent` without being asked is an accepted departure's wording,
+   with its `# Departure written` comment ("The departures").
 3. **The process, and the story's type.** `<cli> --json process get <KEY>`, then `<cli> --json issue get <story>`:
    `issue.type`, `issue.step` (an object: `issue.step.id`, or null), `issue.description`, `comments`, `escalations`. **In this skill an issue's escalations are only the entries whose
    `ref` is that issue:** a story's list also carries its sub-issues', with numbers that collide. A sub-issue's open one, on
@@ -438,6 +438,105 @@ closed`: one line per escalation (`<ref> eN`, and which question), and one per q
 restates no answer. Another story of the round gets its own when its own table reaches this. Then carry on at step 3. A
 QUESTION from the divergence review (step 8) is not this interview: it comes after the design doc, on comments of its own, and it reopens nothing here.
 
+## The shared contract
+
+**A plan of more than one story gets one shared contract, written and reviewed before any of its stories is
+designed.** The plan's stories are the project's issues that this session plans or that are planned already: one
+with a `# Interview closed` comment, or with tasks. A `cancelled` issue is not counted; a `done` story is. The Plan
+record is not counted. A story of the project that nobody has started to plan is not counted yet: its names come into
+the contract when it is planned ("A change is made in the file first"). With one story there is none: this
+section is skipped, and nothing else in this skill changes.
+
+**When.** Once every story this session plans that step 1 does not hold has its `# Interview closed`. A story
+this session does not plan is not waited for and is not interviewed here. Until then no design doc is written
+for any story this session plans. Where the project has a contract already, read each story this session plans
+against it first and make the changes it needs ("A change is made in the file first").
+
+**What it is.** A file in the repo, versioned with the code, beside the design docs: `<dir>/<first 8 hex of the
+project id>-shared-contract.md`, `<dir>` being the *Plans directory*, whatever the plan step's `designDoc` says.
+With no project yet, run step 5.1 and step 5.2 now: the path needs the project id, and the review is posted on the
+Plan record. In a project that has no Plan record, run step 5.2 now. Its required section is `## Names`:
+
+| Name | Kind | Written by | Read by |
+|---|---|---|---|
+
+- **One row per name two stories share**, spelled exactly as it will be written: a field, an option label, a step
+  list, a file shape, an error code. `Kind` is one of those five, or `other: <what>`.
+- **`Written by` holds one story ref:** the story whose tasks build the name or change it. **`Read by` holds the ref
+  of every other story that uses it.**
+- A name the code already has, that no story of the plan changes, is not a row: it is read from the code.
+- **It holds no product decision.** A name the user sees (an option label, a step list, an error text) is in it
+  only as an acceptance criterion already words it, quoted, with its story and `AC-n`. Where two stories word it
+  differently, or none words it, the contract does not settle it: it is a departure ("The departures") or a
+  product gap (step 1) on the story whose words would change.
+- What else the stories must agree on (an order, a file two of them edit) may follow in sections of its own. It
+  restates no story, and it holds no product decision either.
+
+**Have it reviewed, alone.** Delegate to the **sdlc-divergence-reviewer**, fresh, with the marker and the way to
+read Leeway as step 8, "Delegate to the divergence reviewer", says, and pass only: `mode: contract`; the project
+id and the refs of the plan's stories, the held ones named as held; the contract's path; whether it can read
+Leeway. Where it cannot, paste the verbatim description of every story of the plan, each with its repository, and
+the latest `# Technical criteria` comment of every story whose body points to one. No design doc, no sweeps, no
+`# Departures` `cN`, no previous report and no task-size guidance: none belongs to this review, and step 8's
+preconditions for a coverage review, its `## Compound rules` section among them, are not this mode's.
+
+Gate the reply by the first three checks of step 8, "Gate the reply": the report is the agent's final message
+with its proof of life and a read log, `git status --short` is what it was, and the read log holds every story of
+the plan and the contract file. The third check asks for no other row here: a project, a task or a `# Technical
+criteria` comment with no row is no fault. The checks **Every finding names a story** and **Every traced story has a
+verdict** are the coverage report's and are not applied: this report has one verdict and names its stories in a
+`Stories` column, and that is not a truncated report.
+
+Post the report whole on the Plan record, `--as <alias>/reviewer` (`comment add <Plan record> --stdin body`). One
+over the 20,000-character comment cap goes across the comment and a reply (`comment add <Plan record> --parent cN
+--stdin body`), never cut. It opens `# Shared contract review: PASS — <project id>` or
+`# Shared contract review: RETURN — <project id>`, and carries the file's fingerprint.
+
+**The verdict decides.** No story's design doc, technical criteria or task is written unless the latest comment
+on the Plan record opening `# Shared contract review:` is a PASS whose fingerprint is the file's now. An earlier
+PASS under a later RETURN does not count.
+
+**Where it stands, from the Plan record and the file.** The fingerprint is the first 12 hex characters of the
+SHA-256 of the file's bytes:
+
+```sh
+node -e 'console.log(require("crypto").createHash("sha256").update(require("fs").readFileSync(process.argv[1])).digest("hex").slice(0,12))' <path>
+```
+
+The latest comment on the Plan record opening `# Shared contract review:` is the review in force. The first row
+that fits decides:
+
+| The plan has | So |
+|---|---|
+| one story | no contract: carry on at step 3 |
+| no contract file | write it |
+| a file, and no review on the Plan record | have it reviewed |
+| a review in force whose fingerprint is not the file's | the file changed since: have it reviewed again, by a fresh reviewer |
+| a review in force that is a RETURN, with the file's fingerprint | fix in the file what its BLOCKERs name, then have it reviewed again. A `TC-n` that words a name otherwise than a row that is right is corrected in the story's body, not taken into the row: that correction is written before the pass. Where the story's `TC-n` are in a `# Technical criteria` comment, they are moved to the body with that correction, as "A story whose criteria are in a comment" says. The design doc and the tasks of a story whose `TC-n` is corrected this way are read again and brought in line too. A BLOCKER that needs a technical decision is not fixed alone: its question goes out as the interview's next round, on the Plan record, naming the stories it binds. One that needs a product decision is never settled in the file: it goes the way "It holds no product decision" gives, on the story whose words would change. After two reviews in a row that returned it, with no PASS and no answer on the Plan record between them, no BLOCKER of the next RETURN is fixed alone: each is asked one of those two ways |
+| a review in force that is a PASS, with the file's fingerprint | carry on at step 3 |
+
+A report that came back and was not posted is lost with its session. The table then reads as if the review never
+ran, and it runs again.
+
+**After the pass the contract is cited, never restated.** A design doc (step 3) and a task (step 6) that use a
+shared name cite the file by its name and spell the name exactly as its row does. Neither repeats what the row says.
+A story of another repository cites it as `<owner/repo>: <path>`. Before it carries on at step 3 on a PASS, a
+session reads the design doc and the tasks that a story of the plan already has against the file and brings them in
+line: each shared name spelled as its row does, and the file cited. No name in a `done` task, or in the design doc
+or the tasks of a `done` story, is respelled, here, after a correction or on a change: they record what was built.
+Where a row spells a name otherwise than a `done` story or task built it, the row takes the built spelling, or a
+task still to be built renames it and the row's `Written by` holds that task's story.
+
+**A change is made in the file first.** Change the row, and add a line under `## Changes`: the date, the name,
+what changed, and the stories of its `Read by`. Then read the design doc, the technical criteria and the tasks of
+each story named again and bring them in line. The design doc, the technical criteria and the tasks of the story in
+the row's `Written by` are read again and brought in line too. The
+fingerprint no longer matches, so the table above has it reviewed again. A name
+found to be shared only later is a change too. A story planned into the project after the contract passed is a
+change too: add its ref to the `Read by` of every row whose name it uses, and a row for each name it shares with
+another story that is not one yet. Where it uses no shared name the file is not changed, and the review in force
+stands.
+
 ## 3. Write the design doc, then the technical criteria
 
 **Not while the interview is open.** Read each story and its Plan record again now: an open escalation (its own, on one of
@@ -448,15 +547,17 @@ Nor before the story's departures are settled ("The departures"). A story with n
 first. A line in force with no question goes out as the next round, whatever the story's `# Interview closed` says. A
 line in force whose question is not answered goes back to "The developer interview". An answer whose note gives other
 wording is acted on first, as "On the answers" says. An accepted wording with no `# Departure written` is written
-first.
+first. Nor, in a plan of more than one story, before the shared contract passed its review ("The shared contract").
 
 **The design doc, when the type's `plan` step has `params.designDoc: true`.** In the repo, versioned with the
 code, at *Plans directory* in `.sdlc/CONFIG.md`: `<dir>/<story ref lower>-<slug>.md`. Cover: data model, layer
 boundaries, sequencing, tradeoffs, and the interview's decisions: **it links their escalations (`<ref> eN`) rather than
-restating them**, with a line on what each means for the design. Nothing in it is left open. Then link it from the project description (step 5). **Write it,
-or record why you did not**: without it no task can see the constraints of its siblings. When the step's
-`designDoc` is false or absent, write none, and say in the project description that the story and task
-descriptions are the source of truth, each carrying the interview's answers that bind it and citing their `<ref> eN`. If the repo has a house-voice rule, run it over the prose.
+restating them**, with a line on what each means for the design. Nothing in it is left open. Where the plan has a shared
+contract, the doc cites it by file name for every shared name it uses, and restates none of it. Then link it from the
+project description (step 5). **Write it, or record why you did not**: without it no task can see the constraints of its
+siblings. When the step's `designDoc` is false or absent, write none, and say in the project description that the story
+and task descriptions are the source of truth, each carrying the interview's answers that bind it and citing their
+`<ref> eN`. If the repo has a house-voice rule, run it over the prose.
 
 ### The technical criteria
 
@@ -643,7 +744,8 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
    skips this step; say which.
 
 5. **The tasks**, each under its story, with `--parent` **set explicitly on every one**, never relying on
-   inheritance; a sub-issue has no children. A task that exists (a re-plan keeps it) is not created again; when
+   inheritance; a sub-issue has no children. In a plan of more than one story no task is created before the shared
+   contract passed its review. A task that exists (a re-plan keeps it) is not created again; when
    its `issue.summary` is empty, fill one in with `issue update <ref> --summary "<at most 280 characters>"`, naming
    only that field:
 
@@ -707,8 +809,10 @@ comment. "Nothing unbounded here" is an answer; a missing *Bounds* is not.
 
 Four of those headings each name something review otherwise has to supply from scratch: **Bounds**,
 **Parity**, **Negative case** and **Out of scope**. *Serves* names the `AC-n` and `TC-n` the task delivers, by
-number and story. **A *Parity* source that does the same job gets an extract-or-copy decision**, made here, not in
-review; an extraction widens the task's files, so the human decides it at the gate when it changes the scope.
+number and story. A task that uses a shared name cites the shared contract by file name under *What to build*, and
+spells the name as the contract does. **A *Parity* source that does the same job gets an extract-or-copy decision**,
+made here, not in review; an extraction widens the task's files, so the human decides it at the gate when it changes the
+scope.
 
 **A done-when made only of things that pass is half a specification.** Name the thing that must be refused,
 denied, or absent. If a round-1 review shows the description itself instructed the defect, **fix the description
@@ -750,7 +854,9 @@ and the named test that fails without it. Map every field or capability one task
 every gap in the task descriptions and the hazard register (step 4's register, in the design doc) before you delegate.
 Check your own three sweeps the same way (step 4): each is recorded, and each read-path item has its test and each blast-radius item its owner or reason.
 Then name, for every AC and TC clause, the rule in the code it depends on: a rule with more than one condition
-has a row per condition in `## Compound rules` (step 4), and each row has a test of its own. The mapping is written nowhere: not posted as a comment, not in the design doc, not in the reviewer's prompt.
+has a row per condition in `## Compound rules` (step 4), and each row has a test of its own. In a plan with a shared
+contract, every shared name a task reads has a task that writes it in the story its row's `Written by` names. The
+mapping is written nowhere: not posted as a comment, not in the design doc, not in the reviewer's prompt.
 
 ### Delegate to the divergence reviewer with ids, not a story
 
@@ -768,6 +874,7 @@ however it returns. Pass:
 - The **project id** and the story refs of the plan, or the story ref when the work has no project of its own.
 - The refs of any stories **held at step 1**, named as held, so it lists them rather than tracing them.
 - The **path to the design doc**, or that there is none.
+- The **shared contract's path**, or `none` for a plan of one story.
 - Where the sweeps are: the design doc's `## Sweeps` section, or the story comment opening `# Sweeps`.
 - Where the compound rules are: the design doc's `## Compound rules` section, or the story comment opening `# Sweeps`.
 - Per story, the `cN` of its `# Departures` comment in force.
@@ -776,13 +883,16 @@ however it returns. Pass:
   `added` row's text appended, from the `## Task size` section of `.sdlc/CONFIG.md`. No section, or an empty table,
   is the file as written. A row naming a point the plugin does not have (an unknown point) is reported in the
   session and ignored.
-- Per story, that story's previous report `cN` and the mode: `re-review` or `full`. A story with no earlier report
-  gets `full` and no `cN`. Reports are one comment per story, so the `cN` is that story's own.
+- The mode is passed as `mode: <name>`. Per story, that story's previous report `cN` and the mode: `re-review` or
+  `full`. A story with no earlier report gets `full` and no `cN`. Reports are one comment per story, so the `cN` is that
+  story's own.
 - Whether it can read Leeway, and how: the real `<cli>`, `--server <server>`, read verbs only. **If it cannot,
   paste the verbatim description of every project, story and task, and the latest `# Technical criteria` comment
   of every story whose body points to one.**
   Paste too each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and
-  the answer of each escalation those name, and the story's `thread` entries of kind `step`.
+  the answer of each escalation those name, and the story's `thread` entries of kind `step`. In a plan with a shared
+  contract, paste too the latest comment on the Plan record opening `# Shared contract review:`, and the description of
+  every task of each story a row's `Written by` names.
 
 **Never your summary.** Not which task covers which criterion, not why the plan is right, not what you were
 worried about: the critical input is the items as written, and your account of them is the thing being checked.
@@ -843,7 +953,8 @@ elsewhere in the text does not count. A held story gets no comment and counts as
 whatever names no story of the plan is shared and goes on every story's comment.
 **Nothing is dropped: every row of
 the report lands on the story it names**, and a finding keeps the number the report gave it. A report on one
-story is posted whole. Post every story's comment before you move any story. Not a summary: the report reaches
+story is posted whole. The line `**Shared contract:**` under the read log is shared: it is in every story's comment.
+Post every story's comment before you move any story. Not a summary: the report reaches
 you as the agent's final message and is written nowhere else. A report over the 20,000-character comment cap
 goes across the comment and a reply (`comment add <ref> --parent cN --stdin body`), never cut.
 
@@ -959,9 +1070,11 @@ good. A criterion nobody wrote down cannot be found missing.
 
 ## Done when
 
-There is a project (adopted or created) with its design doc linked from it where the type asks for one and its
-plan branch named where `CONFIG.md` asks for one, and cut and linked on the project in each repository the plan
-changes (read back under `project.links`) or named in the ending as left to `run`, a hierarchy in dependency order under it, the Plan record with
+There is a project (adopted or created) with its design doc linked from it where the type asks for one, its shared
+contract in the *Plans directory* with the latest `# Shared contract review:` on the Plan record a PASS whose
+fingerprint is the file's, where the plan has more than one story and its plan branch named where `CONFIG.md` asks for
+one, and cut and linked on the project in each repository the plan changes (read back under `project.links`) or named in
+the ending as left to `run`, a hierarchy in dependency order under it, the Plan record with
 its ref in the project description and a row in `.sdlc/leeway.md`, branch names read back, and a first task
 someone could pick up from its description alone.
 
