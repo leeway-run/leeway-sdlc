@@ -630,75 +630,75 @@ const HALT_TEXT = [
 // Where the three paragraphs on a halted story begin in "Who may start".
 const haltAt = () => held(WHO).findIndex((b) => b.startsWith('**A story halted'));
 
-test('W1: the paragraph stands between "only the answer is an answer" and whose skill acts on it', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W1: the paragraph stands between "only the answer is an answer" and whose skill acts on it', () => {
   const all = waitBlocks();
   const at = all.findIndex((b) => b.startsWith('**While a question is open, the stories it does not hold are worked on first.**'));
   assert.deepEqual([at >= 0, all[at - 1]?.endsWith('an edited description is not.'),
     all[at + 1]?.startsWith('**An answer is acted on under the skill')], [true, true, true]);
 });
-test('W2: every wait is started before the work', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W2: every wait is started before the work', () => {
   assert.deepEqual(missing(openPara(), 'Start every wait of the round before any of that work.'), []);
 });
-test('W2b: a design review\'s questions wait the same way', { skip: 'red-test-TC-3: their wait still starts after the other work' }, () => {
+test('W2b: a design review\'s questions wait the same way', () => {
   assert.deepEqual(missing(openPara(), 'That is so for a design review\'s questions too, in place of the later start "The design review" gives them.'), []);
 });
-test('W3a: a question on a story holds it', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W3a: a question on a story holds it', () => {
   assert.deepEqual(missing(openPara(), 'An open question holds a story in two cases: its escalation is on that story'), []);
 });
-test('W3b: so does one elsewhere that names it, or that its Held on names', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W3b: so does one elsewhere that names it, or that its Held on names', () => {
   assert.deepEqual(missing(openPara(), 'or its escalation is on the Plan record or on a sibling and names that story, as a shared question does, or a `Held on` of that story names it.'), []);
 });
-test('W4: nothing is written for a held story', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W4: nothing is written for a held story', () => {
   assert.deepEqual(missing(openPara(), 'Nothing is written for a story an open question holds: no design doc, no technical criteria and no task.'), []);
 });
-test('W4b: but a TC-n the contract review returns', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W4b: but a TC-n the contract review returns', () => {
   assert.deepEqual(missing(openPara(),
     'Three things are still done for it.',
     'A `TC-n` of it that a review of the shared contract returns is corrected, so the contract can pass.'), []);
 });
-test('W4c: the plan gate of the others is told of a held story', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W4c: the plan gate of the others is told of a held story', () => {
   assert.deepEqual(missing(openPara(), 'Where step 8 runs for other stories, a held story with no finished task list is named to the reviewer there as held.'), []);
 });
-test('W4d: the contract\'s re-reads leave a held story out', { skip: 'red-test-TC-3: the contract still rewrites a held story' }, () => {
+test('W4d: the contract\'s re-reads leave a held story out', () => {
   assert.deepEqual(missing(openPara(), '"The shared contract" leaves a held story out of everything else it reads again and brings in line.'), []);
 });
-test('W4e: it is brought in line once nothing holds it', { skip: 'red-test-TC-3: nothing says when a held story catches up' }, () => {
+test('W4e: it is brought in line once nothing holds it', () => {
   assert.deepEqual(missing(openPara(), 'Once no open question and no halt holds it, on resume too, its design doc, its technical criteria and its tasks are read against the file as it stands and brought in line, before anything more is written for it.'), []);
 });
-test('W4f: a reopened line\'s answer is still written', { skip: 'red-test-TC-3: no rule on a reopened line of a held story' }, () => {
+test('W4f: a reopened line\'s answer is still written', () => {
   assert.deepEqual(missing(openPara(), 'And where a person reopened a line of it and has answered, that answer is written and replied to as step 8, "The QUESTIONs", says, unless the story is halted: the question they answered holds nothing any more, and nothing else is written for the story.'), []);
 });
-test('W4g: a review already out is still posted', { skip: 'red-test-TC-3: a returning review of a held story has no rule' }, () => {
+test('W4g: a review already out is still posted', () => {
   assert.deepEqual(missing(openPara(), 'A report of a review already delegated that covers it is still posted when it comes back.'), []);
 });
-test('W5a: every other story that may start goes on', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W5a: every other story that may start goes on', () => {
   assert.deepEqual(missing(openPara(), 'Every other story that may start ("Planning order", "Who may start") is worked on as far as it goes with no answer'), []);
 });
-test('W5b: to its next question or the end of its plan', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W5b: to its next question or the end of its plan', () => {
   assert.deepEqual(missing(openPara(), 'to its next question, or to the end of its plan'), []);
 });
-test('W5c: what comes before any story is done too', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W5c: what comes before any story is done too', () => {
   assert.deepEqual(missing(openPara(), 'What must be done before a story may start is done too: the planning order is posted, and the shared contract is written and reviewed.'), []);
 });
-test('W6: a wait that exits is acted on before the next write', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W6: a wait that exits is acted on before the next write', () => {
   assert.deepEqual(missing(openPara(), 'A wait that exits during that work is acted on once the write in hand is done, before the next write for any story.'), []);
 });
-test('W7: with no work left the session does nothing else', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W7: with no work left the session does nothing else', () => {
   assert.deepEqual(missing(openPara(), 'When none of that work is left, do no other work of this plan until a wait exits.'), []);
 });
-test('W8: where no wait starts, the work comes before the turn ends', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W8: where no wait starts, the work comes before the turn ends', () => {
   assert.deepEqual(missing(openPara(), 'Where no wait starts (`wait: stop`), do that work first and then act as for exit 2.'), []);
 });
-test('W9: in every round, the interview\'s first one too', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W9: in every round, the interview\'s first one too', () => {
   assert.deepEqual(missing(openPara(),
     'This holds in every round, the interview\'s first one too',
     'a story with no question open, that may start, starts while another story\'s question is open',
     'an answer that later shows it to build on another story halts it'), []);
 });
-test('W9b: no round is excepted', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W9b: no round is excepted', () => {
   assert.deepEqual([openPara() !== '', norm(waitThenRead()).includes('one exception')], [true, false]);
 });
-test('W10: the wait sentence ends at "polling nothing"', { skip: 'red-test-TC-3: the sentence still forbids every other work of the plan' }, () => {
+test('W10: the wait sentence ends at "polling nothing"', () => {
   const text = norm(waitThenRead());
   assert.deepEqual([text.includes('polling nothing and doing no other work of this plan'),
     text.includes('each started as `HARNESS.md`, "Waiting for an answer", says, polling nothing. `<ref>` is')], [false, true]);
@@ -709,127 +709,127 @@ test('W11: the sentences of "Wait, then read" that stay', () => {
     'Where `HARNESS.md` says `wait: stop`, skip the wait and act at once as for exit 2',
     "Another story's wait that exits is acted on when it exits, whichever skill the session is in"), []);
 });
-test('W12: an answer is read story by story', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W12: an answer is read story by story', () => {
   assert.deepEqual(missing(openPara(),
     '**What an answer starts is read story by story.**',
     'each story reads only the ones that hold it'), []);
 });
-test('W12b: a shared question counts for each story it names', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W12b: a shared question counts for each story it names', () => {
   assert.deepEqual(missing(openPara(), 'a shared question belongs to the round of each story it names'), []);
 });
-test('W12c: a story does not wait for another story\'s answers', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W12c: a story does not wait for another story\'s answers', () => {
   assert.deepEqual(missing(openPara(), 'Once every one that holds a story is answered, that story carries on, whatever is still open for another story.'), []);
 });
-test('W12d: the planning order takes each answer as it comes', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
+test('W12d: the planning order takes each answer as it comes', () => {
   assert.deepEqual(missing(openPara(), 'The planning order takes each answer as it comes: the line it settles, or the halt it makes, is posted without waiting for any other answer.'), []);
 });
-test('W13: the session says which stories go on', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W13: the session says which stories go on', () => {
   assert.deepEqual(missing(openPara(), 'Say which stories go on while which question is open.'), []);
 });
-test('W14: the paragraph is these sentences and no other', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
+test('W14: the paragraph is these sentences and no other', () => {
   assert.equal(openPara(), PARA_TEXT);
 });
-test('S31: a question holds its story and those that wait on it or its answer', { skip: 'red-test-AC-2: no bullet on a question open on one story' }, () => {
+test('S31: a question holds its story and those that wait on it or its answer', () => {
   assert.deepEqual(missing(sub(WHO),
     '**A question open on one story holds that story, the stories that wait on it and the stories that wait on its answer, and no other.**',
     'The rest of the pass goes on first, and the session waits after'), []);
 });
-test('S31b: the bullet, whole, after the passed story\'s and before the order\'s', { skip: 'red-test-AC-2: no bullet on a question open on one story' }, () => {
+test('S31b: the bullet, whole, after the passed story\'s and before the order\'s', () => {
   const all = held(WHO);
   const at = all.indexOf(BULLET_TEXT);
   assert.deepEqual([at >= 0, all[at - 1]?.startsWith('- A story that has passed its design review'),
     all[at + 1]?.startsWith('- **The order holds a story')], [true, true, true]);
 });
-test('H1: a halt is the one hold after step 3', { skip: 'red-test-TC-1: the order says nothing of a halt' }, () => {
+test('H1: a halt is the one hold after step 3', () => {
   assert.deepEqual(missing(sub(WHO), '**The order holds a story only before it starts step 3, or by a halt (below).**'), []);
 });
-test('H2: the comment has a line for a halted story', { skip: 'red-test-TC-3: no line for a halted story' }, () => {
+test('H2: the comment has a line for a halted story', () => {
   assert.deepEqual(missing(sub(POST),
     'one line per halted story',
     '`<B> is halted for <A>: <the thing A defines that B reads or changes>`'), []);
 });
-test('H2b: the line, whole, in its place', { skip: 'red-test-TC-3: no line for a halted story' }, () => {
+test('H2b: the line, whole, in its place', () => {
   const all = held(POST);
   const at = all.indexOf(HALT_LINE);
   assert.deepEqual([at >= 0, all[at - 1]?.startsWith('- one line per story whose order hangs'),
     all[at + 1]?.startsWith('- one line naming the stories held at step 1')], [true, true, true]);
 });
-test('H3: an answer that shows a started story to build on another halts it', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H3: an answer that shows a started story to build on another halts it', () => {
   assert.deepEqual(missing(sub(WHO),
     '**A story halted on an answer.**',
     'Where an answer of the interview, in any round, shows that a story that has started reads or changes a thing another story defines',
     'the started story is halted: post a new `# Planning order` comment with its line, and say so in the session'), []);
 });
-test('H3b: only by the four conditions', { skip: 'red-test-AC-1: no rule on a halted story' }, () => {
+test('H3b: only by the four conditions', () => {
   assert.deepEqual(missing(sub(WHO), 'by the four conditions of "Find what each story builds on"'), []);
 });
-test('H4: a story at its gate or past it is not halted', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H4: a story at its gate or past it is not halted', () => {
   assert.deepEqual(missing(sub(WHO),
     'A story at its plan gate or past it is not halted',
     'a change to the shared contract and nothing more'), []);
 });
-test('H5: nothing of it is deleted or rewritten', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H5: nothing of it is deleted or rewritten', () => {
   assert.deepEqual(missing(sub(WHO),
     '**Nothing more is written for a halted story, and nothing written for it is taken back.**',
     'none is deleted, and none is rewritten while it is halted'), []);
 });
-test('H6: no review, no task, no gate', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H6: no review, no task, no gate', () => {
   assert.deepEqual(missing(sub(WHO), 'No design review of it is delegated, no task of it is created or changed, and it is not taken to its plan gate.'), []);
 });
-test('H6b: the plan gate of the others is told it is held', { skip: 'red-test-AC-2: no rule on a halted story' }, () => {
+test('H6b: the plan gate of the others is told it is held', () => {
   assert.deepEqual(missing(sub(WHO), 'Where step 8 runs for other stories, it is named to the reviewer there as held.'), []);
 });
-test('H7: it stays halted while that story has not passed', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H7: it stays halted while that story has not passed', () => {
   assert.deepEqual(missing(sub(WHO),
     'It stays halted while the story it is halted for has not passed',
     'a design out of rounds and *Stop planning it*, as a waiting story does'), []);
 });
-test('H8: the session says who is halted for whom', { skip: 'red-test-AC-1: no rule on a halted story' }, () => {
+test('H8: the session says who is halted for whom', () => {
   assert.deepEqual(missing(sub(WHO), 'Say which story is halted for which each time you report where the plan is.'), []);
 });
-test('H9: it goes on once that story has passed or left', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H9: it goes on once that story has passed or left', () => {
   assert.deepEqual(missing(sub(WHO),
     '**A halted story goes on when the story it is halted for has passed or has left the project**',
     'on resume too'), []);
 });
-test('H9b: or once its line is gone', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H9b: or once its line is gone', () => {
   assert.deepEqual(missing(sub(WHO), 'or when its line is gone from the latest `# Planning order` comment'), []);
 });
-test('H9c: a pass ends the halt for good', { skip: 'red-test-TC-3: a released halt holds again' }, () => {
+test('H9c: a pass ends the halt for good', () => {
   assert.deepEqual(missing(sub(WHO), 'A pass of that story after the latest comment that holds the line ends the halt for good, whatever happens to that story later: a new comment does not repeat the line, and only a halt posted after that pass holds the story again.'), []);
 });
-test('H10: it is read against the whole contract and brought in line', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H10: it is read against the whole contract and brought in line', () => {
   assert.deepEqual(missing(sub(WHO),
     'Read its design doc, its technical criteria and its tasks again against the shared contract as it stands, and bring them in line',
     'every shared name spelled as its row does, and the file cited'), []);
 });
-test('H11: it carries on at its design review or its tasks', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H11: it carries on at its design review or its tasks', () => {
   assert.deepEqual(missing(sub(WHO), 'with no design review yet, its design is reviewed; with one that passed, its tasks follow'), []);
 });
-test('H11b: with no design doc, at its tasks', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H11b: with no design doc, at its tasks', () => {
   assert.deepEqual(missing(sub(WHO), 'Where its type writes no design doc there is none to review, and its tasks follow.'), []);
 });
-test('H12: a review already out is posted, and nothing done with it', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H12: a review already out is posted, and nothing done with it', () => {
   assert.deepEqual(missing(sub(WHO), 'A design review of it that was already delegated is posted when it comes back, and nothing of it is sorted, asked, replied to or applied until the story goes on.'), []);
 });
-test('H12b: a halted story\'s reopened line waits', { skip: 'red-test-TC-3: no rule on a reopened line of a halted story' }, () => {
+test('H12b: a halted story\'s reopened line waits', () => {
   assert.deepEqual(missing(sub(WHO), 'A line of it that a person reopens is asked and waited on, and its answer is put in the plan only once the story goes on: until then step 0\'s table passes over a reopened line of it that has its answer.'), []);
 });
-test('H13: the contract\'s re-reads leave it out', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H13: the contract\'s re-reads leave it out', () => {
   assert.deepEqual(missing(sub(WHO),
     '"The shared contract" leaves a halted story out of everything it reads again and brings in line until then, on a change, on a PASS and after a correction alike',
     'the row is written, and the story is brought in line when it goes on'), []);
 });
-test('H13b: but a returned TC-n is corrected', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H13b: but a returned TC-n is corrected', () => {
   assert.deepEqual(missing(sub(WHO), 'One thing is still done for it: a `TC-n` of it that a review of the contract returns is corrected as that section says, so the contract can pass.'), []);
 });
-test('H14a: the halt, whole, follows the list', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H14a: the halt, whole, follows the list', () => {
   const at = haltAt();
   assert.deepEqual([held(WHO)[at - 1]?.startsWith('- **The order holds a story'), held(WHO)[at]], [true, HALT_TEXT[0]]);
 });
-test('H14b: what is not written, whole', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H14b: what is not written, whole', () => {
   assert.equal(held(WHO)[haltAt() + 1], HALT_TEXT[1]);
 });
-test('H14c: how it goes on, whole, and it ends the subsection', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
+test('H14c: how it goes on, whole, and it ends the subsection', () => {
   assert.deepEqual(held(WHO).slice(haltAt() + 2), [HALT_TEXT[2]]);
 });
