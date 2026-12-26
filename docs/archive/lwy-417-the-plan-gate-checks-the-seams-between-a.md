@@ -8,7 +8,7 @@ It is written under the shared contract, `docs/archive/afd11b27-shared-contract.
 opening and order below is that file's, cited by name and not varied: "The reviewer's modes" (the `seams` row),
 "Comment openings" (`# Seam review: …` and `# Seam findings of …`), "Fixed forms inside those comments" (BLOCKER
 and NOTE only; a finding on a story with no coverage report; a story alone at the gate), "The shared contract
-file", "The order in the plan step" (item 5) and "Build order of this release". The one place this doc quotes a
+file" (which stories count), "The order in the plan step" (item 5) and "Build order of this release". The one place this doc quotes a
 contract string in full is the report's first line, because it ships in the plugin.
 
 Abbreviations are the contract's: **PI**, **DR**, **RUN**, **PROCESS**. Line numbers are of the plugin at 0.3.2
@@ -31,6 +31,17 @@ by the heading or the quoted sentence, not by the number.
   column, `## Verdict per story`, the per-story `## Summary`, the `## Compound rules` precondition) apply to `full`
   and `re-review` only. The seam report therefore has a findings table of its own, with its own `Story` column,
   and its reply is gated by proof of life, `git status` and the read log.
+- **LWY-416 e1**, as the shared contract words it ("Which stories count"): a `cancelled` issue and the Plan record
+  are not stories of a plan. Section 2 counts the stories at the plan gate the same way.
+- **LWY-418 e3**: PI step 8 opens with the paragraph "No story moves with a departure not settled." (the shared
+  contract, "Fixed forms"). This story places nothing at the head of step 8. It adds one condition to a move and
+  removes none (section 5).
+- **LWY-424 e2**: one combined scratch run before LWY-421.2 merges is the live proof of this story, of LWY-422
+  and of LWY-421. The orchestrator makes it, not an implementer, and records it on LWY-421.2 in a comment opening
+  `# Live proof`. This story's tasks do not wait for it ("Tradeoffs", "Sequence").
+- **LWY-420 e2 and e3**, read and not built on: a design out of rounds is a story at the plan step, so the seam
+  review never counts or reads it; LWY-420.2 merges after its live proof, and LWY-417.1 is blocked by it
+  ("Sequence").
 
 ## What exists today
 
@@ -56,6 +67,20 @@ by the heading or the quoted sentence, not by the number.
   (`RUN:1092-1102`): a comment by the reviewer opening `# Plan coverage:`, the comments opening
   `# QUESTION … of c<report>`, and the reply opening `# QUESTIONs applied`.
 - **PROCESS** has the gate as three numbered items (`PROCESS:194-212`) and one Records row (`PROCESS:487`).
+- **What the four stories before this one leave in these places** (their design docs; the shared contract):
+  - LWY-265: a report is posted as one comment per story, every comment before any move; "Gate the reply" has the
+    bullets **Every finding names a story** and **Every traced story has a verdict**; "Post the full report" has
+    the paragraph "**Each story is moved on its own verdict.**"; the delegation has a precondition paragraph.
+  - LWY-418: step 8 opens with "**No story moves with a departure not settled.**"; the delegation's precondition
+    paragraph has two more sentences ("Nor is a story delegated with no `# Departures` comment on it", "Nor is one
+    delegated with a line in force that is not settled"); "Post the full report" has the paragraph "**A departure
+    is never a wording fix.**"; step 0, item 2 has a sentence after "Reads carry no `--as`."
+  - LWY-416: step 0, item 2 reads "The reviewer's reports (the gate's coverage report, and the shared contract's
+    review) are the only writes made `--as <alias>/reviewer`.", pinned as three phrases so that a later story can
+    add a report to its brackets (its pin S26); DR's "What you receive" ends with the paragraph on the other modes;
+    DR's step 6 has the "Shared names" bullet.
+  - LWY-420: the brackets of that sentence end "and a story's design review)" (its pin T1); DR has `## Mode
+    design: one story's design, before its tasks` and a third fenced template.
 
 ## The design
 
@@ -94,9 +119,11 @@ before its tasks`, before `## The process, in order`:
 >
 > Then follow each ref that a story, a task or the contract cites and that is not among them: a story or task of
 > another project of this product, or one of this project that has already left the gate. Read that story and its
-> tasks once, log them as `cited`, and do not follow what they cite in turn. A cited ref you cannot read is named
-> under "Not examined" and is a NOTE, not a reason to stop. The three checks are run for the tasks of the stories
-> your prompt names. A cited story is read only as the other side of a seam.
+> tasks once, log them as `cited`, and do not follow what they cite in turn. A story of this project that has not
+> reached the plan gate is not read, even where it is cited: its plan is not finished, so a value read from it
+> has no writing task yet, and check 1 says so. A cited ref you cannot read is named under "Not examined" and is a
+> NOTE, not a reason to stop. The three checks are run for the tasks of the stories your prompt names. A cited
+> story is read only as the other side of a seam.
 >
 > Three checks:
 >
@@ -175,9 +202,16 @@ plan-implementation names by mode".
 
 ### 2. The planner's side (PI)
 
-**Step 0, item 2** (`PI:28-29`). One sentence after the sentence on the reviewer's reports, which LWY-416 and
-LWY-420 edit and this story does not touch: "The seam review and each story's seam findings (step 8, "The seam
-review") are posted `--as <alias>/reviewer` too."
+**Step 0, item 2** (`PI:28-29`). LWY-416 and LWY-420 leave the sentence as "The reviewer's reports (the gate's
+coverage report, the shared contract's review, and a story's design review) are the only writes made
+`--as <alias>/reviewer`." This story adds one report inside its brackets, before "and a story's design review", so
+that "the only writes" stays true. The sentence then reads:
+
+> The reviewer's reports (the gate's coverage report, the shared contract's review, the seam review with each
+> story's seam findings, and a story's design review) are the only writes made `--as <alias>/reviewer`.
+
+LWY-416's pin S26 reads three phrases of it and LWY-420's pin T1 reads "and a story's design review)": all four
+stay as they are. Nothing else of item 2 is edited (LWY-418's sentence after "Reads carry no `--as`." included).
 
 **Step 0, item 4**, a new row in the table, directly above the row that begins "| the plan gate, or `ready` with no
 step, with the latest report's QUESTIONs answered and not applied" (`PI:61`):
@@ -190,8 +224,9 @@ the gate":
 > ### The seam review
 >
 > **One more review, of the seams only, when more than one story of the project is at the plan gate.** A project
-> with one story gets none. Neither does a story with no project of its own. It runs after each story's own report
-> is posted ("Post the full report", below) and before any story is moved.
+> with one story gets none. Neither does a story with no project of its own. A `cancelled` issue is not counted,
+> and the Plan record is not a story. It runs after each story's own report is posted ("Post the full report",
+> below) and before any story is moved.
 >
 > **Which review counts.** The latest comment on the Plan record opening `# Seam review:` is the seam review in
 > force; an earlier one decides nothing. A seam finding is open while it is a BLOCKER of the seam review in force.
@@ -214,14 +249,17 @@ the gate":
 > relations, and the same for each story they cite. **Never your summary**, and here that includes which value you
 > think comes from where: what "Trace it yourself first" mapped stays written nowhere. It gets no design doc path,
 > no task-size guidance, no sweeps' location, no `# Departures` `cN` and no earlier report. The `## Compound rules`
-> precondition of a plan's delegation is not part of this one: no plan is traced.
+> precondition of a plan's delegation is not part of this one: no plan is traced. Neither are the two departure
+> preconditions of that section: each story named has passed them for its own report.
 >
 > **Gate the reply** with the first three checks of "Gate the reply" above: the report is the agent's final message
 > with the proof of life and a read log; `git status --short` is what it was; the read log holds every story you
 > named and every task of each, with the titles as Leeway holds them. The two checks that section has for a plan's
 > report, **Every finding names a story** and **Every traced story has a verdict**, are not applied: a seam report
 > has no `## Verdict per story`, and its absence is not a truncated report. The seam review has one check of its
-> own: every row of its `## Findings` names, in its `Story` column, a story that is in the read log.
+> own: every row of its `## Findings` names, in its `Story` column, a story that is in the read log. A reply that
+> fails one of the three is handled as that section's table says. One that fails the seam review's own check is
+> re-spawned, as a truncated report is, and is not posted.
 >
 > **Post it twice, in this order.** First the whole report on the Plan record, `--as <alias>/reviewer`
 > (`comment add <record ref> --stdin body`). It opens `# Seam review:`, and its `cN` there is `c<N>` below. A report
@@ -232,7 +270,8 @@ the gate":
 > tables that name it, in the report's words. A named story with no coverage report gets it as a top-level comment.
 > A session that ended between the two is seen from Leeway: the seam review in force names a story that has no
 > comment opening `# Seam findings of <record ref> c<N>`. Post what is missing, from the report on the Plan record,
-> before anything else.
+> before anything else. A report that came back and was not posted on the Plan record is lost with its session:
+> the review is still due, and it runs again.
 >
 > **What it holds.** No story of the project is moved to `ready` while a seam review is due. A story named by a
 > BLOCKER of the seam review in force is not moved to `ready`, whatever its own verdict: for the steps below it is a
@@ -292,7 +331,9 @@ sentence at its end, after "A story already at `ready` is not moved again.":
 ### 4. What is not edited
 
 RUN (see "Read paths"), `plugin/HARNESS.md`, `scripts/targets.mjs`, the wording loop's own sentences, "Trace it
-yourself first", "Gate the reply" and LWY-265's two bullets there, the tag table, PI's frontmatter description.
+yourself first", "Gate the reply" and LWY-265's two bullets there, the head of step 8 with LWY-418's paragraph
+"No story moves with a departure not settled.", LWY-418's paragraph "A departure is never a wording fix.", the
+precondition paragraph of "Delegate to the divergence reviewer", the tag table, PI's frontmatter description.
 
 ### 5. How the earlier stories' rules apply to this review
 
@@ -308,9 +349,14 @@ says of it:
 | LWY-265: no `## Compound rules` section, no delegation | No. No plan is traced | PI's delegation (G11); DR (S18) |
 | LWY-265: a coverage report is divided by its `Story` column | Its rule is not applied; the seam review's own posting paragraph says which rows go on which story | PI "Post it twice" (G16c) |
 | LWY-418: the reviewer is given each story's `# Departures` `cN`, and a missing list is a BLOCKER | No. Departures are a story's own criteria | PI's delegation (G10); DR (S7d, S18) |
+| LWY-418: no story is delegated with no `# Departures` comment, or with a line in force that is not settled | Not part of the seam delegation: each story named was delegated for its own report, so it has passed both | PI's delegation (G11b) |
+| LWY-418: "No story moves with a departure not settled.", at the head of step 8 | Yes, unchanged. It is read before every move, and the seam review adds a second thing that holds a move. This story places no text at the head of step 8 | G3 (the subsection's place); `departures.test.mjs` green, unedited |
+| LWY-418: a departure the reviewer reports is never a wording fix | Unchanged. The `seams` mode reads no departure and reports none, so a seam BLOCKER is never one | S18 |
+| LWY-416 e1: a `cancelled` issue and the Plan record are not stories of the plan | Yes, for the count of stories at the plan gate. A `done` story is past the gate: it is read only where it is cited | PI "The seam review" (G4c); DR (S10a) |
 | LWY-416: the reviewer is given the shared contract's path or `none` | Yes, as an input | DR "What you receive" (S1), PI's delegation (G9) |
 | LWY-416: a plan of more than one story with no contract review in force is a BLOCKER | Not checked here: it is the per-story review's | section 1, the note under the template |
 | LWY-420: a design review, its `# Design review:` and `# Design BLOCKERs fixed` comments | Not read | DR (S7d) |
+| LWY-420 e2: a design out of rounds, with its escalation | Never met here: such a story is at the plan step with no coverage report, so it is not counted, not named in the delegation and not read | G7a, G9 ("at the plan gate that have a coverage report"); S10c |
 | The wording loop's QUESTION rule ("A QUESTION still open stops the loop") | Unchanged. The seam review asks none; a story's own open QUESTION still stops its loop | S19, G21f; `blocker-loop.test.mjs` unedited |
 | The re-review's "only what changed" | Does not apply: a seam review is always whole | S6 |
 
@@ -324,8 +370,8 @@ says of it:
   Its seams with the earlier stories are read by its own coverage review, as far as its plan cites them.
 - **The second "due" condition.** A story held by a seam BLOCKER can end up alone at the gate once the others
   moved. Its BLOCKER is closed only by a seam review, because a re-review does not read the seam reply. So that one
-  case gets a seam review with one story at the gate. The contract's line on a story alone at the gate does not
-  say this yet: see the planner's report, "Contract rows to add".
+  case gets a seam review with one story at the gate. It is the one exception the shared contract gives ("Fixed
+  forms": a story alone at the gate).
 - **Seam BLOCKERs ride the story's own wording loop.** No new reply opening, no second round count. A story whose
   items were not changed costs none of its 2 rounds: only changed stories are reviewed again.
 - **A seam BLOCKER that needs a decision is not asked at the gate.** The story stays there, as any RETURN that
@@ -340,25 +386,40 @@ says of it:
 - **Replies only on named stories.** A story with no seam finding gets no reply; whether it is held is read from
   the report on the Plan record, which is the whole one.
 - **A cited story is read one step deep.** What a cited story cites is not followed, so the read is bounded.
+- **A story of this project that is not at the gate yet is not read: a planner's decision, recorded here.** No
+  person was asked, because no criterion words it either way. A task that reads a value from it gets a
+  BLOCKER, "no task writes it", and stays at the gate. When the writing story reaches the gate, its coverage report
+  makes a seam review due, and that one closes the BLOCKER. The other way, reading a half-written plan, would pass
+  a seam on tasks that may still change.
 - **A task's pointer to its design doc is followed, for the wording only.** Tasks of this plugin give a shared
   text "as the design doc quotes it", so the name, label and shape of a value can be in the doc and not in the
-  task. The reviewer is given no design doc path; it reads the part a task points to. The contract's `seams` row
-  does not list this read yet: see "Contract rows to add".
-- **Text pins prove what the skill says, not what a session does.** No live run is owed by a task: an implementer
-  never writes to Leeway. The first plan of several stories gated with the released plugin is a person's look,
-  after the merge.
+  task. The reviewer is given no design doc path; it reads the part a task points to (the shared contract,
+  "Fixed forms": what the `seams` mode reads of a story).
+- **Text pins prove what the skill says, not what a session does.** No task of this story makes a live run: an
+  implementer never writes to Leeway, and neither task's merge waits for one. The live proof is the combined
+  scratch run before LWY-421.2 merges (LWY-424 e2). LWY-421's design doc, "The live proof", names what it must
+  show for this story: a `# Seam review:` comment on the Plan record before any story is at `ready`, a
+  `# Seam findings of` reply on each story it names, and a story a seam BLOCKER names kept at the plan gate while
+  another moves. The cost: a fault that only a session shows is found two stories later. It is then fixed in a new
+  sub-issue of this story, filed by the orchestrator, and the run is made again.
 
 ## Sequence
 
 1. LWY-417.1: DR's mode `seams`, its inputs, its section, its template and the re-review sentence. Blocked by
-   the last task of LWY-420 (the contract's build order), written `'LAST:LWY-420'` in the script.
+   the last task of LWY-420, which is LWY-420.2 (the contract's build order). LWY-420.2 merges only after its live
+   proof is posted (LWY-420 e3), so this task starts after that.
 2. LWY-417.2: PI's subsection, its step 0 row and the sentences around it, PROCESS. Blocked by LWY-417.1.
 
 LWY-422 follows: its first task is blocked by LWY-417.2.
 
+**The live proof is not a step of this sequence.** It is owed by LWY-421.2, before that task merges (LWY-424 e2).
+Neither task of this story waits for it.
+
 ## The pins
 
 Both test files are new. Each pin is a fixed phrase or a pattern on one section, read from the plugin's files only.
+Every rule, input, table row and template line the two tasks add has a pin here. A sentence that only introduces a
+rule or says why has none.
 `S` pins are LWY-417.1's, in `plugin/test/seam-review-agent.test.mjs` (it reads DR only). `G` pins are LWY-417.2's,
 in `plugin/test/seam-review.test.mjs` (it reads PI, PROCESS and, for G28, RUN).
 
@@ -374,16 +435,19 @@ in `plugin/test/seam-review.test.mjs` (it reads PI, PROCESS and, for G28, RUN).
 | S8 | same | "`Name \| Kind \| Written by \| Read by`" |
 | S9 | same | "Where a task points to its design doc for the wording of a value, read that part of the doc" |
 | S10a-b | same | "another project of this product, or one of this project that has already left the gate"; "Read that story and its tasks once, log them as `cited`, and do not follow what they cite in turn" |
+| S10c | same | "A story of this project that has not reached the plan gate is not read, even where it is cited" with "a value read from it has no writing task yet" |
 | S11 | same | "is a NOTE, not a reason to stop" |
 | S12 | same | "The three checks are run for the tasks of the stories your prompt names" and "only as the other side of a seam" |
 | S13a-b | same, check 1 | "name the task of another story that writes it, or say that none does"; "A value with no writing task is a BLOCKER on the reading story" |
+| S13c | same, check 1 | "and on the story the contract names as its writer"; "Where the shared contract names the story that writes it, look there first." |
 | S14a-b | same, check 2 | "the contract's wording is the right one"; "A difference is a BLOCKER on each story that differs, never a variant" |
 | S15a-b | same, check 2 | "A value two stories share that the contract does not list is a NOTE."; "With no contract, no such NOTE is written." |
 | S16a-b | same, check 3 | "a chain of blocking relations must lead from one to the other, through tasks or through their stories"; "With no chain it is a BLOCKER on both stories." |
+| S16c | same, check 3 | "Take the files and components each task names under *What to build*." |
 | S17 | same | "**Every finding names a story**, in the `Story` column of this report's own findings table" and "written once per story it names" |
 | S29 | same | "this report has no `## Verdict per story` and one `## Summary` for the whole review" |
 | S18 | same | "This mode does not read departures, sweeps, compound rules or task size" |
-| S19 | same | "The tags are BLOCKER and NOTE. This mode asks no QUESTION" |
+| S19 | same | "The tags are BLOCKER and NOTE. This mode asks no QUESTION" with "where a fix needs a decision, say so under "What would close it"" |
 | S20a | same | the sentence "The verdict is RETURN on any BLOCKER." |
 | S20b | same | the sentence "It is PASS otherwise." |
 | S21 | same, and the whole file | "It never opens with `# Plan coverage:`"; `# Plan coverage:` opens exactly one fenced block of DR |
@@ -394,11 +458,12 @@ in `plugin/test/seam-review.test.mjs` (it reads PI, PROCESS and, for G28, RUN).
 | S26 | the seam template | it has no line `## Coverage`, `## Questions for the human`, `## Earlier findings` or `## Verdict per story` |
 | S27 | the seam template | "Always: no story's own criteria were traced."; the `## Summary` line |
 | S28 | DR, whole file | the string `# Seam findings of` is in no fenced block |
-| G1 | PI step 0, item 2 | "The seam review and each story's seam findings (step 8, "The seam review") are posted `--as <alias>/reviewer` too." |
+| G1 | PI step 0, item 2 | "the seam review with each story's seam findings," inside the brackets of the sentence that holds "are the only writes made `--as <alias>/reviewer`", before "and a story's design review)"; the item holds no "`--as <alias>/reviewer` too" |
 | G2a-c | PI step 0, the start table | the row's first cell, placed above the row for the QUESTIONs answered and not applied; "It moves nothing"; "Then read this table again" |
 | G3 | PI step 8 | the heading `### The seam review`, after `### Gate the reply` and before `### Post the full report` |
 | G4a | PI "The seam review" | the sentence "A project with one story gets none." |
 | G4b | same | the sentence "Neither does a story with no project of its own." |
+| G4c | same | the sentence "A `cancelled` issue is not counted, and the Plan record is not a story." |
 | G5 | same | "after each story's own report is posted" and "before any story is moved" |
 | G6a-b | same | "The latest comment on the Plan record opening `# Seam review:` is the seam review in force; an earlier one decides nothing"; "A seam finding is open while it is a BLOCKER of the seam review in force" |
 | G7a | same, first bullet | "more than one story of the project is at the plan gate with a coverage report" |
@@ -406,24 +471,28 @@ in `plugin/test/seam-review.test.mjs` (it reads PI, PROCESS and, for G28, RUN).
 | G7c | same, second bullet | "the seam review in force has a BLOCKER that names a story of the project still at the plan gate" |
 | G7d | same, second bullet | "that story has a coverage report newer than it" and "for a story alone at the gate too" |
 | G8a-b | same | "A story held at step 1 has no coverage report and is not waited for."; "A story that reaches the gate alone, with no BLOCKER of the seam review in force naming it, gets no seam review." |
-| G9 | same, the delegation | "`mode: seams`", "the project id", "the refs of the project's stories at the plan gate that have a coverage report", "the shared contract's path, or "none"" |
+| G9 | same, the delegation | "`mode: seams`", "the project id", "the refs of the project's stories at the plan gate that have a coverage report", "the shared contract's path, or "none"", "the doc map" and "whether it can read Leeway, and how"; "a fresh **sdlc-divergence-reviewer**, with the marker as "Delegate to the divergence reviewer" says" |
 | G10a-b | same | "which value you think comes from where"; "no design doc path, no task-size guidance, no sweeps' location, no `# Departures` `cN` and no earlier report" |
 | G11 | same | "The `## Compound rules` precondition of a plan's delegation is not part of this one" |
+| G11b | same | "Neither are the two departure preconditions of that section: each story named has passed them for its own report." |
 | G12 | same | the paste: "the verbatim description of each of those stories and of every task of each, their blocking relations, and the same for each story they cite" |
 | G13 | same, the gate of the reply | "every row of its `## Findings` names, in its `Story` column, a story that is in the read log" |
+| G13b | same | "A reply that fails one of the three is handled as that section's table says."; "One that fails the seam review's own check is re-spawned, as a truncated report is, and is not posted." |
 | G14 | same | "are not applied" in the sentence that names **Every finding names a story** and **Every traced story has a verdict**; and "a seam report has no `## Verdict per story`, and its absence is not a truncated report" |
 | G15 | same | "the read log holds every story you named and every task of each" |
 | G16a-c | same, posting | "**Post it twice, in this order.**" with the Plan record first; both calls `--as <alias>/reviewer`; the opening `# Seam findings of <record ref> c<N>` with "the finding rows that name the story" |
+| G16d | same | "on every story a finding names, the cited ones too": a story named only by a NOTE gets its comment too (no "BLOCKER" stands between "Then, on every story" and "a reply to that story's latest coverage report") |
 | G17 | same | "A named story with no coverage report gets it as a top-level comment." |
 | G18 | same | "Post what is missing, from the report on the Plan record, before anything else." |
+| G18b | same | "A report that came back and was not posted on the Plan record is lost with its session: the review is still due, and it runs again." |
 | G19 | same | "goes across that comment and a reply to it, never cut" |
 | G20a | same, "What it holds" | "No story of the project is moved to `ready` while a seam review is due." |
-| G20b | same | "is not moved to `ready`, whatever its own verdict" |
+| G20b | same | "is not moved to `ready`, whatever its own verdict" with "for the steps below it is a RETURN, and its seam BLOCKERs are BLOCKERs of its latest coverage report" |
 | G20c | same | "moves on its own verdict" |
 | G20d | same | "One story's seam BLOCKER never holds a story it does not name." |
 | G20e | same | "A NOTE holds nothing." |
 | G20f | same | "is a comment on that story and holds nothing there" |
-| G21a-g | same, "Fixing one" | one assertion each: "the same reply `# BLOCKERs fixed`" with "the same limit of 2 automatic rounds"; "A missing order between two existing tasks is a wording fix"; "A value no task writes needs a new task or a decision"; "The seam review asks no QUESTION of its own."; "Only a story whose items changed is reviewed again."; "that seam review is what closes the BLOCKER for every story it named"; "A story returned to the plan step is fixed as step 0 says" |
+| G21a-g | same, "Fixing one" | one assertion each: "the same reply `# BLOCKERs fixed`" with "one line per seam BLOCKER naming the seam review's `c<N>` and its number" and "the same limit of 2 automatic rounds"; "A missing order between two existing tasks is a wording fix"; "A value no task writes needs a new task or a decision" with "its story stays at the plan gate with its report"; "The seam review asks no QUESTION of its own."; "Only a story whose items changed is reviewed again."; "that seam review is what closes the BLOCKER for every story it named"; "A story returned to the plan step is fixed as step 0 says" |
 | G22 | PI "Post the full report" | "**In a project with more than one story at the gate, the seam review comes before any move**" with "a story a seam BLOCKER names is a RETURN" |
 | G23 | PI "The QUESTIONs" | "A story that a BLOCKER of the seam review in force names is not moved by this either" |
 | G24 | PI "Done when" | "the seam review is posted on the Plan record" with "or in a comment of their own" and "no story it names with a BLOCKER was moved to `ready`" |
@@ -440,10 +509,12 @@ are named in "Blast radius", each with its task.
 
 | Hazard | Owning task | The check that proves it closed | Rung |
 |---|---|---|---|
+| The text is right and a session still posts no seam review, or moves a story a seam BLOCKER names | LWY-421.2, for this story (LWY-424 e2) | the `# Live proof` comment on LWY-421.2, facts 9 to 11 of LWY-421's design doc, "The live proof" | R2 |
 | The seam review traces a story's own criteria again | LWY-417.1 | S5, S18, S26 | R1 |
 | A re-review reads a `# Seam findings of` reply as the previous report's continuation | LWY-417.1 | S3; `re-review.test.mjs` pin 5 still green, unedited | R1 |
 | The seam report is counted as a coverage report | LWY-417.1 | S21, S22 | R1 |
 | The reviewer follows citations without end | LWY-417.1 | S10b | R1 |
+| The reviewer reads a story of the project whose plan is not finished, and passes a seam on tasks that may still change | LWY-417.1 | S10c | R1 |
 | The reviewer reads the planner's comments as its account of the seams | LWY-417.1 | S7d | R1 |
 | A value's wording is in a design doc the reviewer never opens, so check 2 compares nothing | LWY-417.1 | S9 | R1 |
 | A finding names no story, so it lands nowhere | LWY-417.1, LWY-417.2 | S17, S25; G13 | R1 |
@@ -452,17 +523,22 @@ are named in "Blast radius", each with its task.
 | A seam review is run as a re-review and skips an unchanged story | LWY-417.1 | S6 | R1 |
 | The planner hands the reviewer its own map of the seams | LWY-417.2 | G10a; `self-check.test.mjs` green, unedited | R1 |
 | A project with one story gets a seam review | LWY-417.2 | G4a; G26f | R1 |
+| A `cancelled` story still at the gate's step, or the Plan record, is counted as a story at the gate | LWY-417.2 | G4c | R1 |
+| A seam report whose finding names a story outside the read log is posted anyway | LWY-417.2 | G13, G13b | R1 |
+| A seam report comes back, the session ends before it is posted, and the stories are moved without it | LWY-417.2 | G18b, G20a, G2a | R1 |
+| A story with a departure not settled moves because the seam review passed it | LWY-417.2 | by design nothing here loosens LWY-418's paragraph at the head of step 8: G3 (the subsection sits after "Gate the reply"), G29; `departures.test.mjs` green, unedited | R1 |
 | A story moves to `ready` while a seam review is due, or while a seam BLOCKER names it | LWY-417.2 | G20a, G20b, G22, G23 | R1 |
 | A seam BLOCKER holds a story it does not name, or a NOTE holds one | LWY-417.2 | G20d, G20e; `blocker-loop.test.mjs` green, unedited ("one story's loop never holds or moves another story") | R1 |
 | An old seam review, not the latest, decides | LWY-417.2 | G6a | R1 |
 | LWY-265's verdict-row check rejects every seam report as truncated | LWY-417.2 | G14 | R1 |
-| LWY-265's `## Compound rules` precondition, or LWY-418's `# Departures` input, is applied to this delegation | LWY-417.2 | G11, G10b | R1 |
+| LWY-265's `## Compound rules` precondition, LWY-418's `# Departures` input, or LWY-418's two departure preconditions, are applied to this delegation | LWY-417.2 | G11, G10b, G11b | R1 |
 | A session ends after the Plan record's comment and before a story's comment, and the finding never reaches the story | LWY-417.2 | G18, G2a | R1 |
 | A story alone at the gate keeps a seam BLOCKER for ever | LWY-417.2 | G7c, G7d | R1 |
 | A cited story with no coverage report has nowhere to receive its finding | LWY-417.2 | G17 | R1 |
 | The new step 0 row, or the new section, adds a move or an unpaired raise | LWY-417.2 | G29; `moves-when-asked.test.mjs` (tally unedited), `skills-wait.test.mjs` and `plan-moves-on-its-own.test.mjs` green with no edit | R1 |
+| The edit to step 0, item 2 breaks the pins LWY-416 and LWY-420 put on that sentence | LWY-417.2 | G1; `shared-contract.test.mjs` (S26) and `design-review.test.mjs` (T1) green, unedited | R1 |
 | The reviewer cannot write the reply's heading because it does not know the Plan record's ref | LWY-417.2 | by design the planner writes that heading when it posts: G16c, and S28 (LWY-417.1) | R1 |
-| A repo on another agent keeps an old reviewer file that does not know `mode: seams` | the release chore, the issue titled "Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets" (filed by the planner with this plan) | its `RELEASE_NOTES.md` "Upgrading" paragraph says such a repo must run `sync-repo` | R1 |
+| A repo on another agent keeps an old reviewer file that does not know `mode: seams` | the release chore, LWY-439 ("Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets") | its "Negative case": the notes' upgrade paragraph names `sync-repo` and each of `contract`, `design` and `seams` as a mode name | R1 in that issue; here a stated limit |
 
 ## Compound rules
 
@@ -473,16 +549,18 @@ are named in "Blast radius", each with its task.
 | | second bullet | the seam review in force has a BLOCKER naming a story of the project still at the gate | G7c | LWY-417.2 |
 | | | that story has a coverage report newer than it | G7d | LWY-417.2 |
 | | both | the review read is the latest one on the Plan record | G6a | LWY-417.2 |
+| | both | a story counted is not `cancelled` and is not the Plan record | G4c | LWY-417.2 |
 | A story may be moved to `ready` | PI step 8, "What it holds" (built here), on top of its own verdict (`PI:671`, `PI:719-725`) | no seam review is due | G20a | LWY-417.2 |
 | | | no BLOCKER of the seam review in force names it | G20b, G23 | LWY-417.2 |
 | | | (accepted) the review names it only with a NOTE, or not at all | G20c, G20e | LWY-417.2 |
 | | | its own verdict lets it move | none: unchanged (`plan-moves-on-its-own.test.mjs`, unedited) | none |
+| | | no departure of it is unsettled (LWY-418, the head of step 8) | none: unchanged (`departures.test.mjs`, pins P30a to P30c, unedited) | none: LWY-418.2 |
 | The seam reply is accepted | PI step 8, "The seam review", the gate of the reply (built here) | the read log holds every named story and task | G15 | LWY-417.2 |
-| | | every finding's `Story` is a story in the read log | G13 | LWY-417.2 |
+| | | every finding's `Story` is a story in the read log | G13, G13b (refused: re-spawned, not posted) | LWY-417.2 |
 | | | (not conditions here) LWY-265's two checks of a plan's report | G14 | LWY-417.2 |
 | A seam finding has reached its story | PI step 8, "Post it twice" (built here) | the story has a comment opening `# Seam findings of <record ref> c<N>` | G18 | LWY-417.2 |
 | | | it is a reply to the latest coverage report, or top-level where there is none | G16c, G17 | LWY-417.2 |
-| A seam holds | DR, "Mode seams" (built here) | the value has a writing task | S13b | LWY-417.1 |
+| A seam holds | DR, "Mode seams" (built here) | the value has a writing task | S13b; S10c (a writer whose story is not at the gate yet does not count) | LWY-417.1 |
 | | | name, label and shape are the same on both sides | S14b | LWY-417.1 |
 | | | two tasks of different stories on one file are joined by a chain of blocking relations | S16b | LWY-417.1 |
 | The seam review's verdict | DR, "Mode seams" (built here) | a BLOCKER reads RETURN | S20a | LWY-417.1 |
@@ -504,10 +582,13 @@ Every place that reads what this story writes, or a thing it could disturb, with
 | PI step 0, the count (`PI:67-81`) | comments opening `# Plan coverage:` in the window, less those with a `# BLOCKERs fixed` reply | no edit: a seam report opens `# Seam review:`, a seam reply is not a report, and a `# BLOCKERs fixed` reply that lists seam BLOCKERs is read only as being there | TC-1, TC-3 | S21, S22; `blocker-loop.test.mjs:130` and `plan-ends-at-planned.test.mjs:146`, unedited |
 | PI step 8, "Post the full report" and the wording loop (`PI:671-683`) | the story's verdict; the BLOCKERs to fix | one paragraph added, no sentence edited | AC-2, TC-2, TC-3 | G22, G21a; `blocker-loop.test.mjs`, `report-per-story.test.mjs` unedited |
 | PI step 8, "The QUESTIONs", the move (`PI:719-725`) | the verdict PASS WITH DECISIONS and the `# QUESTIONs applied` reply | one sentence added at the end | AC-2 | G23; `moves-when-asked.test.mjs`, `plan-moves-on-its-own.test.mjs` unedited |
+| PI step 8, its head paragraph (LWY-418) | the story's `# Departures` list and whether each line in force is settled, before a move | no edit: it holds a move on its own, beside the seam review | AC-2 | `departures.test.mjs` unedited |
+| PI step 0, item 2 | which writes are made as the reviewer | the seam review added inside the brackets | TC-1 | G1; `shared-contract.test.mjs`, `design-review.test.mjs` unedited |
 | DR "Re-review" (`DR:32-35`, `DR:99-109`) | the previous report and its continuation, a reply by the reviewer | one sentence: a `# Seam findings of` reply is not one | TC-1 | S3; `re-review.test.mjs` unedited |
 | RUN, preconditions (`RUN:1092-1102`) | a comment by the reviewer opening `# Plan coverage:`; comments opening `# QUESTION … of c<report>`; the reply opening `# QUESTIONs applied` | no edit: the seam review adds none of the three and changes none. A story a seam BLOCKER holds is still at the plan gate, which RUN refuses | TC-3 | G28; S21; `plan-ends-at-planned.test.mjs` "run reads the plan gate from the step and from the record", unedited |
 | PROCESS, "The plan gate" (`PROCESS:194-214`), "The cast", "Records", read by every skill as the contract | what the gate does | section 3 | AC-1 to AC-3 | G25, G26a-f, G27; `plan-ends-at-planned.test.mjs` unedited |
-| LWY-422 (the next story) | the `seams` mode asks no QUESTION, so its mark has no place there | none here | the shared contract, "Fixed forms" | S19, S26 |
+| LWY-422 (the next story) | the `seams` mode asks no QUESTION, so its mark has no place there; its step 0 row is placed below this story's row | none here | the shared contract, "Fixed forms" | S19, S26; G2a |
+| LWY-421 (the story after it) | the seam review as one more delegation that can be due beside another story's design review | none here | LWY-421's own | LWY-421's |
 | A person on a story's page | the story's seam findings | built here | AC-2 | G16c, G17 |
 
 What this story reads, and who writes it:
@@ -517,8 +598,12 @@ What this story reads, and who writes it:
   file", "The reviewer's report" and "What the planner is given to the reviewer").
 - The word `mode` in a delegation and the modes paragraph of "What you receive": LWY-416. The `design` entry and
   the section this one sits after: LWY-420.
-- The title line of a story's coverage comment as "the story's latest coverage report", and the two bullets of
-  "Gate the reply" that this review names as not applied: LWY-265.
+- The title line of a story's coverage comment as "the story's latest coverage report", the two bullets of
+  "Gate the reply" that this review names as not applied, and the paragraph "Each story is moved on its own
+  verdict" this story's paragraph follows: LWY-265.
+- The two departure preconditions of "Delegate to the divergence reviewer" that this delegation names as not its
+  own, and the paragraph at the head of step 8: LWY-418 (the shared contract, "Fixed forms").
+- Step 0, item 2's sentence with its brackets: LWY-416, then LWY-420.
 - A story's latest coverage report and its `cN`: exist (`PI:661-664`).
 - The Plan record's ref: exists (`PI:198-199`, `Plan record: <ref>` in the project description).
 - `issue.blockedBy` of tasks and stories: exists (`DR:50-51`).
@@ -555,9 +640,12 @@ What this story reads, and who writes it:
   divergence reviewer" is about a story's plan; the seam delegation is its own paragraph in its own subsection.
   LWY-417.2 runs both unedited.
 - `plugin/test/shared-contract.test.mjs`, `design-review.test.mjs`, `departures.test.mjs` (earlier stories of this
-  release): step 0 item 2's sentence on the reviewer's reports is theirs. LWY-420's pin on it reads "and a story's
-  design review)" with the closing bracket, so nothing is added inside those brackets: this story adds a sentence
-  after it. LWY-417.2 runs the three unedited.
+  release): step 0 item 2's sentence on the reviewer's reports is theirs. LWY-416's pin S26 reads three phrases of
+  it ("The reviewer's reports (the gate's coverage report", "the shared contract's review", "are the only writes
+  made `--as <alias>/reviewer`") and LWY-420's pin T1 reads "and a story's design review)" with the closing
+  bracket. This story adds "the seam review with each story's seam findings," before "and a story's design
+  review", so all four phrases stand. `departures.test.mjs` pins the head of step 8 (P30a to P30c) and the
+  precondition paragraph of "Delegate" (P21, P22): neither is edited. LWY-417.2 runs the three unedited.
 - `scripts/build-targets.mjs --check`: both tasks regenerate `targets/agents/` (DR: seven copies; PI and PROCESS:
   one each).
 - RUN: unaffected, because a held story stays at the plan gate, and a person may still pass the gate over a
@@ -572,7 +660,7 @@ What this story reads, and who writes it:
 - The 20,000-character comment cap: the report on the Plan record goes across a comment and a reply. Owner:
   LWY-417.2 (G19).
 - A repo on another agent, before `sync-repo`: its wired reviewer file does not know `mode: seams`. Owner: the
-  release chore (the hazard table's last row).
+  release chore, LWY-439 (the hazard table's last row).
 - No migration, so nothing to time.
 
 ### Completeness
