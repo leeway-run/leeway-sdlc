@@ -46,6 +46,17 @@ halt stands aside from every re-read of the shared contract section, but for a r
 each story by its ref; and LWY-440 is named in the sequence. Design 7 has a table, "The life of each
 line", that traces the three line forms.
 
+**Changed while LWY-421.2 was built** (2026-12-26), in the text of design 2, before its pins froze:
+
+- The harness sentence ended "and each comes back as its own tool result". The probe showed that, by default, each
+  Agent call's tool result only says the agent was launched, and each report comes later, on its own, as a message
+  (Claude Code 2.1.358, headless; `docs/targets/claude.md`, "Delegations made together"). It now ends "and each
+  comes back on its own", true with `run_in_background: false` as well (TC-2; pin T7).
+- So one report can be in while another review is still out. A planner that fixed it, or wrote the tasks its pass
+  allows, would change the tree and the items the other review is checked against ("Gate the reply": `git status`
+  and the read log), and would take a good report for a hallucinated one. The subsection says that only the reports
+  are written until every review of the turn is back (TC-2; pin T4b).
+
 **Changed while LWY-421.3 was built** (2026-12-26), in the texts of designs 1 and 5, before its pins froze:
 
 - A `Held on` of a story does not make an escalation name it: the second case of a hold now says the `Held on`
@@ -470,17 +481,18 @@ Where more than one story was planned together, the Plan record has a `# Plannin
 each as its own fresh agent, whatever their modes: the design reviews of the stories of one pass, a plan gate
 beside them. This holds where `HARNESS.md`, "Delegating to a named agent", says that delegations made together run
 side by side. Gate each reply and post each report as its own section says, one story after another: you are still
-the single writer to Leeway. Where `HARNESS.md` does not say so, or says `governed-marker: required`, delegate one
-after another, in the planning order. Delegating together changes nothing else of a delegation: each still passes
-what its own section lists and meets that section's preconditions. The interview already works this way: several
-stories share one round, and every question that depends on no other answer goes out together.
+the single writer to Leeway. A review can come back while another is still out: until every review of the turn is
+back, write nothing but their reports. Where `HARNESS.md` does not say so, or says `governed-marker: required`,
+delegate one after another, in the planning order. Delegating together changes nothing else of a delegation: each
+still passes what its own section lists and meets that section's preconditions. The interview already works this way:
+several stories share one round, and every question that depends on no other answer goes out together.
 ```
 
 **`plugin/HARNESS.md`, "Delegating to a named agent"** (`:21-25`), one sentence after "Its final message comes back
 to you as the tool result.":
 
 ```
-Delegations made in one message run side by side, and each comes back as its own tool result.
+Delegations made in one message run side by side, and each comes back on its own.
 ```
 
 It is a claim about what Claude Code does, so it is measured before it is written: the task records the probe in
@@ -984,7 +996,8 @@ that read each. As they must read:
 - **"In the same pass" is one planner, not several writers** (LWY-421 e2 and e3). The design docs of a pass are
   written one after another. What runs side by side is the reviews.
 - **A dependent starts in the next pass, not the instant its story passes** (LWY-421 e3). Delegations made in one
-  turn come back together, so the planner learns of every pass of that turn at once.
+  turn can come back one at a time, and the planner writes nothing but their reports until all are back, so it acts
+  on every pass of that turn at once.
 - **Design review, not plan gate, releases a dependent** (LWY-421 e3). A first-slice story can still be returned
   at its plan gate after its dependents started. Their design docs were written against a design that passed its
   own review, the order does not hold them again, and the seam review (LWY-417) is the check on what changed
@@ -1191,11 +1204,14 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | T2 | same | "Where `HARNESS.md` does not say so" with "delegate one after another, in the planning order" |
 | T3 | same | "or says `governed-marker: required`" |
 | T4 | same | "Gate each reply and post each report as its own section says, one story after another: you are still the single writer to Leeway." |
+| T4b | same | "A review can come back while another is still out: until every review of the turn is back, write nothing but their reports." |
 | T5 | same | "Delegating together changes nothing else of a delegation: each still passes what its own section lists and meets that section's preconditions." |
 | T6 | same | "several stories share one round, and every question that depends on no other answer goes out together" |
-| T7 | `plugin/HARNESS.md`, between "## Delegating to a named agent" and "## Handing over to a skill" | "Delegations made in one message run side by side" (skipped, with the reason in the test's name, if the probe did not show it or could not be run) |
+| T7 | `plugin/HARNESS.md`, between "## Delegating to a named agent" and "## Handing over to a skill" | the section ends "Its final message comes back to you as the tool result. Delegations made in one message run side by side, and each comes back on its own." (skipped, with the reason in the test's name, if the probe did not show it or could not be run) |
 | T8 | `targets/agents/HARNESS.md`, `targets/agents/skills/sdlc-install/kit/HARNESS.md`, every file under `targets/agents/skills/sdlc-install/kit/harness/` | refused: none holds "side by side" |
 | T9 | `docs/targets/claude.md` | a section on delegations made together, with a "Not shown" line; and T7's sentence is in `plugin/HARNESS.md` only if that section says both ran before either came back (skipped, with the reason in the test's name, only if the probe could not be run at all) |
+| T10 | PI "Reviews due together run together" | the subsection is its two paragraphs, the heading line aside, and no other |
+| T11 | PI "Planning order" | "Reviews due together run together" is there, after "Who may start" and before "On resume" |
 
 **Existing pins a change trips: two, if the texts above are used as written, and a third by the correction to "The
 design review" made while LWY-421.3 was built: `design-review.test.mjs`, the entry T45b.**

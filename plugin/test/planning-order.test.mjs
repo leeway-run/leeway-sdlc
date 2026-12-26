@@ -4,7 +4,7 @@
 // keyed on the words its addition opens with.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -832,4 +832,70 @@ test('H14b: what is not written, whole', () => {
 });
 test('H14c: how it goes on, whole, and it ends the subsection', () => {
   assert.deepEqual(held(WHO).slice(haltAt() + 2), [HALT_TEXT[2]]);
+});
+
+// LWY-421.2: reviews due together are delegated in one turn, where the harness was measured to run them side by side.
+const together = () => sub('Reviews due together run together');
+const delegating = () => section(read('HARNESS.md'), '## Delegating to a named agent');
+const SIDE_BY_SIDE = 'Delegations made in one message run side by side';
+const TOGETHER_TEXT = [
+  '**When more than one delegation to the divergence reviewer is due at the same time, make them in one turn**, ' +
+    'each as its own fresh agent, whatever their modes: the design reviews of the stories of one pass, a plan gate ' +
+    'beside them. This holds where `HARNESS.md`, "Delegating to a named agent", says that delegations made together ' +
+    'run side by side. Gate each reply and post each report as its own section says, one story after another: you ' +
+    'are still the single writer to Leeway. A review can come back while another is still out: until every review ' +
+    'of the turn is back, write nothing but their reports. Where `HARNESS.md` does not say so, or says ' +
+    '`governed-marker: required`, delegate one after another, in the planning order. Delegating together changes ' +
+    'nothing else of a delegation: each still passes what its own section lists and meets that section\'s ' +
+    'preconditions. The interview already works this way: several stories share one round, and every question that ' +
+    'depends on no other answer goes out together.',
+];
+
+test('T11: the subsection stands after "Who may start" and before "On resume"', { skip: 'red-test-AC-2: no subsection on reviews due together' }, () => {
+  const headings = whole().split('\n').filter((l) => l.startsWith('### '));
+  const at = headings.indexOf(SIBLING);
+  assert.deepEqual([at >= 0, headings[at - 1], headings[at + 1]], [true, `### ${WHO}`, `### ${RESUME}`]);
+});
+test('T1: delegations due at the same time are made in one turn', { skip: 'red-test-AC-2: nothing says reviews due together are delegated in one turn' }, () => {
+  assert.deepEqual(missing(together(), '**When more than one delegation to the divergence reviewer is due at the same time, make them in one turn**, each as its own fresh agent, whatever their modes'), []);
+});
+test('T2: only where the harness says side by side', { skip: 'red-test-TC-2: no condition on what the harness says of delegations made together' }, () => {
+  assert.deepEqual(missing(together(),
+    'This holds where `HARNESS.md`, "Delegating to a named agent", says that delegations made together run side by side.',
+    'Where `HARNESS.md` does not say so',
+    'delegate one after another, in the planning order'), []);
+});
+test('T3: and not where a governed marker is required', { skip: 'red-test-TC-2: a harness that requires a marker is not told to delegate one after another' }, () => {
+  assert.deepEqual(missing(together(), 'or says `governed-marker: required`'), []);
+});
+test('T4: replies are gated and reports posted one story after another', { skip: 'red-test-TC-2: nothing keeps the planner the single writer beside reviews made together' }, () => {
+  assert.deepEqual(missing(together(), 'Gate each reply and post each report as its own section says, one story after another: you are still the single writer to Leeway.'), []);
+});
+test('T4b: only reports are written until every review of the turn is back', { skip: 'red-test-TC-2: nothing holds the other writes while a review is still out' }, () => {
+  assert.deepEqual(missing(together(), 'A review can come back while another is still out: until every review of the turn is back, write nothing but their reports.'), []);
+});
+test('T5: no delegation loses an input or a precondition', { skip: 'red-test-TC-2: nothing says delegating together keeps inputs and preconditions' }, () => {
+  assert.deepEqual(missing(together(), 'Delegating together changes nothing else of a delegation: each still passes what its own section lists and meets that section\'s preconditions.'), []);
+});
+test('T6: the interview\'s rule is named beside it', { skip: 'red-test-AC-2: the reviews are not tied to the interview\'s one round' }, () => {
+  assert.deepEqual(missing(together(), 'several stories share one round, and every question that depends on no other answer goes out together'), []);
+});
+test('T10: the subsection is these paragraphs and no other', { skip: 'red-test-TC-2: no subsection on reviews due together' }, () => {
+  assert.deepEqual(blocks(together().split('\n').slice(1).join('\n')), TOGETHER_TEXT);
+});
+test('T7: the Claude harness says delegations made in one message run side by side', { skip: 'red-test-TC-2: the harness says nothing of delegations made together' }, () => {
+  assert.equal(norm(delegating()).endsWith(`Its final message comes back to you as the tool result. ${SIDE_BY_SIDE}, and each comes back on its own.`), true);
+});
+// A guard, not a red test: no other harness was measured.
+test('T8: no generated harness says side by side', () => {
+  const kit = '../targets/agents/skills/sdlc-install/kit';
+  const files = ['../targets/agents/HARNESS.md', `${kit}/HARNESS.md`,
+    ...readdirSync(join(plugin, kit, 'harness')).map((f) => `${kit}/harness/${f}`)];
+  assert.deepEqual(files.filter((f) => norm(read(f)).includes('side by side')), []);
+});
+test('T9: the probe is recorded, with what it did not show, and the harness claims no more than it', { skip: 'red-test-TC-2: docs/targets/claude.md has no record of delegations made together' }, () => {
+  const record = section(read('../docs/targets/claude.md'), '## Delegations made together');
+  const claimed = norm(read('HARNESS.md')).includes(SIDE_BY_SIDE);
+  const shown = norm(record).includes('**Both ran before either came back:** yes');
+  assert.deepEqual([/^- \*\*Not shown:\*\* \S/m.test(record), !claimed || shown], [true, true]);
 });
