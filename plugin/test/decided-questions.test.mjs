@@ -105,44 +105,44 @@ const templates = () =>
     });
 const asking = () => templates().filter((t) => t.asked !== null);
 
-test('M1: the mark line is the bullet after **Advice**', { skip: 'red-test-AC-1: the reviewer writes the mark under each QUESTION' }, () => {
+test('M1: the mark line is the bullet after **Advice**', () => {
   const all = blocks(asked());
   const advice = all.findIndex((b) => b.startsWith('- **Advice**'));
   assert.notEqual(advice, -1, 'no **Advice** bullet');
   assert.ok((all[advice + 1] ?? '').startsWith(LINE), 'the bullet after **Advice** is not the mark line');
 });
 
-test('M2: every QUESTION carries it', { skip: 'red-test-AC-1: every QUESTION, with a pick or without' }, () => {
+test('M2: every QUESTION carries it', () => {
   says(markBullet(), FIRST);
 });
 
-test('M3: no only when no option changes anything', { skip: 'red-test-AC-1: no means the answer changes nothing the user gets' }, () => {
+test('M3: no only when no option changes anything', () => {
   says(markBullet(), NO);
 });
 
-test('M4: an unclear QUESTION is yes', { skip: 'red-test-AC-4: an unclear QUESTION is never marked no' }, () => {
+test('M4: an unclear QUESTION is yes', () => {
   says(markBullet(), YES);
 });
 
-test('M5: a QUESTION about an AC-n is always yes', { skip: 'red-test-AC-4: a QUESTION about what a criterion means is never marked no' }, () => {
+test('M5: a QUESTION about an AC-n is always yes', () => {
   assert.ok(sentences(markBullet()).some((s) => s.startsWith(ABOUT) && s.endsWith('is always `yes`.')),
     `no sentence opens "${ABOUT}" and ends "is always \`yes\`."`);
 });
 
-test('M5b: a QUESTION about what the user gets is always yes', { skip: 'red-test-AC-4: a QUESTION about what the user gets is never marked no' }, () => {
+test('M5b: a QUESTION about what the user gets is always yes', () => {
   holds(markBullet(), 'or what the user gets, is always `yes`.');
 });
 
-test('M6: every template that asks holds the bullet, whole', { skip: 'red-test-AC-1: each report that can hold a QUESTION has the mark' }, () => {
+test('M6: every template that asks holds the bullet, whole', () => {
   assert.deepEqual(asking().filter((t) => !blocks(t.asked).includes(BULLET)).map((t) => t.title), []);
 });
 
-test('M6b: the coverage report and the design review at least ask', { skip: 'red-test-AC-1: each report that can hold a QUESTION has the mark' }, () => {
+test('M6b: the coverage report and the design review at least ask', () => {
   const marked = asking().filter((t) => norm(t.asked).includes(MARK));
   assert.ok(marked.length >= 2, `${marked.length} templates ask with the mark`);
 });
 
-test('M7: the templates that hold the mark are those that ask', { skip: 'red-test-TC-1: a template of a mode that asks no QUESTION carries no mark' }, () => {
+test('M7: the templates that hold the mark are those that ask', () => {
   assert.deepEqual(templates().filter((t) => t.all.includes(MARK)).map((t) => t.title), asking().map((t) => t.title));
 });
 
@@ -151,19 +151,19 @@ const RAISES = 'The planner raises these as you write them, except a QUESTION yo
 const OWN_PICK = 'It never takes a pick of its own.';
 const YOURS = "It is the planner's plan you are questioning, so the choices are yours to put.";
 
-test('M8: the closing paragraph says which the planner decides', { skip: 'red-test-AC-1: only a QUESTION marked no with a pick may be decided' }, () => {
+test('M8: the closing paragraph says which the planner decides', () => {
   says(closing(), RAISES);
 });
 
-test('M9: the planner never takes a pick of its own', { skip: 'red-test-AC-1: the pick taken is the reviewer\'s' }, () => {
+test('M9: the planner never takes a pick of its own', () => {
   says(closing(), OWN_PICK);
 });
 
-test('M9b: the closing paragraph, whole', { skip: 'red-test-AC-1: nothing widens what the planner decides' }, () => {
+test('M9b: the closing paragraph, whole', () => {
   assert.deepEqual(sentences(closing()), [RAISES, OWN_PICK, YOURS]);
 });
 
-test('M10: the four old sentences are gone', { skip: 'red-test-AC-1: no sentence says every QUESTION goes to a person' }, () => {
+test('M10: the four old sentences are gone', () => {
   const old = ['The planner raises these as you write them.', 'Only a human can decide it',
     'Each QUESTION needs a human answer', "is the human's call"];
   assert.deepEqual(old.filter((s) => norm(reviewer()).includes(s)), []);
@@ -175,7 +175,7 @@ test('M10: the four old sentences are gone', { skip: 'red-test-AC-1: no sentence
 const MEANS = 'The plan cannot settle it, and the answer changes the plan. A person answers it, unless you mark it as ' +
   'not changing what the user gets and give a pick ("Questions for the human")';
 
-test('M11: what a QUESTION means, in the tag table', { skip: 'red-test-AC-1: a marked QUESTION with a pick needs no person' }, () => {
+test('M11: what a QUESTION means, in the tag table', () => {
   const row = rows(section(reviewer(), '## Findings')).find((cells) => cells[0] === '**QUESTION**');
   assert.ok(row, 'no QUESTION row');
   assert.equal(row[1], MEANS);
@@ -184,7 +184,7 @@ test('M11: what a QUESTION means, in the tag table', { skip: 'red-test-AC-1: a m
 const verdicts = () => section(reviewer(), '## Verdict rules');
 const DECISIONS = '- **PASS WITH DECISIONS**';
 
-test('M12: a QUESTION is answered, or decided with the pick', { skip: 'red-test-AC-1: no task starts before each QUESTION is answered or decided' }, () => {
+test('M12: a QUESTION is answered, or decided with the pick', () => {
   says(blockStarting(verdicts(), DECISIONS),
     'Each QUESTION is answered by a person, or decided with your pick where you marked it `no`, before any task starts.');
 });
@@ -200,40 +200,40 @@ const NEITHER = 'A story with neither is PASS, whatever another story\'s verdict
 const DESIGN_VERDICT = 'The tags and the verdict rules below apply as written: RETURN on any BLOCKER, PASS WITH DECISIONS ' +
   'on a QUESTION and no BLOCKER, PASS when every clause is placed and the findings are NOTEs only.';
 
-test('M13: one QUESTION still makes PASS WITH DECISIONS', { skip: 'red-test-TC-1: the mark changes no verdict' }, () => {
+test('M13: one QUESTION still makes PASS WITH DECISIONS', () => {
   says(verdicts(), ONE);
 });
 
-test('M13b: the verdict rules do not read the mark', { skip: 'red-test-TC-1: the mark is no verdict input' }, () => {
+test('M13b: the verdict rules do not read the mark', () => {
   assert.ok(!norm(verdicts()).includes(MARK), '"Verdict rules" names the mark');
 });
 
-test('M13c: PASS still takes NOTEs only', { skip: 'red-test-TC-1: a marked QUESTION is no PASS' }, () => {
+test('M13c: PASS still takes NOTEs only', () => {
   says(verdicts(), PASS);
 });
 
-test('M13d: a story\'s verdict comes from every finding that names it', { skip: 'red-test-TC-1: no finding is left out for its mark' }, () => {
+test('M13d: a story\'s verdict comes from every finding that names it', () => {
   says(verdicts(), NAMED);
 });
 
-test('M13e: a QUESTION of its own still makes a story PASS WITH DECISIONS', { skip: 'red-test-TC-1: the mark changes no story\'s verdict' }, () => {
+test('M13e: a QUESTION of its own still makes a story PASS WITH DECISIONS', () => {
   says(verdicts(), OWN);
 });
 
-test('M13f: a story is PASS only with neither', { skip: 'red-test-TC-1: a story with a marked QUESTION is no PASS' }, () => {
+test('M13f: a story is PASS only with neither', () => {
   says(verdicts(), NEITHER);
 });
 
-test('M13g: the design review\'s verdicts', { skip: 'red-test-TC-1: the mark changes no verdict of a design review' }, () => {
+test('M13g: the design review\'s verdicts', () => {
   says(section(reviewer(), '## Mode design: one story\'s design, before its tasks'), DESIGN_VERDICT);
 });
 
-test('M14: step 2, a TC that changes what the user gets is yes', { skip: 'red-test-AC-4: a QUESTION about what the user gets is never marked no' }, () => {
+test('M14: step 2, a TC that changes what the user gets is yes', () => {
   holds(blockStarting(section(reviewer(), '### 2. Extract the criteria'), '**A `TC-n` that changes'),
     "it is not the developer's to decide. Mark it `yes`.");
 });
 
-test('M15: step 6, extract or copy is not the planner\'s call', { skip: 'red-test-AC-1: the reviewer\'s pick answers extract or copy' }, () => {
+test('M15: step 6, extract or copy is not the planner\'s call', () => {
   says(blockStarting(section(reviewer(), '### 6. Look for what is missing, not only what is mismapped'),
     '- **Parity with no extract-or-copy decision.**'),
     "It is a QUESTION: whether to widen the task to an extraction is not the planner's call: put your pick.");
@@ -243,11 +243,11 @@ const receives = () => section(reviewer(), '## What you receive, and what you mu
 const UNREAD = 'The same holds for a comment opening `# Decided at the gate`: it is the planner\'s list of the ' +
   'QUESTIONs it decided with your pick, and you never read it.';
 
-test('M16: the reviewer never reads the decided comment', { skip: 'red-test-TC-1: the planner\'s list is never read' }, () => {
+test('M16: the reviewer never reads the decided comment', () => {
   says(receives(), UNREAD);
 });
 
-test('M16b: said directly after the planner\'s replies', { skip: 'red-test-TC-1: "the same" is the rule on the planner\'s replies' }, () => {
+test('M16b: said directly after the planner\'s replies', () => {
   const all = sentences(receives());
   const replies = all.findIndex((s) => s.startsWith("You never read the planner's replies to a report"));
   assert.notEqual(replies, -1, 'the sentence on the planner\'s replies is gone');
@@ -268,37 +268,37 @@ const AGAIN = `${EARLIER} \`**Changes what the user gets:** no\` and gave a pick
   'Where it is not closed, ask it again, with its mark written afresh from the items as they are now and never copied from the previous report. ' +
   `${CARRIES} ${DESIGN}`;
 
-test('M17a: closed where the items hold one of the options put', { skip: 'red-test-TC-1: a decided QUESTION is closed from the items' }, () => {
+test('M17a: closed where the items hold one of the options put', () => {
   holds(earlier(), 'it is closed where the items now hold one of the options you put');
 });
 
-test('M17b: or where the pick changes no item', { skip: 'red-test-TC-1: a pick that changes nothing is not asked again' }, () => {
+test('M17b: or where the pick changes no item', () => {
   holds(earlier(), ', or your pick changes no item.');
 });
 
-test('M17c: the bullet, whole', { skip: 'red-test-TC-1: an earlier marked QUESTION is closed or asked again' }, () => {
+test('M17c: the bullet, whole', () => {
   assert.equal(earlier(), AGAIN);
 });
 
-test('M17d: it ends the list of "Re-review"', { skip: 'red-test-TC-1: one of the differences of a re-review' }, () => {
+test('M17d: it ends the list of "Re-review"', () => {
   const all = blocks(reReview());
   const full = all.findIndex((b) => b.startsWith('When the mode is `full`'));
   assert.notEqual(full, -1, 'no paragraph on the mode full');
   assert.ok((all[full - 1] ?? '').startsWith(EARLIER), 'the bullet before it is not the one on an earlier QUESTION');
 });
 
-test('M17e: or where the items settle it another way since it was asked', { skip: 'red-test-AC-3: a later review does not undo a person\'s answer' }, () => {
+test('M17e: or where the items settle it another way since it was asked', () => {
   holds(earlier(), 'or settle it in a way they did not when you asked');
 });
 
-test('M18: the mark is written afresh, never copied', { skip: 'red-test-TC-1: an old mark is not carried over' }, () => {
+test('M18: the mark is written afresh, never copied', () => {
   holds(earlier(), 'its mark written afresh from the items as they are now and never copied from the previous report');
 });
 
-test('M19: every QUESTION of a later report carries the line', { skip: 'red-test-TC-1: the line is written in a later review too' }, () => {
+test('M19: every QUESTION of a later report carries the line', () => {
   says(earlier(), CARRIES);
 });
 
-test('M20: the bullet holds on a later design review', { skip: 'red-test-TC-1: a design review\'s pick is in the design doc' }, () => {
+test('M20: the bullet holds on a later design review', () => {
   says(earlier(), DESIGN);
 });

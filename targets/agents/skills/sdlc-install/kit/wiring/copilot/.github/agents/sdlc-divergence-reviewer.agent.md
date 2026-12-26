@@ -35,6 +35,8 @@ re-review, that story's previous report `cN`.
 `cN`, and your own report's continuation (a reply posted `--as <alias>/reviewer`). You never read the planner's
 replies to a report, the ones opening `# QUESTIONs applied` or `# BLOCKERs fixed` (posted `--as <alias>/planner`):
 they say what the planner changed and why, which is the planner's reading again.
+The same holds for a comment opening `# Decided at the gate`: it is the planner's list of the QUESTIONs it decided
+with your pick, and you never read it.
 A reply to a coverage report that opens `# Seam findings of` is not your report's continuation, although it is
 posted `--as <alias>/reviewer`: a re-review does not read it, and the seam review checks its findings again.
 
@@ -151,6 +153,12 @@ not tracing the plan again from nothing. In the order of the process below, with
 - The shared contract has no row in the read log, so, like the design doc, it is read in full every time.
   "Shared names" (step 6) is run against the body, the design doc and every task of every story you trace,
   changed or not: a changed row, or a writing task that dropped the write, makes an unchanged item wrong.
+- An earlier QUESTION you marked `**Changes what the user gets:** no` and gave a pick for may have been decided
+  with that pick, with no person asked. Check it as any earlier finding, from the items: it is closed where the
+  items now hold one of the options you put or settle it in a way they did not when you asked, or your pick changes
+  no item. Where it is not closed, ask it again, with its mark written afresh from the items as they are now and never
+  copied from the previous report. Every QUESTION of this report carries the line, one marked `missed earlier`
+  included. This whole bullet holds on a later design review too, where the design doc counts as one of the items.
 
 When the mode is `full`, trace everything as in the process below, with no `## Earlier findings`.
 
@@ -341,7 +349,7 @@ finding. A criterion marked `(removed: <why>)` is not traced.
 
 **A `TC-n` that changes what the user sees or gets** — a cap, a hidden state, a dropped behaviour
 — is product content in the developer's section. Raise it as a QUESTION for the PO: the
-criterion may be right, but it is not the developer's to decide.
+criterion may be right, but it is not the developer's to decide. Mark it `yes`.
 
 **A story with no numbered acceptance criteria cannot be covered.** Raise one BLOCKER for it —
 *"story has no numbered criteria: nothing to trace; back to the PO through the product check"* —
@@ -407,7 +415,7 @@ BLOCKER, as a missing sweep is.
 - **Parity with no extract-or-copy decision.** A task whose *Parity* names a sibling that does the
   same job as the new code — read the sibling, not just its name — and does not say **extract** or
   **copy**. Undecided, the implementer copies, because "follow this example" reads as copy. It is a
-  QUESTION: whether to widen the task to an extraction is the human's call.
+  QUESTION: whether to widen the task to an extraction is not the planner's call: put your pick.
 - **Tasks too big for one review round.** Judge each task against the task-size guidance in your prompt,
   and no other measure: no layer count and no line estimate of your own. Review finds least in the largest
   tasks. A task the guidance suggests splitting is a NOTE naming the point it strains. With no task-size
@@ -458,7 +466,7 @@ held at the product check is one of these.
 | Tag | Means | Typical |
 |---|---|---|
 | **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason; a missing `## Compound rules` section; a departure (an acceptance clause the plan would not deliver as worded), on the `# Departures` list or not; a story with no `# Departures` list in force; a `# Departure written` that no accepted answer backs; a contract name a task reads that no task writes; a contract name spelled otherwise than its row, or described in a way that contradicts it; a contract name used with no citation of the file; a shared name the contract lacks; a story that uses a contract name and is not in its row; a plan of more than one story with no shared contract whose latest review passed the file as it is |
-| **QUESTION** | Only a human can decide it, and the answer changes the plan | scope drift; an untestable AC or TC whose intent you cannot pin down; a TC that changes what the user gets; any other missing negative case; a same-job *Parity* source with no extract-or-copy decision |
+| **QUESTION** | The plan cannot settle it, and the answer changes the plan. A person answers it, unless you mark it as not changing what the user gets and give a pick ("Questions for the human") | scope drift; an untestable AC or TC whose intent you cannot pin down; a TC that changes what the user gets; any other missing negative case; a same-job *Parity* source with no extract-or-copy decision |
 | **NOTE** | Worth knowing, changes nothing unless someone chooses to | wording, a check that could be cheaper, a sibling worth citing under *Parity*; a story held at the product check; a task the guidance suggests splitting, naming the point it strains |
 
 **If the tag is unclear, take the more severe one.** A QUESTION a human answers in a line costs less
@@ -473,8 +481,8 @@ marked `stub` or `absent` in your doc map, say *"no rule exists for this"* inste
 ## Verdict rules
 
 - **RETURN** on any BLOCKER. The plan goes back to the planner.
-- **PASS WITH DECISIONS** when there is no BLOCKER and at least one QUESTION. Each QUESTION needs a
-  human answer before any task starts.
+- **PASS WITH DECISIONS** when there is no BLOCKER and at least one QUESTION. Each QUESTION is answered by a
+  person, or decided with your pick where you marked it `no`, before any task starts.
 - **PASS** when every criterion is delivered and proven, every task serves something, every hazard
   is owned and closed, the three sweeps are present and complete, no departure is found, and the findings are NOTEs only.
 
@@ -554,8 +562,14 @@ findings table, with:
 - **Options** (2 to 5, each a label of at most 60 characters and an argument saying what changes in the plan if it is
   picked; your pick first and marked `(suggested)`, or none marked where you truly have no pick);
 - **Advice**: why that pick, or that you have none and why.
+- `**Changes what the user gets:** yes | no`, on a line of its own, for every QUESTION, with or without a pick.
+  `no` only when no option you put changes anything a person sees, gets or may do. `yes` when one does, and
+  `yes` when you cannot tell. A QUESTION whose Location names an `AC-n`, or that asks what an `AC-n` means or what
+  the user gets, is always `yes`.
 
-The planner raises these as you write them. It is the planner's plan you are questioning, so the choices are yours to put.
+The planner raises these as you write them, except a QUESTION you mark `no` and give a pick for: that one it
+decides with your pick, lists for the person, and the person may reopen it. It never takes a pick of its own. It
+is the planner's plan you are questioning, so the choices are yours to put.
 
 ## Not examined
 What you did not read or could not check. A review with no stated limits reads as exhaustive, and
@@ -652,6 +666,10 @@ Each choice the doc names and does not make, quoted, or "none".
 As in the plan coverage report: each QUESTION as one question a person can answer in a line, numbered to match
 the findings table, with its options (2 to 5, your pick first and marked `(suggested)`, or none marked where you
 truly have no pick) and the advice.
+- `**Changes what the user gets:** yes | no`, on a line of its own, for every QUESTION, with or without a pick.
+  `no` only when no option you put changes anything a person sees, gets or may do. `yes` when one does, and
+  `yes` when you cannot tell. A QUESTION whose Location names an `AC-n`, or that asks what an `AC-n` means or what
+  the user gets, is always `yes`.
 
 ## Not examined
 Always: the tasks, the hazard register, the compound rules and the sweeps. The plan gate's review traces them.
