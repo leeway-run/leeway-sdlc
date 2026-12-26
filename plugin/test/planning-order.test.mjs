@@ -89,7 +89,9 @@ const FIND_TEXT = [
   '- the thing can be named in one line. A dependency that cannot be named holds nothing back;',
   '- A does not build on B as well, directly or through other stories. Stories that define things for ' +
     'each other, two of them or a ring of any length (A for B, B for C, C for A), are planned together: ' +
-    'no story of the ring waits on another of it, and the names they share go in the shared contract;',
+    'no story of the ring waits on another of it, and the names they share go in the shared contract. A wait ' +
+    'or a halt that a new comment repeats ("Post it, and say it") counts here too, as the held story ' +
+    'building on the one it waits on or is halted for: no new wait or halt closes a ring with it;',
   '- A has not passed ("Who may start"), and A is a story this session plans or the comment in force ' +
     'already has a line that names B and A. A story that has passed holds nothing back. Neither does a ' +
     'story this session does not plan, unless the comment in force has that line.',
@@ -189,7 +191,7 @@ const RESUME_TEXT = [
     'order again with that answer, and post a new one where a wait was added, removed or settled. **With ' +
     'one story or several**, whatever the dates of the comment and the answers: where a line that holds a ' +
     'story of this session waits on an answer that is in, or an answer of the interview or a `## Names` ' +
-    'change took away what that line waits on or is halted for, find that story\'s lines again and post a ' +
+    'change shows that line no longer meets the four conditions, find that story\'s lines again and post a ' +
     'new comment. It is the one comment a session of one story posts, and there it adds no wait for ' +
     'another story.',
 ];
@@ -213,7 +215,9 @@ test('S1: the section stands after the interview, before the shared contract and
     ['### Close it', '## Planning order', '## The shared contract', '## 3. Write the design doc']);
 });
 test('S46: its subsections are these, in this order', { skip: 'red-test-TC-1: PI has no section "Planning order"' }, () => {
-  assert.deepEqual(whole().split('\n').filter((l) => l.startsWith('### ') && l !== SIBLING),
+  const headings = whole().split('\n').filter((l) => l.startsWith('### '));
+  // LWY-421.2's subsection is left out only in its own place, after "Who may start".
+  assert.deepEqual(headings.filter((l, i) => !(l === SIBLING && headings[i - 1] === '### ' + WHO)),
     ['### ' + FIND, '### ' + POST, '### ' + WHO, '### ' + RESUME]);
 });
 test('S48: the section holds no table', { skip: 'red-test-TC-3: PI has no section "Planning order"' }, () => {
@@ -281,6 +285,9 @@ test('S7c: A does not build on B as well', { skip: 'red-test-AC-2: PI has no sec
 });
 test('S7c2: a ring of any length is planned together', { skip: 'red-test-AC-2: PI has no section "Planning order"' }, () => {
   assert.deepEqual(missing(bullet(3), 'two of them or a ring of any length (A for B, B for C, C for A), are planned together: no story of the ring waits on another of it, and the names they share go in the shared contract'), []);
+});
+test('S7c3: a repeated line counts, so no new wait closes a ring with it', { skip: 'red-test-AC-2: PI has no section "Planning order"' }, () => {
+  assert.deepEqual(missing(bullet(3), 'A wait or a halt that a new comment repeats ("Post it, and say it") counts here too, as the held story building on the one it waits on or is halted for: no new wait or halt closes a ring with it'), []);
 });
 test('S7d: a passed story holds nothing', { skip: 'red-test-AC-1: PI has no section "Planning order"' }, () => {
   assert.deepEqual(missing(bullet(4), 'A has not passed ("Who may start"), and A is a story this session plans or the comment in force already has a line that names B and A',
@@ -454,8 +461,9 @@ test('S23: a started story is not held again', { skip: 'red-test-TC-1: PI has no
     'a RETURN at its plan gate, a re-plan'), []);
 });
 test('S44: "Who may start" is these paragraphs and no other', { skip: 'red-test-AC-2: PI has no section "Planning order"' }, () => {
-  // The last bullet's opening gains words in LWY-421.3, so it is read up to "step 3".
-  const mine = held(WHO).map((b) => b.replace(/^(- \*\*The order holds a story only before it starts step 3), or by a halt[^*]*\*\*/, '$1.**'));
+  // LWY-421.3 adds ", or by a halt (below)" to the last bullet's opening: those words and no others.
+  const mine = held(WHO).map((b) => b.replace('- **The order holds a story only before it starts step 3, or by a halt (below).**',
+    '- **The order holds a story only before it starts step 3.**'));
   assert.deepEqual(without(mine, [
     ['- A story that has passed its design review', '- **A question open on one story'],
     ['- **The order holds a story', '**A story halted'],
@@ -492,8 +500,8 @@ test('S25f: a line whose answer is in is found again, whatever the dates', { ski
   assert.deepEqual(missing(sub(RESUME), '**With one story or several**, whatever the dates of the comment and the answers: where a line that holds a story of this session waits on an answer that is in',
     'find that story\'s lines again and post a new comment'), []);
 });
-test('S25f2: so is one whose dependency is gone', { skip: 'red-test-TC-1: PI has no section "Planning order"' }, () => {
-  assert.deepEqual(missing(sub(RESUME), 'or an answer of the interview or a `## Names` change took away what that line waits on or is halted for'), []);
+test('S25f2: so is one that no longer meets the conditions', { skip: 'red-test-TC-1: PI has no section "Planning order"' }, () => {
+  assert.deepEqual(missing(sub(RESUME), 'or an answer of the interview or a `## Names` change shows that line no longer meets the four conditions'), []);
 });
 test('S25g: a session of one story adds no wait for another', { skip: 'red-test-TC-1: PI has no section "Planning order"' }, () => {
   assert.deepEqual(missing(sub(RESUME), 'It is the one comment a session of one story posts, and there it adds no wait for another story.'), []);
@@ -511,10 +519,13 @@ test('S27: the reviewer and run do not name the section PI has', { skip: 'red-te
     [false, false, true]);
 });
 test('S28: "Done when" has the sentence, between these two', { skip: 'red-test-TC-1: "Done when" says nothing of the order' }, () => {
-  assert.deepEqual(missing(section(skill(), '## Done when'), 'every line in force of it settled ("The departures"). Where more than one story was planned together, the Plan record has a `# Planning order` comment, posted before the first design doc, and nothing was written for a story while the comment in force named it as waiting or halted and that wait was not released, a wait named after the story had started step 3 aside. Every planned story has its *Technical criteria*'), []);
+  assert.deepEqual(missing(section(skill(), '## Done when'), 'every line in force of it settled ("The departures"). Where more than one story was planned together, the Plan record has a `# Planning order` comment, posted before the first design doc, and nothing was written for a story while the comment in force named it as waiting or halted and that wait was not released, but for a wait named after the story had started step 3 and for the two things a halted story still gets: a design review of it already delegated is posted, and a `TC-n` of it that a review of the shared contract returns is corrected. Every planned story has its *Technical criteria*'), []);
 });
 test('S28b: a wait named after a story started does not count there', { skip: 'red-test-TC-1: "Done when" says nothing of the order' }, () => {
-  assert.deepEqual(missing(section(skill(), '## Done when'), 'a wait named after the story had started step 3 aside'), []);
+  assert.deepEqual(missing(section(skill(), '## Done when'), 'but for a wait named after the story had started step 3'), []);
+});
+test('S28c: nor what a halted story still gets', { skip: 'red-test-TC-3: "Done when" says nothing of the order' }, () => {
+  assert.deepEqual(missing(section(skill(), '## Done when'), 'and for the two things a halted story still gets: a design review of it already delegated is posted, and a `TC-n` of it that a review of the shared contract returns is corrected'), []);
 });
 test('S29: PROCESS\'s plan row ends with the sentence', { skip: 'red-test-AC-1: the plan row says nothing of the order' }, () => {
   const row = (lead) => read('PROCESS.md').split('\n').find((l) => l.startsWith(`| ${lead} |`)) ?? '';
