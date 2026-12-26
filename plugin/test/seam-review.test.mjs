@@ -183,7 +183,7 @@ const PROCESS_TEXT = '**Where a project has more than one story at the plan gate
 // ---------------------------------------------------------------------------------------------------------------
 // Step 0: the reviewer's writes, the row and the paragraph.
 
-test('G1: step 0 lists the seam review among the reviewer\'s writes', { skip: 'red-test-AC-2: step 0 does not list the seam review' }, () => {
+test('G1: step 0 lists the seam review among the reviewer\'s writes', () => {
   says(norm(item2()), "The reviewer's reports (the gate's coverage report, the shared contract's review, the seam review with each story's seam findings, and a story's design review) are the only writes made `--as <alias>/reviewer`.", 'step 0, item 2');
   assert.ok(!norm(item2()).includes('`--as <alias>/reviewer` too'), 'step 0, item 2 adds a second writer "too"');
 });
@@ -191,8 +191,7 @@ test('G1: step 0 lists the seam review among the reviewer\'s writes', { skip: 'r
 const ROW = 'the plan gate, in a project with a seam review due or with a `# Seam findings of` comment not posted (step 8, "The seam review")';
 const CELL = 'carry on at step 8, "The seam review": post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says. This row writes no move of its own. Where the story is then at `ready`, say so and stop; otherwise read this table again, without this row';
 const seamRow = () => pick(tableRows(item4()), ([first]) => first === ROW, `the row "${ROW}"`);
-const NO_ROW = { skip: 'red-test-TC-2: step 0 has no row for a seam review' };
-test('G2a: the row for a seam review due stands above the answered QUESTIONs', { skip: 'red-test-TC-2: step 0 has no row for a seam review' }, () => {
+test('G2a: the row for a seam review due stands above the answered QUESTIONs', () => {
   seamRow();
   const firsts = tableRows(item4()).map(([first]) => first);
   const applied = firsts.findIndex((f) => f.startsWith("the plan gate, or `ready` with no step, with the latest report's QUESTIONs answered and not applied"));
@@ -204,17 +203,16 @@ for (const [id, what, phrase] of [
   ['G2c', 'how it ends', 'Where the story is then at `ready`, say so and stop; otherwise read this table again, without this row'],
   ['G2d', 'what it does', 'post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says.'],
 ]) {
-  test(`${id}: the row: ${what}`, NO_ROW, () => {
+  test(`${id}: the row: ${what}`, () => {
     holds(seamRow()[1], phrase, 'the seam row');
   });
 }
-test('G2: the row is exactly its two cells', { skip: 'red-test-TC-2: step 0 has no row for a seam review' }, () => {
+test('G2: the row is exactly its two cells', () => {
   assert.deepEqual(seamRow(), [ROW, CELL]);
 });
 
 const RETURNED = '**A seam BLOCKER returns its story too.**';
 const returned = () => block(item4(), RETURNED);
-const NO_RETURN = { skip: 'red-test-TC-2: step 0 does not read a seam BLOCKER as a return' };
 for (const [id, what, sentence] of [
   ['G30a', 'the window holds a report and a BLOCKER names the story', 'Where the window holds a coverage report and an open seam BLOCKER names the story (step 8, "The seam review"), the story was returned from the gate, whatever the title line of its latest coverage report says.'],
   ['G30b', 'handled as "One or two", with its findings read and fixed', 'With none counted, or with one or two, handle it as the case "One or two": read the latest report, the comment on the story opening `# Seam findings of` and the comments since, fix what the seam BLOCKERs name together with the report\'s own, and gate it again (step 8).'],
@@ -224,7 +222,7 @@ for (const [id, what, sentence] of [
   ['G30e2', 'step 3 reads it as returned', 'Step 3 reads such a story as one that came back from the plan gate ("The design review").'],
   ['G30f', 'the count is unchanged', 'The count itself is not changed: a seam BLOCKER adds no report to it, and with three or more counted, "Three RETURNs" comes first.'],
 ]) {
-  test(`${id}: a returned story: ${what}`, NO_RETURN, () => {
+  test(`${id}: a returned story: ${what}`, () => {
     says(returned(), sentence, 'the paragraph on a returned story');
   });
 }
@@ -234,11 +232,11 @@ for (const [id, what, phrase] of [
   ['G30c1', 'the findings comment', 'the comment on the story opening `# Seam findings of`'],
   ['G30c2', "fixed with the report's own and gated again", "fix what the seam BLOCKERs name together with the report's own, and gate it again (step 8)"],
 ]) {
-  test(`${id}: a returned story: ${what}`, NO_RETURN, () => {
+  test(`${id}: a returned story: ${what}`, () => {
     holds(returned(), phrase, 'the paragraph on a returned story');
   });
 }
-test('G30: the paragraph, whole, after the count paragraph and before item 5', { skip: 'red-test-TC-2: step 0 does not read a seam BLOCKER as a return' }, () => {
+test('G30: the paragraph, whole, after the count paragraph and before item 5', () => {
   const list = blocks(item4());
   assert.equal(returned(), RETURNED_TEXT);
   assert.equal(list.indexOf(returned()), list.length - 1, 'the paragraph is not the last of item 4');
@@ -248,7 +246,7 @@ test('G30: the paragraph, whole, after the count paragraph and before item 5', {
 // ---------------------------------------------------------------------------------------------------------------
 // The subsection: when a review is due.
 
-test('G3: the subsection stands between "Gate the reply" and "Post the full report"', { skip: 'red-test-AC-1: PI has no seam review' }, () => {
+test('G3: the subsection stands between "Gate the reply" and "Post the full report"', () => {
   const headings = between(skill, '## 8. The plan gate', '## Done when').split('\n').filter((l) => l.startsWith('### '));
   const gate = headings.indexOf('### Gate the reply');
   const at = headings.indexOf(HEADING);
@@ -259,14 +257,14 @@ test('G3: the subsection stands between "Gate the reply" and "Post the full repo
 const para = (head) => block(subsection(), head);
 function pins(criterion, reason, head, list) {
   for (const [id, sentence] of list) {
-    test(`${id}: ${sentence.slice(0, 70)}`, { skip: `red-test-${criterion}: ${reason}` }, () => {
+    test(`${id}: ${sentence.slice(0, 70)}`, () => {
       says(para(head), sentence, `the paragraph opening ${head}`);
     });
   }
 }
 function phrases(criterion, reason, head, opening, list) {
   for (const [id, phrase] of list) {
-    test(`${id}: ${phrase.slice(0, 70)}`, { skip: `red-test-${criterion}: ${reason}` }, () => {
+    test(`${id}: ${phrase.slice(0, 70)}`, () => {
       const sentence = sentenceOpening(para(head), opening, `the paragraph opening ${head}`);
       holds(sentence, phrase, `the sentence opening ${opening}`);
     });
@@ -288,7 +286,7 @@ pins('TC-2', 'PI does not say which review counts', WHICH, [
   ['G6a', 'For a story, the seam review in force is the latest comment on the Plan record opening `# Seam review:` whose read log lists the story with the kind `story`; an earlier one decides nothing for it.'],
   ['G6b', 'A seam BLOCKER on a story is open until a later seam review lists that story so: a review that did not check a story neither closes nor drops its BLOCKER.'],
 ]);
-test('G6c: a review that did not check a story closes nothing', { skip: 'red-test-TC-2: PI does not say which review counts' }, () => {
+test('G6c: a review that did not check a story closes nothing', () => {
   holds(para(WHICH), 'a review that did not check a story neither closes nor drops its BLOCKER', 'the paragraph');
 });
 
@@ -307,7 +305,7 @@ for (const [id, head, what, phrase] of [
   ['G7d1', SECOND_DUE, "a report newer than the BLOCKER's review", 'that story has a coverage report newer than the review the BLOCKER is of'],
   ['G7d2', SECOND_DUE, 'alone at the gate too', 'This one holds for a story alone at the gate too.'],
 ]) {
-  test(`${id}: due: ${what}`, { skip: 'red-test-TC-2: PI does not say when a seam review is due' }, () => {
+  test(`${id}: due: ${what}`, () => {
     holds(due(head), phrase, `the bullet opening ${head}`);
   });
 }
@@ -378,7 +376,6 @@ pins('AC-2', 'PI does not check the seam reply', GATE, [
 // The two posts.
 
 const POST = '**Post it twice, in this order.**';
-const NO_POST = { skip: 'red-test-AC-2: PI posts no seam finding' };
 pins('AC-2', 'PI posts no seam finding', POST, [
   ['G16a', POST],
   ['G16b1', 'First the whole report on the Plan record, `--as <alias>/reviewer` (`comment add <record ref> --stdin body`).'],
@@ -390,12 +387,12 @@ pins('AC-2', 'PI posts no seam finding', POST, [
   ['G18', 'Post what is missing, from the report on the Plan record, before anything else.'],
   ['G18b', 'A report that came back and was not posted on the Plan record is lost with its session: the review is still due, and it runs again.'],
 ]);
-test('G16d: a story named by a NOTE alone gets its comment too', NO_POST, () => {
+test('G16d: a story named by a NOTE alone gets its comment too', () => {
   const sentence = sentenceOpening(para(POST), 'Then, on every story', 'the posting');
   holds(sentence, 'on every story a finding names in its `Story` column, the cited ones too', 'the second post');
   assert.ok(!sentence.split("a reply to that story's latest coverage report")[0].includes('BLOCKER'), 'the second post is limited to a BLOCKER');
 });
-test('G16e: the Plan record is posted first', { skip: 'red-test-AC-2: PI posts no seam finding' }, () => {
+test('G16e: the Plan record is posted first', () => {
   const list = sentences(para(POST));
   const first = list.findIndex((s) => s.startsWith('First the whole report on the Plan record'));
   const then = list.findIndex((s) => s.startsWith('Then, on every story'));
@@ -451,7 +448,7 @@ pins('AC-2', 'PI does not tell the person where the fix belongs', FIXING, [
   ['G21k', 'Where the fix belongs to a story of another project, or to one of this project past the plan gate, say in the session which story needs the change, and that the held story can be released once it is changed there, a person has moved the held story back to the plan step and it is gated again.'],
 ]);
 
-test('G32: the subsection holds these paragraphs and no other', { skip: 'red-test-AC-1: PI has no seam review' }, () => {
+test('G32: the subsection holds these paragraphs and no other', () => {
   assert.deepEqual(blocks(subsection()), [HEADING, ...SUBSECTION_TEXT]);
 });
 
@@ -459,7 +456,7 @@ test('G32: the subsection holds these paragraphs and no other', { skip: 'red-tes
 // The other places of PI.
 
 const MOVES = '**In a project with more than one story at the gate, the seam review comes before any move**';
-test('G22: "Post the full report" puts the seam review before any move', { skip: 'red-test-AC-2: "Post the full report" does not name the seam review' }, () => {
+test('G22: "Post the full report" puts the seam review before any move', () => {
   const list = blocks(post());
   const paragraph = block(post(), MOVES);
   assert.equal(paragraph, `${MOVES} ("The seam review", above). The moves and the loop below read the story's own verdict and its open seam BLOCKERs together: a story a seam BLOCKER names is a RETURN.`);
@@ -468,17 +465,17 @@ test('G22: "Post the full report" puts the seam review before any move', { skip:
   assert.equal(list.indexOf(paragraph), own + 1, 'the new paragraph is not directly after "Each story is moved on its own verdict"');
 });
 
-test('G23: answered QUESTIONs move no story a seam BLOCKER names', { skip: 'red-test-AC-2: "The QUESTIONs" does not hold a named story' }, () => {
+test('G23: answered QUESTIONs move no story a seam BLOCKER names', () => {
   const paragraph = block(questions(), '**The move follows `# QUESTIONs applied`, not the answer.**');
   assert.equal(sentences(paragraph).at(-1), 'A story that an open seam BLOCKER names is not moved by this either ("The seam review").');
 });
 
-test('G24: "Done when" holds the seam review', { skip: 'red-test-AC-2: "Done when" does not name the seam review' }, () => {
+test('G24: "Done when" holds the seam review', () => {
   const sentence = 'In a project with more than one story at the gate, the seam review is posted on the Plan record, each named story has its findings under its coverage report or in a comment of their own, no story it holds was moved to `ready`, and each story it released whose own report lets it move is at `ready`.';
   assert.ok(blocks(doneWhen()).some((b) => sentences(b).includes(sentence)), `"Done when" has no sentence: ${sentence}`);
 });
 
-test('G29: the new texts set no step and no status', { skip: 'red-test-TC-3: the new texts are not there yet' }, () => {
+test('G29: the new texts set no step and no status', () => {
   const added = [
     ['the subsection', subsection()],
     ['the paragraph in "Post the full report"', block(post(), MOVES)],
@@ -494,7 +491,7 @@ test('G29: the new texts set no step and no status', { skip: 'red-test-TC-3: the
 // ---------------------------------------------------------------------------------------------------------------
 // PROCESS, and run.
 
-test('G25: the cast gives the divergence reviewer the seam review', { skip: 'red-test-AC-1: the cast does not name the seam review' }, () => {
+test('G25: the cast gives the divergence reviewer the seam review', () => {
   const cast = between(processDoc, '## The cast', '## How the plugin reaches Leeway');
   const owns = pick(tableRows(cast), ([role]) => role === 'Divergence reviewer', "the cast's row for the divergence reviewer")[2];
   assert.ok(owns.endsWith('; and, where a project has more than one story at the plan gate, the seam review'), `the "Owns" cell ends otherwise: ${owns.slice(-90)}`);
@@ -513,11 +510,11 @@ for (const [id, criterion, phrase] of [
   ['G26h', 'AC-2', 'only a later seam review that read the story closes it'],
   ['G26i', 'AC-2', 'A story that review releases is moved to `ready` by `plan-implementation` where its own verdict lets it.'],
 ]) {
-  test(`${id}: PROCESS: ${phrase.slice(0, 60)}`, { skip: `red-test-${criterion}: PROCESS has no paragraph on the seam review` }, () => {
+  test(`${id}: PROCESS: ${phrase.slice(0, 60)}`, () => {
     holds(seams(), phrase, 'the paragraph on the seam review');
   });
 }
-test('G26: the paragraph, whole, after the design review\'s and before "Why"', { skip: 'red-test-AC-2: PROCESS has no paragraph on the seam review' }, () => {
+test('G26: the paragraph, whole, after the design review\'s and before "Why"', () => {
   const list = blocks(gatePart());
   assert.equal(seams(), PROCESS_TEXT);
   const design = list.findIndex((b) => b.startsWith('**The design review comes first, inside the plan step.**'));
@@ -526,7 +523,7 @@ test('G26: the paragraph, whole, after the design review\'s and before "Why"', {
   assert.ok(at > design && (list[at + 1] || '').startsWith('**Why.**'), 'the paragraph is not between the design review\'s and "Why"');
 });
 
-test('G27: the Records table has the seam review', { skip: 'red-test-AC-2: Records has no seam review row' }, () => {
+test('G27: the Records table has the seam review', () => {
   const records = between(processDoc, '## Records', '## Where a finding goes');
   const row = pick(tableRows(records), ([first]) => first === 'seam review', 'the Records row "seam review"');
   assert.deepEqual(row, ['seam review', 'the whole report as a comment on the Plan record by `<div>/reviewer`, opening `# Seam review:`, latest wins; each named story\'s findings as a reply to its latest coverage report by `<div>/reviewer`, or a top-level comment where it has none, opening `# Seam findings of <record ref> c<N>`; no step and no status is set']);
