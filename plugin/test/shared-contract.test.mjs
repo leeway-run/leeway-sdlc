@@ -16,7 +16,6 @@ const skill = load('skills', 'plan-implementation', 'SKILL.md');
 const processDoc = load('PROCESS.md');
 const reviewer = load('agents', 'sdlc-divergence-reviewer.md');
 
-const skip = (criterion, what) => ({ skip: `red-test-${criterion}: ${what}` });
 
 // The text from a heading line to the next heading of the same or a higher level; '' when there is no such heading.
 // A line inside a ``` fence is never a heading.
@@ -77,20 +76,20 @@ const para = (head) => block(contract(), head);
 // One test per whole sentence of a paragraph, and one per condition inside it.
 function pinSentences(criterion, what, head, list) {
   for (const [id, sentence] of list) {
-    test(`${id}: ${sentence.slice(0, 70)}`, skip(criterion, what), () => {
+    test(`${id}: ${sentence.slice(0, 70)}`, () => {
       says(para(head), sentence, `the paragraph opening ${head}`);
     });
   }
 }
 function pinPhrases(criterion, what, head, list) {
   for (const [id, label, phrase] of list) {
-    test(`${id}: ${label}`, skip(criterion, what), () => {
+    test(`${id}: ${label}`, () => {
       holds(para(head), phrase, `the paragraph opening ${head}`);
     });
   }
 }
 
-test('S44: the section stands after "Close it" and before step 3', skip('AC-2', 'the place of the section'), () => {
+test('S44: the section stands after "Close it" and before step 3', () => {
   const lines = skill.split('\n');
   const at = indexIn(lines, (l) => l === HEADING, HEADING);
   assert.ok(at > indexIn(lines, (l) => l === '### Close it', '### Close it'), 'it is not after "Close it"');
@@ -115,7 +114,7 @@ pinPhrases('AC-1', 'which issues count', MAIN, [
   ['S2d1', 'one nobody has started to plan is not counted', 'nobody has started to plan is not counted yet'],
   ['S1a', 'a plan of one story changes nothing', 'this section is skipped, and nothing else in this skill changes'],
 ]);
-test('S2e: no "done or cancelled" is left in the section', skip('AC-1', 'which issues count'), () => {
+test('S2e: no "done or cancelled" is left in the section', () => {
   assert.doesNotMatch(norm(contract()).replace(/`/g, ''), /done or cancelled/i);
 });
 
@@ -140,7 +139,7 @@ pinPhrases('TC-1', 'the file', WHAT, [
   ['S4a2', 'the Plans directory', '`<dir>` being the *Plans directory*,'],
   ['S4a3', "whatever the plan step's designDoc says", ", whatever the plan step's `designDoc` says."],
 ]);
-test('S4: the header of the Names table', skip('TC-1', 'the file'), () => {
+test('S4: the header of the Names table', () => {
   const lines = contract().split('\n');
   const at = indexIn(lines, (l) => l === '| Name | Kind | Written by | Read by |', 'the Names header');
   assert.equal(lines[at + 1], '|---|---|---|---|', 'the header has no rule line under it');
@@ -286,18 +285,18 @@ const TABLE = [
   ['S18f', "a review in force that is a PASS, with the file's fingerprint", 'carry on at step 3'],
 ];
 const rowOf = (first) => pick(tableRows(), (r) => r[0] === first, `the row "${first}"`);
-test('S18: the state table has six rows', skip('TC-2', 'the state table'), () => {
+test('S18: the state table has six rows', () => {
   assert.equal(tableRows().length, TABLE.length);
 });
 TABLE.forEach(([id, first, then], i) => {
-  test(`${id}1: row ${i + 1} is "${first}"`, skip('TC-2', 'the state table'), () => {
+  test(`${id}1: row ${i + 1} is "${first}"`, () => {
     assert.equal(tableRows()[i]?.[0], first);
   });
-  test(`${id}2: what "${first}" leads to`, skip('TC-2', 'the state table'), () => {
+  test(`${id}2: what "${first}" leads to`, () => {
     assert.deepEqual(rowOf(first).slice(1), [then]);
   });
 });
-test('S18g: only the first and the last row carry on at step 3', skip('TC-2', 'the state table'), () => {
+test('S18g: only the first and the last row carry on at step 3', () => {
   const rows = tableRows();
   assert.deepEqual(rows.flatMap((r, i) => (/carry on at step 3/.test(r[1]) ? [i] : [])), [0, 5]);
 });
@@ -320,7 +319,7 @@ for (const [id, label, phrase] of [
   ['S20d', 'no BLOCKER of the next RETURN is fixed alone', ' no BLOCKER of the next RETURN is fixed alone:'],
   ['S20e', 'each is asked', ' each is asked one of those two ways'],
 ]) {
-  test(`${id}: the RETURN row: ${label}`, skip('TC-2', 'a returned review'), () => {
+  test(`${id}: the RETURN row: ${label}`, () => {
     holds(rowOf(RETURNED)[1], phrase, 'the RETURN row');
   });
 }
@@ -361,10 +360,10 @@ pinPhrases('AC-2', 'what a change records and reaches', CHANGE, [
   ['S24c', 'a new row for a newly shared name', ' and a row for each name it shares with another story that is not one yet.'],
 ]);
 
-test('S35a: the section has no ### heading', skip('TC-4', 'the interview keeps its parts'), () => {
+test('S35a: the section has no ### heading', () => {
   assert.doesNotMatch(contract(), /^### /m);
 });
-test("S35b: the skill keeps one table of the interview's state", skip('TC-4', 'the interview keeps its table'), () => {
+test("S35b: the skill keeps one table of the interview's state", () => {
   contract();
   const lines = skill.split('\n');
   const first = lines.filter((l, i) => l.startsWith('|') && /^\|---/.test(lines[i - 1] ?? '')
@@ -382,12 +381,12 @@ const command = () => {
   return all[0];
 };
 
-test("S25a: the command is the reviewer's, byte for byte", skip('TC-2', 'the fingerprint command'), () => {
+test("S25a: the command is the reviewer's, byte for byte", () => {
   const theirs = fences(section(reviewer, '## Mode contract: the shared contract alone'));
   assert.deepEqual([command()], theirs);
 });
 
-test('S25b: the printed command prints the fingerprint of a fixed file', skip('TC-2', 'the fingerprint command'), () => {
+test('S25b: the printed command prints the fingerprint of a fixed file', () => {
   const line = command();
   assert.ok(line.startsWith('node -e ') && line.endsWith(' <path>'), `not a node -e on <path>: ${line}`);
   const dir = mkdtempSync(join(tmpdir(), 'shared-contract-'));
@@ -414,41 +413,41 @@ for (const [id, label, phrase] of [
   ['S26b', "the contract's review is one", "the shared contract's review"],
   ['S26c', 'they are the only writes in that role', 'are the only writes made `--as <alias>/reviewer`.'],
 ]) {
-  test(`${id}: ${label}`, skip('TC-1', 'who writes'), () => holds(whoWrites(), phrase, 'step 0, item 2'));
+  test(`${id}: ${label}`, () => holds(whoWrites(), phrase, 'step 0, item 2'));
 }
 // Only what stands inside the brackets is open to a later story, so that no exception is put around them.
-test('S26e: the sentence says nothing outside its brackets', skip('TC-1', 'who writes'), () => {
+test('S26e: the sentence says nothing outside its brackets', () => {
   const whole = /^The reviewer's reports \([^()]*\) are the only writes made `--as <alias>\/reviewer`\.$/;
   assert.ok(sentences(whoWrites()).some((s) => whole.test(s)), 'step 0, item 2 has no such sentence');
 });
-test('S26d: the coverage report is no longer the one write', skip('TC-1', 'who writes'), () => {
+test('S26d: the coverage report is no longer the one write', () => {
   assert.doesNotMatch(whoWrites(), /is the one write made/);
 });
 
-test('S27: the guard of step 3 holds until the contract passed', skip('AC-2', 'step 3 guard'), () => {
+test('S27: the guard of step 3 holds until the contract passed', () => {
   follows(block(step(STEP3), '**Not while the interview is open.**'), '("The departures").',
     'Nor, in a plan of more than one story, before the shared contract passed its review ("The shared contract").',
     "step 3's guard");
 });
 
-test('S28: the design doc cites the contract and restates none of it', skip('AC-2', 'the design doc'), () => {
+test('S28: the design doc cites the contract and restates none of it', () => {
   follows(block(step(STEP3), '**The design doc, when the type'), 'Nothing in it is left open.',
     'Where the plan has a shared contract, the doc cites it by file name for every shared name it uses, and restates none of it.',
     "step 3's design doc paragraph");
 });
 
-test('S29: no task before the contract passed', skip('AC-2', 'step 5'), () => {
+test('S29: no task before the contract passed', () => {
   follows(block(step('## 5. Create the hierarchy'), '5. **The tasks**'), 'a sub-issue has no children.',
     'In a plan of more than one story no task is created before the shared contract passed its review.', 'step 5, item 5');
 });
 
-test('S30: a task cites the contract and spells the name as it does', skip('AC-2', 'step 6'), () => {
+test('S30: a task cites the contract and spells the name as it does', () => {
   follows(block(step('## 6. What a task description contains'), 'Four of those headings'), 'by number and story.',
     'A task that uses a shared name cites the shared contract by file name under *What to build*, and spells the name as the contract does.',
     'step 6');
 });
 
-test('S31: the planner traces every shared name to a writing task', skip('AC-3', 'the planner traces'), () => {
+test('S31: the planner traces every shared name to a writing task', () => {
   const all = sentences(block(step('### Trace it yourself first'), 'Before you delegate'));
   const at = indexIn(all, (s) => s === "In a plan with a shared contract, every shared name a task reads has a task that writes it in the story its row's `Written by` names.",
     'the sentence on shared names');
@@ -458,35 +457,35 @@ test('S31: the planner traces every shared name to a writing task', skip('AC-3',
 
 const delegate = () => blocks(step('### Delegate to the divergence reviewer with ids, not a story'));
 const item = (passes, what) => pick(delegate(), passes, what);
-test("S32: the contract's path, or none, follows the design doc's in the list", skip('TC-1', 'the gate delegation'), () => {
+test("S32: the contract's path, or none, follows the design doc's in the list", () => {
   const all = delegate();
   const doc = indexIn(all, (b) => b.startsWith('- The **path to the design doc**'), "the design doc's item");
   const path = indexIn(all, (b) => b === "- The **shared contract's path**, or `none` for a plan of one story.", "the contract's item");
   assert.ok(path > doc, "it is not after the design doc's item");
 });
-test('S32a: the mode is passed as mode: <name>', skip('TC-1', 'the gate delegation'), () => {
+test('S32a: the mode is passed as mode: <name>', () => {
   const mode = item((b) => b.includes("that story's previous report `cN` and the mode"), 'the mode item');
   assert.ok(mode.startsWith('- The mode is passed as `mode: <name>`. '), 'the mode item does not open with the sentence');
 });
 const pasted = () => item((b) => b.startsWith('- Whether it can read Leeway'), 'the item on reading Leeway');
 const PASTE_TOO = "In a plan with a shared contract, paste too the latest comment on the Plan record opening `# Shared contract review:`, and the description of every task of each story a row's `Written by` names.";
-test('S32b: a reviewer that cannot read Leeway is pasted the review and the writing tasks', skip('AC-3', 'the paste'), () => {
+test('S32b: a reviewer that cannot read Leeway is pasted the review and the writing tasks', () => {
   follows(pasted(), 'entries of kind `step`.', PASTE_TOO, 'the item on reading Leeway');
 });
 for (const [id, label, phrase] of [
   ['S32c', 'the latest contract review is pasted', 'paste too the latest comment on the Plan record opening `# Shared contract review:`,'],
   ['S32d', 'the writing stories\' tasks are pasted', " the description of every task of each story a row's `Written by` names."],
 ]) {
-  test(`${id}: ${label}`, skip('AC-3', 'the paste'), () => holds(pasted(), phrase, 'the item on reading Leeway'));
+  test(`${id}: ${label}`, () => holds(pasted(), phrase, 'the item on reading Leeway'));
 }
 
-test("S33: the Shared contract line is in every story's comment", skip('TC-1', 'the divided report'), () => {
+test("S33: the Shared contract line is in every story's comment", () => {
   follows(block(step('### Post the full report, then stop at the gate'), '**No row, line or paragraph that names another story'),
     'A report on one story is posted whole.',
     "The line `**Shared contract:**` under the read log is shared: it is in every story's comment.", 'that paragraph');
 });
 
-test('S34: done means the contract passed for the file as it is', skip('AC-2', 'done when'), () => {
+test('S34: done means the contract passed for the file as it is', () => {
   holds(step('## Done when'), "its design doc linked from it where the type asks for one, its shared contract in the *Plans directory* with the latest `# Shared contract review:` on the Plan record a PASS whose fingerprint is the file's, where the plan has more than one story and its plan branch named where", '"Done when"');
 });
 
@@ -498,17 +497,17 @@ const cells = (line) => line.slice(1, -1).split(/(?<!\\)\|/).map(norm);
 const tableRow = (heading, first) =>
   cells(pick(part(heading).split('\n'), (l) => l.startsWith('|') && cells(l)[0] === first, `the row "${first}"`));
 
-test("S36: the divergence reviewer also reviews the shared contract", skip('TC-1', 'the cast'), () => {
+test("S36: the divergence reviewer also reviews the shared contract", () => {
   // A later story appends "and, before …" or "and, where …"; nothing else may follow.
   assert.match(tableRow('## The cast', 'Divergence reviewer')[2],
     /a recommended verdict; for a plan of more than one story, the review of its shared contract before any story is designed(?:$|[;,]? and,? )/);
 });
 
-test("S37: the divergence reviewer's reports are written as reviewer", skip('TC-1', 'the cast'), () => {
+test("S37: the divergence reviewer's reports are written as reviewer", () => {
   holds(part('## The cast'), "(planning as `<alias>/planner`, the divergence reviewer's reports as `<alias>/reviewer`);", 'PROCESS "The cast"');
 });
 
-test('S38: the plan step writes the shared contract first', skip('AC-2', 'the plan row'), () => {
+test('S38: the plan step writes the shared contract first', () => {
   follows(tableRow('## The process, read at runtime', '`plan`')[1], '"The departures").',
     'A plan of more than one story first writes one shared contract of the names its stories share, and has it reviewed, before any design doc (`plan-implementation`, "The shared contract").',
     'the plan row');
@@ -516,7 +515,7 @@ test('S38: the plan step writes the shared contract first', skip('AC-2', 'the pl
 
 const GATE_HEAD = '**A plan of more than one story passes one review before that.**';
 const gatePara = () => block(part('## The plan gate'), GATE_HEAD);
-test('S39: the gate paragraph stands before the numbered list', skip('AC-2', 'the plan gate'), () => {
+test('S39: the gate paragraph stands before the numbered list', () => {
   const all = blocks(part('## The plan gate'));
   assert.ok(indexIn(all, (b) => b.startsWith(GATE_HEAD), 'the paragraph') < indexIn(all, (b) => b.startsWith('1. '), 'item 1'));
 });
@@ -526,12 +525,12 @@ for (const [id, sentence] of [
   ['S39c', 'The report is a comment on the Plan record opening `# Shared contract review:`, and the latest one decides.'],
   ['S39d', 'At the plan gate a task that reads a shared name no task writes, and a name spelled otherwise than the contract spells it, are BLOCKERs.'],
 ]) {
-  test(`${id}: ${sentence.slice(0, 70)}`, skip('AC-2', 'the plan gate'), () => {
+  test(`${id}: ${sentence.slice(0, 70)}`, () => {
     says(gatePara(), sentence, 'the gate paragraph');
   });
 }
 
-test('S40: the record of the shared contract', skip('TC-1', 'records'), () => {
+test('S40: the record of the shared contract', () => {
   assert.equal(tableRow('## Records', 'shared contract')[1],
     "the file `<plans directory>/<first 8 hex of the project id>-shared-contract.md`, for a plan of more than one story; its review a comment on the Plan record by `<div>/reviewer` opening `# Shared contract review:`, carrying the file's fingerprint, latest wins");
 });

@@ -26,7 +26,7 @@ Five roles, three of them subagents:
 |---|---|---|---|
 | Orchestrator | the main session | Leeway writes, branches and worktrees, commits, merges and pushes, delegation, the verification gate | writes feature code inline; skips the review; writes without `--as` |
 | Planner | the orchestrator, before work starts | the design doc and the task breakdown | starts coding before the breakdown exists and the plan gate (if the type has one) has passed |
-| Divergence reviewer | `sdlc-divergence-reviewer` subagent | the coverage report: each acceptance and technical criterion to the task that delivers it and the check that proves it, and a recommended verdict | edit anything, write to Leeway, approve its own gate |
+| Divergence reviewer | `sdlc-divergence-reviewer` subagent | the coverage report: each acceptance and technical criterion to the task that delivers it and the check that proves it, and a recommended verdict; for a plan of more than one story, the review of its shared contract before any story is designed | edit anything, write to Leeway, approve its own gate |
 | Implementer | `sdlc-implementer` subagent | code, tests, `git -C <worktree> add <paths>`, the handoff brief | commit, merge, push, write to Leeway |
 | Reviewer | `sdlc-reviewer` subagent | running the lanes, the diff review at the depth the process sets, the verdict | fix code, commit, write to Leeway |
 
@@ -60,8 +60,9 @@ and checks it against nothing, not sweeping other projects for aliases. It keeps
 later. A session with an issue named has a project: its `issue get` gives `project.id`.
 
 The orchestrator's own words, and a skill acting for it, write as `<alias>/agent` (planning as `<alias>/planner`, the
-plan gate's report as `<alias>/reviewer`); subagents never write, so their entries are the orchestrator's under their
-role. An accepted departure's wording and its `# Departure written` comment are written as `<alias>/agent` too.
+divergence reviewer's reports as `<alias>/reviewer`); subagents never write, so their entries are the orchestrator's
+under their role. An accepted departure's wording and its `# Departure written` comment are written as `<alias>/agent`
+too.
 
 **A move the person asks for.** Any skill makes any move the person asks for in the session, from whatever step or
 status the issue is at: `issue update <ref> --step <id>` or `--status <status>`, as `<alias>/agent`, and then says
@@ -126,7 +127,7 @@ nothing else:
 | Step kind | What the plugin does for it |
 |---|---|
 | `shape` | The product owner shapes the story: scope, acceptance criteria (`AC-n`), design link, out of scope, the questions left for a developer. `shape-feature` writes the body into the issue description. Nothing is coded. A type without `shape` skips this and `plan-implementation` takes the issue as written |
-| `plan` | The planner works the issue into tasks (sub-issues) with `dependency add` between them, writes the design doc when the step's `designDoc` param is true, and adds technical criteria (`TC-n`) to the story. When the type also has `shape`, a product check comes first: it reads the product owner's part, writes nothing to it and sends any gap back as one comment. A clause the plan would not deliver as worded is a departure: it is listed on the story in a comment opening `# Departures` and asked before the design doc (`plan-implementation`, "The departures"). Before the design doc it interviews the developer in rounds of escalations on the technical decisions the code leaves open (`plan-implementation`, "The developer interview") |
+| `plan` | The planner works the issue into tasks (sub-issues) with `dependency add` between them, writes the design doc when the step's `designDoc` param is true, and adds technical criteria (`TC-n`) to the story. When the type also has `shape`, a product check comes first: it reads the product owner's part, writes nothing to it and sends any gap back as one comment. A clause the plan would not deliver as worded is a departure: it is listed on the story in a comment opening `# Departures` and asked before the design doc (`plan-implementation`, "The departures"). Before the design doc it interviews the developer in rounds of escalations on the technical decisions the code leaves open (`plan-implementation`, "The developer interview"). A plan of more than one story first writes one shared contract of the names its stories share, and has it reviewed, before any design doc (`plan-implementation`, "The shared contract"). |
 | `gate` | One of two, told apart by position, never by id. The **shaped step**, a `gate` between `shape` and `plan`: shaping ends there ("Before the plan: shaping"). The **plan gate**, the type's first `gate` after its `plan` step: planning ends there (below). A type without a plan gate goes from plan to ready with no gate |
 | `build` | The loop (below), run by `run` for each sub-issue, for a whole story and for a project. Its params set the rest: `redTests`, `round0Cap`, `roundCap`, `review`, `blockingRungs`, `unattended`, and the optional per-story `budget` |
 | `manual` | A human step: "try it", "verify on dev", "keep or drop". The plugin sets the step, says what it is waiting for and stops. It never does the work, and it moves the issue past it only when a person asks ("The cast") |
@@ -190,6 +191,12 @@ planned task on, the orchestrator is the one writer.
 
 For a type that has a plan gate (a `gate` step after `plan`), planned work passes one gate before any code
 exists.
+
+**A plan of more than one story passes one review before that.** Its shared contract, a file of every name two stories
+share with the story that writes each and the stories that read it, is reviewed alone by the divergence reviewer in the
+mode `contract`, before any design doc or task. The report is a comment on the Plan record opening
+`# Shared contract review:`, and the latest one decides. At the plan gate a task that reads a shared name no task
+writes, and a name spelled otherwise than the contract spells it, are BLOCKERs.
 
 1. The divergence reviewer gets the **refs and the doc map, never the planner's summary**, and reads the
    plan, the stories and the tasks itself. A re-review also gets the previous report (its `cN`): that is the reviewer's own
@@ -491,6 +498,7 @@ saying what the issue is and why, in plain words. An issue a skill adopts with a
 | shaped step to plan step | `plan-implementation`'s move of the story from the shaped step to the plan step, with a comment opening `# Planning started` saying running it was the approval of the body |
 | technical criteria a story body points to | the comment opening `# Technical criteria`, latest wins |
 | departures | the list as a comment on the story by `<alias>/planner` opening `# Departures`, latest wins; one comment per departure opening `# Departure question <n>: <ref>` with one escalation on it; an accepted wording written into the criterion with `issue update <story> --stdin description` as `<alias>/agent`, then a comment opening `# Departure written` |
+| shared contract | the file `<plans directory>/<first 8 hex of the project id>-shared-contract.md`, for a plan of more than one story; its review a comment on the Plan record by `<div>/reviewer` opening `# Shared contract review:`, carrying the file's fingerprint, latest wins |
 | nits / friction | comments on the project's nit collector / one issue of type chore per item in the product's friction project (`friction-project:` in `.sdlc/leeway.md`) |
 | status | always `issue update --step` or `--status`; never by iteration or escalation; a move the person asks for as `<alias>/agent`, named in the session ("The cast") |
 
