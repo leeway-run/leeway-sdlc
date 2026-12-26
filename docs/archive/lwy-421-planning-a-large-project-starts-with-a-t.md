@@ -46,6 +46,26 @@ halt stands aside from every re-read of the shared contract section, but for a r
 each story by its ref; and LWY-440 is named in the sequence. Design 7 has a table, "The life of each
 line", that traces the three line forms.
 
+**Changed while LWY-421.3 was built** (2026-12-26), in the texts of designs 1 and 5, before its pins froze:
+
+- A `Held on` of a story does not make an escalation name it: the second case of a hold now says the `Held on`
+  names the escalation (TC-3; pin W3b).
+- A design review's questions wait as every other question does: "The design review" (LWY-420) starts their wait
+  after the other stories' work, against "every wait of the round is started before any other work" (TC-3). Its two
+  sentences are not edited; the new paragraph says which holds (pin W2b).
+- A `TC-n` that a review of the shared contract returns is corrected for a story an open question holds, as for a
+  halted one, or one question keeps the contract from passing and holds every story (AC-2; pin W4b).
+- A held story with no finished task list, and a halted story, are named to the plan gate's reviewer as held, or the
+  other stories' gate is returned for them (AC-2; pins W4c, H6b).
+- The planning order and the shared contract are done while a question of the first round is open: no story may
+  start before them, so the paragraph as first worded left the session idle until the answer (TC-3, AC-2; pins W5c,
+  W7).
+- The planning order takes each answer as it comes, whatever else is open on that story, so a story that waited on
+  one answer starts and a halt is not late (AC-2; pin W12d).
+- A halted story's returned design review is not sorted either, and nothing of it is asked or replied to (TC-3;
+  pin H12).
+- A halted story whose type writes no design doc goes on to its tasks, with no design review (pin H11b).
+
 ## What exists today
 
 - **Nothing orders the stories of a plan.** PI has no sentence on which story is planned first, and the word
@@ -264,23 +284,23 @@ halted: for it the new name is a change to the shared contract and nothing more 
 is made in the file first").
 
 **Nothing more is written for a halted story, and nothing written for it is taken back.** Its design doc, its
-technical criteria, its design reviews and its tasks stay as they are: none is deleted, and none is rewritten
-while it is halted. No design review of it is delegated, no task of it is created or changed, and it is not taken
-to its plan gate. It stays halted while the story it is halted for has not passed: through that story's returned
-rounds, a design out of rounds and *Stop planning it*, as a waiting story does. Say which story is halted for
-which each time you report where the plan is. A design review of it that was already delegated is posted when it
-comes back, and nothing of it is applied until the story goes on. "The shared contract" leaves a halted
-story out of everything it reads again and brings in line until then, on a change, on a PASS and after a
-correction alike: the row is written, and the story is brought in line when it goes on. One thing is still done
-for it: a `TC-n` of it that a review of the contract returns is corrected as that section says, so the contract
-can pass.
+technical criteria, its design reviews and its tasks stay as they are: none is deleted, and none is rewritten while it
+is halted. No design review of it is delegated, no task of it is created or changed, and it is not taken to its plan
+gate. Where step 8 runs for other stories, it is named to the reviewer there as held. It stays halted while the story
+it is halted for has not passed: through that story's returned rounds, a design out of rounds and *Stop planning it*,
+as a waiting story does. Say which story is halted for which each time you report where the plan is. A design review
+of it that was already delegated is posted when it comes back, and nothing of it is sorted, asked, replied to or
+applied until the story goes on. "The shared contract" leaves a halted story out of everything it reads again and
+brings in line until then, on a change, on a PASS and after a correction alike: the row is written, and the story is
+brought in line when it goes on. One thing is still done for it: a `TC-n` of it that a review of the contract returns
+is corrected as that section says, so the contract can pass.
 
-**A halted story goes on when the story it is halted for has passed or has left the project**, or when its line
-is gone from the latest `# Planning order` comment, read from that comment and that story's own comments, on
-resume too. Read its design doc, its technical
-criteria and its tasks again against the shared contract as it stands, and bring them in line: every shared name
-spelled as its row does, and the file cited. Then it carries on from where step 3, "The design review", finds it: with no design
-review yet, its design is reviewed; with one that passed, its tasks follow.
+**A halted story goes on when the story it is halted for has passed or has left the project**, or when its line is
+gone from the latest `# Planning order` comment, read from that comment and that story's own comments, on resume too.
+Read its design doc, its technical criteria and its tasks again against the shared contract as it stands, and bring
+them in line: every shared name spelled as its row does, and the file cited. Then it carries on from where step 3,
+"The design review", finds it: with no design review yet, its design is reviewed; with one that passed, its tasks
+follow. Where its type writes no design doc there is none to review, and its tasks follow.
 
 ### On resume
 
@@ -547,7 +567,7 @@ edited description is not." and before "**An answer is acted on under the skill 
 escalation**". Word for word, on one line in the file:
 
 ```
-**While a question is open, the stories it does not hold are worked on first.** Start every wait of the round before any of that work. An open question holds a story in two cases: its escalation is on that story; or its escalation is on the Plan record or on a sibling and names that story, as a shared question does or a `Held on` of that story. Nothing is written for a story an open question holds: no design doc, no technical criteria and no task. Every other story that may start ("Planning order", "Who may start") is worked on as far as it goes with no answer: to its next question, or to the end of its plan. **What an answer starts is read story by story.** The escalations that went out together are waited on together (`PROCESS.md`, "Escalations go out in rounds"), and each story reads only the ones that hold it: a shared question belongs to the round of each story it names. Once every one that holds a story is answered, that story carries on, whatever is still open for another story. Say which stories go on while which question is open. A wait that exits during that work is acted on once the write in hand is done, before the next write for any story. When no such story has work left, do no other work of this plan until a wait exits. Where no wait starts (`wait: stop`), do that work first and then act as for exit 2. This holds in every round, the interview's first one too: a story with no question open, that may start, starts while another story's question is open, and an answer that later shows it to build on another story halts it ("Planning order", "Who may start").
+**While a question is open, the stories it does not hold are worked on first.** Start every wait of the round before any of that work. That is so for a design review's questions too, in place of the later start "The design review" gives them. An open question holds a story in two cases: its escalation is on that story; or its escalation is on the Plan record or on a sibling and names that story, as a shared question does, or a `Held on` of that story names it. Nothing is written for a story an open question holds: no design doc, no technical criteria and no task. One thing is still done for it: a `TC-n` of it that a review of the shared contract returns is corrected, so the contract can pass. Where step 8 runs for other stories, a held story with no finished task list is named to the reviewer there as held. What must be done before a story may start is done too: the planning order is posted, and the shared contract is written and reviewed. Every other story that may start ("Planning order", "Who may start") is worked on as far as it goes with no answer: to its next question, or to the end of its plan. **What an answer starts is read story by story.** The escalations that went out together are waited on together (`PROCESS.md`, "Escalations go out in rounds"), and each story reads only the ones that hold it: a shared question belongs to the round of each story it names. Once every one that holds a story is answered, that story carries on, whatever is still open for another story. The planning order takes each answer as it comes: a line it settles, or a story it halts, is not held for any other answer. Say which stories go on while which question is open. A wait that exits during that work is acted on once the write in hand is done, before the next write for any story. When none of that work is left, do no other work of this plan until a wait exits. Where no wait starts (`wait: stop`), do that work first and then act as for exit 2. This holds in every round, the interview's first one too: a story with no question open, that may start, starts while another story's question is open, and an answer that later shows it to build on another story halts it ("Planning order", "Who may start").
 ```
 
 What it rests on, and what it leaves alone:
@@ -749,10 +769,11 @@ other has not passed. The started story is then halted:
   conditions of "Find what each story builds on", so it is named in one line.
 - **What is posted and said:** a new `# Planning order` comment with the line `<B> is halted for <A>: <the
   thing>`, and the same in the session, then each time the session reports where the plan is.
-- **What the halt holds:** nothing more is written for the halted story. No design review of it is delegated, no
-  task of it is created or changed, and it is not taken to its plan gate.
+- **What the halt holds:** nothing more is written for the halted story. No design review of it is delegated, no task
+  of it is created or changed, and it is not taken to its plan gate. Where step 8 runs for other stories, the reviewer
+  is told it is held.
 - **A review already out:** a design review of it delegated before the answer came is posted when it returns,
-  or it would be lost with its session. Nothing of it is applied (no fix, no reply, no QUESTION asked) until the
+  or it would be lost with its session. Nothing of it is applied (no sorting, no fix, no reply, no QUESTION asked) until the
   story goes on.
 - **The shared contract's re-reads and the halt:** the answer that halts B makes a new shared name, so the file
   changes and is reviewed again. LWY-416's section, as built (branch, PI `:515-533`), asks for a re-read in four
@@ -846,20 +867,20 @@ that read each. As they must read:
   of several finds again a line that holds one of its stories and waits on an answer that is in, or that an answer or a `## Names` change shows no longer meets the four conditions, whatever the dates of the comment
   and the answers."
 - "Fixed forms", **The wait rule after LWY-421 (PI, "Wait, then read"):** "the wait sentence ends "…says, polling
-  nothing." While a question is open, in every round, the interview's first one too, every wait of the round is
-  started first, nothing is written for a story the question holds (its escalation is on it, or on the Plan record
-  or a sibling and names it), and every other story that may start is worked on to its next question or the end of
-  its plan. What an answer starts is read story by story: a shared question belongs to the round of each story it
-  names. The planning order is posted before the first round's answers, and a started story that an answer shows
-  to build on a story that has not passed is halted by a line of a new `# Planning order` comment (LWY-421 e6).
-  A halted story is left out of everything LWY-416's section reads again and brings in line, on a change, on a
-  PASS and after a correction alike, until it goes on; only a `TC-n` of it that a contract review returns is
-  corrected meanwhile. When it goes on it is read against the whole file. A design review of it already delegated
-  is posted and not applied until then.
-  LWY-421.3 edits one pattern of `developer-interview.test.mjs` (line 252), and LWY-421.1 edits one entry of
-  `shared-contract.test.mjs` (S3a), so "unedited" claims about those files in earlier stories' docs hold up to
-  those tasks only. Every site that waits "as "Wait, then read" says" (LWY-418, LWY-420, LWY-422) gets the rule
-  with it (LWY-421 e5)."
+  nothing." While a question is open, in every round, the interview's first one too, every wait of the round is started
+  first, nothing is written for a story the question holds (its escalation is on it, or on the Plan record or a sibling
+  and names it) but a `TC-n` of it that a contract review returns, a design review's questions included; the planning
+  order and the shared contract are done first, and every other story that may start is worked on to its next question
+  or the end of its plan. What an answer starts is read story by story: a shared question belongs to the round of each
+  story it names. The planning order is posted before the first round's answers, and a started story that an answer
+  shows to build on a story that has not passed is halted by a line of a new `# Planning order` comment (LWY-421 e6). A
+  halted story is left out of everything LWY-416's section reads again and brings in line, on a change, on a PASS and
+  after a correction alike, until it goes on; only a `TC-n` of it that a contract review returns is corrected meanwhile.
+  When it goes on it is read against the whole file. A design review of it already delegated is posted and not applied
+  until then. LWY-421.3 edits one pattern of `developer-interview.test.mjs` (line 252), and LWY-421.1 edits one entry of
+  `shared-contract.test.mjs` (S3a), so "unedited" claims about those files in earlier stories' docs hold up to those
+  tasks only. Every site that waits "as "Wait, then read" says" (LWY-418, LWY-420, LWY-422) gets the rule with it
+  (LWY-421 e5)."
 - "Fixed forms", **PI's `## Planning order` section (LWY-421)**, its last sentence: "The order holds a story only
   before it starts step 3, or by a halt. A story past the plan step has passed, with a design review or without:
   a story whose type writes no design doc, and a story that reached its plan gate before design reviews were
@@ -1078,13 +1099,17 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | S48 | PI "Planning order" | refused: a table row anywhere in the section |
 | W1 | PI "Wait, then read" | "**While a question is open, the stories it does not hold are worked on first.**", after "an edited description is not." and before "**An answer is acted on under the skill" |
 | W2 | same | "Start every wait of the round before any of that work." |
+| W2b | same | "That is so for a design review's questions too, in place of the later start "The design review" gives them." |
 | W3a | same | "An open question holds a story in two cases: its escalation is on that story" |
-| W3b | same | "or its escalation is on the Plan record or on a sibling and names that story" with "a `Held on` of that story" |
+| W3b | same | "or its escalation is on the Plan record or on a sibling and names that story, as a shared question does, or a `Held on` of that story names it." |
 | W4 | same | "Nothing is written for a story an open question holds: no design doc, no technical criteria and no task." |
+| W4b | same | "One thing is still done for it: a `TC-n` of it that a review of the shared contract returns is corrected, so the contract can pass." |
+| W4c | same | "Where step 8 runs for other stories, a held story with no finished task list is named to the reviewer there as held." |
 | W5a | same | "Every other story that may start ("Planning order", "Who may start") is worked on as far as it goes with no answer" |
 | W5b | same | "to its next question, or to the end of its plan" |
+| W5c | same | "What must be done before a story may start is done too: the planning order is posted, and the shared contract is written and reviewed." |
 | W6 | same | "A wait that exits during that work is acted on once the write in hand is done, before the next write for any story." |
-| W7 | same | "When no such story has work left, do no other work of this plan until a wait exits." |
+| W7 | same | "When none of that work is left, do no other work of this plan until a wait exits." |
 | W8 | same | "Where no wait starts (`wait: stop`), do that work first and then act as for exit 2." |
 | W9 | same | "This holds in every round, the interview's first one too" with "a story with no question open, that may start, starts while another story's question is open" and "an answer that later shows it to build on another story halts it" (e6) |
 | W9b | same | refused: the subsection does not hold "one exception" (e6) |
@@ -1093,7 +1118,9 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | W12 | same | "**What an answer starts is read story by story.**" with "each story reads only the ones that hold it" |
 | W12b | same | "a shared question belongs to the round of each story it names" |
 | W12c | same | "Once every one that holds a story is answered, that story carries on, whatever is still open for another story." |
+| W12d | same | "The planning order takes each answer as it comes: a line it settles, or a story it halts, is not held for any other answer." |
 | W13 | same | "Say which stories go on while which question is open." |
+| W14 | same | the new paragraph, whole: these sentences and no other |
 | H1 | PI "Who may start" | "**The order holds a story only before it starts step 3, or by a halt (below).**" (e6, as H2 to H11) |
 | H2 | "Post it, and say it" | "one line per halted story" with the line form `<B> is halted for <A>: <the thing A defines that B reads or changes>` |
 | H3 | "Who may start" | "**A story halted on an answer.**" with "Where an answer of the interview, in any round, shows that a story that has started reads or changes a thing another story defines" and "the started story is halted: post a new `# Planning order` comment with its line, and say so in the session" |
@@ -1101,15 +1128,20 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | H4 | same | "A story at its plan gate or past it is not halted" with "a change to the shared contract and nothing more" |
 | H5 | same | "**Nothing more is written for a halted story, and nothing written for it is taken back.**" with "none is deleted, and none is rewritten while it is halted" |
 | H6 | same | "No design review of it is delegated, no task of it is created or changed, and it is not taken to its plan gate." |
+| H6b | same | "Where step 8 runs for other stories, it is named to the reviewer there as held." |
 | H7 | same | "It stays halted while the story it is halted for has not passed" with "a design out of rounds and *Stop planning it*, as a waiting story does" |
 | H8 | same | "Say which story is halted for which each time you report where the plan is." |
 | H9 | same | "**A halted story goes on when the story it is halted for has passed or has left the project**" with "on resume too" |
 | H10 | same | "Read its design doc, its technical criteria and its tasks again against the shared contract as it stands, and bring them in line" with "every shared name spelled as its row does, and the file cited" |
 | H11 | same | "with no design review yet, its design is reviewed; with one that passed, its tasks follow" |
+| H11b | same | "Where its type writes no design doc there is none to review, and its tasks follow." |
 | H9b | same | "or when its line is gone from the latest `# Planning order` comment" |
-| H12 | same | "A design review of it that was already delegated is posted when it comes back, and nothing of it is applied until the story goes on." |
+| H12 | same | "A design review of it that was already delegated is posted when it comes back, and nothing of it is sorted, asked, replied to or applied until the story goes on." |
 | H13 | same | ""The shared contract" leaves a halted story out of everything it reads again and brings in line until then, on a change, on a PASS and after a correction alike" with "the row is written, and the story is brought in line when it goes on" |
 | H13b | same | "One thing is still done for it: a `TC-n` of it that a review of the contract returns is corrected as that section says, so the contract can pass." |
+| H14 | PI "Who may start" | the three paragraphs on a halted story, whole, one test each (H14a to H14c): these sentences and no other, the last blocks of the subsection |
+| H2b | "Post it, and say it" | the halted line, whole, after the line that waits on an answer and before the line of the stories held at step 1 |
+| S31b | PI "Who may start" | the new bullet, whole, after the passed-story bullet and before the last one |
 | T1 | PI "Reviews due together run together" | "**When more than one delegation to the divergence reviewer is due at the same time, make them in one turn**, each as its own fresh agent, whatever their modes" |
 | T2 | same | "Where `HARNESS.md` does not say so" with "delegate one after another, in the planning order" |
 | T3 | same | "or says `governed-marker: required`" |
@@ -1190,7 +1222,7 @@ brief.
 | A re-read of the shared contract section (on a change, on a PASS, after a `TC-n` correction) rewrites a halted story's design or tasks while the halt says nothing is rewritten | LWY-421.3 | H13, H5 | R1 |
 | The shared contract cannot pass while a story is halted, because a `TC-n` of the halted story that its review returns is left as it is | LWY-421.3 | H13b | R1 |
 | A halted story goes on brought in line for one name only, and misses the other changes made while it was halted | LWY-421.3 | H10 | R1 |
-| A design review delegated before the halt is lost unposted, or its findings are applied while the story is halted | LWY-421.3 | H12 | R1 |
+| A design review delegated before the halt is lost unposted, or is sorted or its findings applied while the story is halted | LWY-421.3 | H12 | R1 |
 | A story held at step 1 releases the stories that wait on it, or holds them silently | LWY-421.1 | S37 | R1 |
 | A story starts before the shared contract passed | LWY-421.1 | S14, S16 | R1 |
 | The shared contract is written before the order is posted | LWY-421.1 | S14b, S14c; the live proof, fact 13 | R1, R2 |
@@ -1226,6 +1258,12 @@ brief.
 | The person is told "nothing" goes on while other stories do | LWY-421.3 | W13 | R1 |
 | A story is written while its own question is open | LWY-421.3 | W3a, W4 | R1; R2 (fact 4) |
 | A story is written while a shared question that names it, or one its `Held on` names, is open | LWY-421.3 | W3b, W4 | R1 |
+| A design review's question starts its wait only after the other stories' work, so the skill says two things | LWY-421.3 | W2b | R1 |
+| One story's open question keeps the shared contract from passing, so every story is held | LWY-421.3 | W4b | R1 |
+| A held story with no tasks gets the other stories' plan gate returned | LWY-421.3 | W4c, H6b | R1 |
+| The session idles on a first-round question before the order is posted and the contract has passed | LWY-421.3 | W5c, W7 | R1 |
+| A story that waited on an answer, or one to halt, is left until the other questions of the round are answered | LWY-421.3 | W12d | R1 |
+| A halted story of a type with no design doc is sent to a design review | LWY-421.3 | H11b | R1 |
 | A wait is never started because the work never ends | LWY-421.3 | W2 (the waits start first), W5b and W7 (the work has an end) | R1 |
 | An answer that arrives during the work is acted on late | LWY-421.3 | W6, W11 ("acted on when it exits") | R1 |
 | On a harness that cannot wait, the turn ends before the other stories are worked on, or never ends | LWY-421.3 | W8 | R1 |
@@ -1314,14 +1352,18 @@ brief.
 | | | or has left the project | H9 | LWY-421.3 |
 | An open question holds a story | PI, "Wait, then read" (built here) | its escalation is on that story | W3a | LWY-421.3 |
 | | | or it is on the Plan record or a sibling and names that story | W3b | LWY-421.3 |
+| | | or a `Held on` of that story names it | W3b | LWY-421.3 |
 | | | or that story waits on the story it is on, or on its answer (the order's hold, not this rule's) | S31, S17, S39 | LWY-421.3 |
 | A story is worked on while a question is open | PI, "Wait, then read" (built here) | no open question holds it | W4 | LWY-421.3 |
 | | | it may start, by "Who may start" | W5a | LWY-421.3 |
 | | | every wait of the round is running | W2 | LWY-421.3 |
+| | | a design review's questions are such a round too | W2b | LWY-421.3 |
+| | | (not a story's work) the planning order and the shared contract are done first | W5c | LWY-421.3 |
 | | | (not a condition) which round the question is of | W9, W9b | LWY-421.3 |
 | A story carries on after an answer | PI, "Wait, then read" (built here) | every escalation that holds it is answered | W12c | LWY-421.3 |
 | | | a shared question counts for each story it names | W12b | LWY-421.3 |
 | | | (not a condition) what is still open for another story | W12c, W12 | LWY-421.3 |
+| | | (the order) each answer is taken as it comes | W12d | LWY-421.3 |
 | Delegations are made in one turn | PI, "Reviews due together run together" (built here) | more than one is due at the same time | T1 | LWY-421.2 |
 | | | `HARNESS.md` says delegations made together run side by side | T2 | LWY-421.2 |
 | | | `HARNESS.md` does not say `governed-marker: required` | T3 | LWY-421.2 |
