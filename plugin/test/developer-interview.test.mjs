@@ -249,7 +249,7 @@ const partPins = [
   ['first round: --meanwhile says nothing moves until it closes', 'The first round', /`"meanwhile": "Nothing: no design doc, criteria or tasks until the interview closes\."`/],
   ['first round: held questions are posted, naming what they wait on with its ref', 'The first round', /Post the held ones' comments last, each holding `Held on <ref> eN`, the escalations it waits on, so a re-invoke finds them/],
   ['the wait: says once what it waits on', 'Wait, then read', /Say once what you wait on and until when/],
-  ['the wait: as run does, on every open one together, polling nothing', 'Wait, then read', /Then wait on the round as `run` does: start one background wait per open escalation of the round, all together \(`run`, "Wait, then carry on"\), each started as `HARNESS\.md`, "Waiting for an answer", says, polling nothing and doing no other work of this plan/],
+  ['the wait: as run does, on every open one together, polling nothing', 'Wait, then read', /Then wait on the round as `run` does: start one background wait per open escalation of the round, all together \(`run`, "Wait, then carry on"\), each started as `HARNESS\.md`, "Waiting for an answer", says, polling nothing\./],
   ['the wait uses the entry\'s own ref, the story, the Plan record or a sibling', 'Wait, then read', /`<ref>` is the entry's own `ref`, the story, the Plan record or a sibling story/],
   ['only the answer is an answer', 'Wait, then read', /Only the answer is an answer: a comment, a status change or an edited description is not/],
   ['next round: only with every escalation answered, reading each label and note', 'The next round', /With every escalation answered, read each `label` and `note`, then re-read what they touch/],
