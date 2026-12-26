@@ -11,8 +11,6 @@ import { fileURLToPath } from 'node:url';
 const plugin = process.env.PLUGIN_DIR || join(dirname(fileURLToPath(import.meta.url)), '..');
 const reviewer = readFileSync(join(plugin, 'agents', 'sdlc-divergence-reviewer.md'), 'utf8').replace(/\r\n/g, '\n');
 
-const skip = (criterion, what) => ({ skip: `red-test-${criterion}: ${what}` });
-
 // The text from a heading line to the next heading of the same or a higher level; '' when there is no such heading.
 // A line inside a ``` fence is never a heading.
 function section(text, heading) {
@@ -85,12 +83,11 @@ const BESIDE = 'Your prompt may list stories to read beside them: each is read a
 const paste = () => pick(sentences(modes()), (s) => s.startsWith('Where you cannot read Leeway, you are pasted'),
   'the sentence on what is pasted for seams');
 
-test('S1: the inputs of seams, whole, in the paragraph on modes', skip('TC-1', 'the mode seams has its inputs'), () => {
+test('S1: the inputs of seams, whole, in the paragraph on modes', () => {
   says(modes(), INPUTS, 'the paragraph on modes');
 });
 
-test('S1b: the four sentences of the entry follow that of design and end the paragraph',
-  skip('TC-1', 'the entry for seams is in the paragraph on modes'), () => {
+test('S1b: the four sentences of the entry follow that of design and end the paragraph', () => {
     const all = sentences(modes());
     const design = indexIn(all, (s) => s.startsWith('No task ids, '), "design's sentence on what does not come");
     const at = indexIn(all, (s) => s === INPUTS, 'the `seams` entry');
@@ -98,7 +95,7 @@ test('S1b: the four sentences of the entry follow that of design and end the par
     assert.deepEqual(all.slice(at), [INPUTS, PASTED, NOT_SENT, BESIDE]);
   });
 
-test('S1c: what is pasted, whole', skip('AC-3', 'the items are given as written'), () => {
+test('S1c: what is pasted, whole', () => {
   says(modes(), PASTED, 'the paragraph on modes');
 });
 
@@ -109,22 +106,20 @@ for (const [id, what, phrase] of [
   ['S1c4', 'the cited stories too', ' for the stories they cite too, '],
   ['S1c5', 'the stories listed beside them', ' and for the stories listed beside them, '],
 ]) {
-  test(`${id}: pasted: ${what}`, skip('AC-3', 'the items are given as written'), () => {
+  test(`${id}: pasted: ${what}`, () => {
     holds(paste(), phrase, 'the sentence on what is pasted');
   });
 }
 
-test("S1d: pasted: each story's step and status, each task's status",
-  skip('AC-1', 'what is not read or writes nothing is told by its step or status'), () => {
+test("S1d: pasted: each story's step and status, each task's status", () => {
     holds(paste(), " and each story's step and status and each task's status.", 'the sentence on what is pasted');
   });
 
-test('S2: what does not come with seams, whole', skip('AC-3', 'the reviewer is given no account of the seams'), () => {
+test('S2: what does not come with seams, whole', () => {
   says(modes(), NOT_SENT, 'the paragraph on modes');
 });
 
-test('S10d1: stories listed beside the named ones are read as cited ones, in the entry',
-  skip('AC-1', 'the other side of a seam can be listed'), () => {
+test('S10d1: stories listed beside the named ones are read as cited ones, in the entry', () => {
     says(modes(), BESIDE, 'the paragraph on modes');
   });
 
@@ -132,8 +127,7 @@ const NOT_A_CONTINUATION = "A reply to a coverage report that opens `# Seam find
   'continuation, although it is posted `--as <alias>/reviewer`: a re-review does not read it, and the seam review ' +
   'checks its findings again.';
 
-test('S3: a re-review does not read a # Seam findings of reply, whole',
-  skip('TC-1', 'the seam findings are not a coverage report'), () => {
+test('S3: a re-review does not read a # Seam findings of reply, whole', () => {
     // Last in its paragraph: LWY-422 adds its sentence before this one.
     assert.equal(sentences(block(receives(), '**A re-review reads your own earlier output')).at(-1), NOT_A_CONTINUATION);
   });
@@ -141,7 +135,7 @@ test('S3: a re-review does not read a # Seam findings of reply, whole',
 // ---------------------------------------------------------------------------------------------------------------
 // The section, what it turns off, and what is read: S4 to S12.
 
-test('S4: the section follows "Mode design" and comes before the process', skip('TC-1', 'the mode has its section'), () => {
+test('S4: the section follows "Mode design" and comes before the process', () => {
   const headings = reviewer.split('\n').filter((line) => line.startsWith('## '));
   const design = indexIn(headings, (line) => line.startsWith('## Mode design:'), '## Mode design');
   const process_ = indexIn(headings, (line) => line === '## The process, in order', '## The process, in order');
@@ -157,22 +151,21 @@ const NOT_READ = 'This mode does not read departures, sweeps, compound rules or 
 const WHOLE = 'Every seam review is whole: no previous report is read, no `## Earlier findings` is written, and the ' +
   'mode `re-review` does not apply to it.';
 
-test('S5: nothing of the process applies and no coverage table is written', skip('AC-3', "no story's criteria are traced again"), () => {
+test('S5: nothing of the process applies and no coverage table is written', () => {
   inMode(NO_TRACE);
 });
 
-test('S5a: the section never narrows that to steps 2 to 5', skip('AC-3', 'steps 1 and 6 are off too'), () => {
+test('S5a: the section never narrows that to steps 2 to 5', () => {
   assert.doesNotMatch(norm(mode()), /steps 2 to 5/i);
 });
 
 const REPLACES = 'What you read here replaces the reading in step 1 and the walk down the plan under "What you receive".';
 
-test("S5b: what is read here replaces step 1's reading and the walk down the plan",
-  skip('TC-1', 'no step of the process is run'), () => {
+test("S5b: what is read here replaces step 1's reading and the walk down the plan", () => {
     inMode(REPLACES);
   });
 
-test('S6: every seam review is whole, and re-review does not apply', skip('TC-1', 'a seam review is always whole'), () => {
+test('S6: every seam review is whole, and re-review does not apply', () => {
   inMode(WHOLE);
 });
 
@@ -181,7 +174,7 @@ const READ = 'Read, for every story your prompt names: its body; the latest `# T
 const reading = () => pick(sentences(mode()), (s) => s.startsWith('Read, for every story your prompt names:'),
   'the sentence on what is read');
 
-test('S7: what is read of a named story, whole', skip('TC-1', 'bodies, tasks and blocking relations are read'), () => {
+test('S7: what is read of a named story, whole', () => {
   inMode(READ);
 });
 
@@ -190,7 +183,7 @@ for (const [id, what, phrase] of [
   ['S7b', 'every task in full', '; every task of it in full; '],
   ['S7c', 'the blocking relations', ' and the blocking relations of the tasks and of the stories.'],
 ]) {
-  test(`${id}: it reads ${what}`, skip('TC-1', 'bodies, tasks and blocking relations are read'), () => {
+  test(`${id}: it reads ${what}`, () => {
     holds(reading(), phrase, 'the sentence on what is read');
   });
 }
@@ -198,21 +191,21 @@ for (const [id, what, phrase] of [
 const NO_COMMENT = "Read no other comment: not a coverage report, not a design review, not a `# Departures` list, and " +
   "none of the planner's replies.";
 
-test('S7d: no other comment is read, whole', skip('TC-1', 'no comment but a # Technical criteria one is read'), () => {
+test('S7d: no other comment is read, whole', () => {
   inMode(NO_COMMENT);
 });
 
 const NAMES = 'Read the shared contract where your prompt gives a path: its `## Names` table has one row per shared ' +
   'name, `Name | Kind | Written by | Read by`.';
 
-test('S8: the shared contract is read, by its table', skip('AC-1', "the contract's names are compared"), () => {
+test('S8: the shared contract is read, by its table', () => {
   inMode(NAMES);
 });
 
 const DESIGN_DOC = 'Where a task points to its design doc for the wording of a value, read that part of the doc: it ' +
   'is the task as written.';
 
-test("S9: a task's pointer to its design doc is followed", skip('AC-1', 'both sides are compared as written'), () => {
+test("S9: a task's pointer to its design doc is followed", () => {
   inMode(DESIGN_DOC);
 });
 
@@ -222,16 +215,15 @@ const FOLLOW = 'Then follow each ref that a story, a task or the contract cites,
 const ONCE = 'Read that story, its `# Technical criteria` comment where the body points to one, and its tasks once, log ' +
   'them as `cited`, and do not follow what they cite in turn.';
 
-test('S10a: which cited refs are followed, whole', skip('AC-1', 'cited stories of another project are covered'), () => {
+test('S10a: which cited refs are followed, whole', () => {
   inMode(FOLLOW);
 });
 
-test('S10b: a cited story is read once and its citations are not followed', skip('TC-1', 'a cited story is read once'), () => {
+test('S10b: a cited story is read once and its citations are not followed', () => {
   inMode(ONCE);
 });
 
-test('S10d2: stories listed beside the named ones are followed, in the section',
-  skip('AC-1', 'the other side of a seam can be listed'), () => {
+test('S10d2: stories listed beside the named ones are followed, in the section', () => {
     holds(pick(sentences(mode()), (s) => s.startsWith('Then follow each ref'), 'the sentence on cited refs'),
       ', or that your prompt lists to read beside them, ', 'the sentence on cited refs');
   });
@@ -240,13 +232,13 @@ const UNFINISHED = 'A story of this project at a step before the plan gate, one 
   '`cancelled` one, is not read, even where it is cited or listed: its plan is not finished, so a value read from it ' +
   'has no writing task yet, and check 1 says so.';
 
-test('S10c: a story before the plan gate or cancelled is not read', skip('AC-1', 'an unfinished plan writes no value'), () => {
+test('S10c: a story before the plan gate or cancelled is not read', () => {
   inMode(UNFINISHED);
 });
 
 const UNREADABLE = 'A cited ref you cannot read is named under "Not examined" and is a NOTE, not a reason to stop.';
 
-test('S11: a cited ref that cannot be read is a NOTE', skip('AC-1', 'cited stories are covered or named'), () => {
+test('S11: a cited ref that cannot be read is a NOTE', () => {
   inMode(UNREADABLE);
 });
 
@@ -254,20 +246,19 @@ const RUN_FOR = 'The three checks are run for the tasks of the stories your prom
 const OTHER_SIDE = 'A cited story is read only as the other side of a seam.';
 const CANCELLED = 'A `cancelled` story or task reads, writes and changes nothing, in any project.';
 
-test('S12a: the checks are run for the named stories only', skip('AC-3', "a cited story's own plan is not traced"), () => {
+test('S12a: the checks are run for the named stories only', () => {
   inMode(RUN_FOR);
 });
 
-test('S12b: a cited story is only the other side of a seam', skip('AC-3', "a cited story's own plan is not traced"), () => {
+test('S12b: a cited story is only the other side of a seam', () => {
   inMode(OTHER_SIDE);
 });
 
-test('S12c: a cancelled story or task reads, writes and changes nothing, in any project',
-  skip('AC-1', 'dead work is neither side of a seam and changes no file'), () => {
+test('S12c: a cancelled story or task reads, writes and changes nothing, in any project', () => {
     inMode(CANCELLED);
   });
 
-test('S23b: the fingerprint command is named in this section', skip('TC-1', 'the contract is named by its fingerprint'), () => {
+test('S23b: the fingerprint command is named in this section', () => {
   inMode('The file\'s fingerprint is what the command under "Mode contract" prints for it.');
 });
 
@@ -315,76 +306,75 @@ const CHECK_3 = [
   'With no chain it is a BLOCKER on both stories.',
 ];
 
-test('S13: the three numbered checks, in this order', skip('AC-1', 'the seam review has its three checks'), () => {
+test('S13: the three numbered checks, in this order', () => {
   const numbered = blocks(mode()).filter((b) => /^\d+\. /.test(b));
   assert.equal(numbered.length, TITLES.length, 'the section does not have three numbered checks');
   TITLES.forEach((title, i) => assert.ok(numbered[i].startsWith(`${i + 1}. ${title}`), `check ${i + 1} is not ${title}`));
 });
 
-test('S13a: check 1, the writer is named, or none', skip('AC-1', 'the writer is named, or none'), () => {
+test('S13a: check 1, the writer is named, or none', () => {
   inCheck(1, CHECK_1[4]);
 });
 
-test('S13a1: check 1 lists what a task uses that its story does not build', skip('AC-1', 'every value read is listed'), () => {
+test('S13a1: check 1 lists what a task uses that its story does not build', () => {
   inCheck(1, CHECK_1[1]);
 });
 
-test('S13b: check 1, no writing task is a BLOCKER on the reading story', skip('AC-1', 'a value nobody writes blocks'), () => {
+test('S13b: check 1, no writing task is a BLOCKER on the reading story', () => {
   holds(check(1), 'A value with no writing task is a BLOCKER on the reading story, ', 'check 1');
   inCheck(1, CHECK_1[6]);
 });
 
-test('S13c: check 1, and on the story the contract names as its writer', skip('AC-1', 'a value nobody writes blocks'), () => {
+test('S13c: check 1, and on the story the contract names as its writer', () => {
   holds(check(1), ', and on the story the contract names as its writer, ', 'check 1');
   inCheck(1, CHECK_1[5]);
 });
 
-test('S13d: check 1, a value the code already has is not one', skip('AC-1', 'only a value of another story is listed'), () => {
+test('S13d: check 1, a value the code already has is not one', () => {
   inCheck(1, CHECK_1[3]);
 });
 
-test("S13e: check 1, a cited story's reads are listed too", skip('AC-1', 'a seam is read from both sides'), () => {
+test("S13e: check 1, a cited story's reads are listed too", () => {
   inCheck(1, CHECK_1[2]);
 });
 
-test('S14a: check 2, the contract\'s wording is the right one', skip('AC-1', 'both sides use the same words'), () => {
+test('S14a: check 2, the contract\'s wording is the right one', () => {
   inCheck(2, CHECK_2[2]);
   inCheck(2, CHECK_2[1]);
 });
 
-test('S14b: check 2, a difference is a BLOCKER on each story that differs', skip('AC-1', 'a difference blocks'), () => {
+test('S14b: check 2, a difference is a BLOCKER on each story that differs', () => {
   inCheck(2, CHECK_2[3]);
 });
 
-test('S15a: check 2, an unlisted shared value is a BLOCKER on each of the two', skip('TC-1', 'the tag step 6 gives'), () => {
+test('S15a: check 2, an unlisted shared value is a BLOCKER on each of the two', () => {
   inCheck(2, UNLISTED);
   inCheck(2, CHECK_2[5]);
   assert.doesNotMatch(norm(mode()), /does not list is a NOTE/i);
 });
 
-test('S15b: check 2, with no contract an unlisted value is not a finding', skip('TC-1', 'no contract, no unlisted value'), () => {
+test('S15b: check 2, with no contract an unlisted value is not a finding', () => {
   inCheck(2, CHECK_2[8]);
 });
 
-test('S15c: check 2, unless the code already has it and no story changes it', skip('TC-1', 'the exception step 6 gives'), () => {
+test('S15c: check 2, unless the code already has it and no story changes it', () => {
   holds(check(2), ', unless the code already has it and no story of the plan changes it: check the code.', 'check 2');
 });
 
-test('S15d: check 2, a value shared with another project alone needs no row and is still compared',
-  skip('TC-1', 'no BLOCKER that no contract row could close'), () => {
+test('S15d: check 2, a value shared with another project alone needs no row and is still compared', () => {
     inCheck(2, NO_ROW);
     inCheck(2, STILL_COMPARED);
   });
 
-test('S16a: check 3, a chain of blocking relations, through tasks or stories', skip('AC-1', 'shared files are ordered'), () => {
+test('S16a: check 3, a chain of blocking relations, through tasks or stories', () => {
   inCheck(3, CHECK_3[2]);
 });
 
-test('S16b: check 3, with no chain it is a BLOCKER on both stories', skip('AC-1', 'shared files with no order block'), () => {
+test('S16b: check 3, with no chain it is a BLOCKER on both stories', () => {
   inCheck(3, CHECK_3[3]);
 });
 
-test('S16c: check 3, the files are those each task names under What to build', skip('AC-1', 'shared files are found'), () => {
+test('S16c: check 3, the files are those each task names under What to build', () => {
   inCheck(3, CHECK_3[1]);
 });
 
@@ -404,35 +394,33 @@ const OTHER_REF = 'Each row names the other story of its seam by its ref, and th
 const NO_PER_STORY = 'The per-story parts of a plan coverage report are not used here: this report has no `## Verdict ' +
   'per story` and one `## Summary` for the whole review.';
 
-test("S17: every finding names a story in this report's own Story column", skip('TC-1', 'every finding names a story'), () => {
+test("S17: every finding names a story in this report's own Story column", () => {
   holds(mode(), '**Every finding names a story**, in the `Story` column of this report\'s own findings table: ', HEADING);
   inMode(NAMES_A_STORY);
 });
 
-test('S17a: written once per story it names', skip('TC-1', 'every finding names a story'), () => {
+test('S17a: written once per story it names', () => {
   inMode(PER_STORY);
 });
 
-test('S17b: a cited story in the read log counts, and the rule on a traced story is not used',
-  skip('TC-1', 'the story is one the reviewer read'), () => {
+test('S17b: a cited story in the read log counts, and the rule on a traced story is not used', () => {
     holds(mode(), 'a story in your read log, a cited one included, ', HEADING);
     inMode(NOT_USED);
   });
 
-test('S17c: never a story that was not read; the finding goes on the story that meets it',
-  skip('TC-1', 'the story is one the reviewer read'), () => {
+test('S17c: never a story that was not read; the finding goes on the story that meets it', () => {
     holds(mode(), ', and never one you did not read.', HEADING);
     inMode(UNREAD);
     holds(check(1), ', as "Every finding names a story" below allows.', 'check 1');
   });
 
-test('S17d: each row names the other story of its seam, or says there is none', skip('TC-1', 'a seam has two sides'), () => {
+test('S17d: each row names the other story of its seam, or says there is none', () => {
   inMode(OTHER_REF);
 });
 
 const DEPARTURES = 'departures, sweeps, compound rules or task size';
 
-test('S18: departures, sweeps, compound rules and task size are not read', skip('AC-3', "a story's own checks are not run"), () => {
+test('S18: departures, sweeps, compound rules and task size are not read', () => {
   holds(mode(), `This mode does not read ${DEPARTURES}`, HEADING);
   inMode(NOT_READ);
 });
@@ -445,20 +433,20 @@ const OWN_TEMPLATE = '**The report is the seam review\'s own template** ("The re
 const OWN_TEMPLATE_PLAIN = 'The report is the seam review\'s own template ("The report").';
 const NOT_COVERAGE = 'It never opens with `# Plan coverage:`.';
 
-test('S19: BLOCKER and NOTE only, and no QUESTION', skip('TC-1', 'the tags are BLOCKER and NOTE'), () => {
+test('S19: BLOCKER and NOTE only, and no QUESTION', () => {
   inMode(TAGS);
   inMode(NO_QUESTION);
 });
 
-test('S20a: RETURN on any BLOCKER', skip('TC-1', 'a BLOCKER returns'), () => {
+test('S20a: RETURN on any BLOCKER', () => {
   inMode(RETURN);
 });
 
-test('S20b: PASS otherwise', skip('TC-1', 'no BLOCKER passes'), () => {
+test('S20b: PASS otherwise', () => {
   inMode(PASS);
 });
 
-test('S21a: it never opens with # Plan coverage:', skip('TC-1', 'no report of this mode is a coverage report'), () => {
+test('S21a: it never opens with # Plan coverage:', () => {
   inMode(NOT_COVERAGE);
 });
 
@@ -489,7 +477,7 @@ test('S28: no fenced block holds the heading the planner writes, # Seam findings
   assert.ok(!inside.join('\n').includes('# Seam findings of'), 'a fenced block holds "# Seam findings of"');
 });
 
-test('S29: no ## Verdict per story and one ## Summary for the whole review', skip('TC-1', "the report is the seam review's own"), () => {
+test('S29: no ## Verdict per story and one ## Summary for the whole review', () => {
   holds(mode(), 'this report has no `## Verdict per story` and one `## Summary` for the whole review.', HEADING);
   inMode(NO_PER_STORY);
 });
@@ -512,7 +500,7 @@ const paragraphs = () => [
   [TAGS, NO_QUESTION, RETURN, PASS, OWN_TEMPLATE, NOT_COVERAGE].join(' '),
 ];
 
-test('S30: the section holds these paragraphs and no other sentence', skip('TC-1', 'the mode says this and nothing else'), () => {
+test('S30: the section holds these paragraphs and no other sentence', () => {
   const given = blocks(mode()).map((b) => b.replace(OWN_TEMPLATE_PLAIN, OWN_TEMPLATE));
   assert.deepEqual(given, paragraphs());
 });
@@ -527,28 +515,27 @@ const template = () => fences()[seamsAt()].lines;
 
 const TITLE = '# Seam review: PASS | RETURN — <project id>';
 
-test('S22: the introducing line, then a block opening with the contract\'s first line',
-  skip('TC-1', "the report's first line is the contract's"), () => {
+test('S22: the introducing line, then a block opening with the contract\'s first line', () => {
     assert.equal(template()[0], TITLE);
   });
 
-test("S22a: the template follows the design review's", skip('TC-1', 'the modes keep their order'), () => {
+test("S22a: the template follows the design review's", () => {
   const design = indexIn(fences(), (f) => (f.lines[0] || '').startsWith('# Design review:'), 'the design review template');
   assert.ok(seamsAt() > design, 'the seam template does not follow the design review template');
 });
 
-test('S22b: it carries the proof of life under the title', skip('TC-1', 'the reply is gated by proof of life'), () => {
+test('S22b: it carries the proof of life under the title', () => {
   assert.equal(template().filter((line) => line.trim())[1], '<proof of life output, verbatim>');
 });
 
 const CONTRACT_LINE = '**Shared contract:** <path> and its fingerprint, or none';
 const KIND_LINE = 'Kind is story, task, cited story or cited task.';
 
-test('S23: the shared contract line', skip('TC-1', 'the report names the contract it was read against'), () => {
+test('S23: the shared contract line', () => {
   assert.ok(template().includes(CONTRACT_LINE), `the template has no line: ${CONTRACT_LINE}`);
 });
 
-test('S23a: the read log, its header and its Kind line', skip('TC-1', 'the read log tells a story from a cited one'), () => {
+test('S23a: the read log, its header and its Kind line', () => {
   const lines = template();
   const at = indexIn(lines, (l) => l === '## Read log', '## Read log');
   assert.deepEqual(lines.slice(at + 1, at + 4), [
@@ -556,8 +543,7 @@ test('S23a: the read log, its header and its Kind line', skip('TC-1', 'the read 
   ]);
 });
 
-test('S23c: a blank line keeps the shared contract line out of the read log table',
-  skip('TC-1', 'the report names the contract it was read against'), () => {
+test('S23c: a blank line keeps the shared contract line out of the read log table', () => {
     const lines = template();
     const at = indexIn(lines, (l) => l === CONTRACT_LINE, 'the shared contract line');
     assert.equal(lines[at - 1], '');
@@ -589,12 +575,11 @@ const FILES = [
   'Write "none" when no two stories change the same one.',
 ];
 
-test('S24a: ## Values that cross stories, its table and its "none" line', skip('AC-1', 'the report names each value and its writer'), () => {
+test('S24a: ## Values that cross stories, its table and its "none" line', () => {
   assert.deepEqual(part('Values that cross stories'), VALUES);
 });
 
-test('S24b: ## Files changed by more than one story, its table and its "none" line',
-  skip('AC-1', 'the report names each shared file and its order'), () => {
+test('S24b: ## Files changed by more than one story, its table and its "none" line', () => {
     assert.deepEqual(part('Files changed by more than one story'), FILES);
   });
 
@@ -604,13 +589,13 @@ const FINDINGS = [
   '| 1 | BLOCKER / NOTE | `<story>` | | `<id>`, "<heading>" | |',
 ];
 
-test('S25: the findings table has Story after Tag, and BLOCKER / NOTE', skip('TC-1', 'every finding names a story'), () => {
+test('S25: the findings table has Story after Tag, and BLOCKER / NOTE', () => {
   assert.deepEqual(part('Findings'), FINDINGS);
 });
 
 for (const [id, heading] of [['S26a', 'Coverage'], ['S26b', 'Questions for the human'], ['S26c', 'Earlier findings'],
   ['S26d', 'Verdict per story']]) {
-  test(`${id}: the template has no ## ${heading}`, skip('AC-3', "the report is not a story's coverage report"), () => {
+  test(`${id}: the template has no ## ${heading}`, () => {
     const lines = template();
     assert.ok(lines.includes('## Findings'), 'the seam template has no ## Findings');
     assert.deepEqual(lines.filter((line) => line.trim().toLowerCase() === `## ${heading.toLowerCase()}`), []);
@@ -619,16 +604,16 @@ for (const [id, heading] of [['S26a', 'Coverage'], ['S26b', 'Questions for the h
 
 const NOT_EXAMINED = "Always: no story's own criteria were traced.";
 
-test("S27a: ## Not examined says no story's own criteria were traced", skip('AC-3', "no story's criteria are traced again"), () => {
+test("S27a: ## Not examined says no story's own criteria were traced", () => {
   assert.deepEqual(part('Not examined'), [`${NOT_EXAMINED} Each cited ref that could not be read.`]);
 });
 
-test('S27b: the ## Summary line', skip('TC-1', 'one summary for the whole review'), () => {
+test('S27b: the ## Summary line', () => {
   assert.deepEqual(part('Summary'),
     ['The verdict in two or three sentences: which seams hold, and what must change before a named story moves.']);
 });
 
-test('S31: the template, whole', skip('TC-1', "the report has these sections and lines and no other"), () => {
+test('S31: the template, whole', () => {
   assert.deepEqual(template(), [
     TITLE,
     '',
