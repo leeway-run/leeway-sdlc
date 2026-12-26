@@ -188,9 +188,20 @@ the more severe one" (`:204`) is the precedent for "cannot tell means `yes`".
 All of it is in step 8 ("The QUESTIONs", `:688-725`; one sentence in "Post the full report"; one in "Delegate to
 the divergence reviewer"), plus one row in step 0 and one sentence in "Done when".
 
+Changed while LWY-422.2 was built: the fourth condition holds for both halves of a held pair, and for a QUESTION another
+story's `# QUESTION` comment names. Before, the one that another was held on could be decided, and its pick then settled
+a QUESTION a person owed; and a session that ended before a `# Held on` comment could decide a shared QUESTION that was
+already asked (AC-4, TC-1, pin G2d).
+
+Changed while LWY-422.2 was built: the decided comment is posted before a `# Held on` comment of the report too, as
+step 0's row assumes (TC-2, pin G8).
+
+Changed while LWY-422.2 was built: the first paragraph no longer gives "the rest of this section" to the undecided
+QUESTIONs alone, since that rest also speaks of the decided ones: the reply, its lines and what is not held (pin G17).
+
 **The first paragraph (`:690`).** Its first sentence, "A verdict of PASS WITH DECISIONS has QUESTIONs only a human
 can answer.", becomes two: "A verdict of PASS WITH DECISIONS has QUESTIONs. Some are decided at the gate (above);
-the rest of this section, down to "A person may reopen any line", is for every QUESTION that is not." LWY-265's
+only the others are posted, raised and waited on, unless a person reopens a line." LWY-265's
 sentence after it stays where it is. The sentence "Post each QUESTION as **its own top-level comment** …" is
 pinned and stays word for word.
 
@@ -204,7 +215,8 @@ any one fails, it goes out as below:
 - its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`;
 - the report marks one of its options `(suggested)`: the reviewer has a pick;
 - its row in the report's findings table names no `AC-n` under Location;
-- the round check (below) would neither merge it with another QUESTION nor hold it on one.
+- the round check (below) would neither merge it with another QUESTION nor hold either of the two on the other, and
+  no `# QUESTION` comment on another story names it.
 
 The pick taken is the reviewer's, never one of your own. This is for a report's QUESTIONs only: the product gaps,
 the interview with its departure questions, the floor and repository questions, "Three RETURNs" and a design out
@@ -217,7 +229,7 @@ one line per decided QUESTION, with its number, the question, the reviewer's pic
 as the report words it. With several stories, each story that has a decided QUESTION gets its own comment, and a
 comment lists that story's QUESTIONs and no other story's. Then change what each pick changes, as an answer
 would: in a description or a task, or, for a design review, in the design doc or the technical criteria. There is one such comment per report on a story: it is posted before any
-`# QUESTION` comment of that report, and no line is added to it later. Say in the session, with the report's `cN`
+`# QUESTION` or `# Held on` comment of that report, and no line is added to it later. Say in the session, with the report's `cN`
 and verdict, this comment's `cN` and how many QUESTIONs it decides.
 
 The report is a coverage report or a design review (step 3, "The design review"), whatever its verdict: the rule
@@ -465,13 +477,20 @@ edited: the paragraph names the two fields it reads. It holds neither "Design re
 
 ### 4. How PROCESS words the exception (the story's second open question for dev)
 
+Changed while LWY-422.2 was built: the new paragraph and item 3 say the skill still sends some marked QUESTIONs to a
+person, where they read as deciding every marked one with a pick, one under an `AC-n` or merged included (AC-4,
+TC-1, pins C0, C5).
+
+Changed while LWY-422.2 was built: a decided pick is put in the plan once it is listed, not "when it is listed": the
+comment is posted first, and a session can end between the two (TC-2, pin C6).
+
 - **"Questions to the human are escalations"** (`:323-328`), a paragraph after the first:
 
   ```
   **One kind of question is not put to the human at all.** A QUESTION of a plan review that the reviewer marks as
   not changing what the user gets, and gives a pick for, is decided with that pick by the planner and listed in a
-  comment opening `# Decided at the gate, of c<report>` (`plan-implementation`, "The QUESTIONs"). It is still a
-  record on the issue, a person may reopen any line, and a reopened line is an escalation like any other. Nothing
+  comment opening `# Decided at the gate, of c<report>` (`plan-implementation`, "The QUESTIONs", which still sends
+  some of those to a person). It is still a record on the issue, a person may reopen any line, and a reopened line is an escalation like any other. Nothing
   about it is asked in the terminal. No other question is decided this way: not an agent's own, and not one the
   reviewer did not mark.
   ```
@@ -492,12 +511,13 @@ edited: the paragraph names the two fields it reads. It holds neither "Design re
   (TC-3, fourth bullet).
 - **"The plan gate", item 3** (`:199-201`). After the clause LWY-265 left there, which ends ``"Post the full
   report"),``, and before "posts each QUESTION as its own top-level comment": "decides each QUESTION the reviewer
-  marked as not changing what the user gets and gave a pick for, listing them in one comment per story opening
+  marked as not changing what the user gets and gave a pick for, unless `plan-implementation` ("The QUESTIONs")
+  still sends it to a person, listing them in one comment per story opening
   `# Decided at the gate, of c<report>`. Every other QUESTION is raised: it". The pinned text follows, word for
   word.
 - The same item, after the pinned "… and then moves the story to `ready` on PASS WITH DECISIONS, with the same
-  comment.": "A QUESTION decided at the gate needs no answer: it is in the plan when it is listed, and the same
-  reply names it." After the pinned "… a QUESTION open, or answered and not applied.": "A reopened line is a
+  comment.": "A QUESTION decided at the gate needs no answer: its pick is put in the plan once it is listed, and
+  the same reply names it." After the pinned "… a QUESTION open, or answered and not applied.": "A reopened line is a
   QUESTION open again: `run` refuses the story, and a task of it run on its own, until it is answered and
   applied."
 - **"Why"** (`:219`), after "the story does not move until it is answered.": "A QUESTION whose answer changes
@@ -681,14 +701,14 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | G2a | same, bullet 1 | "its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`" |
 | G2b | same, bullet 2 | "the report marks one of its options `(suggested)`: the reviewer has a pick" |
 | G2c | same, bullet 3 | "its row in the report's findings table names no `AC-n` under Location" |
-| G2d | same, bullet 4 | "the round check (below) would neither merge it with another QUESTION nor hold it on one"; the list has exactly four bullets |
+| G2d | same, bullet 4 | "the round check (below) would neither merge it with another QUESTION nor hold either of the two on the other, and no `# QUESTION` comment on another story names it"; the list has exactly four bullets |
 | G3 | same | "Where any one fails, it goes out as below" |
 | G4 | same | "The pick taken is the reviewer's, never one of your own." |
 | G5 | same | "This is for a report's QUESTIONs only", in a sentence that names the product gaps, the interview with its departure questions, the floor and repository questions, "Three RETURNs" and "a design out of rounds", and ends "each is always an escalation" |
 | G6 | same | the opening `# Decided at the gate, of c<report>` and "posted" as `<alias>/planner` |
 | G7 | same | "one line per decided QUESTION, with its number, the question, the reviewer's pick and the reviewer's reason" |
 | G7b | same | "Then change what each pick changes, as an answer would" with "for a design review, in the design doc or the technical criteria" |
-| G8 | same | "it is posted before any `# QUESTION` comment of that report, and no line is added to it later" |
+| G8 | same | "it is posted before any `# QUESTION` or `# Held on` comment of that report, and no line is added to it later" |
 | G9 | same | "a comment lists that story's QUESTIONs and no other story's" and "the first comment of that story's own report" |
 | G10 | same | "Say in the session, with the report's `cN` and verdict, this comment's `cN` and how many QUESTIONs it decides." |
 | G11 | same | "On a RETURN the decided QUESTIONs are listed and put in the plan before the reply that lists the fixed BLOCKERs and before the next review" and "every other QUESTION goes out and is waited on as before" |
@@ -699,7 +719,7 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | G14b | same | the same sentence holds "no `# Held on … for c<report>` comment": a report whose QUESTION is asked on another story counts as sorted |
 | G15 | same | "put each pick it lists into the plan where it is not there yet" |
 | G16 | same; PI "Gate the reply" | "A report with no such line under a QUESTION is not a truncated report"; refused: "Gate the reply" holds no "Changes what the user gets" |
-| G17 | PI "The QUESTIONs" | "Some are decided at the gate (above)"; refused: the section holds no "QUESTIONs only a human can answer" |
+| G17 | PI "The QUESTIONs" | "Some are decided at the gate (above); only the others are posted, raised and waited on, unless a person reopens a line."; refused: the section holds no "QUESTIONs only a human can answer" |
 | G18 | same | "one line per QUESTION decided at the gate, its pick and what it changed" |
 | G19 | same | "A report whose QUESTIONs were all decided at the gate has nothing to wait on: the reply is posted as soon as the picks are in the plan." |
 | G20 | same | "is decided, not held" |
@@ -712,12 +732,12 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | G24c | same row | "Every QUESTION not on that comment is then raised and waited on as the section says, and the reply follows, with the move where that section gives one" |
 | G25 | PI "Done when" | "A QUESTION decided at the gate is the one exception" with "with no comment of its own and no escalation" |
 | G26 | PI "Delegate to the divergence reviewer" | "Neither does it read your `# Decided at the gate` comment." |
-| C1 | PROCESS "Questions to the human are escalations" | "**One kind of question is not put to the human at all.**" |
+| C1 | PROCESS "Questions to the human are escalations" | "**One kind of question is not put to the human at all.**", in a paragraph that says the skill "still sends some of those to a person" |
 | C2 | same | "Nothing about it is asked in the terminal." |
 | C3 | same | "No other question is decided this way: not an agent's own, and not one the reviewer did not mark." |
 | C4 | same | the section's first paragraph, from the line under the heading to the first blank line, is word for word the four lines design 4 quotes, from "**No agent asks the human a question in the terminal.**" to "under *Uncertainties*."; the paragraph C1 pins is the next one |
-| C5 | PROCESS "The plan gate" | "decides each QUESTION the reviewer marked as not changing what the user gets and gave a pick for" with "one comment per story opening `# Decided at the gate, of c<report>`" |
-| C6 | same | "A QUESTION decided at the gate needs no answer: it is in the plan when it is listed, and the same reply names it." |
+| C5 | PROCESS "The plan gate" | "decides each QUESTION the reviewer marked as not changing what the user gets and gave a pick for, unless `plan-implementation` ("The QUESTIONs") still sends it to a person" with "one comment per story opening `# Decided at the gate, of c<report>`" |
+| C6 | same | "A QUESTION decided at the gate needs no answer: its pick is put in the plan once it is listed, and the same reply names it." |
 | C7 | same, "Why" | "is not a judgement about intent: the reviewer's pick decides it, on a list the person can overrule" |
 | C8 | PROCESS "Records", the plan-gate row | "a QUESTION decided at the gate as a line of the one comment by `<alias>/planner` opening `# Decided at the gate, of c<report>`, otherwise" |
 | K1 | RUN "Preconditions" | "Each QUESTION is answered by a person, or decided by the planner with the reviewer's pick and listed in a comment opening `# Decided at the gate, of c<report>`, before any task starts."; refused: the bullet holds no "needs a human answer" |
@@ -859,7 +879,7 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | A QUESTION is decided at the gate | PI, "The QUESTIONs", "Decided at the gate" (built here) | its line reads `**Changes what the user gets:** no` | G2a: a QUESTION with a pick, no `AC-n` and no merge, marked `yes` or with no line, goes out | LWY-422.2 |
 | | | one option is marked `(suggested)` | G2b: marked `no`, no `AC-n`, no merge, no pick, goes out | LWY-422.2 |
 | | | its findings row names no `AC-n` under Location | G2c: marked `no` with a pick and no merge, Location `AC-2`, goes out | LWY-422.2 |
-| | | the round check neither merges nor holds it | G2d: marked `no` with a pick and no `AC-n`, merged with another, goes out | LWY-422.2 |
+| | | the round check neither merges it nor holds either of the two, and no other story's `# QUESTION` comment names it | G2d: marked `no` with a pick and no `AC-n`, merged with another or with another held on it, goes out | LWY-422.2 |
 | | | all four hold (accepted) | G1 | LWY-422.2 |
 | A report's QUESTIONs are sorted | PI, "The QUESTIONs", "Decided at the gate" (built here) | the report is a coverage report or a design review, of any verdict | G12 | LWY-422.2 |
 | | | it is not a design review out of rounds | G12b | LWY-422.2 |

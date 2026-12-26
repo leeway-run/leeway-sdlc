@@ -302,3 +302,388 @@ test('M19: every QUESTION of a later report carries the line', () => {
 test('M20: the bullet holds on a later design review', () => {
   says(earlier(), DESIGN);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// The planner's side: G1 to G26, in plan-implementation. A later story adds sentences to some of these places, so a
+// pin holds its own sentences and their neighbours, never a whole paragraph that is to grow.
+
+const PI = 'skills/plan-implementation/SKILL.md';
+const planner = () => read(PI);
+const questions = () => section(planner(), '### The QUESTIONs');
+// Each sentence, whole, directly after the one before it.
+const follow = (text, ...expected) => {
+  const all = sentences(text);
+  const at = all.indexOf(expected[0]);
+  assert.deepEqual(at < 0 ? [] : all.slice(at, at + expected.length), expected);
+};
+// The paragraph "Decided at the gate", with its list and what follows it, up to the section's first paragraph.
+const decided = () => {
+  const text = questions();
+  const start = text.search(/\*\*Decided\s+at\s+the\s+gate\.\*\*/);
+  assert.notEqual(start, -1, 'no paragraph "Decided at the gate"');
+  const end = text.slice(start).search(/A\s+verdict\s+of\s+PASS\s+WITH\s+DECISIONS/);
+  assert.notEqual(end, -1, '"Decided at the gate" does not stand before the section\'s first paragraph');
+  return text.slice(start, start + end);
+};
+const conditions = () => blocks(decided()).filter((b) => b.startsWith('- '));
+
+const COMMENT = '`# Decided at the gate, of c<report>`';
+const HELD = 'no `# Held on … for c<report>` comment';
+
+const LINE_UNDER = 'Under each QUESTION the report has the line `**Changes what the user gets:** yes | no`.';
+const ALL_FOUR = 'A QUESTION is decided at the gate, with no comment of its own and no escalation, only when all four hold.';
+const FAILS = 'Where any one fails, it goes out as below:';
+const C_LINE = '- its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`;';
+const C_PICK = '- the report marks one of its options `(suggested)`: the reviewer has a pick;';
+const C_WHERE = "- its row in the report's findings table names no `AC-n` under Location;";
+const C_ROUND = '- the round check (below) would neither merge it with another QUESTION nor hold either of the two on the other, ' +
+  'and no `# QUESTION` comment on another story names it.';
+const PICK = "The pick taken is the reviewer's, never one of your own.";
+const ONLY_REPORTS = "This is for a report's QUESTIONs only: the product gaps, the interview with its departure questions, " +
+  'the floor and repository questions, "Three RETURNs" and a design out of rounds are your own questions, and each is ' +
+  'always an escalation.';
+const UNMARKED = 'A report with no such line under a QUESTION is not a truncated report: "Gate the reply" checks nothing ' +
+  'about the line, and that QUESTION goes out.';
+const FIRSTLY = 'Do the decided ones first, in this order.';
+const POST = 'Post **one comment on the story**, as `<alias>/planner`, with a body opening ' + COMMENT + ', `c<report>` ' +
+  "being the first comment of that story's own report: one line per decided QUESTION, with its number, the question, " +
+  "the reviewer's pick and the reviewer's reason, each as the report words it.";
+const PER_STORY = "With several stories, each story that has a decided QUESTION gets its own comment, and a comment lists " +
+  "that story's QUESTIONs and no other story's.";
+const THEN = 'Then change what each pick changes, as an answer would: in a description or a task, or, for a design review, ' +
+  'in the design doc or the technical criteria.';
+const ONCE = 'There is one such comment per report on a story: it is posted before any `# QUESTION` or `# Held on` comment ' +
+  'of that report, and no line is added to it later.';
+const SAID = "Say in the session, with the report's `cN` and verdict, this comment's `cN` and how many QUESTIONs it decides.";
+const WHICH = 'The report is a coverage report or a design review (step 3, "The design review"), whatever its verdict: ' +
+  'the rule is the same for all.';
+const RETURNED = 'On a RETURN the decided QUESTIONs are listed and put in the plan before the reply that lists the fixed ' +
+  'BLOCKERs and before the next review, and every other QUESTION goes out and is waited on as before.';
+const NOT_YET = 'A design review that is out of rounds (step 3, "Out of rounds") is the one report not sorted yet: nothing ' +
+  'of it is decided, listed or changed while the person is asked how to go on.';
+const ONCE_MORE = 'On *Review the design once more* its QUESTIONs are sorted first, as "Fixing a RETURN" says.';
+const STOPPED = 'On *Stop planning it* nothing of it is sorted.';
+const COUNTS = 'Wherever this skill says every QUESTION of a report is answered, one decided here counts as answered, by ' +
+  'its line in that comment.';
+const UNSORTED = 'On resume, a report with QUESTIONs, no such comment, no `# QUESTION` comment and ' + HELD + ' has not ' +
+  'been sorted: do it now, unless it is a design review out of rounds.';
+const NOT_THERE = 'With the comment posted, put each pick it lists into the plan where it is not there yet.';
+
+test('G1: all four conditions decide a QUESTION', { skip: 'red-test-AC-1: a marked QUESTION is not decided yet' }, () => {
+  says(decided(), ALL_FOUR);
+});
+
+test('G1b: the paragraph reads the reviewer\'s line', { skip: 'red-test-AC-1: the planner does not read the mark yet' }, () => {
+  says(decided(), LINE_UNDER);
+});
+
+test('G1c: the paragraph stands right under the heading', { skip: 'red-test-AC-2: no "Decided at the gate" paragraph yet' }, () => {
+  assert.ok((blocks(questions())[1] ?? '').startsWith('**Decided at the gate.** '), 'another paragraph is first');
+});
+
+test('G2a: a QUESTION marked yes, or with no line, goes out', { skip: 'red-test-AC-1: no condition on the mark yet' }, () => {
+  assert.equal(conditions()[0], C_LINE);
+});
+
+test('G2b: a QUESTION with no pick goes out', { skip: 'red-test-AC-1: no condition on the pick yet' }, () => {
+  assert.equal(conditions()[1], C_PICK);
+});
+
+test('G2c: a QUESTION with an AC-n under Location goes out', { skip: 'red-test-AC-4: no condition on the Location yet' }, () => {
+  assert.equal(conditions()[2], C_WHERE);
+});
+
+test('G2d: a QUESTION merged, held, or asked on another story goes out', { skip: 'red-test-AC-4: no condition on the round check yet' }, () => {
+  assert.equal(conditions()[3], C_ROUND);
+});
+
+test('G2e: there are exactly four conditions', { skip: 'red-test-TC-1: no list of conditions yet' }, () => {
+  assert.equal(conditions().length, 4);
+});
+
+test('G3: a QUESTION that fails a condition goes out', { skip: 'red-test-AC-1: every other QUESTION is not said to go out yet' }, () => {
+  says(decided(), FAILS);
+});
+
+test('G4: the pick is never the planner\'s', { skip: 'red-test-AC-2: no rule on whose pick is taken yet' }, () => {
+  says(decided(), PICK);
+});
+
+test('G5: the planner\'s own questions are never decided', { skip: 'red-test-AC-4: its own questions are not excepted yet' }, () => {
+  says(decided(), ONLY_REPORTS);
+});
+
+test('G6: the decided ones are one comment, by the planner', { skip: 'red-test-AC-2: no decided comment yet' }, () => {
+  says(decided(), POST);
+});
+
+test('G6b: the decided ones come first', { skip: 'red-test-TC-2: no order yet' }, () => {
+  follow(decided(), FIRSTLY, POST);
+});
+
+test('G7: a line holds the number, the question, the pick and the reason', { skip: 'red-test-AC-2: no decided comment yet' }, () => {
+  holds(decided(), "one line per decided QUESTION, with its number, the question, the reviewer's pick and the reviewer's reason");
+});
+
+test('G7b: a pick is put in the plan, the design doc included', { skip: 'red-test-TC-2: a pick is put nowhere yet' }, () => {
+  says(decided(), THEN);
+});
+
+test('G8: one comment per report, before any QUESTION or Held on comment', { skip: 'red-test-TC-2: no decided comment yet' }, () => {
+  says(decided(), ONCE);
+});
+
+test('G9: each story\'s comment lists its own QUESTIONs', { skip: 'red-test-TC-2: no decided comment yet' }, () => {
+  says(decided(), PER_STORY);
+});
+
+test('G9b: c<report> is the story\'s own report', { skip: 'red-test-TC-2: no decided comment yet' }, () => {
+  holds(decided(), "`c<report>` being the first comment of that story's own report");
+});
+
+test('G10: the session names the comment', { skip: 'red-test-AC-2: the session does not name a decided comment yet' }, () => {
+  says(decided(), SAID);
+});
+
+test('G11: a RETURN\'s QUESTIONs are sorted before the fix and the next review', { skip: 'red-test-TC-2: no rule for a RETURN yet' }, () => {
+  says(decided(), RETURNED);
+});
+
+test('G12: a coverage report or a design review, whatever its verdict', { skip: 'red-test-TC-2: no rule on which reports yet' }, () => {
+  says(decided(), WHICH);
+});
+
+test('G12b: a design review out of rounds is not sorted', { skip: 'red-test-TC-2: no rule for a design out of rounds yet' }, () => {
+  says(decided(), NOT_YET);
+});
+
+test('G12c: it is sorted first on Review the design once more', { skip: 'red-test-TC-2: no rule for a design out of rounds yet' }, () => {
+  says(decided(), ONCE_MORE);
+});
+
+test('G12d: nothing is sorted on Stop planning it', { skip: 'red-test-TC-2: no rule for a design out of rounds yet' }, () => {
+  says(decided(), STOPPED);
+});
+
+test('G13: a decided QUESTION counts as answered', { skip: 'red-test-TC-2: a decided QUESTION is not counted as answered yet' }, () => {
+  says(decided(), COUNTS);
+});
+
+test('G14: on resume an unsorted report is sorted', { skip: 'red-test-TC-2: no resume for an unsorted report yet' }, () => {
+  says(decided(), UNSORTED);
+});
+
+test('G14b: a report with a Held on comment counts as sorted', { skip: 'red-test-TC-2: no resume for an unsorted report yet' }, () => {
+  assert.ok(sentences(decided()).some((s) => s.includes('has not been sorted') && s.includes(HELD)), `not: ${HELD}`);
+});
+
+test('G15: on resume the listed picks are put in the plan', { skip: 'red-test-TC-2: no resume for a decided comment yet' }, () => {
+  says(decided(), NOT_THERE);
+});
+
+test('G16: a report with no mark is not truncated, and the gate of the reply does not read it', { skip: 'red-test-TC-1: a missing line is not said to be no truncation yet' }, () => {
+  assert.deepEqual([
+    sentences(decided()).includes(UNMARKED),
+    norm(section(planner(), '### Gate the reply')).includes(MARK),
+  ], [true, false]);
+});
+
+const DECIDES = 'A verdict of PASS WITH DECISIONS has QUESTIONs.';
+const OTHERS = 'Some are decided at the gate (above); only the others are posted, raised and waited on, unless a person ' +
+  'reopens a line.';
+const VERDICT_ROW = "The verdict is the story's own row of `## Verdict per story`, and a QUESTION is posted on the story " +
+  'it names and on no other.';
+
+test('G17: the first paragraph says some are decided', { skip: 'red-test-AC-2: every QUESTION is still a human\'s only' }, () => {
+  follow(questions(), DECIDES, OTHERS, VERDICT_ROW);
+});
+
+test('G17b: no QUESTION is one only a human can answer', { skip: 'red-test-AC-2: the old sentence is still there' }, () => {
+  assert.ok(!norm(questions()).includes('QUESTIONs only a human can answer'), 'the old sentence is still there');
+});
+
+test('G18: the applied reply lists the decided ones', { skip: 'red-test-TC-2: the reply does not list decided QUESTIONs yet' }, () => {
+  holds(questions(), 'one line per escalation, its answer and what it changed, or that it changed nothing, one line per ' +
+    'QUESTION decided at the gate, its pick and what it changed, and one line per held QUESTION an answer settled.');
+});
+
+test('G19: a report with nothing to wait on gets its reply', { skip: 'red-test-TC-2: no reply rule for an all decided report yet' }, () => {
+  follow(questions(), 'Say so.', 'A report whose QUESTIONs were all decided at the gate has nothing to wait on: the reply ' +
+    'is posted as soon as the picks are in the plan.');
+});
+
+test('G20: a decided QUESTION is not a held one', { skip: 'red-test-TC-2: a decided QUESTION reads as held' }, () => {
+  const all = sentences(questions());
+  const at = all.indexOf("A QUESTION on a line of the report's " + COMMENT + ' comment is decided, not held.');
+  assert.ok(at >= 0 && all[at + 1].startsWith('On an answer, or on resume, raise a held QUESTION'),
+    'the sentence is not there, directly before the one on a held QUESTION');
+});
+
+test('G21: a QUESTION comment with no escalation is a QUESTION open', { skip: 'red-test-TC-2: that state is not named yet' }, () => {
+  follow(questions(), '**A report\'s QUESTIONs are the escalations on the comments opening `# QUESTION … of c<report>`**; ' +
+    'an escalation on no comment, or on the report itself, is not one.',
+  'A comment opening `# QUESTION` with no escalation on it is a session that ended between the two calls.',
+  'It is a QUESTION open, never an answered one: its escalation is raised now, with no second comment, and waited on ' +
+    'with the others.');
+});
+
+test('G22: a decided QUESTION is not raised', { skip: 'red-test-AC-2: every QUESTION is still raised' }, () => {
+  follow(section(planner(), '### Post the full report, then stop at the gate'),
+    'Raise the QUESTIONs, when the report has any (below), wait on them and apply their answers.',
+    'A QUESTION decided at the gate (below) is not raised.');
+});
+
+// The start table stands inside a list item, so its lines are indented.
+const startRows = () =>
+  rows(section(planner(), '## 0. Orient: the binding, the process, the type').split('\n').map((line) => line.trim()).join('\n'));
+const UNSORTED_CELL = 'the plan gate, with the latest report holding QUESTIONs, no `# QUESTION … of c<report>` comment for ' +
+  'it, ' + HELD + ' and no `# QUESTIONs applied` reply (step 8, "The QUESTIONs")';
+const APPLY_CELL = "the plan gate, or `ready` with no step, with the latest report's QUESTIONs answered and not applied " +
+  '(step 8, "The QUESTIONs")';
+const unsortedRow = () => {
+  const row = startRows().find((cells) => cells[0].startsWith('the plan gate, with the latest report holding QUESTIONs'));
+  assert.ok(row, 'no row for a report not yet sorted');
+  return row;
+};
+const at = (first) => startRows().findIndex((cells) => cells[0] === first);
+const WITH_ONE = 'With a ' + COMMENT + ' comment for that report: put each pick it lists into the plan where it is not ' +
+  'there yet.';
+const WITH_NONE = 'With none: the session ended before its QUESTIONs were sorted, so sort them now as that paragraph says.';
+const REST = 'Every QUESTION not on that comment is then raised and waited on as the section says, and the reply follows, ' +
+  'with the move where that section gives one';
+
+test('G23: step 0 has the row, above "answered and not applied"', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+  assert.equal(startRows()[at(APPLY_CELL) - 1]?.[0], UNSORTED_CELL);
+});
+
+test('G23b: the row does not take a story with a Held on comment', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+  holds(unsortedRow()[0], HELD);
+});
+
+test('G23c: the row is not the one without that condition', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+  assert.ok(!unsortedRow()[0].includes('comment for it and no `# QUESTIONs applied` reply'), 'the Held on condition is gone');
+});
+
+test('G23d: the row stands below the seam review\'s', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+  const seam = startRows().findIndex((cells) => cells[0].startsWith('the plan gate, in a project with a seam review due'));
+  assert.ok(seam >= 0 && at(UNSORTED_CELL) > seam, 'not below the seam row');
+});
+
+test('G24: the row\'s second cell, whole', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+  assert.equal(unsortedRow()[1], ['carry on at step 8, "The QUESTIONs", "Decided at the gate".', WITH_ONE, WITH_NONE, REST].join(' '));
+});
+
+test('G24a: with a decided comment the picks are put in the plan', { skip: 'red-test-TC-2: no resume between the comment and the edits' }, () => {
+  holds(unsortedRow()[1], WITH_ONE);
+});
+
+test('G24b: with none the report is sorted', { skip: 'red-test-TC-2: no resume between the report and the comment' }, () => {
+  holds(unsortedRow()[1], WITH_NONE);
+});
+
+test('G24c: the others are raised, with the move only where one is given', { skip: 'red-test-TC-2: no resume before the first QUESTION comment' }, () => {
+  holds(unsortedRow()[1], REST);
+});
+
+test('G25: "Done when" excepts a decided QUESTION', { skip: 'red-test-AC-2: "Done when" still asks a comment for every QUESTION' }, () => {
+  follow(section(planner(), '## Done when'),
+    'A story whose QUESTION is asked on another story has its `# Held on` comment in place of that QUESTION\'s own.',
+    "A QUESTION decided at the gate is the one exception: it is a line of the story's " + COMMENT + ' comment, with no ' +
+    'comment of its own and no escalation.');
+});
+
+test('G26: the reviewer is not given the decided comment', { skip: 'red-test-TC-1: the delegation does not name it yet' }, () => {
+  follow(section(planner(), '### Delegate to the divergence reviewer with ids, not a story'),
+    'Your replies to it (`# QUESTIONs applied`, `# BLOCKERs fixed`) are your account, and the reviewer never reads them.',
+    'Neither does it read your `# Decided at the gate` comment.');
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// PROCESS: C1 to C8. RUN: K1.
+
+const contract = () => read('PROCESS.md');
+const asks = () => section(contract(), '## Questions to the human are escalations');
+const gate = () => section(contract(), '## The plan gate');
+const ASKED_FIRST = '**No agent asks the human a question in the terminal.** A question for the human is a Leeway ' +
+  'escalation, because an escalation keeps the options that were put and the argument for each, and the human\'s answer, ' +
+  'as a decision record on the issue. This replaces "returns `BLOCKED`" for anything the human must decide; an ' +
+  'implementer still writes the doubt it can live with under *Uncertainties*.';
+const KIND = '**One kind of question is not put to the human at all.**';
+const TERMINAL = 'Nothing about it is asked in the terminal.';
+const NO_OTHER = "No other question is decided this way: not an agent's own, and not one the reviewer did not mark.";
+const EXCEPTION = [
+  KIND,
+  'A QUESTION of a plan review that the reviewer marks as not changing what the user gets, and gives a pick for, is ' +
+    'decided with that pick by the planner and listed in a comment opening ' + COMMENT + ' (`plan-implementation`, ' +
+    '"The QUESTIONs", which still sends some of those to a person).',
+  'It is still a record on the issue, a person may reopen any line, and a reopened line is an escalation like any other.',
+  TERMINAL,
+  NO_OTHER,
+].join(' ');
+const exception = () => blockStarting(asks(), KIND);
+
+test('C0: the paragraph on the exception, whole', { skip: 'red-test-AC-4: PROCESS has no exception yet' }, () => {
+  assert.equal(exception(), EXCEPTION);
+});
+
+test('C1: PROCESS names the one kind not put to the human', { skip: 'red-test-AC-4: PROCESS has no exception yet' }, () => {
+  holds(asks(), KIND);
+});
+
+test('C2: nothing about it is asked in the terminal', { skip: 'red-test-AC-4: PROCESS has no exception yet' }, () => {
+  says(exception(), TERMINAL);
+});
+
+test('C3: no other question is decided this way', { skip: 'red-test-AC-4: PROCESS has no exception yet' }, () => {
+  says(exception(), NO_OTHER);
+});
+
+test('C4: the first paragraph is unchanged, with the exception directly after it', { skip: 'red-test-TC-3: no paragraph after the first one yet' }, () => {
+  const [, first, next] = blocks(asks());
+  assert.deepEqual([first, next?.startsWith(KIND)], [ASKED_FIRST, true]);
+});
+
+test('C5: the plan gate decides the marked ones and raises the others', { skip: 'red-test-AC-1: PROCESS raises every QUESTION' }, () => {
+  holds(gate(), '"Post the full report"), decides each QUESTION the reviewer marked as not changing what the user gets ' +
+    'and gave a pick for, unless `plan-implementation` ("The QUESTIONs") still sends it to a person, listing them in one ' +
+    'comment per story opening ' + COMMENT + '. Every other QUESTION is raised: it posts each QUESTION as its own ' +
+    'top-level comment');
+});
+
+test('C6: a decided QUESTION needs no answer', { skip: 'red-test-TC-2: PROCESS does not say how a decided one is applied' }, () => {
+  follow(gate(), '**No task starts before the move to `ready`**, and an answer to a QUESTION is not that move.',
+  'With QUESTIONs, the order is: answer them, and `plan-implementation` applies the answers (the session waiting on them ' +
+    'does, or a re-invoke once it has ended; it replies `# QUESTIONs applied` to the report) and then moves the story to ' +
+    '`ready` on PASS WITH DECISIONS, with the same comment.',
+  'A QUESTION decided at the gate needs no answer: its pick is put in the plan once it is listed, and the same reply ' +
+    'names it.');
+});
+
+test('C7: why a pick may decide it', { skip: 'red-test-AC-2: "Why" still sends every QUESTION to a person' }, () => {
+  const all = sentences(gate());
+  const sentence = "A QUESTION whose answer changes nothing the user gets is not a judgement about intent: the reviewer's " +
+    'pick decides it, on a list the person can overrule.';
+  const here = all.indexOf(sentence);
+  assert.ok(here > 0 && all[here - 1].endsWith('and the story does not move until it is answered.'), `not after "Why": ${sentence}`);
+});
+
+test('C8: the Records row holds the decided line', { skip: 'red-test-AC-2: Records knows no decided comment' }, () => {
+  const row = rows(section(contract(), '## Records')).find((cells) => cells[0] === 'plan gate');
+  holds(row?.[1] ?? '', 'a QUESTION decided at the gate as a line of the one comment by `<alias>/planner` opening ' +
+    COMMENT + ', otherwise each QUESTION in it a top-level comment of its own');
+});
+
+const DECIDED_BY = "Each QUESTION is answered by a person, or decided by the planner with the reviewer's pick and listed " +
+  'in a comment opening ' + COMMENT + ', before any task starts.';
+const applied = () => blockStarting(section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start'),
+  "- **The latest report's QUESTIONs are answered and applied**");
+
+test('K1: run\'s precondition takes a decided QUESTION', { skip: 'red-test-AC-2: run still asks a human answer for each' }, () => {
+  const all = sentences(applied());
+  const open = all.findIndex((s) => s.startsWith('One open waits on that answer'));
+  assert.equal(all[open - 1], DECIDED_BY);
+});
+
+test('K1b: no QUESTION needs a human answer', { skip: 'red-test-AC-2: the old sentence is still there' }, () => {
+  assert.ok(!applied().includes('needs a human answer'), 'the old sentence is still there');
+});
