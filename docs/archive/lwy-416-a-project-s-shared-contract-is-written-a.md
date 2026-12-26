@@ -59,6 +59,12 @@ task finds its place by the heading and the sentence quoted here.
 
 ### 1. When there is one, and what is in it (PI, a new section)
 
+Changed while LWY-416.2 was built: the text says that the third check of the gate asks for no row but the stories'
+and the file's (S41), because a report of the mode `contract` reads no task and was judged a hallucination by that
+check as written (TC-3); that a project with no Plan record gets one (S42), because the report is posted there
+(TC-1); and that a change reads the writing story's design doc and tasks again (S43), because a renamed name left
+them writing the old one (AC-3, first rule).
+
 A new section, `## The shared contract`, after the interview's "Close it" (PI 321-326) and before `## 3. Write the
 design doc` (PI 328). Its text:
 
@@ -77,7 +83,7 @@ design doc` (PI 328). Its text:
 > **What it is.** A file in the repo, versioned with the code, beside the design docs: `<dir>/<first 8 hex of the
 > project id>-shared-contract.md`, `<dir>` being the *Plans directory*, whatever the plan step's `designDoc` says.
 > With no project yet, run step 5.1 and step 5.2 now: the path needs the project id, and the review is posted on the
-> Plan record. Its required section is `## Names`:
+> Plan record. In a project that has no Plan record, run step 5.2 now. Its required section is `## Names`:
 >
 > | Name | Kind | Written by | Read by |
 > |---|---|---|---|
@@ -104,7 +110,8 @@ design doc` (PI 328). Its text:
 >
 > Gate the reply by the first three checks of step 8, "Gate the reply": the report is the agent's final message
 > with its proof of life and a read log, `git status --short` is what it was, and the read log holds every story of
-> the plan and the contract file. The checks **Every finding names a story** and **Every traced story has a
+> the plan and the contract file. The third check asks for no other row here: a project, a task or a `# Technical
+> criteria` comment with no row is no fault. The checks **Every finding names a story** and **Every traced story has a
 > verdict** are the coverage report's and are not applied: this report has one verdict and names its stories in a
 > `Stories` column, and that is not a truncated report.
 >
@@ -145,7 +152,8 @@ design doc` (PI 328). Its text:
 >
 > **A change is made in the file first.** Change the row, and add a line under `## Changes`: the date, the name,
 > what changed, and the stories of its `Read by`. Then read the design doc and the tasks of each story named again
-> and bring them in line. The fingerprint no longer matches, so the table above has it reviewed again. A name
+> and bring them in line. The design doc and the tasks of the story in the row's `Written by` are read again too. The
+> fingerprint no longer matches, so the table above has it reviewed again. A name
 > found to be shared only later is a change too. A story planned into the project after the contract passed is a
 > change too: add its ref to the `Read by` of every row whose name it uses, and a row for each name it shares with
 > another story that is not one yet. Where it uses no shared name the file is not changed, and the review in force
@@ -570,6 +578,9 @@ PROCESS is named. "The section" is `## The shared contract`.
 | S38 | PROCESS, the `plan` row | "first writes one shared contract of the names its stories share" |
 | S39 | PROCESS, "The plan gate" | the paragraph opening "**A plan of more than one story passes one review before that.**" comes before "\n1. ", names `# Shared contract review:` and holds "the latest one decides" |
 | S40 | PROCESS, "Records" | a row `shared contract` with the path and "latest wins" |
+| S41 | the section | "The third check asks for no other row here: a project, a task or a `# Technical criteria` comment with no row is no fault." |
+| S42 | the section | "In a project that has no Plan record, run step 5.2 now." |
+| S43 | the section | "The design doc and the tasks of the story in the row's `Written by` are read again too." |
 
 **Existing pins a change trips: none, if the texts above are used as written.** The ones that would trip on a
 looser edit are named in the blast radius.
