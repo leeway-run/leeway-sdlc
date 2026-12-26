@@ -201,6 +201,18 @@ reviews plan-implementation names by mode", and its design doc says the later mo
 
 ### 2. The planner's side (PI)
 
+Changed while LWY-420.2 was built: the subsection says the design doc links each answered floor question before the
+delegation, so a decided point is not asked again (AC-1, pin T40).
+
+Changed while LWY-420.2 was built: the subsection says what is pasted to a reviewer that cannot read Leeway, since
+step 8's list pastes every task, which this mode reads none of, and neither the linked escalations nor the previous
+design review (AC-1, TC-1, pin T41).
+
+Changed while LWY-420.2 was built: the paragraph in "The QUESTIONs" says whose verdict and QUESTIONs a design
+review's are, since that section reads them from `## Verdict per story`, which a design report does not have (AC-2,
+pin T38), and that an applied answer is written into the design doc with its `<ref> eN`, since check 3 of the mode
+counts a point as decided only through that link (AC-1, AC-2, pin T39).
+
 **Step 0, item 2** (`PI:28-29`): LWY-416 turns the sentence into "The reviewer's reports (the gate's coverage report,
 and the shared contract's review) are the only writes made `--as <alias>/reviewer`." This story adds one report to
 its brackets, which then read: "(the gate's coverage report, the shared contract's review, and a story's design
@@ -239,11 +251,19 @@ edited; the second sentence above gives the order inside that fix.
 > written as "The departures" says: the list, or the one word `None`. A departure on it is asked as that section
 > says, and the design is reviewed after its answer.
 >
+> **Link the floor answers first.** Before you delegate, the design doc links, as `<ref> eN`, each answered floor
+> question (step 5) that binds the story: a design review reads a product point as decided only through that link.
+>
 > Pass: `mode: design`; the story ref; the path to the design doc; the `cN` of the story's `# Departures` comment;
 > the shared contract's path, or "none"; the doc map with each doc's state; how it reads Leeway, as step 8 says; and,
 > on a later round, the `cN` of the previous design review. **Never your summary**, as in step 8: not why the design
 > is right, not what you fixed. The task-size guidance, the sweeps' location and step 8's `## Compound rules`
 > precondition are not part of this delegation: those are written in step 4, after the design has passed.
+>
+> **Where it cannot read Leeway**, step 8's list of what to paste is not used. Paste instead the story's title and
+> body, its latest `# Technical criteria` comment where the body points to one, its `# Departures` comment, each
+> escalation the design doc links (its question, options, answer and who answered) and, on a later round, the
+> previous design review. No task is pasted.
 >
 > Gate the reply by the first three checks of step 8, "Gate the reply", with this read log: the story, with its
 > title as Leeway holds it, the `# Technical criteria` comment where the body points to one, and the design doc's
@@ -342,13 +362,18 @@ sentence up to "Three RETURNs" and stays green unedited.
 > **A design review's QUESTIONs** (step 3, "The design review"), of a PASS WITH DECISIONS or of a RETURN, are
 > posted, waited on and applied by this section, with the design review as the report. They move no story: the
 > story stays at the plan step, and its tasks are written once its design has passed. Say that in the session in
-> place of this section's sentence on `ready`.
+> place of this section's sentence on `ready`. Its verdict is its title line's, and every QUESTION in it
+> is the story's. Applying an answer also writes it into the design doc with its `<ref> eN`, whether or not it changes
+> what the doc says: a later design review reads a product point as decided only through that link.
 
 **"Done when"** (`PI:762-767`), one sentence:
 
 > Every planned story whose type writes a design doc has a design review that passed, posted before its first task.
 
 ### 3. PROCESS
+
+Changed while LWY-420.2 was built: the paragraph in "The plan gate" says when a PASS WITH DECISIONS passes, since
+"before the next review" alone reads as if one followed it (AC-2, pin T42).
 
 - **The cast**, the Divergence reviewer's "Owns" cell (`PROCESS:29`), as LWY-416 leaves it, gains: "and, before a
   story's tasks exist, the design review of its design doc".
@@ -362,8 +387,9 @@ sentence up to "Three RETURNs" and stays green unedited.
   > the planner writes the tasks at once. On a RETURN it fixes the design, replies `# Design BLOCKERs fixed` and has
   > it reviewed again, at most 2 times, and no task is written meanwhile. A design still returned after that is put
   > to the person as one escalation on the story, typed `blocker`, tied to the latest design review. Its QUESTIONs, on either verdict that has
-  > them, are posted, waited on and applied as the plan gate's are, before the next review. No step is added, no
-  > person approves the design, and the plan gate's review still runs on the finished task list.
+  > them, are posted, waited on and applied as the plan gate's are, before the next review. A PASS WITH DECISIONS
+  > passes once they are applied, with no further review. No step is added, no person approves the design, and the
+  > plan gate's review still runs on the finished task list.
 
 - **"Records"**, a new row after the plan gate row (`PROCESS:487`). The plan gate row itself is pinned near
   verbatim and is not edited:
@@ -532,6 +558,11 @@ file is named. "The subsection" is `### The design review`.
 | T36d | same | "with one answered *Stop planning it*, say so and write nothing" |
 | T36e | same | "The question is never asked twice for the same review." |
 | T37 | step 0, item 5 | "and `blocker` for "Three RETURNs" and for a design out of rounds" |
+| T38 | step 8, "The QUESTIONs" | "Its verdict is its title line's, and every QUESTION in it is the story's." |
+| T39 | step 8, "The QUESTIONs" | "Applying an answer also writes it into the design doc with its `<ref> eN`, whether or not it changes what the doc says" with "reads a product point as decided only through that link" |
+| T40 | the subsection | "**Link the floor answers first.**": "Before you delegate, the design doc links, as `<ref> eN`, each answered floor question (step 5) that binds the story" |
+| T41 | the subsection | "**Where it cannot read Leeway**": what is pasted, each item, and "No task is pasted." |
+| T42 | PROCESS, "The plan gate" | "A PASS WITH DECISIONS passes once they are applied, with no further review." |
 
 One existing test file is edited, by LWY-420.2, in the same commit: `plugin/test/skills-wait.test.mjs` gains one
 entry in its `sites` object and nothing else:
