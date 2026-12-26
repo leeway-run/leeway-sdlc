@@ -826,14 +826,14 @@ const R_ONLY = 'Only a line of a ' + COMMENT + ' comment is reopened this way: a
 const R_BUILT = 'A story at a later step is being built: say so, and reopen nothing.';
 const R_COMMENT = 'A comment reopens nothing, whoever wrote it: only a request in the session does.';
 
-test('O0: the paragraph on reopening is these sentences and no other', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O0: the paragraph on reopening is these sentences and no other', () => {
   assert.deepEqual(sentences(reopening()), [REOPEN_HEAD, R_ASK, R_RAISE, R_SEVERAL, R_TWICE, R_KEPT, R_WRITTEN,
     R_IN_PLAN, R_WHOLE, R_REPLY, R_LISTED, R_WITHHELD, R_LATER, R_COUNTS, R_UNTIL, R_MOVES, R_READY, R_OTHER, R_RESUME,
     R_MARKED, R_AGAIN, R_BARE, R_HELD,
     R_HOLDER, R_THEN, R_ONLY, R_BUILT, R_COMMENT]);
 });
 
-test('O1: it stands between the design review\'s QUESTIONs and the person\'s pass', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O1: it stands between the design review\'s QUESTIONs and the person\'s pass', () => {
   const all = blocks(questions());
   const here = all.findIndex((b) => b.startsWith(REOPEN_HEAD));
   assert.notEqual(here, -1, 'no paragraph on reopening');
@@ -842,115 +842,115 @@ test('O1: it stands between the design review\'s QUESTIONs and the person\'s pas
   assert.ok(all.findIndex((b) => b.startsWith('**The move follows')) < here, 'not after "The move follows"');
 });
 
-test('O2: the reopened QUESTION is a comment that says who asked', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O2: the reopened QUESTION is a comment that says who asked', () => {
   holds(reopening(), 'with a body opening `# QUESTION <n> of c<report>`, the number and the report of its line');
   holds(reopening(), 'who asked to reopen it');
 });
 
-test('O2b: it goes out with the report\'s options, pick and advice', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O2b: it goes out with the report\'s options, pick and advice', () => {
   holds(reopening(), 'Raise its escalation with `"comment"` set to that comment\'s `cN` and the report\'s options, pick and advice as written');
 });
 
-test('O2c: several lines asked for are all posted before any wait', { skip: 'red-test-AC-3: a first reply would move the story before the next line is posted' }, () => {
+test('O2c: several lines asked for are all posted before any wait', () => {
   says(reopening(), R_SEVERAL);
 });
 
-test('O2d: a line reopened and not yet applied is not posted again', { skip: 'red-test-AC-3: a repeated request would post the line twice' }, () => {
+test('O2d: a line reopened and not yet applied is not posted again', () => {
   says(reopening(), R_TWICE);
 });
 
-test('O3: a comment reopens nothing', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O3: a comment reopens nothing', () => {
   says(reopening(), R_COMMENT);
 });
 
-test('O4a: a story being built is not reopened', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O4a: a story being built is not reopened', () => {
   says(reopening(), R_BUILT);
 });
 
-test('O4b: the three places a line is reopened at', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O4b: the three places a line is reopened at', () => {
   holds(reopening(), 'at the plan step, at the plan gate or at `ready` with no step');
 });
 
-test('O5: only a decided line is reopened', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O5: only a decided line is reopened', () => {
   holds(reopening(), 'Only a line of a ' + COMMENT + ' comment is reopened this way');
 });
 
-test('O6: a story reopened at ready is not moved', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O6: a story reopened at ready is not moved', () => {
   says(reopening(), R_READY);
   assert.doesNotMatch(reopening(), /--status|--step/);
 });
 
-test('O7: an answer that keeps the pick still puts it in where it is missing', { skip: 'red-test-AC-3: a kept pick may not be in the plan yet' }, () => {
+test('O7: an answer that keeps the pick still puts it in where it is missing', () => {
   says(reopening(), R_KEPT);
   assert.ok(!reopening().includes('the same answer changes nothing'), 'says a kept pick changes nothing');
 });
 
-test('O7b: the answer is written into an item, also where it changes nothing else', { skip: 'red-test-AC-3: a later review reads only the items' }, () => {
+test('O7b: the answer is written into an item, also where it changes nothing else', () => {
   says(reopening(), R_WRITTEN);
 });
 
-test('O7c: it is in the plan only once every item holds it, an existing task included', { skip: 'red-test-AC-3: a task would keep the overruled pick' }, () => {
+test('O7c: it is in the plan only once every item holds it, an existing task included', () => {
   says(reopening(), R_IN_PLAN);
 });
 
-test('O7d: a reopened answer does not wait for the design to pass', { skip: 'red-test-AC-3: waiting for the design would be circular' }, () => {
+test('O7d: a reopened answer does not wait for the design to pass', () => {
   holds(reopening(), 'whatever the design\'s state: this change is an exception to step 3\'s "do that after its design has passed".');
 });
 
-test('O8: the reply lists the reopened QUESTION and what no reply lists', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O8: the reply lists the reopened QUESTION and what no reply lists', () => {
   says(reopening(), R_REPLY);
   assert.ok(!reopening().includes('reply to that report again'), 'the old sentence is there');
 });
 
 const wholeReport = () => sentences(reopening()).find((s) => s.startsWith('The reply comes only')) ?? '';
 
-test('O8a: no reply until every QUESTION of the report is answered or settled', { skip: 'red-test-AC-3: an early reply releases the report' }, () => {
+test('O8a: no reply until every QUESTION of the report is answered or settled', () => {
   holds(wholeReport(), 'The reply comes only when the whole report is done: every QUESTION of that report is answered or settled');
 });
 
-test('O8b: no reply with a held one not yet raised', { skip: 'red-test-AC-3: an early reply releases a held QUESTION' }, () => {
+test('O8b: no reply with a held one not yet raised', () => {
   holds(wholeReport(), 'a held one raised first as above');
 });
 
-test('O8c: no reply with an answer not in the plan', { skip: 'red-test-AC-3: run would accept an answer nobody applied' }, () => {
+test('O8c: no reply with an answer not in the plan', () => {
   holds(wholeReport(), 'and every answer is in the plan');
 });
 
-test('O8d: with another QUESTION open or held the answer is marked, and no reply posted', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O8d: with another QUESTION open or held the answer is marked, and no reply posted', () => {
   says(reopening(), R_WITHHELD);
 });
 
-test('O8e: the later reply lists the reopened QUESTION', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O8e: the later reply lists the reopened QUESTION', () => {
   says(reopening(), R_LATER);
 });
 
-test('O8f: after the reply a PASS WITH DECISIONS story at the plan gate moves', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O8f: after the reply a PASS WITH DECISIONS story at the plan gate moves', () => {
   says(reopening(), R_MOVES);
   assert.doesNotMatch(reopening(), /--status|--step/);
 });
 
-test('O8g: no reply with a decided pick of another line not in the plan', { skip: 'red-test-AC-3: run would accept a pick nobody put in' }, () => {
+test('O8g: no reply with a decided pick of another line not in the plan', () => {
   holds(wholeReport(), 'as is each pick its `# Decided at the gate` comment lists for a line not reopened');
 });
 
-test('O8h: no reply shows an overruled pick as decided', { skip: 'red-test-AC-3: the reply would show the overruled pick as if it stood' }, () => {
+test('O8h: no reply shows an overruled pick as decided', () => {
   says(reopening(), R_LISTED);
 });
 
-test('O9: the reply that counts is the newer one', { skip: 'red-test-TC-2: no paragraph on reopening yet' }, () => {
+test('O9: the reply that counts is the newer one', () => {
   holds(reopening(), 'The reply that counts is the one newer than the newest `# QUESTION … of c<report>` comment');
 });
 
-test('O9b: until it is posted the QUESTIONs are not applied, answered or not', { skip: 'red-test-TC-2: one may still be open' }, () => {
+test('O9b: until it is posted the QUESTIONs are not applied, answered or not', () => {
   holds(reopening(), 'until it is posted the QUESTIONs are not applied');
   assert.ok(!reopening().includes('the QUESTIONs are answered and not applied'), 'calls an open QUESTION answered');
 });
 
-test('O10: until then run refuses, and the design has not passed', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O10: until then run refuses, and the design has not passed', () => {
   holds(reopening(), '`run` refuses the story and each of its tasks, and a design whose review it belongs to has not passed');
 });
 
-test('O11: a line of another report is reopened under that report', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O11: a line of another report is reopened under that report', () => {
   says(reopening(), R_OTHER);
 });
 
@@ -961,14 +961,14 @@ const FOR_MOVE = "For the move to `ready` and for `run`, the latest coverage rep
 const ARE_APPLIED = "A report's QUESTIONs are applied when it has a `# QUESTIONs applied` reply newer than its newest " +
   '`# QUESTION` comment.';
 
-test('O12: what a reopened line is, told by its number and not its date', { skip: 'red-test-AC-3: no rule for a reopened line yet' }, () => {
+test('O12: what a reopened line is, told by its number and not its date', () => {
   says(questions(), A_REOPENED);
   holds(questions(), "the latest coverage report's QUESTIONs include every reopened line of another report of the story, whenever it was posted");
   says(questions(), ARE_APPLIED);
   assert.ok(!norm(questions()).includes('posted after the latest coverage report'), 'tells a reopened line by its date');
 });
 
-test('O12b: the three sentences, whole, with nothing beside them', { skip: 'red-test-TC-2: no rule for a reopened line yet' }, () => {
+test('O12b: the three sentences, whole, with nothing beside them', () => {
   follow(questions(), OPEN_ONE, A_REOPENED, FOR_MOVE, ARE_APPLIED,
     'Say in the session, in this order: answer every QUESTION; this session applies the answers as they come, then ' +
     'moves the story to `ready` (if it has ended, run plan-implementation to apply them and move it).');
@@ -977,17 +977,17 @@ test('O12b: the three sentences, whole, with nothing beside them', { skip: 'red-
 const LAST_LINE = 'Its last line reads: *To reopen a line, ask plan-implementation in a session: reopen `<n>` of ' +
   "`c<report>` on `<ref>`.*, with the report's `cN` and the story's ref written out.";
 
-test('O13: the decided comment says how to reopen, naming its report', { skip: 'red-test-AC-3: the list does not say how to reopen' }, () => {
+test('O13: the decided comment says how to reopen, naming its report', () => {
   holds(decided(), 'Its last line reads');
   holds(decided(), 'To reopen a line, ask plan-implementation in a session: reopen `<n>` of `c<report>` on `<ref>`.');
   assert.ok(!norm(decided()).includes('reopen `<n>` of `<ref>`'), 'the last line names no report');
 });
 
-test('O13b: the sentence on the last line, whole, with nothing beside it', { skip: 'red-test-AC-3: the list does not say how to reopen' }, () => {
+test('O13b: the sentence on the last line, whole, with nothing beside it', () => {
   follow(decided(), POST, LAST_LINE, PER_STORY);
 });
 
-test('O14: the reopened QUESTION is waited on before anything ends the turn', { skip: 'red-test-TC-3: no paragraph on reopening yet' }, () => {
+test('O14: the reopened QUESTION is waited on before anything ends the turn', () => {
   const text = reopening();
   const wait = text.indexOf('wait on it at once');
   const end = text.search(/\b(stop|stops|stopped|stopping)\b|\bend(s)? (the|your|this) turn\b/i);
@@ -995,45 +995,45 @@ test('O14: the reopened QUESTION is waited on before anything ends the turn', { 
   assert.ok(end < 0 || wait < end, 'ends the turn before it waits');
 });
 
-test('O15: no review and no move until the reply', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
+test('O15: no review and no move until the reply', () => {
   says(reopening(), R_UNTIL);
 });
 
-test('O16: on resume a reopened line comes first', { skip: 'red-test-TC-2: no resume rule yet' }, () => {
+test('O16: on resume a reopened line comes first', () => {
   holds(reopening(), 'On resume, at whichever of the three places the story is, a reopened line comes before anything else for the story');
 });
 
-test('O16a: resume with no escalation', { skip: 'red-test-TC-2: no resume rule yet' }, () => {
+test('O16a: resume with no escalation', () => {
   holds(reopening(), 'with no escalation on its comment, a session ended between the two calls, and its escalation is raised now, with no second comment, and waited on');
 });
 
-test('O16b: resume with the escalation open', { skip: 'red-test-TC-2: no resume rule yet' }, () => {
+test('O16b: resume with the escalation open', () => {
   holds(reopening(), 'with its escalation open, wait on it');
 });
 
-test('O16c: resume with an answer and neither reply', { skip: 'red-test-TC-2: no resume rule yet' }, () => {
+test('O16c: resume with an answer and neither reply', () => {
   holds(reopening(), 'with its answer, no `# Reopened answer applied` reply on its comment and no newer `# QUESTIONs applied` reply to its report, put the answer in the plan where it is not there yet, then post the one reply or the other by the rule above');
   assert.ok(!reopening().includes('apply the answer and post that reply'), 'the old clause is there');
 });
 
-test('O16d: a marked line is left to the other QUESTIONs of its report', { skip: 'red-test-TC-2: no resume rule yet' }, () => {
+test('O16d: a marked line is left to the other QUESTIONs of its report', () => {
   holds(reopening(), 'A reopened line with a `# Reopened answer applied` reply on its comment is no longer read here');
   holds(reopening(), 'their reply lists it');
 });
 
-test('O16e: and read again once no raised QUESTION of its report is open', { skip: 'red-test-AC-3: a marked line could wait for its reply for ever' }, () => {
+test('O16e: and read again once no raised QUESTION of its report is open', () => {
   says(reopening(), R_AGAIN);
 });
 
-test('O16f: a comment with no escalation is raised there', { skip: 'red-test-TC-2: no row would raise it' }, () => {
+test('O16f: a comment with no escalation is raised there', () => {
   says(reopening(), R_BARE);
 });
 
-test('O16g: a held one is raised once what holds it is answered, and not when settled', { skip: 'red-test-AC-3: a held QUESTION would hold the reply for ever' }, () => {
+test('O16g: a held one is raised once what holds it is answered, and not when settled', () => {
   says(reopening(), R_HELD);
 });
 
-test('O16h: until then what holds it is waited on, and there is no reply', { skip: 'red-test-AC-3: the session would post early or spin' }, () => {
+test('O16h: until then what holds it is waited on, and there is no reply', () => {
   says(reopening(), R_HOLDER);
   says(reopening(), R_THEN);
 });
@@ -1058,38 +1058,38 @@ const resumeRow = () => {
   return startTable()[3];
 };
 
-test('O17: the request row is the first of step 0\'s table', { skip: 'red-test-AC-3: a new session stops before it reaches the reopening' }, () => {
+test('O17: the request row is the first of step 0\'s table', () => {
   holds(requestRow()[1], 'reopen it first');
   holds(requestRow()[1], 'Then read this table again for the story');
 });
 
-test('O17b: the request row, whole, is taken once for a request', { skip: 'red-test-AC-3: the row would fit again after the reopening' }, () => {
+test('O17b: the request row, whole, is taken once for a request', () => {
   assert.equal(requestRow()[1], 'reopen it first, as step 8, "The QUESTIONs", "A person may reopen any line", says. ' +
     'Then read this table again for the story, without this row for that request');
 });
 
-test('O18: the resume row is the second, above the plan step', { skip: 'red-test-TC-2: no row resumes a reopened line' }, () => {
+test('O18: the resume row is the second, above the plan step', () => {
   holds(resumeRow()[1], 'at "On resume", before anything else for the story');
   holds(resumeRow()[1], 'with the reply and the move where that paragraph gives them');
   holds(resumeRow()[1], 'read this table again for the story');
   assert.equal(startTable()[4]?.[0], 'the plan step');
 });
 
-test('O18b: an applied and marked line does not take the resume row', { skip: 'red-test-TC-2: the next session would loop on the same line' }, () => {
+test('O18b: an applied and marked line does not take the resume row', () => {
   holds(resumeRow()[0], 'neither a `# Reopened answer applied` reply on its comment');
   assert.ok(!resumeRow()[0].includes('open, or answered and not applied (step 8'), 'the mark does not excuse the row');
 });
 
-test('O18c: a marked line whose report has no raised QUESTION open takes it again', { skip: 'red-test-AC-3: nothing else would post its reply' }, () => {
+test('O18c: a marked line whose report has no raised QUESTION open takes it again', () => {
   holds(resumeRow()[0], 'or with that mark, no newer such reply and no raised QUESTION of its report left open (step 8');
 });
 
-test('O18d: the resume row\'s second cell, whole', { skip: 'red-test-TC-2: no row resumes a reopened line' }, () => {
+test('O18d: the resume row\'s second cell, whole', () => {
   assert.equal(resumeRow()[1], 'carry on there, at "On resume", before anything else for the story, with the reply and ' +
     'the move where that paragraph gives them. Then read this table again for the story');
 });
 
-test('O19: the two rows hold no move, no shape and no raise', { skip: 'red-test-TC-3: no reopening rows yet' }, () => {
+test('O19: the two rows hold no move, no shape and no raise', () => {
   for (const row of [requestRow(), resumeRow()]) {
     assert.doesNotMatch(row.join(' | '), /--step|--status|`shape`|\b[Rr]aises? (it|them|one|each|every|that|this|its|the|an|a|all)\b|escalation raise/);
   }
@@ -1107,39 +1107,39 @@ const ANY_OTHER = 'Any other `# QUESTION` comment of another report belongs to a
 const WAITS_ON = 'One open waits on that answer; answered and not applied waits on `plan-implementation`, which applies ' +
   'them.';
 
-test('K0: run\'s four sentences, whole, with nothing beside them', { skip: 'red-test-AC-3: run does not read a reopened line yet' }, () => {
+test('K0: run\'s four sentences, whole, with nothing beside them', () => {
   follow(applied(), FIRST_READ.slice(2), REPLY_COUNTS, NONE_OPEN, OTHER_REPORT, ANY_OTHER, DECIDED_BY);
 });
 
-test('K2: an open one waits, a reopened line among them', { skip: 'red-test-TC-2: run does not read a reopened line yet' }, () => {
+test('K2: an open one waits, a reopened line among them', () => {
   follow(applied(), ANY_OTHER, DECIDED_BY, WAITS_ON);
 });
 
-test('K3: the reply is needed, and it is the newer one', { skip: 'red-test-TC-2: run takes any reply' }, () => {
+test('K3: the reply is needed, and it is the newer one', () => {
   holds(applied(), 'answered and not applied waits on `plan-implementation`');
   follow(applied(), FIRST_READ.slice(2), REPLY_COUNTS);
 });
 
-test('K4: a reply older than the newest QUESTION comment does not count', { skip: 'red-test-TC-2: run takes any reply' }, () => {
+test('K4: a reply older than the newest QUESTION comment does not count', () => {
   says(applied(), REPLY_COUNTS);
 });
 
-test('K5: a QUESTION comment with no escalation is open', { skip: 'red-test-TC-2: run does not read a comment with no escalation' }, () => {
+test('K5: a QUESTION comment with no escalation is open', () => {
   says(applied(), NONE_OPEN);
 });
 
-test('K6a: a reopened line of another report is held to the same two conditions', { skip: 'red-test-AC-3: a line of another report holds nothing' }, () => {
+test('K6a: a reopened line of another report is held to the same two conditions', () => {
   holds(applied(), 'names another report of the story (an earlier coverage report, or a design review)');
   holds(applied(), 'is held to the same two conditions against it');
 });
 
-test('K6b: it is told by its number, and any other comment holds nothing', { skip: 'red-test-AC-3: a line of another report holds nothing' }, () => {
+test('K6b: it is told by its number, and any other comment holds nothing', () => {
   holds(applied(), "where `<n>` is a line of the story's comment opening `# Decided at the gate, of c<other>`");
   holds(applied(), 'is a reopened line of that report, whenever it was posted');
   says(applied(), ANY_OTHER);
 });
 
-test('K6c: its date is no condition', { skip: 'red-test-AC-3: a line of another report holds nothing' }, () => {
+test('K6c: its date is no condition', () => {
   says(applied(), OTHER_REPORT);
   assert.doesNotMatch(applied(), /posted (after|before) the latest coverage report/);
 });
@@ -1147,11 +1147,11 @@ test('K6c: its date is no condition', { skip: 'red-test-AC-3: a line of another 
 const REFUSED_AGAIN = 'A reopened line is a QUESTION open again: `run` refuses the story, and a task of it run on its ' +
   'own, until it is answered and applied.';
 
-test('K7: PROCESS says a reopened line is open again', { skip: 'red-test-AC-3: PROCESS does not say a reopened line holds the build' }, () => {
+test('K7: PROCESS says a reopened line is open again', () => {
   says(gate(), REFUSED_AGAIN);
 });
 
-test('K7b: it ends the item, after what run refuses', { skip: 'red-test-AC-3: PROCESS does not say a reopened line holds the build' }, () => {
+test('K7b: it ends the item, after what run refuses', () => {
   const item = blocks(gate()).find((b) => b.includes(RUN_READS)) ?? '';
   assert.ok(item.endsWith(`${RUN_READS} ${REFUSED_AGAIN}`), 'the item does not end with the two sentences');
 });
@@ -1179,43 +1179,43 @@ const K_REFUSE = 'Where one has no escalation on it, or its escalation has no an
 const K_WAITS = 'One open waits on that answer; answered and not applied waits on `plan-implementation`.';
 const K_NONE = 'A story with no such comment has nothing to check here.';
 
-test('K8: run\'s new text names neither a design review by that title nor a seam', { skip: 'red-test-AC-3: run does not read a reopened line yet' }, () => {
+test('K8: run\'s new text names neither a design review by that title nor a seam', () => {
   says(applied(), OTHER_REPORT);
   oneTask();
   assert.doesNotMatch(read('skills/run/SKILL.md'), /Design review|Seam/);
 });
 
-test('K9: a run of one task checks reopened lines, after the blockers', { skip: 'red-test-AC-3: a run of one task reads nothing of a reopened line' }, () => {
+test('K9: a run of one task checks reopened lines, after the blockers', () => {
   const [item, next] = blockedItem();
   assert.ok(item.endsWith('name the blockers and stop.'), 'item 3 does not end with the blockers');
   assert.ok(next?.startsWith(NOR), 'the paragraph does not follow it');
 });
 
-test('K9a: refused with no escalation', { skip: 'red-test-AC-3: a run of one task reads nothing of a reopened line' }, () => {
+test('K9a: refused with no escalation', () => {
   holds(oneTask(), 'Where one has no escalation on it');
 });
 
-test('K9b: refused with no answer', { skip: 'red-test-AC-3: a run of one task reads nothing of a reopened line' }, () => {
+test('K9b: refused with no answer', () => {
   holds(oneTask(), 'or its escalation has no answer (`escalations[].answer`)');
 });
 
-test('K9c: refused with no newer reply', { skip: 'red-test-AC-3: a run of one task reads nothing of a reopened line' }, () => {
+test('K9c: refused with no newer reply', () => {
   holds(oneTask(), 'or that report has no reply opening `# QUESTIONs applied` newer than it');
 });
 
-test('K9d: the task does not start, and nothing is written', { skip: 'red-test-AC-3: a run of one task reads nothing of a reopened line' }, () => {
+test('K9d: the task does not start, and nothing is written', () => {
   holds(oneTask(), 'the task does not start: name the line and stop, writing nothing');
 });
 
-test('K9e: what a reopened line is there', { skip: 'red-test-AC-3: a run of one task reads nothing of a reopened line' }, () => {
+test('K9e: what a reopened line is there', () => {
   says(oneTask(), K_IS);
 });
 
-test('K9f: a story with no such comment has nothing to check', { skip: 'red-test-AC-3: a run of one task reads nothing of a reopened line' }, () => {
+test('K9f: a story with no such comment has nothing to check', () => {
   says(oneTask(), K_NONE);
 });
 
-test('K9g: the paragraph, whole, ends item 3', { skip: 'red-test-AC-3: a run of one task reads nothing of a reopened line' }, () => {
+test('K9g: the paragraph, whole, ends item 3', () => {
   assert.equal(blockedItem().length, 2);
   assert.deepEqual(sentences(oneTask()), [NOR, K_READ, K_IS, K_REFUSE, K_WAITS, K_NONE]);
 });
@@ -1223,7 +1223,7 @@ test('K9g: the paragraph, whole, ends item 3', { skip: 'red-test-AC-3: a run of 
 const NO_GATE = 'A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned, and that ' +
   'no line reopened on it is open or not applied ("Run a sub-issue", step 0, item 3, says how that is read).';
 
-test('K10: a type with no plan gate is refused for a reopened line before the story starts', { skip: 'red-test-AC-3: an issue run would set the build step first' }, () => {
+test('K10: a type with no plan gate is refused for a reopened line before the story starts', () => {
   const preconditions = section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start');
   assert.equal(blockStarting(preconditions, 'A type without a plan gate'), NO_GATE);
 });

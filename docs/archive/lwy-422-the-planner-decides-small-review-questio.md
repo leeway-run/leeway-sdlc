@@ -345,7 +345,7 @@ Changed while LWY-422.3 was built: a marked line is read again once nothing of i
 took it out of step 0's second row for good, so where no other row read its report (a replaced one, or a coverage
 report of a story back at the plan step), no session posted the reply and `run` refused the story for ever. "Until it
 is posted the QUESTIONs are answered and not applied" now says "not applied": one may still be open (AC-3, TC-2, pins
-O16e, O18c, O9b). The next note but two narrows "open or held" to a raised QUESTION left open.
+O16e, O18c, O9b). The next note but one narrows "open or held" to a raised QUESTION left open.
 
 Changed while LWY-422.3 was built: several lines asked for together are all posted and raised before any is waited on,
 since the first one's reply moved the story before the second was posted; a line reopened and not yet applied is not
@@ -477,9 +477,10 @@ nothing", and one at the plan step carries on to a design review whose older rep
   comment, or a `# Reopened answer applied` reply on the comment itself. With the second mark the report's other
   QUESTIONs are still open, and the rows below take them; once no raised one is open and that reply is still not
   posted, the row fits again, held ones or not.
-- The row fitting again is no loop. Carrying on there ends in one of three ways: a raise, which is waited on; a wait
-  on what holds a held QUESTION, which blocks or ends the turn (a timed-out wait, or `wait: stop`); or the reply,
-  after which the row does not fit. The table is read again only after that.
+- The row fitting again is no loop. Carrying on there ends in one of three ways: a raise, which is waited on (or, in
+  place of the raise of a held one, the missing `# Held on` comment, after which that QUESTION is waited on while it is
+  open); a wait on what holds a held QUESTION, which blocks or ends the turn (a timed-out wait, or `wait: stop`); or
+  the reply, after which the row does not fit. The table is read again only after that.
 - Both end "read this table again": once the line is dealt with, the rows below decide as they do today. Neither
   holds a `--step`, a `--status`, a raise or the word "`shape`".
 - The two pinned QUESTION rows, the row of design 2 and LWY-417's seam row are not edited and keep their order.
