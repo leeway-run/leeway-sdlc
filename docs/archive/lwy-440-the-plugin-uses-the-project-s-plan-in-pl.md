@@ -134,15 +134,21 @@ are escalations` and before `## Records`. PI and RUN cite it by this name and do
 > - **By its Plan record**, when the project has that issue. A ref is named for it in one of three places: the last
 >   line of the project's description (`Plan record: <ref>`), the project's row in the *Nit collectors* table of
 >   `.sdlc/leeway.md`, or an issue titled `Plan record` in the project's `issue list`. The ref counts only when
->   `issue get <ref>` answers an issue whose `project.id` is this project. Everything the skills say about the Plan
->   record then holds as written, the collector is that ref, and no plan command is run for the project.
-> - **By its plan**, in every other case: a project this session creates, a project nobody gave a Plan record, and
->   a project whose named ref answers `not_found` or names an issue of another project. No issue titled `Plan
+>   `issue get <ref>` answers an issue whose `project.id` is this project. **One ref that counts is enough**,
+>   whatever the other two places say: a stale row beside a good description line is still a project with a Plan
+>   record. Where two refs count and differ, the description's wins, then the table's, then the titled issue's.
+>   Everything the skills say about the Plan record then holds as written, the collector is that ref, and no plan
+>   command is run for the project.
+> - **By its plan**, only when none of the three names a ref that counts: a project this session creates, a
+>   project nobody gave a Plan record, and a project whose every named ref answers `not_found` or names an issue of
+>   another project. No issue titled `Plan
 >   record` is created for it, no `Plan record:` line is written, and no row is added to the table.
 >
 > The way holds for every write of the invocation. A row that names a ref which is no longer an issue is left as it
 > is and said once in the session: Leeway turned that Plan record into the project's plan, and the row can be
-> deleted.
+> deleted. Leeway kept that record's comments and escalations with their numbers, so an old Plan record ref in a
+> heading or a `Held on` (`# Seam findings of <old ref> c<N>`, `Held on <old ref> eN`) means the plan's address
+> with the same `c<N>` or `eN`, and is read so.
 >
 > **A project served by its plan needs a server that has one.** Before the first write, run `<cli> --server
 > <server> plan ask --help`. Exit 0: go on. A non-zero exit whose error holds `unknown command`: write nothing,
@@ -161,7 +167,9 @@ are escalations` and before `## Records`. PI and RUN cite it by this name and do
 > | a review of the whole plan posted on the Plan record (`# Shared contract review:`, `# Seam review:`), `--as <alias>/reviewer` | `plan post <KEY> <projectId> --tag status --as <alias>/reviewer --stdin body`, the same opening |
 > | a report over the 20,000-character cap goes across the comment and a reply | it goes across updates, posted in order. Every part but the last ends with the line `Continues in the next update.`, and every part after the first opens `# Continued from c<N>`, `c<N>` being the first part. A first part with that last line and no later update naming it is a report that was not posted whole: the review is still due |
 > | a question several stories share: a comment on the Plan record, then an escalation with `"comment"` set to its `cN` | one call, `<raise> --server <server> --as <alias>/<role> --plan <projectId> <KEY> <fields file> -- <cli>`. The file also holds `"body"`, the text the comment would have had, opening as it would have, and `"covers"`, the refs of the stories it binds, and it holds no `"comment"`. The update and its escalation are written together or not at all |
+> | a shared question that is held: a comment on the Plan record holding `Held on <ref> eN`, with no escalation, raised later "on that comment" | a status update with the same opening and the same `Held on <ref> eN` lines: `plan post <KEY> <projectId> --tag status --stdin body`. Once every escalation it holds on is answered and it is still undecided, it is raised by the one call above, its `"body"` the same text with `Held on` replaced by the line `Raised from c<N>`, `c<N>` being the held update. A held update with no later question naming it so is still held |
 > | read it: `issue get <record> --json`, `comments` and `escalations[]` | `project get <KEY> <projectId> --json`: `plan.updates[]`, newest first, and `plan.questions[]` |
+> | read one escalation of the Plan record with `issue get <ref> --json` (the wait's exit 5 and the role to answer as, the re-read after an answer, "On resume") | `project get <KEY> <projectId> --json`, `plan.questions[]`: the entry whose `ref` is the address and whose `number` is N, its `by.actor.role` included. A question asked about it is answered with `clarification answer <address> eN qN` |
 > | "the latest comment on the Plan record opening X" | the first entry of `plan.updates` whose `body` opens X |
 > | "after", by `createdAt` | by `at` |
 > | wait on an escalation of the Plan record: `wait-answer … <record> <eN>` | `wait-answer … --plan <projectId> <address> <eN>`, the address and `eN` as the raise printed them (`escalation.ref`, `escalation.escalation`) |
@@ -193,7 +201,8 @@ The same file, three existing lines, each gaining a clause and keeping its words
 - With it, `<ref>` is the product's key and the script runs `<cli> --server <url> --json plan ask <KEY>
   <projectId> --as <alias>/<role> --body=… --covers=<JSON array> --type=… --question=… …`, the rest in today's
   order. The fields file must hold `"body"` (a string) and `"covers"` (an array of strings, which may be empty) and
-  must not hold `"comment"`.
+  must not hold `"comment"`. A `"body"` that is not a string, or a `"covers"` entry that is not one, is refused
+  like any wrong field.
 - Without it, nothing changes: `"body"` and `"covers"` stay unknown keys and are refused, as any unknown key is.
 - Exit codes, the usage line and "nothing was raised" are today's. The header comment documents the form.
 
@@ -219,8 +228,15 @@ Every sentence of PI that names the Plan record stays as it is, apart from step 
   served, as PROCESS, "A project's plan, or its Plan record", says, and for a project served by its plan run the
   server check there before anything is written; a story in no project yet goes into a project this skill creates,
   which is served by its plan; from here on, wherever this skill names the Plan record, a project served by its
-  plan does what that section's table gives in its place. Several stories in several projects are decided per
-  project.
+  plan does what that section's table gives in its place, and wherever it reads an escalation with `issue get
+  <ref>` and the ref is a plan's address, it reads as that table says. Several stories in several projects are
+  decided per project.
+- **The interview, "A story that does not exist yet is created first"** (the path that runs step 5.1 and step
+  5.3's command before the story has been through step 0): one sentence before "Then step 5.1": "Before that,
+  where the story's project is one this skill creates or one with no Plan record, run the server check
+  (`PROCESS.md`, "A project's plan, or its Plan record"): on a server with no project plan nothing is created."
+  The two other places that say "run step 5.1 and step 5.2 now" (a shared question, LWY-421's planning order)
+  concern stories that have been through step 0, where the check has run.
 - **Step 0, item 1:** after "the *Nit collectors* table" add "(a row only for a project that has a Plan record)".
 - **The interview, the paragraph "Each question lives on one issue"** (`:196-200`), one sentence at its end: "In a
   project served by its plan it goes on the plan, in one call (`PROCESS.md`, "A project's plan, or its Plan
@@ -230,12 +246,15 @@ Every sentence of PI that names the Plan record stays as it is, apart from step 
 - **Step 5, the intro** (`:433-434`): "plus the **Plan record** issue (the nit collector)" becomes "plus the
   project's plan, or, for a project that has one, its **Plan record** issue (the nit collector)".
 - **Step 5.1** (`:449`): "its status updates are comments on the Plan record" gains ", or status updates on its
-  plan".
+  plan". And one sentence after "and carries the first status line.": "For a project served by its plan the
+  description carries no status line: the first one is the plan's first status update (step 5.2)." AC-4 wants a
+  status line in one place.
 - **Step 5.2 is rewritten.** Its lead becomes `2. **The project's plan, or its Plan record, now, once:**`. Then:
   - **Served by its plan** (every project this skill creates, and one adopted with no Plan record). The text:
 
-    > **Write the plan's body, or bring it up to date, every time this step is reached**, whoever wrote it last.
-    > Read `project get` now: `plan.body`, or nothing while `plan` is `null`.
+    > **Write the plan's body, or bring it up to date, every time this step is reached, and once more at step 8
+    > before any story moves**, whoever wrote it last. Here the project may be minutes old: the body says what
+    > exists now, and step 8 says the rest. Read `project get` now: `plan.body`, or nothing while `plan` is `null`.
     >
     > **The planner owns four sections, by their headings:** `## Stories`, `## Build order`, `## Design docs` and
     > `## Plan branch`. A section runs from its heading to the next line that opens `# ` or `## `, or to the end
@@ -245,8 +264,8 @@ Every sentence of PI that names the Plan record stays as it is, apart from step 
     > `- No story waits on another.` or `- Branch:`. Every other line of the body is a person's.
     > - `## Stories`: `- <ref> <title>: <what it delivers, in one line>`, one per story of the project that is
     >   planned or being planned, a `cancelled` one left out.
-    > - `## Build order`: `- <B> waits on <A>`, one per blocking relation between two stories of the project, as
-    >   Leeway holds it, or the one line `- No story waits on another.`
+    > - `## Build order`: `- <B> waits on <A>`, one per pair of stories of the project where B, or a task of B,
+    >   is blocked by A or by a task of A, as Leeway holds it, or the one line `- No story waits on another.`
     > - `## Design docs`: `- <ref>: <path>`, or `- <ref>: not written yet`, one per story, then `- Shared
     >   contract: <path>` or `- Shared contract: none`.
     > - `## Plan branch`: `- Branch: <name> in <owner/repo>`, one per repository, or `- Branch: none`.
@@ -262,8 +281,9 @@ Every sentence of PI that names the Plan record stays as it is, apart from step 
     > not kept: that line says what Leeway and the repo hold, and it is written again from them. Say in the
     > session each of the planner's lines the write changed or removed, the old line and the new.
     >
-    > **Write only a body that differs from the one read**, with `plan edit <KEY> <projectId> --as
-    > <alias>/planner --stdin body`, and with nothing done between the read and the write. Then read it back. A
+    > **Write only a body that differs from the one read.** Leeway trims a body, so both comparisons of this
+    > paragraph leave out white space at the start and at the end. Write it with `plan edit <KEY> <projectId> --as
+    > <alias>/planner --stdin body`, with nothing done between the read and the write. Then read it back. A
     > read-back that is not the body sent means someone wrote meanwhile: build again from the read-back and write
     > once more. If the second read-back differs too, say so and go on: the next planning brings it up to date.
     > A body over 20,000 characters is refused by Leeway. Nothing of a person's is cut to make it fit: it is a
@@ -285,8 +305,15 @@ Every sentence of PI that names the Plan record stays as it is, apart from step 
     that is not plannable work (a follow-up `run` files; a Plan record took it):".
   - "**A project or record made before the design doc existed** gets the design doc link and the plan branch's
     name now, in one more resend of its description, re-read first." stays.
+- **Step 8, at its head**, after the paragraph "No story moves with a departure not settled." and whatever a
+  later story placed after it, before "A type without a plan gate": "**The plan's body is brought up to date
+  before any story moves.** For a project served by its plan, write the body once more as step 5.2 says: by now
+  the stories, their tasks and blocking relations, the design docs and the plan branch exist. This holds on a
+  re-plan too, which comes back to this step without passing step 5." It adds no step or status write.
 - **Step 8, "Delegate"**, one item after the shared contract's path: "For a project served by its plan, the line
-  `plan: <KEY> <projectId> (<address>)`. A delegation without it is of a project with a Plan record." And in the
+  `plan: <KEY> <projectId> (<address>)`. It is passed in every delegation to the reviewer, in every mode
+  (`contract`, `design`, `seams`, `full`, `re-review`), also where a section says to pass only what it lists. A
+  delegation without it is of a project with a Plan record." And in the
   sentence on what is pasted when the reviewer cannot read Leeway (LWY-416's): the plan's updates opening `# Shared
   contract review:` are pasted as the Plan record's comments would be.
 - **"Done when"** (`:758-759`): after "the Plan record with its ref in the project description and a row in
@@ -304,8 +331,10 @@ One paragraph in "What you receive, and what you must not", after the paragraph 
 > **A project with no Plan record.** When your prompt holds a line `plan: <KEY> <projectId> (<address>)`, the
 > project has no Plan record issue: what the sections below read on the Plan record, you read from `<cli> --server
 > <server> --json project get <KEY> <projectId>`, in `plan.updates[]`, newest first, by the same openings. An
-> update opening `# Continued from c<N>` is the rest of the report at `c<N>`, not a report of its own. `<record
-> ref>` is `<address>`. With no such line, nothing changes.
+> update opening `# Continued from c<N>` is the rest of the report at `c<N>`, not a report of its own. An
+> escalation a section lets you read on the Plan record is in `plan.questions[]` of the same read: the entry whose
+> `ref` is `<address>` and whose `number` is N. `issue get` answers `not_found` to that address. `<record ref>` is
+> `<address>`. The line is given in every mode. With no such line, nothing changes.
 
 Nothing else in DR changes. No mode is added, no template is edited, and no report opens with `# Plan coverage:`
 that did not before.
@@ -321,7 +350,8 @@ Every sentence of RUN that names the Plan record or the collector stays as it is
   words `done` or `cancelled` in backticks (`run-refusals.test.mjs` counts the bullets that do).
 - **After item 4's table**, one paragraph: "**The project's plan, or its Plan record.** From here on, wherever this
   skill names the Plan record or the nit collector, a project served by its plan does what the table in that
-  section of `PROCESS.md` gives in its place."
+  section of `PROCESS.md` gives in its place, and wherever it reads an escalation with `issue get <ref>` and the
+  ref is a plan's address ("Wait, then carry on", the wait's exit 5, "On resume"), it reads as that table says."
 - **"Land the task", under the follow-ups table** (`:796-802`), one sentence: "In a project served by its plan the
   line is a nit update on the plan, `leeway plan post <KEY> <project.id> --as <alias>/agent --tag nit --stdin body
   <nit.md`, and nothing is written to an issue."
@@ -369,7 +399,10 @@ and every existing sentence about the Plan record other than step 5's.
 - **LWY-416, LWY-417** (reports on the Plan record): the table's rows. Their gating of the reply (proof of life,
   `git status`, the read log) is unchanged. `--as <alias>/reviewer` on `plan post` is recorded on the update as
   `by.actor` (run: updates on dev carry `{alias, role}`), with the role `reviewer` owed as evidence.
-- **LWY-420** (design review, on the story) and **LWY-422** (decided QUESTIONs, on the story): untouched.
+- **LWY-420** (design review, on the story): its report and its replies are on the story. Its mode may read an
+  escalation "on the story, its Plan record or another story": for a project served by its plan that is an entry
+  of `plan.questions[]`, which DR's paragraph names, and the `plan:` line reaches that delegation because it is
+  passed in every mode. No sentence of LWY-420's is edited. **LWY-422** (decided QUESTIONs, on the story): untouched.
 - **LWY-421** (`# Planning order`): a status update with the same opening; "the latest is in force" reads
   `plan.updates`. Its wait rule (the contract, "The wait rule after LWY-421") holds a story whose question is
   "on it, or on the Plan record or a sibling and names it": for a project served by its plan that is a question in
@@ -446,6 +479,8 @@ Three test files. `plugin/test/raise.test.mjs` and `plugin/test/wait-answer.test
 | K4 | raise | refused, exit 2, nothing run: `--plan` and no `"covers"` |
 | K5 | raise | refused, exit 2, nothing run: `--plan` and a `"comment"` |
 | K6 | raise | refused, exit 2, nothing run: `"covers"` that is not an array |
+| K6b | raise | refused, exit 2, nothing run: `--plan` and a `"body"` that is not a string |
+| K6c | raise | refused, exit 2, nothing run: `--plan` and a `"covers"` entry that is not a string |
 | K7 | raise | refused, exit 2, nothing run: no `--plan` and a `"body"` or a `"covers"` in the file |
 | K8 | raise | a body with a backtick, a `$`, a newline and a leading dash reaches the CLI as written |
 | K9 | raise | `--plan` with no value is a usage error, exit 2 |
@@ -477,22 +512,25 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | P4c | section | "an issue titled `Plan record` in the project's `issue list`" as a place |
 | P5a | section | "The ref counts only when `issue get <ref>` answers an issue" |
 | P5b | section | "whose `project.id` is this project" |
+| P5c | section | "One ref that counts is enough", with "whatever the other two places say" (accepted as a Plan record project: a stale row beside a good description line) |
+| P5d | section | "Where two refs count and differ, the description's wins, then the table's, then the titled issue's." |
 | P6 | section | "no plan command is run for the project" in the Plan record bullet |
 | P7a | section | by its plan: "a project this session creates" |
 | P7b | section | by its plan: "a project nobody gave a Plan record" |
-| P7c | section | by its plan: "a project whose named ref answers `not_found` or names an issue of another project" |
+| P7c | section | by its plan: "only when none of the three names a ref that counts", and "a project whose every named ref answers `not_found` or names an issue of another project" |
 | P8a | section | "No issue titled `Plan record` is created for it" |
 | P8b | section | "no `Plan record:` line is written" |
 | P8c | section | "no row is added to the table" |
 | P9 | section | "The way holds for every write of the invocation." |
 | P10 | section | the stale row: "is left as it is and said once in the session" |
+| P10b | section | an old Plan record ref "means the plan's address with the same `c<N>` or `eN`, and is read so", with both examples |
 | P11a | section | the check's command, `plan ask --help`, with "Before the first write" |
 | P11b | section | "Exit 0: go on." |
 | P11c | section | "A non-zero exit whose error holds `unknown command`: write nothing, stop" |
 | P11d | section | the sentence, word for word, from "This Leeway server" to "Nothing was created." |
 | P11e | section | "Any other failure is a failed Leeway call, not an old server." |
 | P11f | section | "A project served by its Plan record is not checked: it works on any server." |
-| P12 | table | the header row, both cells, and exactly 13 body rows |
+| P12 | table | the header row, both cells, and exactly 15 body rows |
 | P13 | table | the body row: `plan edit`, "bring it up to date at every planning", "the planner's own lines replaced and every other line kept", and the pointer to step 5.2 |
 | P14 | table | the status row: `--tag status`, with `# Planning order` named |
 | P15 | table | the nit row: `--tag nit` |
@@ -505,7 +543,12 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | P18c | table | `"covers"`, "the refs of the stories it binds" |
 | P18d | table | "it holds no `"comment"`" |
 | P18e | table | "written together or not at all" |
+| P18f | table | the held row: a status update, "the same opening and the same `Held on <ref> eN` lines", `--tag status` |
+| P18g | table | "Once every escalation it holds on is answered and it is still undecided, it is raised by the one call above", with `Raised from c<N>` |
+| P18h | table | "A held update with no later question naming it so is still held" |
 | P19 | table | the read row: `plan.updates[]`, "newest first", and `plan.questions[]` |
+| P19b | table | the one-escalation row: `plan.questions[]`, "the entry whose `ref` is the address and whose `number` is N", "its `by.actor.role` included" |
+| P19c | table | `clarification answer <address> eN qN` |
 | P20 | table | "the first entry of `plan.updates` whose `body` opens X" |
 | P21 | table | "after" by `at` |
 | P22 | table | the wait row: `--plan <projectId> <address> <eN>` with `escalation.ref` and `escalation.escalation` |
@@ -520,17 +563,20 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | P28 | PI step 0 item 3 | the paragraph led `**The project's plan, or its Plan record.**` sits before item 4, and cites the PROCESS section by name |
 | P29 | same | "run the server check there before anything is written" |
 | P30 | same | "A story in no project yet goes into a project this skill creates, which is served by its plan." |
+| P30b | PI, "A story that does not exist yet" | the sentence "Before that, … run the server check", standing before "Then step 5.1", with "nothing is created" |
 | P31 | same | "wherever this skill names the Plan record, a project served by its plan does what that section's table gives in its place" |
+| P31b | PI step 0 item 3 | "wherever it reads an escalation with `issue get <ref>` and the ref is a plan's address, it reads as that table says" |
 | P32 | PI step 0 item 1 | "(a row only for a project that has a Plan record)" |
 | P33 | PI interview | the sentence "In a project served by its plan it goes on the plan, in one call", with `"body"` and `"covers"` |
 | P34 | PI step 5 | the intro's new words; step 5.1's ", or status updates on its plan" |
+| P34b | PI step 5.1 | "For a project served by its plan the description carries no status line: the first one is the plan's first status update (step 5.2)." |
 | P35 | PI step 5.2 | the lead `2. **The project's plan, or its Plan record, now, once:**` |
-| P36a | PI step 5.2 | "Write the plan's body, or bring it up to date, every time this step is reached", with "whoever wrote it last" |
+| P36a | PI step 5.2 | "Write the plan's body, or bring it up to date, every time this step is reached, and once more at step 8 before any story moves", with "whoever wrote it last" |
 | P36e | PI step 5.2 | the four headings, each by name, and "by their headings" |
 | P36f | PI step 5.2 | "A section runs from its heading to the next line that opens `# ` or `## `, or to the end of the body." |
 | P36g | PI step 5.2 | "Where a heading stands twice, the first is the planner's and the others are a person's." |
 | P36h | PI step 5.2 | the four line openings, each by its own pattern, and "Every other line of the body is a person's." |
-| P36i | PI step 5.2 | the line form of each section, one pattern per section, with "a `cancelled` one left out" and "as Leeway holds it" |
+| P36i | PI step 5.2 | the line form of each section, one pattern per section, with "a `cancelled` one left out", "B, or a task of B, is blocked by A or by a task of A" and "as Leeway holds it" |
 | P36j | PI step 5.2 | "put today's lines in place of the planner's lines" |
 | P36k | PI step 5.2 | "keep every other line of the section, in its order, after them" |
 | P36l | PI step 5.2 | "Keep everything outside the four sections as it is, character for character." |
@@ -543,15 +589,21 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | P36s | PI step 5.2 | "A read-back that is not the body sent means someone wrote meanwhile: build again from the read-back and write once more." |
 | P36t | PI step 5.2 | "If the second read-back differs too, say so and go on" (no third write) |
 | P36u | PI step 5.2 | "Nothing of a person's is cut to make it fit: it is a failed write." |
+| P36v | PI step 8 | the paragraph led `**The plan's body is brought up to date before any story moves.**`, standing before "A type without a plan gate", with "as step 5.2 says" |
+| P36w | PI step 8 | "This holds on a re-plan too, which comes back to this step without passing step 5." |
+| P36x | PI step 5.2 | "both comparisons of this paragraph leave out white space at the start and at the end" |
 | P36b | PI step 5.2 | an empty or missing body: the first line `# Plan: <project name>` and its paragraph, with "written once: after that they are a person's text like any other" |
 | P36c | PI step 5.2 | "post the first status line with `plan post --tag status`, unless the plan has a status update already" |
 | P36d | PI step 5.2 | "No issue is created, the description gets no `Plan record:` line, and `.sdlc/leeway.md` is not edited." |
 | P37 | PI, whole file | absent: the string `--title "Plan record"` is nowhere in PI |
 | P38 | PI step 5.2 | kept: the adoption sentence, word for word; "Its description says what it is" to "it is not work anyone picks up."; the three alternatives of `<type>` |
 | P39 | PI step 8 "Delegate" | the line `plan: <KEY> <projectId> (<address>)` and "A delegation without it is of a project with a Plan record." |
+| P39b | PI step 8 "Delegate" | "It is passed in every delegation to the reviewer, in every mode", each of the five modes named, and "also where a section says to pass only what it lists" |
 | P40 | PI step 8 "Delegate" | the pasted updates opening `# Shared contract review:` |
 | P41 | PI "Done when" | the added clause, with "no issue titled `Plan record` in the project and no row for it" |
 | P42 | DR "What you receive" | the paragraph led `**A project with no Plan record.**`, with `plan.updates[]`, "newest first", "by the same openings" |
+| P42b | DR | "An escalation a section lets you read on the Plan record is in `plan.questions[]`", with `ref` and `number`, and "`issue get` answers `not_found` to that address" |
+| P42c | DR | "The line is given in every mode." |
 | P43 | DR | "An update opening `# Continued from c<N>` is the rest of the report at `c<N>`, not a report of its own." |
 | P44 | DR | "With no such line, nothing changes." |
 | P45 | DR | `# Plan coverage:` opens exactly as many fenced blocks as before the task (one) |
@@ -567,6 +619,7 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | U2 | same | it cites the PROCESS section and "say the sentence given there and stop" |
 | U3 | same | the item's lead still says "saying why and writing nothing", and the bullet holds neither `` `done` `` nor `` `cancelled` `` |
 | U4 | RUN, after item 4's table | the paragraph led `**The project's plan, or its Plan record.**` with "the Plan record or the nit collector" |
+| U4b | same | "wherever it reads an escalation with `issue get <ref>` and the ref is a plan's address", with the three places named |
 | U5 | RUN "Land the task" | the nit sentence with `plan post`, `--tag nit` and "nothing is written to an issue" |
 | U6a | RUN "The plan's end" | "there is no issue to set, so step 1 of the first list is left out and no status is written" |
 | U6b | same | the opening `# Plan status: in review` |
@@ -589,6 +642,7 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | Pin | Why | Task and edit |
 |---|---|---|
 | `developer-interview.test.mjs:33`, `step52 = stepPart('2. **The Plan record, now, once', …)` | step 5.2's lead changes | LWY-440.2 changes the lead in the slice to the new one, in the same commit, and says so in its brief. Line 166's sentence is kept word for word, so its assertion is not edited |
+| `issue-summary.test.mjs:36`, `commands.length >= 7` | the plugin has exactly 7 `issue create` commands with a flag, and one is the Plan record's, which step 5.2 loses | LWY-440.2 lowers the floor by one, to the count as it then stands (6 if no earlier story added one), in the same commit, and says so in its brief. The assertion that every one passes `--summary` is not edited |
 | `skills-wait.test.mjs`, `RAISES` and `sites` | PI's new interview sentence and step 0 paragraph must not read as a raise with no wait | LWY-440.2 words them without `<raise>`, `escalation raise` or "raise … escalation" (they cite PROCESS instead), so the file passes unedited. If a sentence cannot avoid it, it gets a `sites` entry in the same commit |
 | `run-waits.test.mjs`, `parallel-waits.test.mjs`, `escalation-recommends.test.mjs:157` | RUN's new paragraph speaks of the ask for the pull request | LWY-440.3 words it as "asked with the plan form of the raise" and "waited on", inside "The plan's end", after the existing site's lead. It runs the three files and names any `sites` entry it had to add |
 | `plan-ends-at-main.test.mjs:42-50`, `CLOSES` | a new sentence with "Plan record" or "collector" and a closing word would read as closing the record | LWY-440.3's sentences say "served by its plan" and never pair those words. The file passes unedited |
@@ -606,10 +660,15 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | A nit or status line lands in neither place: a refused plan write is dropped, or retried on an issue | LWY-440.2 | P26a, P26b | R1 |
 | A nit lands in both: `run` posts the comment and the update | LWY-440.3 | U5 ("nothing is written to an issue"), U4 | R1 |
 | The way is decided from the table alone, and a stale row (its record turned into a plan by Leeway's migration 0035) sends writes to a ref that answers `not_found` | LWY-440.2 | P5a, P7c, P10 | R1 |
+| The three places disagree (a stale or wrong row, a real record named by the description or the title) and the project gets a plan beside its record | LWY-440.2 | P5c, P5d, P7c | R1 |
+| A new project's first status line is in the description and on the plan | LWY-440.2 | P34b, P36c | R1 |
+| A held shared question has nowhere to wait on a plan, or is posted as a bare `question` update, or is lost on a re-invoke | LWY-440.2 | P18f, P18g, P18h, P27a | R1 |
+| A question asked about a plan's escalation, or the re-read after its answer, runs `issue get` on the address and finds nothing | LWY-440.2, LWY-440.3 | P19b, P19c, P31b (PI); U4b (RUN) | R1 |
+| The removed create command turns `issue-summary.test.mjs` red | LWY-440.2 | that file green with its floor lowered by one, named in the brief | R1 |
 | A Plan record in another project is taken for this project's, through a wrong row | LWY-440.2 | P5b, P7c | R1 |
 | A project whose record is `done` or `cancelled` is taken as having none, and gets a plan | LWY-440.2 | P4a to P5b name no status: the issue existing is the whole condition | R1 |
 | A project with a Plan record is stopped on an old server | LWY-440.2 | P11f | R1 |
-| Planning writes to a story (the move to the plan step, `# Planning started`) before it finds the server too old | LWY-440.2 | P28 (the paragraph is in item 3, before item 4), P29 | R1 |
+| Planning writes before it finds the server too old: a move to the plan step or `# Planning started`, or, for a story that does not exist yet, a project and a story created ahead of step 0 | LWY-440.2 | P28 (the paragraph is in item 3, before item 4), P29, P30b | R1 |
 | `run` writes (an iteration, a worktree, a comment) before it finds the server too old | LWY-440.3 | U1 to U3 (the bullet is in "What the ref is", which writes nothing) | R1 |
 | A network failure is reported as "the server is too old" | LWY-440.2 | P11c, P11e | R1 |
 | A Plan record issue is created from text left in step 5.2 | LWY-440.2 | P37 | R1 |
@@ -617,9 +676,9 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | A person's heading that repeats one of the four is taken for the planner's and its text replaced | LWY-440.2 | P36g | R1 |
 | A person's edit inside one of the planner's lines disappears without a word | LWY-440.2 | P36o, P36p | R1 |
 | A person saves the Plan tab between the planner's read and its write, and the planner's write replaces it | LWY-440.2 | P36r, P36s, P36t; what is left is a stated limit ("Tradeoffs", no lock) | R1 |
-| Every planning takes the plan's credit ("written by") from the person though nothing changed | LWY-440.2 | P36q | R1 |
+| Every planning takes the plan's credit ("written by") from the person though nothing changed, or writes twice and says "someone wrote meanwhile", because Leeway trimmed the body | LWY-440.2 | P36q, P36x | R1 |
 | The body is cut to fit 20,000 characters, a person's text first | LWY-440.2 | P36u | R1 |
-| A stale section stays: a story is cancelled, a branch is cut, a design doc is written, and the body still says otherwise | LWY-440.2 | P36a, P36i, P36j | R1 |
+| A stale section stays: the body is written at step 5.2, before the stories' tasks, blocking relations and the plan branch exist, and a re-plan never passes step 5 | LWY-440.2 | P36a, P36v, P36w, P36i, P36j | R1 |
 | `run` rewrites the body | LWY-440.3 | U9 | R1 |
 | A session that ended after the body and before the first status line never posts it, or posts it twice | LWY-440.2 | P36c | R1 |
 | A shared question is posted as a plain `question` update with no escalation, so nobody is asked | LWY-440.1, LWY-440.2 | K1 (one call writes both), P27a, P18e | R1 |
@@ -630,16 +689,16 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | The raise sends a question's text through a shell or a different flag form | LWY-440.1 | K8 | R1 |
 | The plain forms of the two scripts change | LWY-440.1 | K7, K10, K20 | R1 |
 | A subagent writes to a plan | LWY-440.1 | K21, K22 | R1 |
-| The CLI does not take `--body=` and `--covers=<json>` in the form the raise sends, or does not record `--as <alias>/reviewer` on a plan update | LWY-440.1 (the run is the orchestrator's, on a scratch project it deletes, before the merge) | the comment opening `# Live proof` on LWY-440.1: one `plan ask` through the raise, its `project get`, one wait that exits 0 after `escalation answer <address> e1`, one `plan post --as <alias>/reviewer` read back with `by.actor.role` `reviewer`, `comment add <address>` answering `not_found`, then `project delete` | R2 |
+| The CLI does not take `--body=` and `--covers=<json>` in the form the raise sends, or does not record `--as <alias>/reviewer` on a plan update | LWY-440.1 (the run is the orchestrator's, on a scratch project the person allowed for the proof and that is deleted after, before the merge; the scratch question is answered by the orchestrator, as in LWY-424 e2's combined proof, and that is the one place an agent answers an escalation) | the comment opening `# Live proof` on LWY-440.1: one `plan ask` through the raise, its `project get`, one wait that exits 0 after `escalation answer <address> e1`, one `plan post --as <alias>/reviewer` read back with `by.actor.role` `reviewer`, `comment add <address>` answering `not_found`, then `project delete` | R2 |
 | A review over 20,000 characters is cut, or its second part is read as a new report | LWY-440.2 | P17a, P17b, P43 | R1 |
 | A session ends between two parts and the half report is taken as the review in force | LWY-440.2 | P17c | R1 |
-| The reviewer looks for the review on an issue that does not exist | LWY-440.2 | P39, P42 | R1 |
+| The reviewer looks for a review or an escalation on an issue that does not exist, or is never told the project has a plan (the `contract`, `design` and `seams` delegations) | LWY-440.2 | P39, P39b, P42, P42b, P42c | R1 |
 | A delegation of a project with a Plan record changes | LWY-440.2 | P39 second sentence, P44 | R1 |
 | `run` on a project with every story done runs "The plan's end" for ever, since there is no status to read `done` | LWY-440.3 | U6g, U6h, U7 | R1 |
 | The status update is posted again on every re-invoke | LWY-440.3 | U6c | R1 |
 | The ask for the plan's pull request is raised twice | LWY-440.3 | U6d | R1 |
 | New wording reads as closing the Plan record, as an unpaired raise, or as a refusal the tests count | LWY-440.3 | `plan-ends-at-main`, `run-waits`, `parallel-waits`, `escalation-recommends`, `run-refusals` green; `git diff --stat` shows no edit, or the brief names the `sites` entry | R1 |
-| After Leeway turns a project's record into its plan mid-plan, a story's `# Seam findings of <old ref> c<N>` or `Held on <old ref> eN` no longer matches the address | LWY-440.2 | a stated limit, said in the PROCESS section's stale-row sentence being "said once in the session"; the seam findings are posted once more under the address, which LWY-417's resume rule does by itself | R1 by reading; a stated limit |
+| After Leeway turns a project's record into its plan mid-plan, a story's `# Seam findings of <old ref> c<N>` or `Held on <old ref> eN` points at a ref that answers `not_found`, and the story stays held | LWY-440.2 | P10b | R1 |
 | The right text and a wrong session: a real plan of a new project still creates a Plan record | LWY-440.2 (the run is a person's, after the merge, on a scratch product) | not owed by the task: named in its brief as the follow-up | a stated limit |
 | A repo on an agent other than Claude Code has kit scripts older than its skills, and the raise answers `unknown option --plan` | the release chore, "Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets" | its "Negative case": the upgrade paragraph names the two scripts with `sync-repo` (see `chore.md`) | R1 in that issue |
 | A person on an older server learns only at their first plan that they cannot plan a new project | the release chore | its "Negative case": the notes' upgrading paragraph says which server is needed | R1 in that issue |
@@ -654,13 +713,18 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | | | or by an issue titled `Plan record` in the list | P4c | LWY-440.2 |
 | | | `issue get <ref>` answers an issue | P5a, P7c (refused: `not_found`) | LWY-440.2 |
 | | | that issue's `project.id` is this project | P5b, P7c (refused: another project) | LWY-440.2 |
+| | | one place names a ref that counts while another names one that does not | P5c (accepted as a Plan record project) | LWY-440.2 |
+| | | two refs count and differ | P5d | LWY-440.2 |
 | The server check runs and stops | PROCESS, the new section | the project is served by its plan | P11f (accepted with no check: a Plan record) | LWY-440.2 |
 | | | the command exits non-zero | P11b (accepted: exit 0) | LWY-440.2 |
 | | | its error holds `unknown command` | P11e (not a stop as "too old": any other failure) | LWY-440.2 |
-| | | it is before the first write | P11a, P28 (PI), U1 (RUN) | LWY-440.2, LWY-440.3 |
+| | | it is before the first write | P11a, P28 (PI, a story that exists), U1 (RUN) | LWY-440.2, LWY-440.3 |
+| | | it is before `project create` for a story that does not exist yet | P30b | LWY-440.2 |
 | The plan's body is written | PI step 5.2 | the project is served by its plan | P27c | LWY-440.2 |
-| | | step 5.2 is reached (every planning, whoever wrote last) | P36a | LWY-440.2 |
+| | | step 5.2 is reached (whoever wrote last) | P36a | LWY-440.2 |
+| | | or step 8 is reached, before any story moves, a re-plan included | P36v, P36w | LWY-440.2 |
 | | | the built body differs from the one read | P36q (not written: the same body) | LWY-440.2 |
+| | | the difference is more than white space at either end | P36x | LWY-440.2 |
 | A line of the body is replaced | PI step 5.2 | it is inside one of the four sections | P36l (kept: a line outside them, even one that opens like the planner's) | LWY-440.2 |
 | | | that section is the first under its heading | P36g | LWY-440.2 |
 | | | it opens with one of the four openings | P36h, P36k (kept: any other line of the section) | LWY-440.2 |
@@ -669,9 +733,14 @@ K21 and K22 are green before the task: they pin what must not be loosened.
 | A question goes on the plan | PI, the interview; PROCESS's table | it binds several stories | PI's existing sentence "A question that binds one story goes on that story", unedited (`developer-interview.test.mjs:154`) | exists |
 | | | the project is served by its plan | P33, P6 | LWY-440.2 |
 | | | one call writes the update and the escalation | K1, P18e, P27a | LWY-440.1, LWY-440.2 |
+| A held shared question is raised | PROCESS's table | every escalation its `Held on` names is answered | P18g | LWY-440.2 |
+| | | it is still undecided | P18g (PI's "The next round", unedited, drops what an answer settled) | LWY-440.2 |
+| | | no later question names it with `Raised from c<N>` | P18h | LWY-440.2 |
 | The raise takes the plan form | `raise.mjs` | `--plan` is given | K7 (refused without it: `body`, `covers`) | LWY-440.1 |
 | | | the file has `body` | K3 | LWY-440.1 |
 | | | the file has `covers`, an array | K4, K6 | LWY-440.1 |
+| | | `body` is a string | K6b | LWY-440.1 |
+| | | every entry of `covers` is a string | K6c | LWY-440.1 |
 | | | the file has no `comment` | K5 | LWY-440.1 |
 | The wait ends as answered | `wait-answer.mjs` | the entry's `ref` is the address | K14 | LWY-440.1 |
 | | | the entry's `number` is N | K13 | LWY-440.1 |
@@ -696,6 +765,10 @@ Every state is read from Leeway, by the section's read rows.
 | after the body, before the first status line | a plan with a body and no status update | posts it (P36c) |
 | after the first status line | a status update | writes nothing at step 5.2 |
 | while raising a shared question | either the update with its escalation, or neither (Leeway writes both or none) | the interview's table reads `plan.questions`: open means wait, absent means it was not raised. The table's first row ("a question comment with no escalation": a session ended between the two calls) never fits a question on a plan, and P27a keeps it so |
+| after a held shared question was posted, before it could be raised | a status update opening as a question, with `Held on` lines, and no question naming it `Raised from c<N>` | still held: wait on what it holds on, then raise it (P18g, P18h) |
+| after a held question was raised | the held status update, and a question whose body holds `Raised from c<N>` | not raised again (P18h) |
+| at step 5.2, before step 8 | a body with `- <ref>: not written yet` lines or no branch | step 8 writes it again (P36v) |
+| on a re-plan after a RETURN | the body of the last planning | step 8 writes it again before the gate (P36w) |
 | while a wait on a plan question ran | an open question | the wait is started again with the plan form (P22) |
 | between two parts of a long report | a first part ending `Continues in the next update.` and no continuation | the review is still due and runs again (P17c) |
 | after the seam review on the plan, before a story's copy | LWY-417's rule, with the address in the heading | posts what is missing (LWY-417's G18, unedited) |
@@ -703,7 +776,7 @@ Every state is read from Leeway, by the section's read rows.
 | in "The plan's end", with the ask for the pull request open | an open question in `plan.questions` | waits on it, raises nothing (U6d) |
 | after the merge, before the final status update | every link `merged`, no `# Plan status: merged into `main`` | "Nothing left" runs "The plan's end" and then the merge's read-back posts it (U6h, U7) |
 | on an older server, at the check | nothing written | the same stop, until the server is updated (P11c) |
-| between two invocations, Leeway's migration turned the Plan record into the plan | the ref answers `not_found`, `plan` holds the old comments as updates | served by its plan from now on; the old description is a person's text by the rule and is kept, with the four sections added at its end (P7c, P36l, P36m); the stale row is said once (P10) |
+| between two invocations, Leeway's migration turned the Plan record into the plan | the ref answers `not_found`, `plan` holds the old comments as updates | served by its plan from now on; the old description is a person's text by the rule and is kept, with the four sections added at its end (P7c, P36l, P36m); the stale row is said once (P10); an old ref in a heading or a `Held on` is read as the address (P10b) |
 
 A story planned before this release, in a project with a Plan record: nothing changes (AC-2). A story planned
 before this release whose project never got a Plan record (planning stopped early): served by its plan.
@@ -720,12 +793,16 @@ Every place that reads a thing this story writes or moves, with its criterion an
 | PI, "Where it stands, from Leeway alone" (`:214-229`) | shared question comments and their escalations on the Plan record | no edit: the table's read rows send it to `plan.updates` and `plan.questions` | AC-1 third rule | P19, P20, P31; `developer-interview.test.mjs` green, its six rows unedited |
 | PI, "Do not ask what is already settled" (`:240-245`) | `escalation list <KEY> --projectId`, and answers "on this story, the Plan record or a sibling story" | no edit: a plan's questions are in that list with the address as `ref` (run: eight such rows on dev), and in `plan.questions` | AC-1 third rule | P19 |
 | PI, "Wait, then read" (`:283-287`) | the wait's `<ref>` | no edit to the sentence; the wait row | AC-1 third rule, TC-4 | P22, K11 to K19 |
+| PROCESS, "A question asked of the agent is answered" and "On resume"; PI's wait table (exit 5); RUN, "Wait, then carry on" (the exit 5 read, step 5's re-read, "On resume") | one escalation, by `issue get <ref>`, and the role to answer as | no edit to those sentences: the table's one-escalation row, reached from PI step 0's paragraph and RUN's paragraph | AC-1 third and fourth rules | P19b, P19c, P31b, U4b |
+| PI, "The first round" (held comments) and "The next round" ("raised on that comment") | a comment holding `Held on <ref> eN` with no escalation | no edit: the table's held row | AC-1 third rule | P18f to P18h |
+| PI, "A story that does not exist yet" | nothing yet: it creates a project and a story | LWY-440.2's sentence | AC-3, TC-2 | P30b |
 | PI step 5.4, floor questions (`:498-502`) | a `# Floor question` "on the Plan record naming it, with an escalation on it" | no edit: `plan.updates` with `escalation` not null | AC-1 third rule | P19, P18a |
 | PI, LWY-416's "The shared contract" | the latest `# Shared contract review:` on the Plan record, and its fingerprint | no edit: "the first entry of `plan.updates` whose `body` opens X" | AC-1 second rule | P16, P20; `shared-contract.test.mjs` unedited |
 | PI, LWY-417's "The seam review" | the latest `# Seam review:`; a story's `# Seam findings of <record ref> c<N>` | no edit: the review and address rows | AC-1 second rule | P16, P23; `seam-review.test.mjs` unedited |
 | PI, LWY-421's "Planning order", "Who may start" and "On resume" | the latest `# Planning order` | no edit: the status row | AC-1 second rule | P14; `planning-order.test.mjs` unedited |
 | PI step 0, the count of `# Plan coverage:` reports, and "Three RETURNs" | comments on a story | no edit: nothing of this story is on a story or opens so | TC-6 | P45 |
 | DR, the modes `contract`, `full`, `re-review`, `seams` | the Plan record's `# Shared contract review:` comments | LWY-440.2's paragraph | AC-1 second rule | P42 to P44 |
+| DR, the mode `design` (LWY-420) | an escalation the design cites, "on the story, its Plan record or another story" | LWY-440.2's paragraph, and the `plan:` line in every delegation | AC-1 third rule | P42b, P42c, P39b |
 | RUN, "What the ref is" | which way; the check | LWY-440.3's bullet and paragraph | AC-1 fourth rule, AC-3, TC-1, TC-2 | U1 to U4 |
 | RUN, the plan gate's proof (`# Plan coverage:`, `# QUESTION … of c<report>`, `# QUESTIONs applied`, around `:1092-1102`) | comments on a story | no edit: none of them is on the Plan record | TC-6 | `decided-questions.test.mjs` and `run-waits.test.mjs` unedited |
 | RUN, "Reading the answers behind" | escalations on the project's stories | no edit: it reads stories; the one plan question `run` asks is read by "The plan's end" (U6d) | AC-1 fourth rule | U6d |
@@ -742,6 +819,9 @@ LWY-440.3.
 
 ### Blast radius
 
+- `plugin/test/issue-summary.test.mjs`: line 36 counts at least 7 `issue create` commands; the plugin has exactly
+  7 and step 5.2 loses one. LWY-440.2 lowers the floor by one in the same commit (checked by the reviewer on a
+  scratch copy: `found only 6 issue create commands`).
 - `plugin/test/developer-interview.test.mjs`: line 33's slice lead changes with step 5.2's lead (LWY-440.2, same
   commit). Every other assertion passes unedited: line 166's sentence is kept, and no interview sentence is edited.
 - `plugin/test/plan-ends-at-main.test.mjs`, `run-refusals.test.mjs`, `run-project-skips.test.mjs`,
