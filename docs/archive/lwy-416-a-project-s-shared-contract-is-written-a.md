@@ -63,7 +63,9 @@ Changed while LWY-416.2 was built: the text says that the third check of the gat
 and the file's (S41), because a report of the mode `contract` reads no task and was judged a hallucination by that
 check as written (TC-3); that a project with no Plan record gets one (S42), because the report is posted there
 (TC-1); and that a change reads the writing story's design doc and tasks again (S43), because a renamed name left
-them writing the old one (AC-3, first rule).
+them writing the old one (AC-3, first rule); that a `TC-n` wording a name otherwise is corrected on its story, in a returned
+review (S47, S47a) and in a change (S23, S43), because the review reads the technical criteria and could otherwise only
+be passed by undoing a rename (AC-2, AC-3).
 
 A new section, `## The shared contract`, after the interview's "Close it" (PI 321-326) and before `## 3. Write the
 design doc` (PI 328). Its text:
@@ -140,7 +142,7 @@ design doc` (PI 328). Its text:
 > | no contract file | write it |
 > | a file, and no review on the Plan record | have it reviewed |
 > | a review in force whose fingerprint is not the file's | the file changed since: have it reviewed again, by a fresh reviewer |
-> | a review in force that is a RETURN, with the file's fingerprint | fix in the file what its BLOCKERs name, then have it reviewed again. A BLOCKER that needs a technical decision is not fixed alone: its question goes out as the interview's next round, on the Plan record, naming the stories it binds. One that needs a product decision is never settled in the file: it goes the way "It holds no product decision" gives, on the story whose words would change. After two reviews in a row that returned it, with no PASS and no answer on the Plan record between them, no BLOCKER of the next RETURN is fixed alone: each is asked one of those two ways |
+> | a review in force that is a RETURN, with the file's fingerprint | fix in the file what its BLOCKERs name, then have it reviewed again. A `TC-n` that words a name otherwise than a row that is right is corrected in the story's body, not taken into the row: that correction is written before the pass. Where the story's `TC-n` are in a `# Technical criteria` comment, they are moved to the body with that correction, as "A story whose criteria are in a comment" says. A BLOCKER that needs a technical decision is not fixed alone: its question goes out as the interview's next round, on the Plan record, naming the stories it binds. One that needs a product decision is never settled in the file: it goes the way "It holds no product decision" gives, on the story whose words would change. After two reviews in a row that returned it, with no PASS and no answer on the Plan record between them, no BLOCKER of the next RETURN is fixed alone: each is asked one of those two ways |
 > | a review in force that is a PASS, with the file's fingerprint | carry on at step 3 |
 >
 > A report that came back and was not posted is lost with its session. The table then reads as if the review never
@@ -151,8 +153,9 @@ design doc` (PI 328). Its text:
 > says. A story of another repository cites it as `<owner/repo>: <path>`.
 >
 > **A change is made in the file first.** Change the row, and add a line under `## Changes`: the date, the name,
-> what changed, and the stories of its `Read by`. Then read the design doc and the tasks of each story named again
-> and bring them in line. The design doc and the tasks of the story in the row's `Written by` are read again too. The
+> what changed, and the stories of its `Read by`. Then read the design doc, the technical criteria and the tasks of
+> each story named again and bring them in line. The design doc, the technical criteria and the tasks of the story in
+> the row's `Written by` are read again and brought in line too. The
 > fingerprint no longer matches, so the table above has it reviewed again. A name
 > found to be shared only later is a change too. A story planned into the project after the contract passed is a
 > change too: add its ref to the `Read by` of every row whose name it uses, and a row for each name it shares with
@@ -178,6 +181,10 @@ Why each sentence is worded as it is:
 
 ### 2. Where the rest of PI reads it
 
+Changed while LWY-416.2 was built: the sentence of "Trace it yourself first" (S31) no longer counts a write in the
+reading story, because "Shared names" (section 3) returns a plan in which the story its row's `Written by` names has no
+writing task (AC-1, AC-3).
+
 - **Step 0, item 2, PI 28-29.** "The gate's coverage report is the one write made `--as <alias>/reviewer`." becomes
   "The reviewer's reports (the gate's coverage report, and the shared contract's review) are the only writes made
   `--as <alias>/reviewer`."
@@ -190,8 +197,8 @@ Why each sentence is worded as it is:
 - **Step 6, PI 571-574.** After the *Serves* sentence: "A task that uses a shared name cites the shared contract by
   file name under *What to build*, and spells the name as the contract does."
 - **Step 8, "Trace it yourself first", PI 604-609.** One sentence before "The mapping is written nowhere": "In a
-  plan with a shared contract, every shared name a task reads has a task that writes it, in this story or in the
-  story its row's `Written by` names." It names no mapping, trace, check or map.
+  plan with a shared contract, every shared name a task reads has a task that writes it in the story its row's
+  `Written by` names." It names no mapping, trace, check or map.
 - **Step 8, "Delegate", PI 611-630.** Two list items and one sentence. After the design doc's path: "The **shared
   contract's path**, or `none` for a plan of one story." The mode item (PI 626-627) gains at its start: "The mode
   is passed as `mode: <name>`." Its pinned words (per story, the previous report `cN`, `re-review`, `full`) stay.
@@ -560,7 +567,7 @@ PROCESS is named. "The section" is `## The shared contract`.
 | S20 | the section, the RETURN row | "After two reviews in a row that returned it" and "no BLOCKER of the next RETURN is fixed alone" |
 | S21 | the section | "A report that came back and was not posted is lost with its session." |
 | S22 | the section | "cited, never restated" |
-| S23 | the section | "A change is made in the file first" with `## Changes` and "the stories of its `Read by`" |
+| S23 | the section | "A change is made in the file first" with `## Changes` and "the stories of its `Read by`"; "Then read the design doc, the technical criteria and the tasks of each story named again and bring them in line." |
 | S24 | the section | "A story planned into the project after the contract passed is a change too"; "the review in force stands" |
 | S25 | the section, the `sh` fence | the command is byte for byte the one in the reviewer's file, and prints `e2748aeafb42` for a file holding `Line one\n` |
 | S26 | step 0, item 2 | three phrases of one sentence, so that LWY-420 and LWY-417 can add a report to its brackets without tripping it: "The reviewer's reports (the gate's coverage report", "the shared contract's review" and "are the only writes made `--as <alias>/reviewer`"; the item no longer holds "is the one write made" |
@@ -568,7 +575,7 @@ PROCESS is named. "The section" is `## The shared contract`.
 | S28 | step 3, the design doc paragraph | "the doc cites it by file name for every shared name it uses, and restates none of it" |
 | S29 | step 5, item 5 | "no task is created before the shared contract passed its review" |
 | S30 | step 6 | "cites the shared contract by file name under *What to build*, and spells the name as the contract does" |
-| S31 | step 8, "Trace it yourself first" | "every shared name a task reads has a task that writes it, in this story or in the story its row's `Written by` names" |
+| S31 | step 8, "Trace it yourself first" | "every shared name a task reads has a task that writes it in the story its row's `Written by` names" |
 | S32 | step 8, "Delegate" | "or `none` for a plan of one story"; "The mode is passed as `mode: <name>`."; "paste too the latest comment on the Plan record opening `# Shared contract review:`" with "every task of each story a row's `Written by` names" |
 | S33 | step 8, "Post the full report" | "The line `**Shared contract:**` under the read log is shared: it is in every story's comment." |
 | S34 | "Done when" | "with the latest `# Shared contract review:` on the Plan record a PASS whose fingerprint is the file's, where the plan has more than one story" |
@@ -580,7 +587,9 @@ PROCESS is named. "The section" is `## The shared contract`.
 | S40 | PROCESS, "Records" | a row `shared contract` with the path and "latest wins" |
 | S41 | the section | "The third check asks for no other row here: a project, a task or a `# Technical criteria` comment with no row is no fault." |
 | S42 | the section | "In a project that has no Plan record, run step 5.2 now." |
-| S43 | the section | "The design doc and the tasks of the story in the row's `Written by` are read again too." |
+| S43 | the section | "The design doc, the technical criteria and the tasks of the story in the row's `Written by` are read again and brought in line too." |
+| S47 | the section, the RETURN row | "A `TC-n` that words a name otherwise than a row that is right is corrected in the story's body, not taken into the row: that correction is written before the pass." |
+| S47a | the section, the RETURN row | "Where the story's `TC-n` are in a `# Technical criteria` comment, they are moved to the body with that correction, as "A story whose criteria are in a comment" says." |
 
 **Existing pins a change trips: none, if the texts above are used as written.** The ones that would trip on a
 looser edit are named in the blast radius.

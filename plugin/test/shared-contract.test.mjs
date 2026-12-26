@@ -270,6 +270,8 @@ const tableRows = () => {
 };
 const RETURN_ROW = [
   "fix in the file what its BLOCKERs name, then have it reviewed again.",
+  "A `TC-n` that words a name otherwise than a row that is right is corrected in the story's body, not taken into the row: that correction is written before the pass.",
+  'Where the story\'s `TC-n` are in a `# Technical criteria` comment, they are moved to the body with that correction, as "A story whose criteria are in a comment" says.',
   "A BLOCKER that needs a technical decision is not fixed alone: its question goes out as the interview's next round, on the Plan record, naming the stories it binds.",
   'One that needs a product decision is never settled in the file: it goes the way "It holds no product decision" gives, on the story whose words would change.',
   'After two reviews in a row that returned it, with no PASS and no answer on the Plan record between them, no BLOCKER of the next RETURN is fixed alone: each is asked one of those two ways',
@@ -302,12 +304,14 @@ test('S18g: only the first and the last row carry on at step 3', skip('TC-2', 't
 const RETURNED = TABLE[4][1];
 for (const [id, label, phrase] of [
   ['S19c', 'what the BLOCKERs name is fixed in the file', RETURN_ROW[0]],
-  ['S19', 'a technical decision is not fixed alone, and where it is asked', RETURN_ROW[1]],
+  ['S19', 'a technical decision is not fixed alone, and where it is asked', RETURN_ROW[3]],
   ['S19a', 'a technical decision is not fixed alone', 'A BLOCKER that needs a technical decision is not fixed alone:'],
   ['S19d', 'the next round, on the Plan record, naming the stories', " its question goes out as the interview's next round, on the Plan record, naming the stories it binds."],
-  ['S19e', 'a product decision goes its own way', RETURN_ROW[2]],
+  ['S19e', 'a product decision goes its own way', RETURN_ROW[4]],
   ['S19b', 'a product decision is never settled in the file', 'One that needs a product decision is never settled in the file:'],
-  ['S20', 'the bound, whole', RETURN_ROW[3]],
+  ['S20', 'the bound, whole', RETURN_ROW[5]],
+  ['S47', 'a TC-n that words a name otherwise is corrected on the story, before the pass', RETURN_ROW[1]],
+  ['S47a', 'technical criteria kept in a comment move to the body with the correction', RETURN_ROW[2]],
   ['S20a', 'two reviews in a row', 'After two reviews in a row that returned it,'],
   ['S20b', 'no PASS between them', ', with no PASS and '],
   ['S20c', 'no answer between them', ' and no answer on the Plan record between them,'],
@@ -337,8 +341,8 @@ const CHANGE = '**A change is made in the file first.**';
 pinSentences('AC-2', 'a change is made in the file', CHANGE, [
   ['S23', CHANGE],
   ['S23a', 'Change the row, and add a line under `## Changes`: the date, the name, what changed, and the stories of its `Read by`.'],
-  ['S23b', 'Then read the design doc and the tasks of each story named again and bring them in line.'],
-  ['S43', "The design doc and the tasks of the story in the row's `Written by` are read again too."],
+  ['S23b', 'Then read the design doc, the technical criteria and the tasks of each story named again and bring them in line.'],
+  ['S43', "The design doc, the technical criteria and the tasks of the story in the row's `Written by` are read again and brought in line too."],
   ['S23c', 'The fingerprint no longer matches, so the table above has it reviewed again.'],
   ['S23d', 'A name found to be shared only later is a change too.'],
   ['S24', "A story planned into the project after the contract passed is a change too: add its ref to the `Read by` of every row whose name it uses, and a row for each name it shares with another story that is not one yet."],
@@ -441,7 +445,7 @@ test('S30: a task cites the contract and spells the name as it does', skip('AC-2
 
 test('S31: the planner traces every shared name to a writing task', skip('AC-3', 'the planner traces'), () => {
   const all = sentences(block(step('### Trace it yourself first'), 'Before you delegate'));
-  const at = indexIn(all, (s) => s === "In a plan with a shared contract, every shared name a task reads has a task that writes it, in this story or in the story its row's `Written by` names.",
+  const at = indexIn(all, (s) => s === "In a plan with a shared contract, every shared name a task reads has a task that writes it in the story its row's `Written by` names.",
     'the sentence on shared names');
   assert.ok(at < indexIn(all, (s) => s.startsWith('The mapping is written nowhere'), '"The mapping is written nowhere"'),
     'it is not before "The mapping is written nowhere"');
