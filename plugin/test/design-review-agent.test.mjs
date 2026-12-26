@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url';
 const plugin = process.env.PLUGIN_DIR || join(dirname(fileURLToPath(import.meta.url)), '..');
 const reviewer = readFileSync(join(plugin, 'agents', 'sdlc-divergence-reviewer.md'), 'utf8').replace(/\r\n/g, '\n');
 
-const skip = (criterion, what) => ({ skip: `red-test-${criterion}: ${what}` });
 
 // The text from a heading line to the next heading of the same or a higher level; '' when there is no such heading.
 // A line inside a ``` fence is never a heading.
@@ -83,7 +82,7 @@ const notSent = () => {
   return all[at + 1];
 };
 
-test('A1a: the inputs of design, whole, in the paragraph on modes', skip('TC-1', 'the mode design has its inputs'), () => {
+test('A1a: the inputs of design, whole, in the paragraph on modes', () => {
   says(modes(), ENTRY, 'the paragraph on modes');
 });
 
@@ -96,12 +95,12 @@ for (const [id, what, phrase] of [
   ['A1g', 'how to read Leeway', ' how to read Leeway, and, '],
   ['A1h', 'on a later round, the previous design review', ' on a later round, the `cN` of your previous design review.'],
 ]) {
-  test(`${id}: design is given ${what}`, skip('TC-1', 'one input of the mode design'), () => {
+  test(`${id}: design is given ${what}`, () => {
     holds(entry(), phrase, 'the `design` entry');
   });
 }
 
-test('A1i: what does not come with design, whole', skip('TC-1', 'what the mode design is not given'), () => {
+test('A1i: what does not come with design, whole', () => {
   says(modes(), NOT_SENT, 'the paragraph on modes');
   notSent();
 });
@@ -114,7 +113,7 @@ for (const [id, what, phrase] of [
   ['A1n', 'no task-size guidance', ' and no task-size guidance come with it,'],
   ['A1o', 'why: no task is read', ', because no task is read in this mode.'],
 ]) {
-  test(`${id}: ${what}`, skip('TC-1', 'one thing the mode design is not given'), () => {
+  test(`${id}: ${what}`, () => {
     holds(notSent(), phrase, 'the sentence on what does not come');
   });
 }
@@ -122,7 +121,7 @@ for (const [id, what, phrase] of [
 // ---------------------------------------------------------------------------------------------------------------
 // A2, A19: the section's place, and the description.
 
-test('A2a: the section follows "Mode contract" and comes before the process', skip('TC-1', 'the mode has a section'), () => {
+test('A2a: the section follows "Mode contract" and comes before the process', () => {
   const headings = reviewer.split('\n').filter((line) => line.startsWith('## '));
   const contract = indexIn(headings, (line) => line === '## Mode contract: the shared contract alone', '## Mode contract');
   const process_ = indexIn(headings, (line) => line === '## The process, in order', '## The process, in order');
@@ -130,11 +129,11 @@ test('A2a: the section follows "Mode contract" and comes before the process', sk
   assert.ok(contract < at && at < process_, 'the section is not between "Mode contract" and "The process, in order"');
 });
 
-test('A2b: in this mode no task has been written, by design', skip('AC-1', 'the design is read before any task'), () => {
+test('A2b: in this mode no task has been written, by design', () => {
   inMode('When your prompt names the mode `design`, no task has been written yet, by design.');
 });
 
-test("A2c: one story's design is checked against that story", skip('AC-1', 'the design is reviewed against its story'), () => {
+test("A2c: one story's design is checked against that story", () => {
   inMode("You check **one story's design against that story**, so that a wrong decision is fixed in one page and not " +
     'in every task that repeats it.');
 });
@@ -145,7 +144,7 @@ const DESCRIPTION = 'description: Independently checks a plan before any code is
   'plan and again after every RETURN, and for the other plan reviews plan-implementation names by mode. Never edits ' +
   'anything, never writes to Leeway, never takes the gate decision.';
 
-test('A19: the mode is added and the frontmatter description is not edited', skip('TC-1', 'the description covers the mode'), () => {
+test('A19: the mode is added and the frontmatter description is not edited', () => {
   mode();
   assert.equal(pick(reviewer.split('\n'), (line) => line.startsWith('description: '), 'the description'), DESCRIPTION);
 });
@@ -159,7 +158,7 @@ const READ = `${READ_OPENING} the story body; the latest \`# Technical criteria\
   'shared contract where your prompt gives a path; and, on a later round, your own previous design review at its `cN`.';
 const read = () => pick(sentences(mode()), (s) => s.startsWith(READ_OPENING), 'the sentence on what is read');
 
-test('A3a: what is read, whole', skip('TC-1', 'the mode reads a fixed list'), () => {
+test('A3a: what is read, whole', () => {
   inMode(READ);
 });
 
@@ -171,7 +170,7 @@ for (const [id, what, phrase] of [
   ['A3f', 'the shared contract', ' the shared contract where your prompt gives a path; '],
   ['A3g', 'the previous design review', ' on a later round, your own previous design review at its `cN`.'],
 ]) {
-  test(`${id}: it reads ${what}`, skip('TC-1', 'one thing the mode reads'), () => {
+  test(`${id}: it reads ${what}`, () => {
     holds(read(), phrase, 'the sentence on what is read');
   });
 }
@@ -186,7 +185,7 @@ const account = () => {
   return all[at];
 };
 
-test('A3h: no other comment is read, in any round', skip('TC-1', 'no other comment is read'), () => {
+test('A3h: no other comment is read, in any round', () => {
   inMode(NO_COMMENT);
   assert.equal(account(), ACCOUNT);
 });
@@ -197,34 +196,34 @@ for (const [id, opening] of [
   ['A3k', '`# QUESTIONs applied`'],
   ['A3l', '`# Interview closed`'],
 ]) {
-  test(`${id}: ${opening} is named as the planner's`, skip('TC-1', 'one opening the mode never reads'), () => {
+  test(`${id}: ${opening} is named as the planner's`, () => {
     holds(account(), opening, 'the sentence after "Read no other comment"');
   });
 }
 
-test('A3m: the section never says "every comment"', skip('TC-1', 'the mode reads a fixed list'), () => {
+test('A3m: the section never says "every comment"', () => {
   assert.doesNotMatch(norm(mode()), /every comment/i);
 });
 
-test('A4: no task is read, even where the story has some', skip('TC-1', 'the mode reads no task'), () => {
+test('A4: no task is read, even where the story has some', () => {
   inMode("**Read no task, even where the story has some:** a re-plan's tasks were cut from the last design.");
 });
 
-test("A20: the mode's reading replaces step 1's and the walk down the plan", skip('TC-1', 'no task is read by an older sentence'), () => {
+test("A20: the mode's reading replaces step 1's and the walk down the plan", () => {
   inMode('What you read here replaces the reading in step 1 and the walk down the plan under "What you receive".');
 });
 
 const NOT_RUN = 'Steps 3 to 6 below are not run, and a criterion with no task is not a finding in this mode.';
 
-test('A5a: steps 3 to 6 are not run and a missing task is no finding, whole', skip('TC-1', 'no criterion is mapped to a task'), () => {
+test('A5a: steps 3 to 6 are not run and a missing task is no finding, whole', () => {
   inMode(NOT_RUN);
 });
 
-test('A5b: steps 3 to 6 are not run', skip('TC-1', 'steps 3 to 6 are off'), () => {
+test('A5b: steps 3 to 6 are not run', () => {
   modeHolds('Steps 3 to 6 below are not run');
 });
 
-test('A5c: a criterion with no task is not a finding', skip('TC-1', 'no criterion is mapped to a task'), () => {
+test('A5c: a criterion with no task is not a finding', () => {
   modeHolds('a criterion with no task is not a finding in this mode.');
 });
 
@@ -240,21 +239,21 @@ const TITLES = [
 const check = (n) => block(mode(), `${n}. `);
 const inCheck = (n, s) => says(check(n), s, `check ${n}`);
 
-test('A6a: four checks, each on every clause', skip('TC-1', 'the mode runs four checks'), () => {
+test('A6a: four checks, each on every clause', () => {
   inMode('Four checks, each on every clause:');
 });
 
-test('A6b: the four numbered checks, in this order', skip('TC-1', 'the mode runs four checks'), () => {
+test('A6b: the four numbered checks, in this order', () => {
   const numbered = blocks(mode()).filter((b) => /^\d+\. /.test(b));
   assert.equal(numbered.length, TITLES.length, 'the section does not have four numbered checks');
   TITLES.forEach((title, i) => assert.ok(numbered[i].startsWith(`${i + 1}. ${title}`), `check ${i + 1} is not ${title}`));
 });
 
-test('A6c: check 1, each criterion, rule bullet by rule bullet, gets a heading', skip('AC-1', 'every criterion has a place'), () => {
+test('A6c: check 1, each criterion, rule bullet by rule bullet, gets a heading', () => {
   inCheck(1, 'For each `AC-n`, rule bullet by rule bullet, name the heading of the design doc that says how it is delivered.');
 });
 
-test('A6: check 1, a clause with no place is a BLOCKER', skip('AC-1', 'a clause with no place is refused'), () => {
+test('A6: check 1, a clause with no place is a BLOCKER', () => {
   inCheck(1, 'A clause with no place is a BLOCKER.');
 });
 
@@ -262,24 +261,24 @@ const DEPARTURE = 'Where the design would deliver a clause differently from its 
   'BLOCKER, on the `# Departures` list or not: an accepted departure is already in the body, so what you find is one ' +
   'nobody accepted.';
 
-test('A7a: check 2, a departure is a BLOCKER, whole', skip('TC-1', 'a departure is refused'), () => {
+test('A7a: check 2, a departure is a BLOCKER, whole', () => {
   inCheck(2, DEPARTURE);
 });
 
-test('A7: check 2, on the list or not', skip('TC-1', 'a listed departure is refused too'), () => {
+test('A7: check 2, on the list or not', () => {
   holds(check(2), 'a departure and a BLOCKER, on the `# Departures` list or not', 'check 2');
 });
 
-test('A7b: check 2 says whether the list carries it', skip('TC-1', 'the finding names the list'), () => {
+test('A7b: check 2 says whether the list carries it', () => {
   inCheck(2, 'Say whether the list carries it.');
 });
 
-test('A8a: check 2, no # Departures comment is a BLOCKER, whole', skip('TC-1', 'a missing list is refused'), () => {
+test('A8a: check 2, no # Departures comment is a BLOCKER, whole', () => {
   inCheck(2, 'A story with no `# Departures` comment at the `cN` your prompt gives, or a prompt that gives none, is a ' +
     'BLOCKER too.');
 });
 
-test('A8b: check 2, a prompt that gives no cN is a BLOCKER', skip('TC-1', 'a prompt with no cN is refused'), () => {
+test('A8b: check 2, a prompt that gives no cN is a BLOCKER', () => {
   holds(check(2), ', or a prompt that gives none, is a BLOCKER too.', 'check 2');
 });
 
@@ -288,7 +287,7 @@ const DECIDES = "A sentence of the design doc, or a `TC-n`, that sets what the u
   'answered escalation the doc links decided it.';
 const decides = () => pick(sentences(check(3)), (s) => s.startsWith('A sentence of the design doc'), 'the sentence on what is the product owner\'s');
 
-test("A9a: check 3, what is the product owner's, whole", skip('AC-1', 'the design decides no product point'), () => {
+test("A9a: check 3, what is the product owner's, whole", () => {
   inCheck(3, DECIDES);
 });
 
@@ -304,19 +303,19 @@ for (const [id, what, phrase] of [
   ['A9j', 'unless an AC-n states it', ", unless an `AC-n` states it or "],
   ['A9k', 'unless a linked answered escalation decided it', ' or an answered escalation the doc links decided it.'],
 ]) {
-  test(`${id}: check 3, ${what}`, skip('AC-1', 'one condition of a product point'), () => {
+  test(`${id}: check 3, ${what}`, () => {
     holds(decides(), phrase, 'that sentence');
   });
 }
 
 const NOBODY = 'One that nobody decided is a QUESTION.';
 
-test('A9: check 3, a product point nobody decided is a QUESTION, not a BLOCKER', skip('AC-1', 'an undecided product point is asked'), () => {
+test('A9: check 3, a product point nobody decided is a QUESTION, not a BLOCKER', () => {
   inCheck(3, NOBODY);
   assert.doesNotMatch(pick(sentences(check(3)), (s) => s.startsWith('One that nobody'), 'that sentence'), /BLOCKER/);
 });
 
-test('A10: check 3, settling an OPEN line is asked', skip('AC-1', 'a settled OPEN line is asked'), () => {
+test('A10: check 3, settling an OPEN line is asked', () => {
   inCheck(3, 'So is a design that settles a line the story marks `OPEN:`.');
 });
 
@@ -324,23 +323,23 @@ const THREE = '**An escalation decides a point on three conditions:** the doc li
   'point, and a person answered it.';
 const three = () => pick(sentences(check(3)), (s) => s.startsWith('**An escalation decides'), 'the sentence on the three conditions');
 
-test('A11: check 3, the three conditions, whole', skip('AC-1', 'when an escalation decides a point'), () => {
+test('A11: check 3, the three conditions, whole', () => {
   inCheck(3, THREE);
 });
 
-test('A11a: check 3, the doc links it', skip('AC-1', 'the doc links the escalation'), () => {
+test('A11a: check 3, the doc links it', () => {
   holds(three(), 'the doc links it as `<ref> eN`', 'that sentence');
 });
 
-test('A11b: check 3, it asked that point', skip('AC-1', 'the escalation asked that point'), () => {
+test('A11b: check 3, it asked that point', () => {
   holds(three(), 'it asked that point', 'that sentence');
 });
 
-test('A11c: check 3, a person answered it', skip('AC-1', 'a person answered the escalation'), () => {
+test('A11c: check 3, a person answered it', () => {
   holds(three(), 'a person answered it', 'that sentence');
 });
 
-test('A11d: check 3, an open one decides nothing', skip('AC-1', 'an open escalation decides nothing'), () => {
+test('A11d: check 3, an open one decides nothing', () => {
   inCheck(3, 'An open one decides nothing.');
 });
 
@@ -348,7 +347,7 @@ const ONE_READ = 'You may read that one escalation on the issue it names (the st
   'story): its question, its options and its answer, and nothing else of that issue.';
 const oneRead = () => pick(sentences(check(3)), (s) => s.startsWith('You may read'), 'the sentence on reading the escalation');
 
-test('A11e: check 3, the one escalation that may be read, whole', skip('TC-1', 'one escalation may be read'), () => {
+test('A11e: check 3, the one escalation that may be read, whole', () => {
   inCheck(3, ONE_READ);
 });
 
@@ -358,7 +357,7 @@ for (const [id, what, phrase] of [
   ['A11e3', 'its question, options and answer', ': its question, its options and its answer, '],
   ['A11e4', 'nothing else of that issue', ' and nothing else of that issue'],
 ]) {
-  test(`${id}: check 3, ${what}`, skip('TC-1', 'the bound on that read'), () => {
+  test(`${id}: check 3, ${what}`, () => {
     holds(oneRead(), phrase, 'that sentence');
   });
 }
@@ -366,7 +365,7 @@ for (const [id, what, phrase] of [
 const OPEN_CHOICE = 'A choice the doc names and does not make ("to be decided", two alternatives with no pick) is a ' +
   'BLOCKER: every task cut from it would make the choice again.';
 
-test('A12: check 4, a choice named and not made is a BLOCKER', skip('TC-1', 'an open choice is refused'), () => {
+test('A12: check 4, a choice named and not made is a BLOCKER', () => {
   inCheck(4, OPEN_CHOICE);
 });
 
@@ -379,7 +378,7 @@ const after = (n, sentence) => {
 const TC_ASKED_ONCE = "For a `TC-n`, this check stands in place of step 2's QUESTION on it.";
 const tcAskedOnce = () => pick(sentences(check(3)), (s) => s.startsWith('For a `TC-n`'), 'the sentence on a TC-n');
 
-test("A22: check 3 stands in place of step 2's QUESTION on a TC-n, whole", skip('AC-1', 'a decided TC-n is not asked again'), () => {
+test("A22: check 3 stands in place of step 2's QUESTION on a TC-n, whole", () => {
   assert.equal(after(3, 'An open one decides nothing.'), TC_ASKED_ONCE);
 });
 
@@ -388,7 +387,7 @@ for (const [id, what, phrase] of [
   ['A22b', 'this check replaces it', ', this check stands in place of '],
   ['A22c', "only step 2's QUESTION on it", " in place of step 2's QUESTION on it."],
 ]) {
-  test(`${id}: ${what}`, skip('AC-1', 'one part of the TC-n rule'), () => {
+  test(`${id}: ${what}`, () => {
     holds(tcAskedOnce(), phrase, 'that sentence');
   });
 }
@@ -397,7 +396,7 @@ const OPEN_LEFT = 'A line the story marks `OPEN:` that the design leaves unbuilt
   'and its place under check 1 is the heading that says so.';
 const openLeft = () => pick(sentences(check(4)), (s) => s.startsWith('A line the story marks'), 'the sentence on an OPEN line left unbuilt');
 
-test('A23: check 4, an OPEN line left unbuilt, and said so, is accepted, whole', skip('AC-1', 'an undecided OPEN line is not refused'), () => {
+test('A23: check 4, an OPEN line left unbuilt, and said so, is accepted, whole', () => {
   assert.equal(after(4, OPEN_CHOICE), OPEN_LEFT);
 });
 
@@ -408,7 +407,7 @@ for (const [id, what, phrase] of [
   ['A23d', 'it is not an open choice', ' is not such a choice,'],
   ['A23e', 'its place under check 1', ' and its place under check 1 is the heading that says so.'],
 ]) {
-  test(`${id}: check 4, ${what}`, skip('AC-1', 'one part of the OPEN line rule'), () => {
+  test(`${id}: check 4, ${what}`, () => {
     holds(openLeft(), phrase, 'that sentence');
   });
 }
@@ -420,7 +419,7 @@ const NOT_JUDGED = 'The hazard register, `## Compound rules` and `## Sweeps`, wh
   "not judged in this mode: they name tasks and tests, and the plan gate's review traces them.";
 const notJudged = () => pick(sentences(mode()), (s) => s.startsWith('The hazard register'), 'the sentence on what is not judged');
 
-test('A13a: the register, the rules and the sweeps are not judged, whole', skip('TC-1', 'what the mode does not judge'), () => {
+test('A13a: the register, the rules and the sweeps are not judged, whole', () => {
   inMode(NOT_JUDGED);
 });
 
@@ -429,21 +428,21 @@ for (const [id, what, phrase] of [
   ['A13c', 'the compound rules', ' `## Compound rules` and '],
   ['A13d', 'the sweeps', ' and `## Sweeps`, '],
 ]) {
-  test(`${id}: ${what} is not judged`, skip('TC-1', 'one thing the mode does not judge'), () => {
+  test(`${id}: ${what} is not judged`, () => {
     holds(notJudged(), phrase, 'that sentence');
     holds(notJudged(), ' are not judged in this mode:', 'that sentence');
   });
 }
 
-test('A13e: the report says so under "Not examined"', skip('TC-1', 'the report states the limit'), () => {
+test('A13e: the report says so under "Not examined"', () => {
   inMode('Say so under "Not examined".');
 });
 
-test('A21: a design doc without them is not a finding', skip('TC-1', 'a doc without the later sections passes'), () => {
+test('A21: a design doc without them is not a finding', () => {
   inMode('A doc without them is not a finding either: they are written after this review.');
 });
 
-test('A14: no Story column, no verdict per story, one summary paragraph', skip('TC-1', 'the report is one story\'s'), () => {
+test('A14: no Story column, no verdict per story, one summary paragraph', () => {
   inMode('It is about one story, so it has no `Story` column and no `## Verdict per story`, and its `## Summary` is ' +
     "one paragraph: those are the coverage report's.");
 });
@@ -453,7 +452,7 @@ for (const [id, what, phrase] of [
   ['A14b', 'no ## Verdict per story', ' and no `## Verdict per story`, '],
   ['A14c', 'a one-paragraph ## Summary', ' and its `## Summary` is one paragraph'],
 ]) {
-  test(`${id}: ${what}`, skip('TC-1', 'one per-story rule is off'), () => {
+  test(`${id}: ${what}`, () => {
     modeHolds(phrase);
   });
 }
@@ -461,7 +460,7 @@ for (const [id, what, phrase] of [
 const LATER = '**A later round** reads your previous design review by its `cN`, rereads the story body and the design ' +
   'doc in full (the doc has no fingerprint), and adds `## Earlier findings` as a re-review does.';
 
-test('A15: a later round, whole', skip('TC-1', 'what a later round reads'), () => {
+test('A15: a later round, whole', () => {
   inMode(LATER);
 });
 
@@ -470,12 +469,12 @@ for (const [id, what, phrase] of [
   ['A15b', 'the body and the doc in full', ' rereads the story body and the design doc in full '],
   ['A15c', 'the earlier findings', ' and adds `## Earlier findings` as a re-review does.'],
 ]) {
-  test(`${id}: a later round, ${what}`, skip('TC-1', 'one part of a later round'), () => {
+  test(`${id}: a later round, ${what}`, () => {
     holds(block(mode(), '**A later round**'), phrase, 'the paragraph on a later round');
   });
 }
 
-test('A15d: the reply to the review is never read', skip('TC-1', 'the fix reply is never read'), () => {
+test('A15d: the reply to the review is never read', () => {
   inMode("You never read the planner's reply to it, the one opening `# Design BLOCKERs fixed`.");
 });
 
@@ -483,7 +482,7 @@ const VERDICT = 'The tags and the verdict rules below apply as written: RETURN o
   'a QUESTION and no BLOCKER, PASS when every clause is placed and the findings are NOTEs only.';
 const verdict = () => pick(sentences(mode()), (s) => s.startsWith('The tags and the verdict rules'), 'the sentence on the verdict');
 
-test('A16: the verdicts, whole', skip('TC-1', 'the verdict of the mode'), () => {
+test('A16: the verdicts, whole', () => {
   inMode(VERDICT);
 });
 
@@ -492,16 +491,16 @@ for (const [id, what, phrase] of [
   ['A16b', 'PASS WITH DECISIONS', ' PASS WITH DECISIONS on a QUESTION and no BLOCKER, '],
   ['A16c', 'PASS', ' PASS when every clause is placed and the findings are NOTEs only.'],
 ]) {
-  test(`${id}: ${what}`, skip('TC-1', 'one verdict of the mode'), () => {
+  test(`${id}: ${what}`, () => {
     holds(verdict(), phrase, 'that sentence');
   });
 }
 
-test("A17a: the report is the design review's own template", skip('TC-1', 'the mode has its own report'), () => {
+test("A17a: the report is the design review's own template", () => {
   inMode('**The report is the design review\'s own template** ("The report").');
 });
 
-test('A17b: it never opens with # Plan coverage:', skip('TC-1', 'not a coverage report'), () => {
+test('A17b: it never opens with # Plan coverage:', () => {
   inMode('It never opens with `# Plan coverage:`.');
 });
 
@@ -527,11 +526,11 @@ const template = () => fences()[designAt()].lines;
 
 const TITLE = '# Design review: PASS | PASS WITH DECISIONS | RETURN — <story>';
 
-test('A17: the line, then a block opening # Design review:', skip('TC-1', 'the report has the contract\'s first line'), () => {
+test('A17: the line, then a block opening # Design review:', () => {
   assert.equal(template()[0], TITLE);
 });
 
-test('A17c: # Plan coverage: opens exactly one fenced block of the file', skip('TC-1', 'no second coverage report'), () => {
+test('A17c: # Plan coverage: opens exactly one fenced block of the file', () => {
   template();
   const firsts = [];
   let open = false;
@@ -544,7 +543,7 @@ test('A17c: # Plan coverage: opens exactly one fenced block of the file', skip('
   assert.equal(firsts.filter((line) => /^\s*# plan coverage:/i.test(line)).length, 1);
 });
 
-test("A17d: the template follows LWY-416's", skip('TC-1', 'the templates stay in order'), () => {
+test("A17d: the template follows LWY-416's", () => {
   const contract = indexIn(fences(), (f) => (f.lines[0] || '').startsWith('# Shared contract review:'), 'the contract template');
   assert.ok(designAt() > contract, 'the design template does not follow the contract template');
 });
@@ -552,11 +551,11 @@ test("A17d: the template follows LWY-416's", skip('TC-1', 'the templates stay in
 const HEADINGS = ['Read log', 'Earlier findings', 'Departures read', 'Where each criterion sits',
   'Product decisions in the design', 'Left open', 'Findings', 'Questions for the human', 'Not examined', 'Summary'];
 
-test('A18: its headings, in order', skip('TC-1', 'the parts of the design report'), () => {
+test('A18: its headings, in order', () => {
   assert.deepEqual(template().filter((line) => line.startsWith('## ')), HEADINGS.map((h) => `## ${h}`));
 });
 
-test('A18a: it carries the proof of life under the title', skip('TC-1', 'the report opens with proof of life'), () => {
+test('A18a: it carries the proof of life under the title', () => {
   assert.equal(template().filter((line) => line.trim())[1], '<proof of life output, verbatim>');
 });
 
@@ -569,75 +568,75 @@ const part = (heading) => {
 };
 const prose = (heading) => norm(part(heading).join('\n'));
 
-test('A18b: the read log has its table', skip('TC-1', 'the read log of the design report'), () => {
+test('A18b: the read log has its table', () => {
   assert.deepEqual(part('Read log').slice(0, 2),
     ['| Item | Kind | Title, verbatim | Read via | Criteria found | Fingerprint |', '|---|---|---|---|---|---|']);
 });
 
-test('A18c: and names the design doc and the shared contract under it', skip('TC-1', 'the read log names the design doc'), () => {
+test('A18c: and names the design doc and the shared contract under it', () => {
   assert.equal(norm(part('Read log').slice(2).join('\n')), 'Design doc: `<path>`. Shared contract: `<path>`, or none.');
 });
 
-test('A25: a blank line keeps the design doc line out of the table', skip('TC-1', 'the line is not a table row'), () => {
+test('A25: a blank line keeps the design doc line out of the table', () => {
   const lines = template();
   const at = indexIn(lines, (l) => l.startsWith('Design doc: '), 'the "Design doc:" line');
   assert.deepEqual(lines.slice(at - 2, at), ['|---|---|---|---|---|---|', '']);
 });
 
-test('A18d: ## Earlier findings, a later round only', skip('TC-1', 'earlier findings on a later round'), () => {
+test('A18d: ## Earlier findings, a later round only', () => {
   assert.equal(norm(part('Earlier findings').slice(0, -2).join('\n')),
     'A later round only. Every finding of the previous design review, closed or not closed.');
 });
 
-test('A18e: ## Earlier findings has no Story column', skip('TC-1', 'no Story column'), () => {
+test('A18e: ## Earlier findings has no Story column', () => {
   assert.deepEqual(part('Earlier findings').slice(-2), ['| Finding | Status | Why |', '|---|---|---|']);
 });
 
-test('A18f: ## Departures read is the coverage table, for this story', skip('TC-1', 'the departures read'), () => {
+test('A18f: ## Departures read is the coverage table, for this story', () => {
   assert.equal(prose('Departures read'), 'The same table as in the plan coverage report, for this one story.');
 });
 
 const CRITERION_ROW = '| AC-1 <short name> | "<rule bullet>" | "<heading>" | placed / no place / placed other than worded |';
 
-test('A18g: ## Where each criterion sits, its table', skip('AC-1', 'the report places each criterion'), () => {
+test('A18g: ## Where each criterion sits, its table', () => {
   assert.deepEqual(part('Where each criterion sits'), [
     '| Criterion | Clause, quoted | Where in the design doc | Status |', '|---|---|---|---|', CRITERION_ROW,
   ]);
 });
 
 for (const [id, status] of [['A18g1', '| placed / '], ['A18g2', ' / no place / '], ['A18g3', ' / placed other than worded |']]) {
-  test(`${id}: a clause's status${status.replace(/\|/g, '')}`, skip('AC-1', 'one status of a clause'), () => {
+  test(`${id}: a clause's status${status.replace(/\|/g, '')}`, () => {
     holds(pick(part('Where each criterion sits'), (l) => l.startsWith('| AC-1 '), 'the example row'), status, 'the example row');
   });
 }
 
 const DECIDED_ROW = '| "<heading>" or `TC-n` | | `AC-n` / `<ref> eN`, answered by a person / nobody |';
 
-test('A18h: ## Product decisions in the design, its table', skip('AC-1', 'the report lists product decisions'), () => {
+test('A18h: ## Product decisions in the design, its table', () => {
   assert.deepEqual(part('Product decisions in the design').slice(0, 3),
     ['| Where | What it sets for the user | Decided by |', '|---|---|---|', DECIDED_ROW]);
 });
 
 for (const [id, by] of [['A18h1', '| `AC-n` / '], ['A18h2', ' / `<ref> eN`, answered by a person / '], ['A18h3', ' / nobody |']]) {
-  test(`${id}: decided by${by.replace(/\|/g, '')}`, skip('AC-1', 'who decided a product point'), () => {
+  test(`${id}: decided by${by.replace(/\|/g, '')}`, () => {
     holds(pick(part('Product decisions in the design'), (l) => l.startsWith('| "<heading>"'), 'the example row'), by, 'the example row');
   });
 }
 
-test('A18i: with nothing the user sees, "none"', skip('AC-1', 'no product decision is said'), () => {
+test('A18i: with nothing the user sees, "none"', () => {
   assert.equal(norm(part('Product decisions in the design').slice(3).join('\n')),
     'Write "none" when the design sets nothing the user sees.');
 });
 
-test('A18j: ## Left open quotes each choice not made', skip('TC-1', 'the open choices are listed'), () => {
+test('A18j: ## Left open quotes each choice not made', () => {
   assert.equal(prose('Left open'), 'Each choice the doc names and does not make, quoted, or "none".');
 });
 
-test('A18k: the findings table has no Story column', skip('TC-1', 'no Story column'), () => {
+test('A18k: the findings table has no Story column', () => {
   assert.deepEqual(part('Findings'), ['| # | Tag | Finding | Location | What would close it |', '|---|---|---|---|---|']);
 });
 
-test('A18l: it holds no ## Verdict per story', skip('TC-1', 'no verdict per story'), () => {
+test('A18l: it holds no ## Verdict per story', () => {
   assert.doesNotMatch(template().join('\n'), /## Verdict per story/i);
 });
 
@@ -646,15 +645,15 @@ const ASKED = 'As in the plan coverage report: each QUESTION as one question a p
   'to match the findings table, with its options (2 to 5, your pick first and marked `(suggested)`, or none marked ' +
   'where you truly have no pick) and the advice.';
 
-test('A18m: each QUESTION with its options and advice, whole', skip('TC-1', 'the questions carry options'), () => {
+test('A18m: each QUESTION with its options and advice, whole', () => {
   asked(ASKED);
 });
 
-test('A18n: 2 to 5 options', skip('TC-1', 'the number of options'), () => {
+test('A18n: 2 to 5 options', () => {
   holds(part('Questions for the human').join('\n'), '2 to 5', 'the template\'s "Questions for the human"');
 });
 
-test('A18o: the pick is marked (suggested)', skip('TC-1', 'the pick is marked'), () => {
+test('A18o: the pick is marked (suggested)', () => {
   holds(part('Questions for the human').join('\n'), '`(suggested)`', 'the template\'s "Questions for the human"');
 });
 
@@ -663,21 +662,21 @@ for (const [id, what, phrase] of [
   ['A24b', 'or none is marked', ', or none marked '],
   ['A24c', 'only where there truly is no pick', ' or none marked where you truly have no pick)'],
 ]) {
-  test(`${id}: ${what}`, skip('TC-1', 'one part of the pick'), () => {
+  test(`${id}: ${what}`, () => {
     holds(part('Questions for the human').join('\n'), phrase, 'the template\'s "Questions for the human"');
   });
 }
 
 const UNSEEN = "Always: the tasks, the hazard register, the compound rules and the sweeps. The plan gate's review traces them.";
 
-test('A13: ## Not examined names the register, the rules and the sweeps', skip('TC-1', 'the report states what it did not judge'), () => {
+test('A13: ## Not examined names the register, the rules and the sweeps', () => {
   holds(prose('Not examined'), 'the hazard register, the compound rules and the sweeps', '"## Not examined"');
 });
 
-test('A13f: ## Not examined, whole, the tasks first', skip('TC-1', 'the tasks are never examined'), () => {
+test('A13f: ## Not examined, whole, the tasks first', () => {
   assert.equal(prose('Not examined'), UNSEEN);
 });
 
-test('A18p: ## Summary is the verdict', skip('TC-1', 'one summary'), () => {
+test('A18p: ## Summary is the verdict', () => {
   assert.equal(prose('Summary'), 'The verdict in two or three sentences.');
 });

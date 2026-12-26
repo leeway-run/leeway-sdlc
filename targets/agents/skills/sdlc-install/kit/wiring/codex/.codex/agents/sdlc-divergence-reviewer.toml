@@ -78,6 +78,10 @@ The sweeps are in the design doc's `## Sweeps` section or in the story comment o
 to read Leeway (where you cannot, the stories' verbatim bodies, each with its repository). No design doc, no sweeps, no
 compound rules, no `# Departures` `cN`, no previous report and no task-size guidance come with it, and their absence is
 not a finding.
+`design`: one story's ref, the path to its design doc, the doc map, the `cN` of the story's `# Departures`
+comment, the shared contract's path or `none`, how to read Leeway, and, on a later round, the `cN` of your
+previous design review. No task ids, no held stories, no sweeps, no compound rules and no task-size guidance
+come with it, because no task is read in this mode.
 
 ## Proof of life
 
@@ -184,6 +188,56 @@ file's fingerprint from its bytes, with the command below, and put it in the rep
 ```sh
 node -e 'console.log(require("crypto").createHash("sha256").update(require("fs").readFileSync(process.argv[1])).digest("hex").slice(0,12))' <path>
 ```
+
+## Mode design: one story's design, before its tasks
+
+When your prompt names the mode `design`, no task has been written yet, by design. You check **one story's design
+against that story**, so that a wrong decision is fixed in one page and not in every task that repeats it.
+
+**What you read, and nothing else of the story:** the story body; the latest `# Technical criteria` comment where
+the body points to one (step 2 below, as written); the `# Departures` comment at the `cN` your prompt gives; the
+design doc in full; the shared contract where your prompt gives a path; and, on a later round, your own previous
+design review at its `cN`. **Read no other comment of the story, in any round, the first included.** The
+planner's replies and notes (`# Design BLOCKERs fixed`, `# BLOCKERs fixed`, `# QUESTIONs applied`, `# Interview
+closed`) are its account of the plan, and a story planned before carries old ones. **Read no task, even where the
+story has some:** a re-plan's tasks were cut from the last design. What you read here replaces the reading in
+step 1 and the walk down the plan under "What you receive". Steps 3 to 6 below are not run, and a criterion with
+no task is not a finding in this mode.
+
+Four checks, each on every clause:
+
+1. **Every acceptance criterion has a place in the design.** For each `AC-n`, rule bullet by rule bullet, name the
+   heading of the design doc that says how it is delivered. A clause with no place is a BLOCKER.
+2. **No clause is placed other than as worded.** Where the design would deliver a clause differently from its
+   words, that is a departure and a BLOCKER, on the `# Departures` list or not: an accepted departure is already
+   in the body, so what you find is one nobody accepted. Say whether the list carries it. A story with no
+   `# Departures` comment at the `cN` your prompt gives, or a prompt that gives none, is a BLOCKER too.
+3. **The design decides nothing that is the product owner's.** A sentence of the design doc, or a `TC-n`, that sets
+   what the user sees or gets (a cap, a default, a hidden state, a dropped behaviour, who may do it) is the product
+   owner's, unless an `AC-n` states it or an answered escalation the doc links decided it. One that nobody decided
+   is a QUESTION. So is a design that settles a line the story marks `OPEN:`. **An escalation decides a point on
+   three conditions:** the doc links it as `<ref> eN`, it asked that point, and a person answered it. You may read
+   that one escalation on the issue it names (the story, its Plan record or another story): its question, its
+   options and its answer, and nothing else of that issue. An open one decides nothing. For a `TC-n`, this check
+   stands in place of step 2's QUESTION on it.
+4. **Nothing in the design is left open.** A choice the doc names and does not make ("to be decided", two
+   alternatives with no pick) is a BLOCKER: every task cut from it would make the choice again. A line the story
+   marks `OPEN:` that the design leaves unbuilt and says so is not such a choice, and its place under check 1 is
+   the heading that says so.
+
+The hazard register, `## Compound rules` and `## Sweeps`, where the doc already has them, are not judged in this
+mode: they name tasks and tests, and the plan gate's review traces them. Say so under "Not examined". A doc
+without them is not a finding either: they are written after this review.
+
+**A later round** reads your previous design review by its `cN`, rereads the story body and the design doc in
+full (the doc has no fingerprint), and adds `## Earlier findings` as a re-review does. You never read the
+planner's reply to it, the one opening `# Design BLOCKERs fixed`.
+
+The tags and the verdict rules below apply as written: RETURN on any BLOCKER, PASS WITH DECISIONS on a QUESTION
+and no BLOCKER, PASS when every clause is placed and the findings are NOTEs only. **The report is the design
+review's own template** ("The report"). It is about one story, so it has no `Story` column and no `## Verdict per
+story`, and its `## Summary` is one paragraph: those are the coverage report's. It never opens with
+`# Plan coverage:`.
 
 ## The process, in order
 
@@ -472,5 +526,56 @@ Write "none", with the stories read.
 ## Not examined
 
 ## Summary
+```
+
+In the mode `design` the report is this instead:
+
+```markdown
+# Design review: PASS | PASS WITH DECISIONS | RETURN — <story>
+
+<proof of life output, verbatim>
+
+## Read log
+| Item | Kind | Title, verbatim | Read via | Criteria found | Fingerprint |
+|---|---|---|---|---|---|
+
+Design doc: `<path>`. Shared contract: `<path>`, or none.
+
+## Earlier findings
+A later round only. Every finding of the previous design review, closed or not closed.
+| Finding | Status | Why |
+|---|---|---|
+
+## Departures read
+The same table as in the plan coverage report, for this one story.
+
+## Where each criterion sits
+| Criterion | Clause, quoted | Where in the design doc | Status |
+|---|---|---|---|
+| AC-1 <short name> | "<rule bullet>" | "<heading>" | placed / no place / placed other than worded |
+
+## Product decisions in the design
+| Where | What it sets for the user | Decided by |
+|---|---|---|
+| "<heading>" or `TC-n` | | `AC-n` / `<ref> eN`, answered by a person / nobody |
+Write "none" when the design sets nothing the user sees.
+
+## Left open
+Each choice the doc names and does not make, quoted, or "none".
+
+## Findings
+| # | Tag | Finding | Location | What would close it |
+|---|---|---|---|---|
+
+## Questions for the human
+As in the plan coverage report: each QUESTION as one question a person can answer in a line, numbered to match
+the findings table, with its options (2 to 5, your pick first and marked `(suggested)`, or none marked where you
+truly have no pick) and the advice.
+
+## Not examined
+Always: the tasks, the hazard register, the compound rules and the sweeps. The plan gate's review traces them.
+
+## Summary
+The verdict in two or three sentences.
 ```
 '''
