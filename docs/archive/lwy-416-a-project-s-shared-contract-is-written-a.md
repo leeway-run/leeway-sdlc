@@ -59,13 +59,18 @@ task finds its place by the heading and the sentence quoted here.
 
 ### 1. When there is one, and what is in it (PI, a new section)
 
-Changed while LWY-416.2 was built: the text says that the third check of the gate asks for no row but the stories'
-and the file's (S41), because a report of the mode `contract` reads no task and was judged a hallucination by that
-check as written (TC-3); that a project with no Plan record gets one (S42), because the report is posted there
-(TC-1); and that a change reads the writing story's design doc and tasks again (S43), because a renamed name left
-them writing the old one (AC-3, first rule); that a `TC-n` wording a name otherwise is corrected on its story, in a returned
-review (S47, S47a) and in a change (S23, S43), because the review reads the technical criteria and could otherwise only
-be passed by undoing a rename (AC-2, AC-3).
+Changed while LWY-416.2 was built: the text says that the third check of the gate asks for no row but the stories' and
+the file's (S41), because a report of the mode `contract` reads no task and was judged a hallucination by that check
+as written (TC-3); that a project with no Plan record gets one (S42), because the report is posted there (TC-1); and
+that a change reads the writing story's design doc and tasks again (S43), because a renamed name left them writing the
+old one (AC-3, first rule); that a `TC-n` wording a name otherwise is corrected on its story, in a returned review
+(S47, S47a) and in a change (S23, S43), because the review reads the technical criteria and could otherwise only be
+passed by undoing a rename (AC-2, AC-3). Also that the design doc and tasks of a story whose `TC-n` is corrected are
+brought in line too (S47b: "The design doc and the tasks of a story whose `TC-n` is corrected this way are read again
+and brought in line too."), because the row does not change and no other sentence reaches them (AC-3, second rule);
+and that a session carrying on at step 3 on a PASS first reads those a story already has (S22d), because a story
+planned before the contract may differ only there, which the review does not read, and a session may have ended before
+they were read (AC-2, AC-3).
 
 A new section, `## The shared contract`, after the interview's "Close it" (PI 321-326) and before `## 3. Write the
 design doc` (PI 328). Its text:
@@ -142,15 +147,17 @@ design doc` (PI 328). Its text:
 > | no contract file | write it |
 > | a file, and no review on the Plan record | have it reviewed |
 > | a review in force whose fingerprint is not the file's | the file changed since: have it reviewed again, by a fresh reviewer |
-> | a review in force that is a RETURN, with the file's fingerprint | fix in the file what its BLOCKERs name, then have it reviewed again. A `TC-n` that words a name otherwise than a row that is right is corrected in the story's body, not taken into the row: that correction is written before the pass. Where the story's `TC-n` are in a `# Technical criteria` comment, they are moved to the body with that correction, as "A story whose criteria are in a comment" says. A BLOCKER that needs a technical decision is not fixed alone: its question goes out as the interview's next round, on the Plan record, naming the stories it binds. One that needs a product decision is never settled in the file: it goes the way "It holds no product decision" gives, on the story whose words would change. After two reviews in a row that returned it, with no PASS and no answer on the Plan record between them, no BLOCKER of the next RETURN is fixed alone: each is asked one of those two ways |
+> | a review in force that is a RETURN, with the file's fingerprint | fix in the file what its BLOCKERs name, then have it reviewed again. A `TC-n` that words a name otherwise than a row that is right is corrected in the story's body, not taken into the row: that correction is written before the pass. Where the story's `TC-n` are in a `# Technical criteria` comment, they are moved to the body with that correction, as "A story whose criteria are in a comment" says. The design doc and the tasks of a story whose `TC-n` is corrected this way are read again and brought in line too. A BLOCKER that needs a technical decision is not fixed alone: its question goes out as the interview's next round, on the Plan record, naming the stories it binds. One that needs a product decision is never settled in the file: it goes the way "It holds no product decision" gives, on the story whose words would change. After two reviews in a row that returned it, with no PASS and no answer on the Plan record between them, no BLOCKER of the next RETURN is fixed alone: each is asked one of those two ways |
 > | a review in force that is a PASS, with the file's fingerprint | carry on at step 3 |
 >
 > A report that came back and was not posted is lost with its session. The table then reads as if the review never
 > ran, and it runs again.
 >
 > **After the pass the contract is cited, never restated.** A design doc (step 3) and a task (step 6) that use a
-> shared name cite the file by its name and spell the name exactly as its row does. Neither repeats what the row
-> says. A story of another repository cites it as `<owner/repo>: <path>`.
+> shared name cite the file by its name and spell the name exactly as its row does. Neither repeats what the row says.
+> A story of another repository cites it as `<owner/repo>: <path>`. Before it carries on at step 3 on a PASS, a
+> session reads the design doc and the tasks that a story of the plan already has against the file and brings them in
+> line: each shared name spelled as its row does, and the file cited.
 >
 > **A change is made in the file first.** Change the row, and add a line under `## Changes`: the date, the name,
 > what changed, and the stories of its `Read by`. Then read the design doc, the technical criteria and the tasks of
@@ -567,6 +574,7 @@ PROCESS is named. "The section" is `## The shared contract`.
 | S20 | the section, the RETURN row | "After two reviews in a row that returned it" and "no BLOCKER of the next RETURN is fixed alone" |
 | S21 | the section | "A report that came back and was not posted is lost with its session." |
 | S22 | the section | "cited, never restated" |
+| S22d | the section | "Before it carries on at step 3 on a PASS, a session reads the design doc and the tasks that a story of the plan already has against the file and brings them in line: each shared name spelled as its row does, and the file cited." |
 | S23 | the section | "A change is made in the file first" with `## Changes` and "the stories of its `Read by`"; "Then read the design doc, the technical criteria and the tasks of each story named again and bring them in line." |
 | S24 | the section | "A story planned into the project after the contract passed is a change too"; "the review in force stands" |
 | S25 | the section, the `sh` fence | the command is byte for byte the one in the reviewer's file, and prints `e2748aeafb42` for a file holding `Line one\n` |
@@ -590,6 +598,7 @@ PROCESS is named. "The section" is `## The shared contract`.
 | S43 | the section | "The design doc, the technical criteria and the tasks of the story in the row's `Written by` are read again and brought in line too." |
 | S47 | the section, the RETURN row | "A `TC-n` that words a name otherwise than a row that is right is corrected in the story's body, not taken into the row: that correction is written before the pass." |
 | S47a | the section, the RETURN row | "Where the story's `TC-n` are in a `# Technical criteria` comment, they are moved to the body with that correction, as "A story whose criteria are in a comment" says." |
+| S47b | the section, the RETURN row | "The design doc and the tasks of a story whose `TC-n` is corrected this way are read again and brought in line too." |
 
 **Existing pins a change trips: none, if the texts above are used as written.** The ones that would trip on a
 looser edit are named in the blast radius.

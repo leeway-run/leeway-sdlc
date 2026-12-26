@@ -272,6 +272,7 @@ const RETURN_ROW = [
   "fix in the file what its BLOCKERs name, then have it reviewed again.",
   "A `TC-n` that words a name otherwise than a row that is right is corrected in the story's body, not taken into the row: that correction is written before the pass.",
   'Where the story\'s `TC-n` are in a `# Technical criteria` comment, they are moved to the body with that correction, as "A story whose criteria are in a comment" says.',
+  "The design doc and the tasks of a story whose `TC-n` is corrected this way are read again and brought in line too.",
   "A BLOCKER that needs a technical decision is not fixed alone: its question goes out as the interview's next round, on the Plan record, naming the stories it binds.",
   'One that needs a product decision is never settled in the file: it goes the way "It holds no product decision" gives, on the story whose words would change.',
   'After two reviews in a row that returned it, with no PASS and no answer on the Plan record between them, no BLOCKER of the next RETURN is fixed alone: each is asked one of those two ways',
@@ -304,14 +305,15 @@ test('S18g: only the first and the last row carry on at step 3', skip('TC-2', 't
 const RETURNED = TABLE[4][1];
 for (const [id, label, phrase] of [
   ['S19c', 'what the BLOCKERs name is fixed in the file', RETURN_ROW[0]],
-  ['S19', 'a technical decision is not fixed alone, and where it is asked', RETURN_ROW[3]],
+  ['S19', 'a technical decision is not fixed alone, and where it is asked', RETURN_ROW[4]],
   ['S19a', 'a technical decision is not fixed alone', 'A BLOCKER that needs a technical decision is not fixed alone:'],
   ['S19d', 'the next round, on the Plan record, naming the stories', " its question goes out as the interview's next round, on the Plan record, naming the stories it binds."],
-  ['S19e', 'a product decision goes its own way', RETURN_ROW[4]],
+  ['S19e', 'a product decision goes its own way', RETURN_ROW[5]],
   ['S19b', 'a product decision is never settled in the file', 'One that needs a product decision is never settled in the file:'],
-  ['S20', 'the bound, whole', RETURN_ROW[5]],
+  ['S20', 'the bound, whole', RETURN_ROW[6]],
   ['S47', 'a TC-n that words a name otherwise is corrected on the story, before the pass', RETURN_ROW[1]],
   ['S47a', 'technical criteria kept in a comment move to the body with the correction', RETURN_ROW[2]],
+  ['S47b', 'the design doc and tasks of a story so corrected are brought in line', RETURN_ROW[3]],
   ['S20a', 'two reviews in a row', 'After two reviews in a row that returned it,'],
   ['S20b', 'no PASS between them', ', with no PASS and '],
   ['S20c', 'no answer between them', ' and no answer on the Plan record between them,'],
@@ -335,6 +337,7 @@ pinSentences('AC-2', 'cited, never restated', AFTER, [
   ['S22a', 'A design doc (step 3) and a task (step 6) that use a shared name cite the file by its name and spell the name exactly as its row does.'],
   ['S22b', 'Neither repeats what the row says.'],
   ['S22c', 'A story of another repository cites it as `<owner/repo>: <path>`.'],
+  ['S22d', 'Before it carries on at step 3 on a PASS, a session reads the design doc and the tasks that a story of the plan already has against the file and brings them in line: each shared name spelled as its row does, and the file cited.'],
 ]);
 
 const CHANGE = '**A change is made in the file first.**';
