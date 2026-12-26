@@ -61,7 +61,7 @@ later. A session with an issue named has a project: its `issue get` gives `proje
 
 The orchestrator's own words, and a skill acting for it, write as `<alias>/agent` (planning as `<alias>/planner`, the
 plan gate's report as `<alias>/reviewer`); subagents never write, so their entries are the orchestrator's under their
-role.
+role. An accepted departure's wording and its `# Departure written` comment are written as `<alias>/agent` too.
 
 **A move the person asks for.** Any skill makes any move the person asks for in the session, from whatever step or
 status the issue is at: `issue update <ref> --step <id>` or `--status <status>`, as `<alias>/agent`, and then says
@@ -126,7 +126,7 @@ nothing else:
 | Step kind | What the plugin does for it |
 |---|---|
 | `shape` | The product owner shapes the story: scope, acceptance criteria (`AC-n`), design link, out of scope, the questions left for a developer. `shape-feature` writes the body into the issue description. Nothing is coded. A type without `shape` skips this and `plan-implementation` takes the issue as written |
-| `plan` | The planner works the issue into tasks (sub-issues) with `dependency add` between them, writes the design doc when the step's `designDoc` param is true, and adds technical criteria (`TC-n`) to the story. When the type also has `shape`, a product check comes first: it reads the product owner's part, writes nothing to it and sends any gap back as one comment. Before the design doc it interviews the developer in rounds of escalations on the technical decisions the code leaves open (`plan-implementation`, "The developer interview") |
+| `plan` | The planner works the issue into tasks (sub-issues) with `dependency add` between them, writes the design doc when the step's `designDoc` param is true, and adds technical criteria (`TC-n`) to the story. When the type also has `shape`, a product check comes first: it reads the product owner's part, writes nothing to it and sends any gap back as one comment. A clause the plan would not deliver as worded is a departure: it is listed on the story in a comment opening `# Departures` and asked before the design doc (`plan-implementation`, "The departures"). Before the design doc it interviews the developer in rounds of escalations on the technical decisions the code leaves open (`plan-implementation`, "The developer interview") |
 | `gate` | One of two, told apart by position, never by id. The **shaped step**, a `gate` between `shape` and `plan`: shaping ends there ("Before the plan: shaping"). The **plan gate**, the type's first `gate` after its `plan` step: planning ends there (below). A type without a plan gate goes from plan to ready with no gate |
 | `build` | The loop (below), run by `run` for each sub-issue, for a whole story and for a project. Its params set the rest: `redTests`, `round0Cap`, `roundCap`, `review`, `blockingRungs`, `unattended`, and the optional per-story `budget` |
 | `manual` | A human step: "try it", "verify on dev", "keep or drop". The plugin sets the step, says what it is waiting for and stops. It never does the work, and it moves the issue past it only when a person asks ("The cast") |
@@ -178,7 +178,7 @@ An answer is acted on under the skill whose role raised the escalation: `agent` 
 
 | Part of the story | Owner | Written through |
 |---|---|---|
-| The body down to *Open questions for dev*: scope, `AC-n`, `OPEN:` lines | the product owner | `shape-feature`, or by hand in the same shape |
+| The body down to *Open questions for dev*: scope, `AC-n`, `OPEN:` lines | the product owner | `shape-feature`, or by hand in the same shape; one clause at a time by `plan-implementation` as `<alias>/agent`, on a yes to the wording a departure's question showed |
 | *Technical criteria* (`TC-n`) | the planner | `plan-implementation`, after the product check |
 | The design doc, the tasks, the dependencies | the planner | `plan-implementation` |
 | A change to a frozen test | the criterion's owner: the product owner for an `AC-n`, the planner for a `TC-n` | the round record, then the body |
@@ -194,6 +194,8 @@ exists.
 1. The divergence reviewer gets the **refs and the doc map, never the planner's summary**, and reads the
    plan, the stories and the tasks itself. A re-review also gets the previous report (its `cN`): that is the reviewer's own
    output, so it is not the planner's summary, and the planner's replies to a report are never passed.
+   It is also given, per story, the `cN` of the `# Departures` comment: a list of quoted clauses, not an account of
+   coverage. A departure it finds is a BLOCKER and is never fixed as wording.
 2. It returns a coverage table, findings tagged BLOCKER / QUESTION / NOTE, and a recommended verdict:
    PASS, PASS WITH DECISIONS, or RETURN. The orchestrator gates the reply like any other.
 3. The orchestrator posts each story its own part of the report as a comment on that story (the rows and findings
@@ -488,6 +490,7 @@ saying what the issue is and why, in plain words. An issue a skill adopts with a
 | plan gate | the coverage report as a comment per story by `<div>/reviewer` (`<div>` is the divergence reviewer's alias); each QUESTION in it a top-level comment of its own opening `# QUESTION <n> of c<report>` (`c<report>` the report's first comment), with one escalation tied to that comment with `--comment cN`, and the answers applied as a reply to it opening `# QUESTIONs applied`; the story at the plan gate step, then `--status ready` by `plan-implementation` on a PASS (on PASS WITH DECISIONS after `# QUESTIONs applied`), with a comment opening `# Moved to ready` that names the report's `cN` and its verdict; a RETURN stays at the plan gate, and moving it back to the plan step returns it |
 | shaped step to plan step | `plan-implementation`'s move of the story from the shaped step to the plan step, with a comment opening `# Planning started` saying running it was the approval of the body |
 | technical criteria a story body points to | the comment opening `# Technical criteria`, latest wins |
+| departures | the list as a comment on the story by `<alias>/planner` opening `# Departures`, latest wins; one comment per departure opening `# Departure question <n>: <ref>` with one escalation on it; an accepted wording written into the criterion with `issue update <story> --stdin description` as `<alias>/agent`, then a comment opening `# Departure written` |
 | nits / friction | comments on the project's nit collector / one issue of type chore per item in the product's friction project (`friction-project:` in `.sdlc/leeway.md`) |
 | status | always `issue update --step` or `--status`; never by iteration or escalation; a move the person asks for as `<alias>/agent`, named in the session ("The cast") |
 
