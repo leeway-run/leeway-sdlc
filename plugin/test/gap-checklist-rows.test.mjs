@@ -76,16 +76,16 @@ const rows = [
 ];
 
 for (const { id, area, after, applies, question } of rows) {
-  test(`E1${id}: the "${area}" row asks its question`, { skip: 'red-test-AC-1: the row is not in the checklist yet' }, () => {
+  test(`E1${id}: the "${area}" row asks its question`, () => {
     assert.equal(cells(area).length, 3, `the "${area}" row does not have three cells`);
     assert.equal(cells(area)[2], question);
   });
 
-  test(`E2${id}: the "${area}" row says when it applies`, { skip: 'red-test-AC-1: the row is not in the checklist yet' }, () => {
+  test(`E2${id}: the "${area}" row says when it applies`, () => {
     assert.equal(cells(area)[1], applies);
   });
 
-  test(`E3${id}: the "${area}" row is directly after "${after}"`, { skip: 'red-test-AC-1: the row is not in the checklist yet' }, () => {
+  test(`E3${id}: the "${area}" row is directly after "${after}"`, () => {
     const lines = mainTable();
     assert.equal(lines[lines.indexOf(rowOf(after)) + 1], rowOf(area));
   });
@@ -98,7 +98,7 @@ test('E4: the "Roles and permissions" row is unchanged', () => {
   );
 });
 
-test('E5: none of the four rows asks how something is built', { skip: 'red-test-AC-3: the four rows are not in the checklist yet' }, () => {
+test('E5: none of the four rows asks how something is built', () => {
   for (const { area } of rows) {
     assert.doesNotMatch(rowOf(area), /\b(endpoint|column|table|schema|query|API|database|migration|cache|index)\b/i);
   }
@@ -119,7 +119,7 @@ test('E8: the product check counts an open row as missing only when it applies',
   );
 });
 
-test('E9: the rule follows the Status line paragraph and names the four rows', { skip: 'red-test-AC-3: the paragraph is not in the checklist yet' }, () => {
+test('E9: the rule follows the Status line paragraph and names the four rows', () => {
   const text = rule();
   const all = paragraphs();
   const at = all.findIndex((paragraph) => paragraph.startsWith(opener));
@@ -131,7 +131,7 @@ test('E9: the rule follows the Status line paragraph and names the four rows', {
   assert.equal(sentences(text).length, 7, `the rule has other than seven sentences:\n${sentences(text).join('\n')}`);
 });
 
-test('E10: the rule has one date, a real day', { skip: 'red-test-TC-2: the paragraph is not in the checklist yet' }, () => {
+test('E10: the rule has one date, a real day', () => {
   const text = rule();
   assert.ok(!text.includes('<'), 'the rule holds a placeholder');
   assert.equal(text.match(/\d{4}-\d{2}-\d{2}/g)?.length, 1, 'the rule does not hold exactly one date');
@@ -141,31 +141,31 @@ test('E10: the rule has one date, a real day', { skip: 'red-test-TC-2: the parag
   assert.ok(!Number.isNaN(day.getTime()) && day.toISOString().startsWith(date), `${date} is not a real day`);
 });
 
-test('E11: planning counts a new row on a story shaped on or after the day', { skip: 'red-test-AC-3: the paragraph is not in the checklist yet' }, () => {
+test('E11: planning counts a new row on a story shaped on or after the day', () => {
   hasSentence(
     sentences(rule()),
     '`plan-implementation` counts one of them as **missing** on a story whose Status line gives a shaping date on or after that day.',
   );
 });
 
-test('E12: the shaping date is never the planned by one', { skip: 'red-test-TC-2: the paragraph is not in the checklist yet' }, () => {
+test('E12: the shaping date is never the planned by one', () => {
   hasSentence(sentences(rule()), 'The shaping date is the one after `shaped by`, never the one after `planned by`.');
 });
 
-test('E13: a story with no shaping date is held to the rows', { skip: 'red-test-TC-2: the paragraph is not in the checklist yet' }, () => {
+test('E13: a story with no shaping date is held to the rows', () => {
   hasSentence(sentences(rule()), 'A story with no shaping date is held to the four rows too.');
 });
 
-test('E14: a story shaped before the day is not sent back', { skip: 'red-test-AC-3: the paragraph is not in the checklist yet' }, () => {
+test('E14: a story shaped before the day is not sent back', () => {
   hasSentence(sentences(rule()), 'A story shaped before that day is not sent back for them.');
 });
 
-test('E15: shaping asks the rows every time, a story shaped again included', { skip: 'red-test-AC-3: the paragraph is not in the checklist yet' }, () => {
+test('E15: shaping asks the rows every time, a story shaped again included', () => {
   const clause = '`shape-feature` asks them whenever it shapes a story, a story it shapes again included, ';
   assert.ok(sentences(rule()).some((sentence) => sentence.startsWith(clause)), `no sentence opens "${clause}"`);
 });
 
-test('E16: a story shaped again carries the new date', { skip: 'red-test-AC-3: the paragraph is not in the checklist yet' }, () => {
+test('E16: a story shaped again carries the new date', () => {
   const clause = ' a story it shapes again included, and the Status line then carries the new date.';
   assert.ok(sentences(rule()).some((sentence) => sentence.endsWith(clause)), `no sentence ends "${clause}"`);
 });
