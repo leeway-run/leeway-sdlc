@@ -32,9 +32,9 @@ whatever happened.
    (`quiet-wren`), one per session, chosen as `PROCESS.md`, "The cast", says, against the `activeAgents` of the story's
    project (`project.id`, from `issue get` in the next item) and the story's `agents`. Planning into a project this
    session is about to create, there is no project to read: a pair at random. The reviewer's reports (the gate's
-   coverage report, and the shared contract's review) are the only writes made `--as <alias>/reviewer`. Reads carry no
-   `--as`. The one write this skill makes as `<alias>/agent` without being asked is an accepted departure's wording,
-   with its `# Departure written` comment ("The departures").
+   coverage report, the shared contract's review, and a story's design review) are the only writes made `--as
+   <alias>/reviewer`. Reads carry no `--as`. The one write this skill makes as `<alias>/agent` without being asked is an
+   accepted departure's wording, with its `# Departure written` comment ("The departures").
 3. **The process, and the story's type.** `<cli> --json process get <KEY>`, then `<cli> --json issue get <story>`:
    `issue.type`, `issue.step` (an object: `issue.step.id`, or null), `issue.description`, `comments`, `escalations`. **In this skill an issue's escalations are only the entries whose
    `ref` is that issue:** a story's list also carries its sub-issues', with numbers that collide. A sub-issue's open one, on
@@ -46,7 +46,7 @@ whatever happened.
    | no `plan` step | **Say so and stop.** Create no project, issue, comment or step; point at `run` for a type with `build`. Never plan a type the process does not plan |
    | a `shape` step | step 1, the product check, runs |
    | a `plan` step | "The developer interview" runs, before step 3 |
-   | a `plan` step with `params.designDoc: true` | step 3 writes the design doc |
+   | a `plan` step with `params.designDoc: true` | step 3 writes the design doc, and has it reviewed before any task is created ("The design review") |
    | a `gate` step after `plan` | step 8 ends planning at the plan gate |
 
    **The plan step** is the type's step of kind `plan`. **The plan gate** is the type's first step of kind `gate`
@@ -72,6 +72,10 @@ whatever happened.
    | anywhere else (a step after the plan gate, `ready` or later) | **say which step or status it is at and that planning starts when a person moves it to the plan step, and stop.** Write nothing |
 
    A story at the plan step that already has tasks or technical criteria is a re-plan: read step 1's note on it.
+   Where its type writes a design doc, read where its design review stands as well (step 3, "The design review"): a
+   story with criteria and a design that has not passed gets no task yet. On a return from the plan gate, the fixes
+   its report names in the design doc and the technical criteria come before the design review, and the fixes it
+   names in tasks come after the pass.
    Count its coverage reports (comments opening `# Plan coverage:`, step 8) posted since the latest of four marks:
    - its last move to `ready`: the latest `thread` entry of kind `status` whose `data.to` is `ready`;
    - its last move into the plan step from `shape` or the shaped step. The thread records no step move, so read it
@@ -107,8 +111,8 @@ whatever happened.
 
    2 to 5 options, each with its argument, one open escalation per comment. **Each raise carries its fields** (`PROCESS.md`, "Questions to
    the human are escalations"). The type is `clarification` for every question this skill asks (the product gaps,
-   the interview, the floor and repository questions, the plan gate's QUESTIONs) and `blocker` for "Three RETURNs",
-   where planning the story has stopped. The context is the specific thing behind the question, in plain lines from
+   the interview, the floor and repository questions, the plan gate's QUESTIONs) and `blocker` for "Three RETURNs" and
+   for a design out of rounds, where planning the story has stopped. The context is the specific thing behind the question, in plain lines from
    the comment it is tied to: for a QUESTION, the QUESTION itself and the findings it rests on; for the product gaps,
    each gap in a line of its own; never only "see cN". **Your pick comes first and is marked `"suggested": true`**,
    and Advice says why (a QUESTION's pick is the report's: step 8). The options a step below names are the choices, not their order. Where you truly have no
@@ -607,6 +611,113 @@ then write the description with the section in full, so the older comment is nev
 Write the description with `issue update <story> --stdin description` from a file outside the repo by absolute
 path or a quoted heredoc. Then read it back: it is the body you wrote, with every `TC-n` the plan has.
 
+### The design review
+
+**Only where the type's `plan` step has `params.designDoc: true`.** A type whose plan step writes no design doc
+gets no design review: its tasks are written from the technical criteria, as before.
+
+**At the plan step, no task is created and no existing task is changed for a story whose design has not passed.** Where
+another part of this skill has you recheck or change a task such a story already has, do that after its design has
+passed. Once the design doc and the technical criteria are written, a fresh **sdlc-divergence-reviewer** reads them
+against the story in mode `design`, delegated as `HARNESS.md` describes, with the governed-agent marker as in step 8.
+The verdict decides, inside the plan step: the story stays at the plan step whatever the verdict, no step and no status
+is set here, no person approves the design, and no escalation asks for the verdict. The one escalation of this
+subsection ("Out of rounds") asks only how to go on once the automatic rounds are used up.
+
+**No `# Departures` comment, no delegation.** A story whose interview closed before it had one gets it now,
+written as "The departures" says: the list, or the one word `None`. A departure on it is asked as that section
+says, and the design is reviewed after its answer.
+
+**Link the floor answers first.** Before you delegate, the design doc links, as `<ref> eN`, each answered floor
+question (step 5) that binds the story: where no `AC-n` states the point, a design review reads it as
+decided only through that link.
+
+Pass: `mode: design`; the story ref; the path to the design doc; the `cN` of the story's `# Departures` comment;
+the shared contract's path, or "none"; the doc map with each doc's state; how it reads Leeway, as step 8 says; and,
+on a later round, the `cN` of the previous design review. **Never your summary**, as in step 8: not why the design
+is right, not what you fixed. The task-size guidance, the sweeps' location and step 8's `## Compound rules`
+precondition are not part of this delegation: those are written in step 4, after the design has passed.
+
+**Where it cannot read Leeway**, step 8's list of what to paste is not used. Paste instead the story's title and
+body, its latest `# Technical criteria` comment where the body points to one, its `# Departures` comment, each
+escalation the design doc links (its question, options, answer and who answered) and, on a later round, the
+previous design review. No task is pasted.
+
+Gate the reply by the first three checks of step 8, "Gate the reply", with this read log: the story, with its
+title as Leeway holds it, the `# Technical criteria` comment where the body points to one, and the design doc's
+path. The checks **Every finding names a story** and **Every traced story has a verdict** are the coverage
+report's and are not applied: a design review is about one story, and having no `Story` column and no
+`## Verdict per story` is not a truncated report. A read log that lists a task is re-spawned: no task is read in
+this mode. Post the whole report on the story `--as <alias>/reviewer` (`comment add <story> --stdin body`). It
+opens `# Design review:`.
+
+**Where it stands, from Leeway alone.** A story's design reviews are its comments opening `# Design review:`
+posted since the latest of step 0's four marks and its latest coverage report (`# Plan coverage:`). That is the
+design's window. The first row that fits decides:
+
+| In the window, the story has | So |
+|---|---|
+| no design review | write the design doc and the technical criteria where they are not written. Where the story came back from the plan gate (step 0 counted one or two coverage reports), first make in the design doc and the technical criteria the changes that report's BLOCKERs name; the changes they name in tasks wait for the pass. Where a `# Re-plan requested` comment opened the window after a design out of rounds, first do what "Fixing a RETURN" says for the last design review before it, without its `# Design BLOCKERs fixed` reply. Then delegate |
+| a latest design review that reads PASS | the design has passed: carry on at step 4 |
+| a latest that reads PASS WITH DECISIONS | its QUESTIONs go out, are waited on and are applied as step 8, "The QUESTIONs", says, with the design review as the report (`# QUESTION <n> of c<report>`, then the reply `# QUESTIONs applied`). They move nothing. With every one answered and that reply posted, the design has passed |
+| a latest that reads RETURN, with a reply opening `# Design BLOCKERs fixed` | a session ended between the reply and the next review: delegate again now, change nothing first and post no second reply |
+| a latest that reads RETURN with no such reply, and fewer than 2 design reviews of the window with one | fix it (below), reply, and delegate again |
+| a latest that reads RETURN with no such reply, and 2 design reviews of the window with one | the design is out of rounds: fix nothing and delegate nothing, and ask the person how to go on ("Out of rounds", below) |
+
+**PASS WITH DECISIONS passes on two conditions, and one alone is not enough.** With every QUESTION answered and
+no `# QUESTIONs applied` reply, the design has not passed: apply the answers and post the reply. With that reply
+posted and a QUESTION of the review still open (one held for a later round), the design has not passed: wait on
+it.
+
+**Fixing a RETURN.** Its QUESTIONs first: where the returned review has any, they go out, are waited on and are
+applied as step 8, "The QUESTIONs", says, with the design review as the report, before the fix is replied to and
+before the next review is delegated. With one still open no round starts: wait on it. Answers that a
+`# QUESTIONs applied` reply to the review already lists are not applied again. Then read the design doc and the
+criteria again: a BLOCKER a session already fixed is listed in the reply, not fixed twice. Change the design
+doc, or your *Technical criteria* as this step writes them, and nothing else. A BLOCKER whose fix needs a
+decision nobody was asked is not decided here: a departure is asked as "The departures" says, any other product
+one is a step 1 gap, a technical one goes out as the interview's next round, and the fix follows the answer.
+Then reply to the review (`comment add <story> --parent cN --stdin body`) with a body opening `# Design BLOCKERs
+fixed`: one line per BLOCKER, its number and the change. Then delegate again, to a fresh reviewer given that
+review's `cN`.
+
+**The plan gate's limit applies.** At most 2 automatic rounds follow the first design review of the window, and
+a third never starts.
+
+**Out of rounds.** The latest design review is the one the question is tied to. Where it has no escalation yet
+(`comments[].escalation` is null), **raise one escalation on the story for the returned design**, typed `blocker`
+(step 0), with `"comment"` set to that review's `cN`, asking the person how to go on: *"The design of `<ref>` is
+still returned after its two automatic rounds: how do we go on?"* Wait on it (step 0, "Wait, then read"). Give it
+two options, each naming what plan-implementation does on the answer:
+- *Review the design once more*: post the `# Re-plan requested` comment step 8 describes, naming who asked, which
+  starts a fresh window. Then fix what that review's BLOCKERs name, as "Fixing a RETURN" says without its
+  `# Design BLOCKERs fixed` reply, and delegate: the window has its first review and 2 automatic rounds again.
+- *Stop planning it*: say the story is stopped, and write nothing more. To plan it again the person asks in a
+  session, and the same `# Re-plan requested` comment is posted then.
+
+The order above is not a pick: put first and mark the one you pick, or mark none and say so in Advice, as step 0
+says. The context gives one line per open BLOCKER of that review. **Where it stands, on a re-invoke:** with no
+escalation on that review, a session ended before the question was asked, and it is asked now; with one open, wait
+on it and write nothing; with one answered *Review the design once more* and no `# Re-plan requested` after it,
+post that comment and carry on; with one answered *Stop planning it*, say so and write nothing, unless the person
+asks in this session to plan the story again: then post that comment and carry on. The question is never asked
+twice for the same review.
+
+**It does not replace the plan gate.** Step 8 still runs on the finished task list. A design review is never
+counted as a coverage report: it does not open with `# Plan coverage:`.
+
+Each story has its own design review: one story's review neither holds nor moves another.
+A story of the plan at the plan step, whose type writes a design doc and whose design has not passed, has no
+finished task list: this skill does not move it to the plan gate or to `ready`. The other stories do not wait for
+it: step 8 runs for those that have their tasks and are still to be gated, with this one named to the reviewer as
+held, and where there is none, step 8 does not run. Once its design has passed, its tasks are written and it goes
+through step 8 as any story does.
+Each question a design review leads to (a QUESTION, the decision a BLOCKER's fix needs, or how to go on once out of
+rounds) is posted and asked as this skill says, and however soon that part says to wait, the wait starts only once
+all that can be done for the plan's other stories is done, on a re-invoke too. Then each answer already in is acted
+on, and every question still open is waited on together: that wait does no other work of the plan (step 0, "Wait,
+then read").
+
 ## 4. Two lists, and never one
 
 A plan has a **work breakdown** and a **hazard register**. They are different objects, and the tasks come from the
@@ -751,9 +862,9 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
 
 5. **The tasks**, each under its story, with `--parent` **set explicitly on every one**, never relying on
    inheritance; a sub-issue has no children. In a plan of more than one story no task is created before the shared
-   contract passed its review. A task that exists (a re-plan keeps it) is not created again; when
-   its `issue.summary` is empty, fill one in with `issue update <ref> --summary "<at most 280 characters>"`, naming
-   only that field:
+   contract passed its review. Where the type writes a design doc, not before the story's design has passed (step 3,
+   "The design review"). A task that exists (a re-plan keeps it) is not created again; when its `issue.summary` is
+   empty, fill one in with `issue update <ref> --summary "<at most 280 characters>"`, naming only that field:
 
    ```sh
    <cli> --server <server> --as <alias>/planner --json issue create <KEY> --parent <story> --title "<task>" --summary "<at most 280 characters>" --status backlog --stdin description <task.md
@@ -1046,6 +1157,14 @@ still open, the story is not moved: it stays at the plan gate while it waits. On
 answered and no `# QUESTIONs applied` reply, the story is not moved: it stays at the plan gate until the reply is posted.
 A story already at `ready` is not moved again.
 
+**A design review's QUESTIONs** (step 3, "The design review"), of a PASS WITH DECISIONS or of a RETURN, are
+posted, waited on and applied by this section, with the design review as the report. They move no story: the
+story stays at the plan step, and its tasks are written once its design has passed. Say that in the session in
+place of this section's sentence on `ready`. Its verdict is its title line's, and every QUESTION in it
+is the story's. Applying an answer also writes it into the design doc with its `<ref> eN`, whether or not it changes
+what the doc says: where no `AC-n` states the point, a later design review reads it as decided only through that
+link.
+
 **A person may pass the gate over a BLOCKER, and you may not.** You never downgrade a finding to get the plan
 moving.
 
@@ -1083,6 +1202,7 @@ one, and cut and linked on the project in each repository the plan changes (read
 the ending as left to `run`, a hierarchy in dependency order under it, the Plan record with
 its ref in the project description and a row in `.sdlc/leeway.md`, branch names read back, and a first task
 someone could pick up from its description alone.
+Every planned story whose type writes a design doc has a design review that passed, posted before its first task.
 
 Plus: Every plan has its three sweeps recorded: read paths, blast radius and completeness, under `## Sweeps` or in a story comment opening `# Sweeps`. Every plan has its `## Compound rules` section, the table or "none" with what was read, in the design doc or in the story comment opening `# Sweeps`. **Every hazard names an owning task**, or the doc says which one does not and why. Every task's done-when
 names at least one thing that must be proven false. Every story passed the product check, or its gaps went back

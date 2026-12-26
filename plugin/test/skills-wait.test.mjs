@@ -51,6 +51,7 @@ const sites = {
   'plan-implementation: the QUESTIONs': ['plan-implementation', 'Raise the QUESTIONs, when the report has any', '### The QUESTIONs'],
   'plan-implementation: a held QUESTION': ['plan-implementation', 'raise a held QUESTION (one the', 'When every one is answered'],
   'plan-implementation: three RETURNs': ['plan-implementation', '**raise one escalation on the story**', 'Give two options'],
+  'plan-implementation: a design out of rounds': ['plan-implementation', '**raise one escalation on the story for the returned design**', 'Give it two options'],
   'plan-implementation: a QUESTION open on a re-invoke at the plan gate': ['plan-implementation', 'with a QUESTION of the latest report open', '| the plan gate | '],
   'sync-repo: the round': ['sync-repo', '2. Raise every one of them in the same turn', 'On every answer'],
   'sync-repo: an open question on resume': ['sync-repo', '**While any question is open', 'So the tree stays clean'],

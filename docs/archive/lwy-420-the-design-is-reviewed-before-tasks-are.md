@@ -201,6 +201,38 @@ reviews plan-implementation names by mode", and its design doc says the later mo
 
 ### 2. The planner's side (PI)
 
+Changed while LWY-420.2 was built: the subsection says the design doc links each answered floor question before the
+delegation, so a decided point is not asked again (AC-1, pin T40).
+
+Changed while LWY-420.2 was built: the subsection says what is pasted to a reviewer that cannot read Leeway, since
+step 8's list pastes every task, which this mode reads none of, and neither the linked escalations nor the previous
+design review (AC-1, TC-1, pin T41).
+
+Changed while LWY-420.2 was built: the paragraph in "The QUESTIONs" says whose verdict and QUESTIONs a design
+review's are, since that section reads them from `## Verdict per story`, which a design report does not have (AC-2,
+pin T38), and that an applied answer is written into the design doc with its `<ref> eN`, since check 3 of the mode
+counts a point as decided only through that link (AC-1, AC-2, pin T39).
+
+Changed while LWY-420.2 was built: the subsection says what becomes of a plan's story whose design has not passed
+while the others reach step 8, which would otherwise gate it with no tasks (AC-3, pin T43).
+
+Changed while LWY-420.2 was built: the subsection puts every recheck or change of an existing task after the pass,
+since step 3 on a re-plan and "The shared contract" order one before it (AC-3, pin T44).
+
+Changed while LWY-420.2 was built: the table's first row and the option *Review the design once more* name the
+reply they leave out, so that the `# QUESTIONs applied` reply is not left out with it, and the row applies the last
+review's answered QUESTIONs (AC-2, TC-2, pins T16 row 1, T16h, T35e).
+
+Changed while LWY-420.2 was built: a stopped design is planned again where the person asks in the session, on a
+re-invoke too (TC-2, pins T36, T36d).
+
+Changed while LWY-420.2 was built: the two sentences on the link name the other way a point is decided, an `AC-n`,
+as check 3 of the mode does (AC-1, pins T39, T40).
+
+Changed while LWY-420.2 was built: the subsection puts the wait on a design review's questions after the other
+stories' work, since "Wait, then read" does no other work of the plan while it waits, so one question would hold
+every story (AC-2, AC-3, pin T45).
+
 **Step 0, item 2** (`PI:28-29`): LWY-416 turns the sentence into "The reviewer's reports (the gate's coverage report,
 and the shared contract's review) are the only writes made `--as <alias>/reviewer`." This story adds one report to
 its brackets, which then read: "(the gate's coverage report, the shared contract's review, and a story's design
@@ -228,10 +260,11 @@ edited; the second sentence above gives the order inside that fix.
 > **Only where the type's `plan` step has `params.designDoc: true`.** A type whose plan step writes no design doc
 > gets no design review: its tasks are written from the technical criteria, as before.
 >
-> **At the plan step, no task is created and no existing task is changed for a story whose design has not passed.**
-> Once the design doc and the technical criteria are written, a fresh **sdlc-divergence-reviewer** reads them against
-> the story in mode `design`, delegated as `HARNESS.md` describes, with the governed-agent marker as in step 8. The
-> verdict decides, inside the plan step: the story stays at the plan step whatever the verdict, no step and no
+> **At the plan step, no task is created and no existing task is changed for a story whose design has not passed.** Where another part of this skill has you recheck or
+> change a task such a story already has, do that after its design has passed. Once the design doc and the technical
+> criteria are written, a fresh **sdlc-divergence-reviewer** reads them against the story in mode `design`,
+> delegated as `HARNESS.md` describes, with the governed-agent marker as in step 8. The verdict decides, inside the
+> plan step: the story stays at the plan step whatever the verdict, no step and no
 > status is set here, no person approves the design, and no escalation asks for the verdict. The one escalation of
 > this subsection ("Out of rounds") asks only how to go on once the automatic rounds are used up.
 >
@@ -239,11 +272,20 @@ edited; the second sentence above gives the order inside that fix.
 > written as "The departures" says: the list, or the one word `None`. A departure on it is asked as that section
 > says, and the design is reviewed after its answer.
 >
+> **Link the floor answers first.** Before you delegate, the design doc links, as `<ref> eN`, each answered floor
+> question (step 5) that binds the story: where no `AC-n` states the point, a design review reads it as
+> decided only through that link.
+>
 > Pass: `mode: design`; the story ref; the path to the design doc; the `cN` of the story's `# Departures` comment;
 > the shared contract's path, or "none"; the doc map with each doc's state; how it reads Leeway, as step 8 says; and,
 > on a later round, the `cN` of the previous design review. **Never your summary**, as in step 8: not why the design
 > is right, not what you fixed. The task-size guidance, the sweeps' location and step 8's `## Compound rules`
 > precondition are not part of this delegation: those are written in step 4, after the design has passed.
+>
+> **Where it cannot read Leeway**, step 8's list of what to paste is not used. Paste instead the story's title and
+> body, its latest `# Technical criteria` comment where the body points to one, its `# Departures` comment, each
+> escalation the design doc links (its question, options, answer and who answered) and, on a later round, the
+> previous design review. No task is pasted.
 >
 > Gate the reply by the first three checks of step 8, "Gate the reply", with this read log: the story, with its
 > title as Leeway holds it, the `# Technical criteria` comment where the body points to one, and the design doc's
@@ -259,7 +301,7 @@ edited; the second sentence above gives the order inside that fix.
 >
 > | In the window, the story has | So |
 > |---|---|
-> | no design review | write the design doc and the technical criteria where they are not written. Where the story came back from the plan gate (step 0 counted one or two coverage reports), first make in the design doc and the technical criteria the changes that report's BLOCKERs name; the changes they name in tasks wait for the pass. Where a `# Re-plan requested` comment opened the window after a design out of rounds, first fix what the last design review before it names. Then delegate |
+> | no design review | write the design doc and the technical criteria where they are not written. Where the story came back from the plan gate (step 0 counted one or two coverage reports), first make in the design doc and the technical criteria the changes that report's BLOCKERs name; the changes they name in tasks wait for the pass. Where a `# Re-plan requested` comment opened the window after a design out of rounds, first do what "Fixing a RETURN" says for the last design review before it, without its `# Design BLOCKERs fixed` reply. Then delegate |
 > | a latest design review that reads PASS | the design has passed: carry on at step 4 |
 > | a latest that reads PASS WITH DECISIONS | its QUESTIONs go out, are waited on and are applied as step 8, "The QUESTIONs", says, with the design review as the report (`# QUESTION <n> of c<report>`, then the reply `# QUESTIONs applied`). They move nothing. With every one answered and that reply posted, the design has passed |
 > | a latest that reads RETURN, with a reply opening `# Design BLOCKERs fixed` | a session ended between the reply and the next review: delegate again now, change nothing first and post no second reply |
@@ -292,8 +334,8 @@ edited; the second sentence above gives the order inside that fix.
 > still returned after its two automatic rounds: how do we go on?"* Wait on it (step 0, "Wait, then read"). Give it
 > two options, each naming what plan-implementation does on the answer:
 > - *Review the design once more*: post the `# Re-plan requested` comment step 8 describes, naming who asked, which
->   starts a fresh window. Then fix what that review's BLOCKERs name, as "Fixing a RETURN" says without its reply,
->   and delegate: the window has its first review and 2 automatic rounds again.
+>   starts a fresh window. Then fix what that review's BLOCKERs name, as "Fixing a RETURN" says without its
+>   `# Design BLOCKERs fixed` reply, and delegate: the window has its first review and 2 automatic rounds again.
 > - *Stop planning it*: say the story is stopped, and write nothing more. To plan it again the person asks in a
 >   session, and the same `# Re-plan requested` comment is posted then.
 >
@@ -301,13 +343,24 @@ edited; the second sentence above gives the order inside that fix.
 > says. The context gives one line per open BLOCKER of that review. **Where it stands, on a re-invoke:** with no
 > escalation on that review, a session ended before the question was asked, and it is asked now; with one open, wait
 > on it and write nothing; with one answered *Review the design once more* and no `# Re-plan requested` after it,
-> post that comment and carry on; with one answered *Stop planning it*, say so and write nothing. The question is
-> never asked twice for the same review.
+> post that comment and carry on; with one answered *Stop planning it*, say so and write nothing, unless the person
+> asks in this session to plan the story again: then post that comment and carry on. The question is never asked
+> twice for the same review.
 >
 > **It does not replace the plan gate.** Step 8 still runs on the finished task list. A design review is never
 > counted as a coverage report: it does not open with `# Plan coverage:`.
 >
 > Each story has its own design review: one story's review neither holds nor moves another.
+> A story of the plan at the plan step, whose type writes a design doc and whose design has not passed, has no
+> finished task list: this skill does not move it to the plan gate or to `ready`. The other stories do not wait for
+> it: step 8 runs for those that have their tasks and are still to be gated, with this one named to the reviewer as
+> held, and where there is none, step 8 does not run. Once its design has passed, its tasks are written and it goes
+> through step 8 as any story does.
+> Each question a design review leads to (a QUESTION, the decision a BLOCKER's fix needs, or how to go on once out of
+> rounds) is posted and asked as this skill says, and however soon that part says to wait, the wait starts only once
+> all that can be done for the plan's other stories is done, on a re-invoke too. Then each answer already in is acted
+> on, and every question still open is waited on together: that wait does no other work of the plan (step 0, "Wait,
+> then read").
 
 Why each added sentence is worded as it is:
 
@@ -327,6 +380,10 @@ Why each added sentence is worded as it is:
   without it the row would delegate the old design and the gate's fix to the design would be made after the pass,
   unreviewed.
 
+- The last two sentences set when a wait starts, not how it is made, which `developer-interview.test.mjs` pins and
+  LWY-421 keeps. They say "asked", with no active "raise", and they cover the interview's round and the departure
+  that a BLOCKER's fix may need, which would hold the other stories the same way.
+
 **Step 0, item 5, "Where the human is asked"** (`PI:94-95`). The sentence "The type is `clarification` for every
 question this skill asks (…) and `blocker` for "Three RETURNs", where planning the story has stopped." gains six
 words after "Three RETURNs": "and for a design out of rounds". `escalation-recommends.test.mjs:175` matches the
@@ -342,13 +399,19 @@ sentence up to "Three RETURNs" and stays green unedited.
 > **A design review's QUESTIONs** (step 3, "The design review"), of a PASS WITH DECISIONS or of a RETURN, are
 > posted, waited on and applied by this section, with the design review as the report. They move no story: the
 > story stays at the plan step, and its tasks are written once its design has passed. Say that in the session in
-> place of this section's sentence on `ready`.
+> place of this section's sentence on `ready`. Its verdict is its title line's, and every QUESTION in it
+> is the story's. Applying an answer also writes it into the design doc with its `<ref> eN`, whether or not it changes
+> what the doc says: where no `AC-n` states the point, a later design review reads it as decided only through that
+> link.
 
 **"Done when"** (`PI:762-767`), one sentence:
 
 > Every planned story whose type writes a design doc has a design review that passed, posted before its first task.
 
 ### 3. PROCESS
+
+Changed while LWY-420.2 was built: the paragraph in "The plan gate" says when a PASS WITH DECISIONS passes, since
+"before the next review" alone reads as if one followed it (AC-2, pin T42).
 
 - **The cast**, the Divergence reviewer's "Owns" cell (`PROCESS:29`), as LWY-416 leaves it, gains: "and, before a
   story's tasks exist, the design review of its design doc".
@@ -362,8 +425,9 @@ sentence up to "Three RETURNs" and stays green unedited.
   > the planner writes the tasks at once. On a RETURN it fixes the design, replies `# Design BLOCKERs fixed` and has
   > it reviewed again, at most 2 times, and no task is written meanwhile. A design still returned after that is put
   > to the person as one escalation on the story, typed `blocker`, tied to the latest design review. Its QUESTIONs, on either verdict that has
-  > them, are posted, waited on and applied as the plan gate's are, before the next review. No step is added, no
-  > person approves the design, and the plan gate's review still runs on the finished task list.
+  > them, are posted, waited on and applied as the plan gate's are, before the next review. A PASS WITH DECISIONS
+  > passes once they are applied, with no further review. No step is added, no person approves the design, and the
+  > plan gate's review still runs on the finished task list.
 
 - **"Records"**, a new row after the plan gate row (`PROCESS:487`). The plan gate row itself is pinned near
   verbatim and is not edited:
@@ -498,7 +562,7 @@ file is named. "The subsection" is `### The design review`.
 | T13 | the subsection | "A read log that lists a task is re-spawned" |
 | T14 | the subsection | "Post the whole report on the story `--as <alias>/reviewer`" and "It opens `# Design review:`." |
 | T15 | the subsection | the window sentence: "posted since the latest of step 0's four marks and its latest coverage report" |
-| T16 | the subsection, the table | exactly six rows, in order, one pin per row by its first cell and by what it leads to: T16a no design review leads to "Then delegate" and does not name step 4; T16b the same row holds "first make in the design doc and the technical criteria the changes that report's BLOCKERs name" and "the changes they name in tasks wait for the pass"; T16h the same row holds "first fix what the last design review before it names"; T16c PASS leads to "carry on at step 4"; T16d PASS WITH DECISIONS holds "They move nothing" and "With every one answered and that reply posted"; T16e RETURN with a reply holds "change nothing first and post no second reply"; T16f RETURN with no reply and fewer than 2 leads to "fix it (below), reply, and delegate again"; T16g RETURN with no reply and 2 holds "fix nothing and delegate nothing" and names "Out of rounds". No RETURN row names step 4 |
+| T16 | the subsection, the table | exactly six rows, in order, one pin per row by its first cell and by what it leads to: T16a no design review leads to "Then delegate" and does not name step 4; T16b the same row holds "first make in the design doc and the technical criteria the changes that report's BLOCKERs name" and "the changes they name in tasks wait for the pass"; T16h the same row holds "first do what "Fixing a RETURN" says for the last design review before it, without its `# Design BLOCKERs fixed` reply"; T16c PASS leads to "carry on at step 4"; T16d PASS WITH DECISIONS holds "They move nothing" and "With every one answered and that reply posted"; T16e RETURN with a reply holds "change nothing first and post no second reply"; T16f RETURN with no reply and fewer than 2 leads to "fix it (below), reply, and delegate again"; T16g RETURN with no reply and 2 holds "fix nothing and delegate nothing" and names "Out of rounds". No RETURN row names step 4 |
 | T17a | the subsection | "With every QUESTION answered and no `# QUESTIONs applied` reply, the design has not passed" |
 | T17b | the subsection | "With that reply posted and a QUESTION of the review still open (one held for a later round), the design has not passed" |
 | T18a | "Fixing a RETURN" | "Its QUESTIONs first" with "before the fix is replied to and before the next review is delegated" |
@@ -515,7 +579,7 @@ file is named. "The subsection" is `### The design review`.
 | T27 | step 5, item 5 | "not before the story's design has passed" |
 | T28 | step 8, "The QUESTIONs" | "of a PASS WITH DECISIONS or of a RETURN"; "They move no story" |
 | T29 | "Done when" | "has a design review that passed, posted before its first task" |
-| T30 | PROCESS, "The cast" | "the design review of its design doc" |
+| T30 | PROCESS, "The cast" | "the design review of its design doc", ending the cell or followed by "; and, where " |
 | T31 | PROCESS, the `plan` row | "before any task is created, and its verdict decides inside this step" |
 | T32 | PROCESS, "The plan gate" | the paragraph holds "No step is added", "still runs on the finished task list", "on either verdict that has them" and "is put to the person as one escalation on the story" |
 | T33 | PROCESS, "Records" | a row `design review` naming `# Design review:`, `# Design BLOCKERs fixed` and "one `blocker` escalation tied to the latest design review's comment" |
@@ -524,14 +588,23 @@ file is named. "The subsection" is `### The design review`.
 | T35b | same | "typed `blocker`" in that sentence |
 | T35c | same | "with `"comment"` set to that review's `cN`" |
 | T35d | same | "Wait on it (step 0, "Wait, then read")" comes after the raise and before the options |
-| T35e | same | the two option labels, *Review the design once more* and *Stop planning it*, each with what plan-implementation does |
+| T35e | same | the two option labels, *Review the design once more* and *Stop planning it*, each with what plan-implementation does; the first leaves out only the "`# Design BLOCKERs fixed` reply" |
 | T35f | same | "The context gives one line per open BLOCKER of that review." |
 | T36a | same, "Where it stands, on a re-invoke" | "with no escalation on that review, a session ended before the question was asked, and it is asked now" |
 | T36b | same | "with one open, wait on it and write nothing" |
 | T36c | same | "with one answered *Review the design once more* and no `# Re-plan requested` after it, post that comment and carry on" |
-| T36d | same | "with one answered *Stop planning it*, say so and write nothing" |
+| T36d | same | "with one answered *Stop planning it*, say so and write nothing, unless the person asks in this session to plan the story again: then post that comment and carry on" |
 | T36e | same | "The question is never asked twice for the same review." |
 | T37 | step 0, item 5 | "and `blocker` for "Three RETURNs" and for a design out of rounds" |
+| T38 | step 8, "The QUESTIONs" | "Its verdict is its title line's, and every QUESTION in it is the story's." |
+| T39 | step 8, "The QUESTIONs" | "Applying an answer also writes it into the design doc with its `<ref> eN`, whether or not it changes what the doc says" with "where no `AC-n` states the point, a later design review reads it as decided only through that link" |
+| T40 | the subsection | "**Link the floor answers first.**": "Before you delegate, the design doc links, as `<ref> eN`, each answered floor question (step 5) that binds the story: where no `AC-n` states the point, a design review reads it as decided only through that link" |
+| T41 | the subsection | "**Where it cannot read Leeway**": what is pasted, each item, and "No task is pasted." |
+| T42 | PROCESS, "The plan gate" | "A PASS WITH DECISIONS passes once they are applied, with no further review." |
+| T43 | the subsection, after T26's sentence | a story at the plan step "whose type writes a design doc and whose design has not passed" is not moved "to the plan gate or to `ready`"; step 8 runs for the others "that have their tasks and are still to be gated", with it "named to the reviewer as held"; with none "step 8 does not run"; once passed "it goes through step 8 as any story does" |
+| T45a | the subsection, the same paragraph | "Each question a design review leads to" (a QUESTION, a BLOCKER's decision, out of rounds) is posted and asked, and "however soon that part says to wait, the wait starts only once all that can be done for the plan's other stories is done, on a re-invoke too" |
+| T45b | same | "Then each answer already in is acted on, and every question still open is waited on together: that wait does no other work of the plan (step 0, "Wait, then read")." |
+| T44 | the subsection, after T6's sentence | "Where another part of this skill has you recheck or change a task such a story already has, do that after its design has passed." |
 
 One existing test file is edited, by LWY-420.2, in the same commit: `plugin/test/skills-wait.test.mjs` gains one
 entry in its `sites` object and nothing else:
