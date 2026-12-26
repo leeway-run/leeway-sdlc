@@ -77,8 +77,8 @@ const INPUTS = "`seams`: the project id, the refs of its stories at the plan gat
   '`none`, the doc map, and how to read Leeway.';
 const PASTED = "Where you cannot read Leeway, you are pasted each story's and each task's title and verbatim " +
   'description, the latest `# Technical criteria` comment of each story whose body points to one, and the blocking ' +
-  'relations, for the stories they cite too, and for the stories listed beside them, and each story with its step and ' +
-  'status.';
+  'relations, for the stories they cite too, and for the stories listed beside them, and each story\'s step and status ' +
+  'and each task\'s status.';
 const NOT_SENT = 'No design doc path, no task-size guidance and no earlier report come with it, and no list of which ' +
   'value comes from where: that list is what you make.';
 const BESIDE = 'Your prompt may list stories to read beside them: each is read as a cited story is.';
@@ -114,9 +114,10 @@ for (const [id, what, phrase] of [
   });
 }
 
-test("S1d: pasted: each story's step and status", skip('AC-1', 'a story not read is told by its step or status'), () => {
-  holds(paste(), ' and each story with its step and status.', 'the sentence on what is pasted');
-});
+test("S1d: pasted: each story's step and status, each task's status",
+  skip('AC-1', 'what is not read or writes nothing is told by its step or status'), () => {
+    holds(paste(), " and each story's step and status and each task's status.", 'the sentence on what is pasted');
+  });
 
 test('S2: what does not come with seams, whole', skip('AC-3', 'the reviewer is given no account of the seams'), () => {
   says(modes(), NOT_SENT, 'the paragraph on modes');
@@ -218,7 +219,8 @@ test("S9: a task's pointer to its design doc is followed", skip('AC-1', 'both si
 const FOLLOW = 'Then follow each ref that a story, a task or the contract cites, or that your prompt lists to read ' +
   'beside them, and that is not among them: a story or task of another project of this product, or one of this ' +
   'project that has already left the gate.';
-const ONCE = 'Read that story and its tasks once, log them as `cited`, and do not follow what they cite in turn.';
+const ONCE = 'Read that story, its `# Technical criteria` comment where the body points to one, and its tasks once, log ' +
+  'them as `cited`, and do not follow what they cite in turn.';
 
 test('S10a: which cited refs are followed, whole', skip('AC-1', 'cited stories of another project are covered'), () => {
   inMode(FOLLOW);
@@ -250,6 +252,7 @@ test('S11: a cited ref that cannot be read is a NOTE', skip('AC-1', 'cited stori
 
 const RUN_FOR = 'The three checks are run for the tasks of the stories your prompt names.';
 const OTHER_SIDE = 'A cited story is read only as the other side of a seam.';
+const CANCELLED = 'A `cancelled` story or task reads, writes and changes nothing, in any project.';
 
 test('S12a: the checks are run for the named stories only', skip('AC-3', "a cited story's own plan is not traced"), () => {
   inMode(RUN_FOR);
@@ -258,6 +261,11 @@ test('S12a: the checks are run for the named stories only', skip('AC-3', "a cite
 test('S12b: a cited story is only the other side of a seam', skip('AC-3', "a cited story's own plan is not traced"), () => {
   inMode(OTHER_SIDE);
 });
+
+test('S12c: a cancelled story or task reads, writes and changes nothing, in any project',
+  skip('AC-1', 'dead work is neither side of a seam and changes no file'), () => {
+    inMode(CANCELLED);
+  });
 
 test('S23b: the fingerprint command is named in this section', skip('TC-1', 'the contract is named by its fingerprint'), () => {
   inMode('The file\'s fingerprint is what the command under "Mode contract" prints for it.');
@@ -283,8 +291,9 @@ const CHECK_1 = [
 ];
 const UNLISTED = 'A value two stories\' tasks both use that the contract has no row for is a BLOCKER on each of the ' +
   'two, unless the code already has it and no story of the plan changes it: check the code.';
-const OTHER_PROJECT = "A value shared with a story of another project is not one of these: the contract's `Written by` " +
-  "and `Read by` name this project's stories only.";
+const NO_ROW = "The contract's `Written by` and `Read by` name this project's stories only, so a value that one story of " +
+  'this project shares with stories of another project alone needs no row.';
+const STILL_COMPARED = 'Its two sides are still compared, and a difference is a BLOCKER.';
 const CHECK_2 = [
   TITLES[1],
   "Compare the reader's words with the writer's: the identifier, the words a person sees, and the form (a type, the " +
@@ -293,7 +302,8 @@ const CHECK_2 = [
   'A difference is a BLOCKER on each story that differs, never a variant.',
   UNLISTED,
   "That is the tag the review of each story's own plan gives the same value.",
-  OTHER_PROJECT,
+  NO_ROW,
+  STILL_COMPARED,
   "With no contract, an unlisted value is not a finding here: the review of each story's own plan reports the missing " +
     'contract.',
 ];
@@ -353,16 +363,17 @@ test('S15a: check 2, an unlisted shared value is a BLOCKER on each of the two', 
 });
 
 test('S15b: check 2, with no contract an unlisted value is not a finding', skip('TC-1', 'no contract, no unlisted value'), () => {
-  inCheck(2, CHECK_2[7]);
+  inCheck(2, CHECK_2[8]);
 });
 
 test('S15c: check 2, unless the code already has it and no story changes it', skip('TC-1', 'the exception step 6 gives'), () => {
   holds(check(2), ', unless the code already has it and no story of the plan changes it: check the code.', 'check 2');
 });
 
-test("S15d: check 2, a value shared with another project is not one the contract lacks",
+test('S15d: check 2, a value shared with another project alone needs no row and is still compared',
   skip('TC-1', 'no BLOCKER that no contract row could close'), () => {
-    inCheck(2, OTHER_PROJECT);
+    inCheck(2, NO_ROW);
+    inCheck(2, STILL_COMPARED);
   });
 
 test('S16a: check 3, a chain of blocking relations, through tasks or stories', skip('AC-1', 'shared files are ordered'), () => {
@@ -492,7 +503,7 @@ const paragraphs = () => [
   WHOLE,
   [READ, NO_COMMENT, NAMES, 'The file\'s fingerprint is what the command under "Mode contract" prints for it.',
     DESIGN_DOC].join(' '),
-  [FOLLOW, ONCE, UNFINISHED, UNREADABLE, RUN_FOR, OTHER_SIDE, REPLACES].join(' '),
+  [FOLLOW, ONCE, UNFINISHED, UNREADABLE, RUN_FOR, OTHER_SIDE, CANCELLED, REPLACES].join(' '),
   'Three checks:',
   `1. ${CHECK_1.join(' ')}`,
   `2. ${CHECK_2.join(' ')}`,
@@ -552,12 +563,15 @@ test('S23c: a blank line keeps the shared contract line out of the read log tabl
     assert.equal(lines[at - 1], '');
   });
 
-// The lines under a heading of the seam template, up to its next heading, blank ones dropped.
+// The lines under a heading of the seam template, up to its next heading. Only the blank lines that end it are dropped:
+// a blank line inside a table breaks the table.
 const part = (heading) => {
   const lines = template();
   const body = lines.slice(indexIn(lines, (l) => l === `## ${heading}`, `## ${heading}`) + 1);
   const end = body.findIndex((line) => line.startsWith('## '));
-  return (end < 0 ? body : body.slice(0, end)).filter((line) => line.trim());
+  const under = end < 0 ? body : body.slice(0, end);
+  while (under.at(-1) === '') under.pop();
+  return under;
 };
 
 const VALUES = [
@@ -615,22 +629,30 @@ test('S27b: the ## Summary line', skip('TC-1', 'one summary for the whole review
 });
 
 test('S31: the template, whole', skip('TC-1', "the report has these sections and lines and no other"), () => {
-  assert.deepEqual(template().filter((line) => line.trim()), [
+  assert.deepEqual(template(), [
     TITLE,
+    '',
     '<proof of life output, verbatim>',
+    '',
     '## Read log',
     '| Item | Kind | Title, verbatim | Read via | Criteria found | Fingerprint |',
     '|---|---|---|---|---|---|',
     KIND_LINE,
+    '',
     CONTRACT_LINE,
+    '',
     '## Values that cross stories',
     ...VALUES,
+    '',
     '## Files changed by more than one story',
     ...FILES,
+    '',
     '## Findings',
     ...FINDINGS,
+    '',
     '## Not examined',
     `${NOT_EXAMINED} Each cited ref that could not be read.`,
+    '',
     '## Summary',
     'The verdict in two or three sentences: which seams hold, and what must change before a named story moves.',
   ]);
