@@ -4,8 +4,7 @@ Every name two stories of this release share, written once. A story's design doc
 name and do not restate it. A change is made here first, naming the stories that read the changed name.
 
 Stories: LWY-265 (report per story, compound rules), LWY-416 (shared contract), LWY-417 (seam review), LWY-418
-(departures), LWY-419 (checklist rows), LWY-420 (design review), LWY-421 (planning order), LWY-422 (decided
-QUESTIONs). Plan record: LWY-424.
+(departures), LWY-419 (checklist rows), LWY-420 (design review), LWY-421 (planning order), LWY-422 (decided QUESTIONs), LWY-440 (the project's plan in place of a Plan record). Plan record: LWY-424.
 
 Abbreviations: **PI** `plugin/skills/plan-implementation/SKILL.md`, **SF** `plugin/skills/shape-feature/SKILL.md`,
 **GC** `plugin/skills/shape-feature/references/gap-checklist.md`, **DR** `plugin/agents/sdlc-divergence-reviewer.md`,
@@ -20,6 +19,9 @@ Abbreviations: **PI** `plugin/skills/plan-implementation/SKILL.md`, **SF** `plug
 - LWY-422 e1: the planner decides only QUESTIONs the reviewer marks as not changing what the user gets.
 - Decided in planning, from the code: the three new reviews are **modes of `sdlc-divergence-reviewer`**, not new
   agents (a new agent needs the guard's name list, the cast, HARNESS and a wired copy per coding agent).
+- LWY-440 e1 and e2: a project that has a Plan record issue keeps it; any other project is served by the project's plan, and where the server has none the plugin stops and creates nothing.
+- LWY-440 e3, e4 and e5: the reviews of the whole plan and the plan's two end states are status updates on the plan; the planner brings the plan's body up to date at every planning, whoever wrote it last, and keeps a person's text.
+- Decided in planning, from the code: LWY-440 adds one section to PROCESS that maps every use of the Plan record, and does not edit the sentences of the other stories that name it.
 
 ## The reviewer's modes
 
@@ -38,7 +40,8 @@ Abbreviations: **PI** `plugin/skills/plan-implementation/SKILL.md`, **SF** `plug
 - **No new report opens with `# Plan coverage:`.** PI step 0 counts those toward "Three RETURNs" and RUN reads one
   as proof the plan gate ran. Only `full` and `re-review` write that heading.
 - The modes are added to DR in this order, each task editing DR after the one before it: LWY-265, LWY-418 (an
-  input, no mode), LWY-416 `contract`, LWY-420 `design`, LWY-417 `seams`, LWY-422 (the QUESTION mark).
+  input, no mode), LWY-416 `contract`, LWY-420 `design`, LWY-417 `seams`, LWY-422 (the QUESTION mark), LWY-440 (one paragraph in "What you receive", no mode).
+- **Where this file says "the Plan record" as the place a comment is posted or read**, a project with no Plan record issue has its plan there instead, as PROCESS, `## A project's plan, or its Plan record` (LWY-440), maps it: a report is a status update with the same opening, "the latest comment opening X" is the first entry of `plan.updates` whose body opens X, and `<record ref>` is the plan's address `<KEY>-<project key>`. No story before LWY-440 writes for that case, and none of their sentences is edited for it.
 
 ## Comment openings
 
@@ -57,6 +60,9 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 | `# Decided at the gate, of c<report>` | LWY-422 | planner, on the story: one line per decided QUESTION (number, question, the reviewer's pick, its reason). `c<report>` is a coverage report or a design review | the person; PI step 8 and step 0; RUN (a line's number tells a reopened QUESTION) |
 | `# QUESTION <n> of c<report>` | exists | planner | unchanged. With LWY-420 it and `# QUESTIONs applied` can also sit on a design review, a RETURN included. A **reopened** decided QUESTION is raised under this same opening (LWY-422): it is the comment whose number is a line of that report's `# Decided at the gate` comment, so RUN's check holds |
 | `# QUESTIONs applied` | exists | planner, reply to the report | LWY-422 changes one rule: it lists decided QUESTIONs too, and RUN accepts it only when it is newer than the newest `# QUESTION … of c<report>` comment. A line reopened from another report of the story (an earlier coverage report or a design review) holds the build on the same two conditions, whenever it was posted, in an issue run and in a run of one task |
+| `# Plan status: in review` | LWY-440 | `run` as `<alias>/agent`, a status update on the plan of a project with no Plan record, at the plan's end | RUN, "The plan's end" and "Run a project" ("Nothing left") |
+| `# Plan status: merged into `main`` | LWY-440 | `run` as `<alias>/agent`, a status update on the plan, once the plan has merged | RUN, the same two places: with it, the plan's end is not run again |
+| `# Continued from c<N>` | LWY-440 | whoever posted the first part, a status update on the plan: the rest of a report over 20,000 characters | PI and DR: it is part of the report at `c<N>`, never a report of its own |
 
 ## The shared contract file (what LWY-416 builds for every project)
 
@@ -81,7 +87,7 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 - **Step 0's rows, in order:** LWY-422.3's two reopening rows at the head of the table, above "the plan step" (the request row, then the resume row); further down, LWY-417's seam row, then LWY-422.2's row, then the existing "answered and not applied" row. Step 0 item 4 gains LWY-420's two sentences, then LWY-421's, before the count paragraph.
 - **LWY-419's rule reads the date after `shaped by`,** never the one after `planned by`. The release chore sets the rule's date to the release day.
 - **The release chore** ("Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets") owns one hazard for LWY-416, LWY-417, LWY-418 and LWY-420: a repo on an agent other than Claude Code whose wired reviewer file is older than the skills does not know the new modes until it runs `sync-repo`.
-- **New test files:** `report-per-story`, `compound-rules` (LWY-265); `departures-reviewer`, `departures` (LWY-418); `shared-contract-reviewer`, `shared-contract` (LWY-416); `design-review-agent`, `design-review` (LWY-420); `seam-review-agent`, `seam-review` (LWY-417); `decided-questions` (LWY-422); `planning-order` (LWY-421); `gap-checklist-rows` (LWY-419), each `plugin/test/<name>.test.mjs`.
+- **New test files:** `report-per-story`, `compound-rules` (LWY-265); `departures-reviewer`, `departures` (LWY-418); `shared-contract-reviewer`, `shared-contract` (LWY-416); `design-review-agent`, `design-review` (LWY-420); `seam-review-agent`, `seam-review` (LWY-417); `decided-questions` (LWY-422); `planning-order` (LWY-421); `gap-checklist-rows` (LWY-419); `project-plan`, `project-plan-run` (LWY-440), each `plugin/test/<name>.test.mjs`.
 
 - **A dropped line of a `# Departures` list** reads `<n>. (dropped: <why>)`. A line in force is a line of the list in force that is not dropped. A line's question is the latest `# Departure question <n>: <ref>` comment of its number, only while it holds the line as it now reads; any other is superseded and its answer accepts nothing. A line in force with no question is asked. A departure is settled when its line's question is answered and, where the answer accepts the wording, its `# Departure written` is posted.
 - **A `# Departure written` comment holds** the escalation's `eN`, the question comment's `cN`, the `AC-n`, and the old and the new clause quoted.
@@ -112,6 +118,11 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
 - **PI step 0, item 2's sentence on the reviewer's reports**, after LWY-417, reads: The reviewer's reports (the gate's coverage report, the shared contract's review, the seam review with each story's seam findings, and a story's design review) are the only writes made `--as <alias>/reviewer`.
 - **Which stories the planning order counts (LWY-421):** the ones this session plans. A `cancelled` issue is not counted, and the Plan record is not a story. A story this session does not plan, planned already or not started, is not counted and holds nothing back. So a session can have a shared contract and no planning order.
 - **A story alone at the gate, with siblings already past it, gets no seam review** (LWY-417 AC-1 as worded). Its coverage review reads the shared names it cites. The one exception: a story that a BLOCKER of the seam review in force names gets a seam review when its coverage report is newer, alone or not, or that BLOCKER could never be closed.
+- **Which way a project is served (LWY-440)** is read from Leeway at the start of every invocation, before its first write: by its Plan record when a ref named for it (the description's last line, the *Nit collectors* row, or an issue titled `Plan record`) answers an issue of that project; by its plan in every other case. PROCESS, `## A project's plan, or its Plan record`, holds the rule and the table of what each use becomes.
+- **A part of a report that is not its last** ends with the line `Continues in the next update.`
+- **The delegation line for a project with no Plan record (LWY-440):** `plan: <KEY> <projectId> (<address>)`, one item of PI's "Delegate". A delegation without it is of a project with a Plan record.
+- **The plan's body (LWY-440 e5).** The planner owns four sections, by their headings, `## Stories`, `## Build order`, `## Design docs` and `## Plan branch`, and in them the lines that open `- <KEY>-<number>`, `- Shared contract:`, `- No story waits on another.` or `- Branch:`. Every other line of the body is a person's and is kept. Only PI step 5.2 writes the body; `run` never does.
+- **The scripts' plan form (LWY-440)**: `<raise> … --plan <projectId> <KEY> <fields file> -- <cli>`, the file holding `"body"` and `"covers"` and no `"comment"`; `wait-answer … --plan <projectId> <address> <eN> -- <cli>`.
 
 ## The reviewer's report: what each story adds to DR's template
 
@@ -147,10 +158,10 @@ not an account of coverage.
 
 ## Build order of this release
 
-Six stories edit PI and five edit DR, and each edit regenerates `targets/agents/`. So the stories are built one
+Seven stories edit PI and six edit DR, and each edit regenerates `targets/agents/`. So the stories are built one
 after another, each story blocked by the one before it:
 
-LWY-265 → LWY-418 → LWY-416 → LWY-420 → LWY-417 → LWY-422 → LWY-421 → the release chore.
+LWY-265 → LWY-418 → LWY-416 → LWY-420 → LWY-417 → LWY-422 → LWY-421 → LWY-440 → the release chore.
 
 LWY-419 edits only GC and its generated copies and is blocked by nothing; the release chore waits on it too.
 
@@ -169,7 +180,7 @@ must sit in a registered site), `moves-when-asked` (the tally of step and status
 `{plan: 3, ready: 5, build: 0}`), `developer-interview` (the resume table has exactly six rows; several sentences
 verbatim), `self-check` (nothing in "Trace it yourself first" may tell the planner to post the mapping),
 `skill-descriptions` (a description is at most 1,024 characters; PI's is at 1,021), `task-size` (no size words in
-DR's BLOCKER and QUESTION rows). A task that must change a pinned sentence changes the pin in the same commit and
+DR's BLOCKER and QUESTION rows), `plan-ends-at-main` (no sentence of RUN may hold "Plan record" or "collector" with a word that closes, outside "When the plan merges into `main`"; exactly two lines hold `--status done` for something that is not a story or a task), `run-refusals` (the bullets of "Refuse what is not work" are counted by their openings). A task that must change a pinned sentence changes the pin in the same commit and
 says so.
 
 ## Names
@@ -188,6 +199,7 @@ The names above, in the table form LWY-416 requires of every shared contract.
 | `**Changes what the user gets:** yes \| no`, `# Decided at the gate, of c<report>` | report line, comment opening | LWY-422 | none in this release |
 | `# Planning order` | comment opening | LWY-421 | none in this release |
 | the word `mode` in the delegation and DR's "What you receive" | input name | LWY-416 | LWY-420, LWY-417 |
+| PROCESS `## A project's plan, or its Plan record`; `# Plan status: in review`, `# Plan status: merged into `main``, `# Continued from c<N>`; the delegation line `plan: …`; the scripts' `--plan` form; the four headings and four line openings of a plan's body | section, comment openings, input line, script option, body form | LWY-440 | none in this release |
 
 ## Changes
 
@@ -207,3 +219,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-25, bringing LWY-417, LWY-422 and LWY-421 up to the final LWY-265, LWY-418, LWY-416 and LWY-420: which stories the seam review and the planning order count, step 0 item 2's sentence, the order in step 0 item 4, and what LWY-421 and LWY-422 do with a design out of rounds. Read by LWY-417, LWY-421, LWY-422.
 - 2026-12-26, on the answers to LWY-424 e2 and LWY-421 e4 and e5: the combined live proof, and the wait rule after LWY-421. Read by LWY-417, LWY-418, LWY-420, LWY-421, LWY-422.
 - 2026-12-26, after LWY-422's first coverage report (c7) and the answers to LWY-422 e3 and e4: a reopened line is told by its number on the decided comment, not by its date; it holds a run of one task too; step 0 gets two reopening rows at its head; the list's last line names the report; the decided comment is one per report; the mark's `AC-n` rule follows the reworded AC-4. Read by LWY-421, LWY-422.
+- 2026-12-26, from the LWY-440 plan: the story, its place in the build order, the bullet on what "the Plan record" means for a project without one, three openings, the continuation line, the delegation line, the scripts' plan form, the form of a plan's body, two test files and two pins that bite. Read by LWY-440; LWY-416, LWY-417 and LWY-421 are named in the bullet and are not edited.
