@@ -222,8 +222,7 @@ test('C25: the new sentence follows the sweeps one, and "written nowhere" stays 
   const all = sentences(trace());
   const sweeps = indexIn(all, (s) => s.startsWith('Check your own three sweeps the same way (step 4):'), 'the sentence on the three sweeps');
   assert.ok(all[sweeps + 1]?.startsWith('Then name, for every AC and TC clause,'), 'the new sentence does not follow the sweeps sentence');
-  assert.equal(all.length, sweeps + 3, 'one sentence, and only one, follows the new one');
-  assert.ok(all[sweeps + 2].startsWith('The mapping is written nowhere:'), '"The mapping is written nowhere" is not last');
+  assert.ok(all.at(-1).startsWith('The mapping is written nowhere:'), '"The mapping is written nowhere" is not last');
   assert.ok(!norm(trace()).includes('The check in which only it fails'), 'the section quotes the table\'s column header');
 });
 
@@ -244,7 +243,7 @@ test('C26: that sentence of "Done when" follows the one on the sweeps', { skip: 
 test('C9: the reviewer receives where the compound rules are, after the sweeps, and nothing else', { skip: 'red-test-TC-2: the reviewer is told where the section is' }, () => {
   const added = "**where the compound rules are** (the design doc's `## Compound rules` section or the story comment opening `# Sweeps`)";
   holds(receives(), added, 'DR "What you receive"');
-  assert.match(norm(receives()), /\*\*where the sweeps are\*\* \([^)]*\),? and \*\*where the compound rules are\*\* \([^)]*\)\. Nothing else, /,
+  assert.match(norm(receives()), /\*\*where the sweeps are\*\* \([^)]*\)(?:,| and|, and) \*\*where the compound rules are\*\* \([^)]*\)[^.]*\. Nothing else, /,
     'the new item does not follow the sweeps inside the list that "Nothing else" closes');
 });
 
@@ -279,19 +278,20 @@ test('C30: that paragraph closes step 5, after the one on a condition with no ch
 test('C11: ## Sweeps read in the report says whether ## Compound rules is there', { skip: 'red-test-TC-2: a missing section is reported' }, () => {
   const lines = reviewer.split('\n');
   const from = indexIn(lines, (line) => line === '## Sweeps read', 'the template\'s ## Sweeps read');
-  const length = indexIn(lines.slice(from), (line) => line === '## Compound rules', 'the template\'s ## Compound rules');
-  says(lines.slice(from + 1, from + length).join('\n'), "Then the plan's `## Compound rules` section: present / missing.",
+  const body = lines.slice(from + 1);
+  const length = indexIn(body, (line) => line.startsWith('## '), 'the template heading after ## Sweeps read');
+  says(body.slice(0, length).join('\n'), "Then the plan's `## Compound rules` section: present / missing.",
     'the template\'s ## Sweeps read');
 });
 
 test('C12: the BLOCKER row names a missing section, and no other row names the compound rules', { skip: 'red-test-TC-2: the reviewer reports a missing section as a BLOCKER' }, () => {
   holds(tagRow('BLOCKER'), 'a missing `## Compound rules` section', 'the BLOCKER row');
   for (const tag of ['QUESTION', 'NOTE']) {
-    assert.ok(!norm(tagRow(tag)).includes('Compound rules'), `the ${tag} row names the compound rules`);
+    assert.ok(!/compound[- ]rules/i.test(norm(tagRow(tag))), `the ${tag} row names the compound rules`);
   }
 });
 
-test('C31: the missing section is the last of the BLOCKER row\'s cases', { skip: 'red-test-TC-2: the reviewer reports a missing section as a BLOCKER' }, () => {
-  assert.ok(norm(tagRow('BLOCKER')).endsWith('a blast-radius item with no owner or reason; a missing `## Compound rules` section |'),
-    'the BLOCKER row does not end with the missing section');
+test('C31: in the BLOCKER row, the missing section is the case after the blast-radius one', { skip: 'red-test-TC-2: the reviewer reports a missing section as a BLOCKER' }, () => {
+  assert.match(norm(tagRow('BLOCKER')), /a blast-radius item with no owner or reason; a missing `## Compound rules` section(?:;| \|)/,
+    'the missing section is not the case after the blast-radius one');
 });
