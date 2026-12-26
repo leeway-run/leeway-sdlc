@@ -53,6 +53,11 @@ holds LWY-265, LWY-418 and LWY-416 built.
   story a story at `ready` always had its QUESTIONs applied, so nothing was missing.
 - **Nothing pins the whole first paragraph of PROCESS's "Questions to the human are escalations"** (the plan
   branch, `:335-338`). The tests that read the section find their lists further down, by other anchors.
+- **The applied reply is one per report, and it is withheld while any QUESTION of the report is not done.** PI,
+  "Check the round before raising it" (the plan branch, `:1007-1011`): a held QUESTION holds the story "through
+  that reply alone", because "`run` counts only the escalations on these comments". PI `:1028-1033`: the reply is
+  written "When every one is answered". "The move follows `# QUESTIONs applied`" (`:1035`). So a
+  `# QUESTIONs applied` reply posted early releases a held QUESTION, lets `run` start and lets the story move.
 - **The reviewer never reads the planner's replies.** DR `:32-35` names the replies opening `# QUESTIONs applied`
   and `# BLOCKERs fixed`; PI `:634-635` says the same to the planner. A re-review lists every earlier finding as
   closed or not closed from the items (DR `:107`).
@@ -300,21 +305,55 @@ with no step, post that QUESTION as a top-level comment on the story, as `<alias
 `# QUESTION <n> of c<report>`, the number and the report of its line: the question, that it was decided at the
 gate with which pick, and who asked to reopen it. Raise its escalation with `"comment"` set to that comment's `cN`
 and the report's options, pick and advice as written, and wait on it at once (step 0, "Wait, then read"). On its
-answer, change what it changes: the pick is already in the plan, so the same answer changes nothing. Then reply to
-that report again with a new `# QUESTIONs applied`, with a line for the reopened QUESTION. The reply that counts is
+answer, change what it changes: the pick is already in the plan, so the same answer changes nothing. The reply
+comes only when the whole report is done: every QUESTION of that report is answered or settled, a held one raised
+first as above, and every answer is in the plan. Then reply to that report with a new `# QUESTIONs applied`, with
+a line for the reopened QUESTION and a line for each answer no earlier reply to that report lists. With another
+QUESTION of that report still open or held, post no such reply: reply to the reopened QUESTION's own comment
+(`comment add <story> --parent cN --stdin body`) with a body opening `# Reopened answer applied`, saying what the
+answer changed, or that it changed nothing, and wait on the rest as this section says. The one reply that follows
+them lists the reopened QUESTION too. The reply that counts is
 the one newer than the newest `# QUESTION … of c<report>` comment; until it is posted the QUESTIONs are answered
 and not applied: `run` refuses the story and each of its tasks, and a design whose review it belongs to has not
-passed. Until that reply, no review of the story is delegated, and a story at the plan gate stays there. A story
+passed. Until that reply, no review of the story is delegated, and a story at the plan gate stays there. Once it
+is posted, a story at the plan gate whose latest coverage report reads PASS WITH DECISIONS moves as "The move
+follows `# QUESTIONs applied`" says, in the session that was asked and on resume alike. A story
 reopened at `ready` is not moved. A line of another report of the story (an earlier coverage report, or a design
 review) is reopened under that report's `c<report>`, and `run` reads it with the latest coverage report's
 QUESTIONs, whenever it was posted. On resume, at whichever of the three places the story is, a reopened line comes
 before anything else for the story (step 0's table, its first rows): with no escalation on its comment, a session
 ended between the two calls, and its escalation is raised now, with no second comment, and waited on; with its
-escalation open, wait on it; with its answer and no newer `# QUESTIONs applied` reply to its report, apply the
-answer and post that reply. Only a line of a `# Decided at the gate, of c<report>` comment is reopened this way: a
+escalation open, wait on it; with its answer, no `# Reopened answer applied` reply on its comment and no newer
+`# QUESTIONs applied` reply to its report, put the answer in the plan where it is not there yet, then post the
+one reply or the other by the rule above. A reopened line with a `# Reopened answer applied` reply on its comment
+is no longer read here: the other QUESTIONs of its report are waited on and applied as this section says, and
+their reply lists it. Only a line of a `# Decided at the gate, of c<report>` comment is reopened this way: a
 QUESTION a person answered has its answer. A story at a later step is being built: say so, and reopen nothing. A
 comment reopens nothing, whoever wrote it: only a request in the session does.
 ```
+
+**The reopening's reply follows the section's own rule, and never comes early.** A line is often reopened while
+other QUESTIONs of the same report are still open: the report then has no `# QUESTIONs applied` reply yet. A
+reply posted for the reopened line alone would be newer than every `# QUESTION` comment of the report. `run`
+would accept it once the other escalations are answered, with their answers never put in the plan; a held
+QUESTION, which holds the story "through that reply alone", would be released; and the story could move. So the
+reopening has two endings:
+
+- **The whole report is done** (every other QUESTION answered or settled, none held, every answer in the plan):
+  one new `# QUESTIONs applied` reply. Then the move, where "The move follows" gives one. This is the common case
+  of a line reopened after the report was applied.
+- **Another QUESTION of the report is open or held:** the reopened answer is put in the plan, and a reply opening
+  `# Reopened answer applied` goes on the reopened QUESTION's own comment. No `# QUESTIONs applied` is posted. The
+  session waits on the rest, and the section's one reply, written "When every one is answered", lists the
+  reopened QUESTION with the others. The move then follows that reply as it does today.
+
+`# Reopened answer applied` is the mark that keeps the next session from looping. A reopened line that has it no
+longer fits step 0's second head row, so the table reads on: at the plan gate or at `ready` the two pinned
+QUESTION rows wait on, apply and reply for the report's other QUESTIONs, and at the plan step LWY-420's table
+does. `run` still refuses the story and its tasks until the reply: the reopened comment has no newer
+`# QUESTIONs applied`. The mark is posted only when the reply is withheld. A session that ended after the answer
+was put in the plan and before either reply finds the line answered with neither, and does the step again: the
+answer goes in "where it is not there yet".
 
 **The list says how, and names its report.** The `# Decided at the gate` comment gains a last line, so a person
 reading it knows the way. Numbers start again in each report, and a story can have more than one such comment (a
@@ -328,8 +367,9 @@ story's ref written out."
 **`skills-wait.test.mjs`** gets one `sites` entry, since "Raise its escalation" is a raise:
 `'plan-implementation: a reopened QUESTION': ['plan-implementation', '**A person may reopen any line.**', 'A
 comment reopens nothing, whoever wrote it']`. The paragraph's first word about the turn is "wait on it at once",
-and it holds no turn-ending word before it. The "On resume" sentences stand inside the same site, after that
-wait, and word their raise in the passive ("is raised now").
+and it holds no turn-ending word before it. The "On resume" sentences and the sentences on the reply stand
+inside the same site, after that wait, and word their raise in the passive ("is raised now", "a held one raised
+first").
 
 **Step 0, the start table: two rows at its head, above the row "the plan step".** The first row that fits
 decides, and without these a new session never reaches the paragraph: a story at the plan gate with nothing left
@@ -338,7 +378,7 @@ nothing", and one at the plan step carries on to a design review whose older rep
 
 ```
 | the plan step, the plan gate or `ready` with no step, and the person asks in this session to reopen a line of a `# Decided at the gate, of c<report>` comment | reopen it first, as step 8, "The QUESTIONs", "A person may reopen any line", says. Then read this table again for the story |
-| the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered and not applied (step 8, "The QUESTIONs", "A person may reopen any line") | carry on there, at "On resume", before anything else for the story. Once its new `# QUESTIONs applied` reply is posted, read this table again for the story |
+| the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered with neither a `# Reopened answer applied` reply on its comment nor a newer `# QUESTIONs applied` reply to its report (step 8, "The QUESTIONs", "A person may reopen any line") | carry on there, at "On resume", before anything else for the story, with the reply and the move where that paragraph gives them. Then read this table again for the story |
 ```
 
 - The request row comes first. A story at a later step fits neither row and falls to "anywhere else", which
@@ -346,7 +386,10 @@ nothing", and one at the plan step carries on to a design review whose older rep
 - The second row is the resume rule for every place a line may be reopened at, the plan step included. There the
   interview's table does not count a `# QUESTION` comment among the story's question comments, and LWY-420's
   table would read the report's older `# QUESTIONs applied` reply.
-- Both end "read this table again": once the line is applied, the rows below decide as they do today. Neither
+- The second row stops fitting on either mark: a `# QUESTIONs applied` reply to the report newer than the line's
+  comment, or a `# Reopened answer applied` reply on the comment itself. With the second mark the report's other
+  QUESTIONs are still open, and the rows below take them.
+- Both end "read this table again": once the line is dealt with, the rows below decide as they do today. Neither
   holds a `--step`, a `--status`, a raise or the word "`shape`".
 - The two pinned QUESTION rows, the row of design 2 and LWY-417's seam row are not edited and keep their order.
 
@@ -543,6 +586,11 @@ planner's. For each rule an earlier story of the release adds:
 - **The two reopening rows stand at the head of step 0's table.** A request, or a reopened line left open, is read
   before the story's place decides anything, at the plan step too, where the first row would otherwise carry on.
   Each ends "read this table again", so the rows below decide as before once the line is dealt with.
+- **A reopened answer applied ahead of the report's reply gets a mark of its own, `# Reopened answer applied`.**
+  The second coverage report found that a reply posted for the reopened line alone would pass off the report's
+  other QUESTIONs as applied. So the reply waits for the whole report, and the mark says the reopened line is
+  done meanwhile. The cost is one more comment opening. Without it the next session could not tell an applied
+  answer from one still to apply, and would take the head row on the same line every time.
 - **A line is reopened only before the build starts** (LWY-422 e2). Once `run` has set the build step, changing the
   plan is a change to work in flight, which this skill does not do today either (PI `:64`).
 - **The reviewer does not read the decided comment.** It is the planner's text. A later review sees a decided
@@ -660,7 +708,13 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | O5 | same | "Only a line of a `# Decided at the gate, of c<report>` comment is reopened this way" |
 | O6 | same | "A story reopened at `ready` is not moved."; the paragraph holds no `--status` and no `--step` |
 | O7 | same | "the pick is already in the plan, so the same answer changes nothing" |
-| O8 | same | "reply to that report again with a new `# QUESTIONs applied`, with a line for the reopened QUESTION" |
+| O8 | same | "Then reply to that report with a new `# QUESTIONs applied`, with a line for the reopened QUESTION and a line for each answer no earlier reply to that report lists."; refused: the paragraph holds no "reply to that report again" |
+| O8a | same | "The reply comes only when the whole report is done: every QUESTION of that report is answered or settled" |
+| O8b | same | "a held one raised first as above", in that sentence, asserted on its own |
+| O8c | same | "and every answer is in the plan", in that sentence, asserted on its own |
+| O8d | same | "With another QUESTION of that report still open or held, post no such reply" with "a body opening `# Reopened answer applied`" on "the reopened QUESTION's own comment" and "wait on the rest as this section says" |
+| O8e | same | "The one reply that follows them lists the reopened QUESTION too." |
+| O8f | same | "Once it is posted, a story at the plan gate whose latest coverage report reads PASS WITH DECISIONS moves as "The move follows `# QUESTIONs applied`" says, in the session that was asked and on resume alike."; the paragraph still holds no `--status` and no `--step` |
 | O9 | same | "The reply that counts is the one newer than the newest `# QUESTION … of c<report>` comment" |
 | O10 | same | "`run` refuses the story and each of its tasks, and a design whose review it belongs to has not passed" |
 | O11 | same | "A line of another report of the story (an earlier coverage report, or a design review) is reopened under that report's `c<report>`" with "whenever it was posted" |
@@ -671,9 +725,11 @@ pins are LWY-422.1's, `G`, `C` and `K1` are LWY-422.2's, `O` and `K2` to `K9f` a
 | O16 | same | "On resume, at whichever of the three places the story is, a reopened line comes before anything else for the story" |
 | O16a | same | "with no escalation on its comment, a session ended between the two calls, and its escalation is raised now, with no second comment, and waited on" |
 | O16b | same | "with its escalation open, wait on it" |
-| O16c | same | "with its answer and no newer `# QUESTIONs applied` reply to its report, apply the answer and post that reply" |
+| O16c | same | "with its answer, no `# Reopened answer applied` reply on its comment and no newer `# QUESTIONs applied` reply to its report, put the answer in the plan where it is not there yet, then post the one reply or the other by the rule above"; refused: the paragraph holds no "apply the answer and post that reply" |
+| O16d | same | "A reopened line with a `# Reopened answer applied` reply on its comment is no longer read here" with "their reply lists it" |
 | O17 | PI step 0, the start table | a row whose first cell is "the plan step, the plan gate or `ready` with no step, and the person asks in this session to reopen a line of a `# Decided at the gate, of c<report>` comment"; it is the first row under the header, above "the plan step"; it holds "reopen it first" and "Then read this table again for the story" |
-| O18 | same | a row whose first cell is "the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered and not applied (step 8, "The QUESTIONs", "A person may reopen any line")"; it is the second row, above "the plan step"; it holds "at "On resume", before anything else for the story" and "read this table again for the story" |
+| O18 | same | a row whose first cell is "the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered with neither a `# Reopened answer applied` reply on its comment nor a newer `# QUESTIONs applied` reply to its report (step 8, "The QUESTIONs", "A person may reopen any line")"; it is the second row, above "the plan step"; it holds "at "On resume", before anything else for the story", "with the reply and the move where that paragraph gives them" and "read this table again for the story" |
+| O18b | same row | its first cell holds "neither a `# Reopened answer applied` reply on its comment", asserted on its own; refused: a first cell that reads "open, or answered and not applied (step 8" |
 | O19 | the same two rows | refused: neither holds `--step`, `--status`, "`shape`", or a raise in the active voice |
 | K2 | RUN "Preconditions" | "One open waits on that answer" (existing sentence, asserted on its own: the case where only "every escalation has an answer" fails) |
 | K3 | same | "answered and not applied waits on `plan-implementation`" (existing sentence, asserted on its own: the case where only the reply is missing) |
@@ -758,6 +814,10 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | A new session cannot reach the reopening: step 0 stops a story at the plan gate or at `ready` first | LWY-422.3 | O17 | R1 |
 | A session ends after a reopened line's comment and before its escalation, or after its answer and before the new reply, at the plan step, and the design reads as passed | LWY-422.3 | O18, O16, O16a, O16b, O16c | R1 |
 | A review is delegated, or a story leaves the plan gate, while a reopened line is open or not applied | LWY-422.3 | O15 | R1 |
+| The reopening posts `# QUESTIONs applied` while another QUESTION of the report is open, held or answered and not applied: `run` then accepts the report, a held QUESTION is released and the story moves without those answers | LWY-422.3 | O8a, O8b, O8c, O8d; `escalation-rounds.test.mjs` green, unedited (the held rule) | R1 |
+| A reopened answer is applied, the reply is withheld, and the next session takes the head row again on the same line, so the report's other QUESTIONs are never waited on or applied | LWY-422.3 | O16d, O18b | R1 |
+| The reopened QUESTION is left off the reply that follows the others | LWY-422.3 | O8e, O8 | R1 |
+| The reopening's reply is posted at the plan gate on PASS WITH DECISIONS and the story is left there | LWY-422.3 | O8f, O18 ("with the reply and the move where that paragraph gives them") | R1 |
 | A request names a number that two decided comments of the story hold | LWY-422.3 | O13 (the list's last line names the report) | R1 |
 | The two new step 0 rows add a move or an unpaired raise, or trip a pin on the table | LWY-422.3 | O19; `moves-when-asked.test.mjs`, `plan-moves-on-its-own.test.mjs`, `round-trip-strength.test.mjs` and `plan-ends-at-planned.test.mjs` green, unedited | R1 |
 | RUN's new sentences trip the earlier stories' pins on that file | LWY-422.3 | K8; `design-review.test.mjs` and `seam-review.test.mjs` green, unedited | R1 |
@@ -812,7 +872,14 @@ and the new sentences hold neither. If a pin does need an edit, the task changes
 | Step 0 resumes a reopened line | PI step 0, the second row at the head of the table, and "On resume" in the paragraph (built here) | its comment has no escalation | O16a | LWY-422.3 |
 | | | its escalation is open | O16b | LWY-422.3 |
 | | | it is answered, with no newer `# QUESTIONs applied` reply to its report | O16c | LWY-422.3 |
-| | | none of the three: the line is applied, and the row does not fit | O18 (the cell reads "open, or answered and not applied") | LWY-422.3 |
+| | | and with no `# Reopened answer applied` reply on its comment | O16d, O18b: with that reply the row does not fit and the rows below take the report's other QUESTIONs | LWY-422.3 |
+| | | none of these: the line is applied by a newer reply, and the row does not fit | O18 (the whole cell) | LWY-422.3 |
+| The reopening posts `# QUESTIONs applied` | PI, "A person may reopen any line" (built here); the rule is PI `:1007-1011` and `:1028-1033`, unedited | the reopened line is answered | O7, O8 | LWY-422.3 |
+| | | every other QUESTION of that report is answered or settled | O8a; refused case O8d: one still open, no reply | LWY-422.3 |
+| | | none is held: a held one is raised first | O8b; refused case O8d ("open or held") | LWY-422.3 |
+| | | every answer is in the plan | O8c | LWY-422.3 |
+| The story moves after the reopening's reply | PI, the same paragraph, by "The move follows" (unedited) | the reply is posted | O8f | LWY-422.3 |
+| | | the story is at the plan gate and its latest coverage report reads PASS WITH DECISIONS | O8f; O6: a story at `ready` is not moved; a RETURN is not moved, by "The move follows", `plan-ends-at-planned.test.mjs` unedited | LWY-422.3 |
 
 ## Resume: a session that ended between two writes
 
@@ -829,7 +896,10 @@ Every state is read from Leeway alone. The writes, in order, and what a later se
 | the reply | the move | the reply, the story at the plan gate | the existing row "answered and not applied", its second half | `plan-ends-at-planned.test.mjs:143` |
 | a reopen's `# QUESTION` comment, the story at the plan step, the plan gate or `ready` | its escalation | a `# QUESTION <n> of c<report>` comment whose number is on that report's decided comment, with no escalation | the second row at the head of step 0's table, then "On resume" in "A person may reopen any line": the escalation goes out now, with no second comment. `run` refuses the story and each task | O18, O16a; K5, K9a |
 | a reopen's escalation | its answer | the same comment with an open escalation | the same row: wait on it. At the plan step the interview's table also holds the story on any open escalation of it (unedited) | O18, O16b; K2, K9b |
-| a reopened answer | the new reply | answered, with no `# QUESTIONs applied` reply to that report newer than the comment | the same row: apply it and post the reply. At the plan step this is what keeps LWY-420's table from reading the older reply as "the design has passed" | O18, O16c, O9, O12; K4, K9c |
+| a reopened answer | its being put in the plan, or the reply after it | answered, with no `# QUESTIONs applied` reply to that report newer than the comment and no `# Reopened answer applied` reply on the comment | the same row: put the answer in where it is not there yet, then the one reply or the other. At the plan step this is what keeps LWY-420's table from reading the older reply as "the design has passed" | O18, O16c, O9, O12; K4, K9c |
+| a reopened answer applied, with another QUESTION of the report open or held: the `# Reopened answer applied` reply | the other answers | that reply on the reopened comment, no `# QUESTIONs applied` newer than it, other escalations open or a QUESTION held | the head row does not fit. At the plan gate or `ready`: the row "with a QUESTION of the latest report open", which waits, raises a held one and applies. At the plan step: LWY-420's table, its PASS WITH DECISIONS row or "Fixing a RETURN". `run` refuses meanwhile | O16d, O18b; K4, K9c; `plan-ends-at-planned.test.mjs:134-143` unedited |
+| the others' answers, the reopened one applied before them | the report's reply | every escalation answered, the `# Reopened answer applied` reply, no `# QUESTIONs applied` newer than the reopened comment | the row "answered and not applied": apply, reply, and move on PASS WITH DECISIONS at the plan gate. The reply lists the reopened QUESTION | O8e, O12; `plan-ends-at-planned.test.mjs:143` unedited |
+| the reopening's own `# QUESTIONs applied` reply, posted by a resumed session | the move | the story at the plan gate, PASS WITH DECISIONS, the reply posted | the same session moves it: the head row's "with the reply and the move where that paragraph gives them" | O8f, O18 |
 | a design review's line was reopened at the plan step and applied | the coverage report | the reopened comment and a newer reply, both older than the coverage report | nothing to resume. Had the reply been missing, `run` would still hold the story: the line is told by its number, whenever it was posted | K6b, K6c |
 | the person asked to reopen | the reopen's `# QUESTION` comment | nothing: the request was in a session that ended | nothing is lost and nothing is held: the person asks again, in any session, and the first row at the head of step 0's table takes it | O17 |
 | a design review was posted, PASS WITH DECISIONS or a RETURN being fixed | its decided comment | the story at the plan step, the review with QUESTIONs, no decided comment, no `# QUESTION` comment | LWY-420's table in step 3 (its PASS WITH DECISIONS row, or "Fixing a RETURN"), which leads to "The QUESTIONs"; its first paragraph sorts | G12, G14 |
@@ -851,6 +921,7 @@ Every place that reads a report's QUESTIONs or their state, with its criterion a
 |---|---|---|---|---|
 | PI step 0, the start table (`:61-63`) | the latest report's QUESTIONs: open, answered, applied | one new row above the two pinned ones; it does not take a story with a `# Held on` comment for that report | TC-2 | G23, G23b, G24a to G24c; `plan-ends-at-planned.test.mjs:134-143` unedited |
 | PI step 0, the head of the start table (above "the plan step") | a request in this session to reopen a line; a reopened line open, or answered and not applied, at the plan step, the plan gate or `ready` | two new rows, LWY-422.3's. Without the first, the rows "the plan gate" and "anywhere else" stop a new session before it reaches the paragraph | AC-3 rule 1, TC-2 | O17, O18, O19 |
+| PI "Check the round before raising it" (the held QUESTION, "through that reply alone") and the applied reply ("When every one is answered"); "The move follows `# QUESTIONs applied`" | whether the report has a `# QUESTIONs applied` reply | no edit: the reopening posts that reply by the same rule, only when the whole report is done, and otherwise marks its own comment | AC-3, TC-2 | O8a to O8f; `escalation-rounds.test.mjs:52` unedited |
 | PI step 0, the rows "the plan gate" (`:63`) and "anywhere else" (`:64`) | a story with nothing left to apply | no edit: a request to reopen is taken by the row at the head before either is read | AC-3 rule 1 | O17; `plan-ends-at-planned.test.mjs:70-74` unedited |
 | PI, the interview's "Where it stands, from Leeway alone" (the six-row table) | the story's question comments, which do not include `# QUESTION`, and any open escalation of the story | no edit: a reopened line at the plan step is read by step 0's second head row before this table | TC-2 | O18; `developer-interview.test.mjs` unedited by this story |
 | PI step 0, the start-table rows (`:61`), "the latest report's verdict" | the title line of the story's latest coverage report | no edit: the decided comment is not a report | AC-1 rule 3, TC-3 | `plan-ends-at-planned.test.mjs:143` unedited |
@@ -900,6 +971,9 @@ Every place that reads a report's QUESTIONs or their state, with its criterion a
   `# QUESTION … of c<other>` comment change with design 3, and so do the rows `# Decided at the gate` and
   `# QUESTIONs applied` of "Comment openings". The change is made in the contract first, with a line under
   `## Changes` (the planner's, before LWY-422.3 is built).
+- `# Reopened answer applied` is a new opening, of a reply on a `# QUESTION` comment. Nothing else reads it: `run`
+  does not (it reads only that the report has no newer `# QUESTIONs applied`), and the reviewer does not (a
+  planner's reply, never passed and never read). It goes into the shared contract, "Comment openings", first.
 - A story planned before this release has no `# Decided at the gate` comment, so it has no reopened line: neither
   check of `run` finds one, and a run of one of its tasks starts as today (K9f).
 - `escalation-recommends.test.mjs`: PROCESS `:359` and PI's `clarification` sentence stay. Unedited.
