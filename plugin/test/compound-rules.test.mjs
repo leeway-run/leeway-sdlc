@@ -91,36 +91,36 @@ const CLAIM = "**The plan's `## Compound rules` section is the planner's claim, 
 
 // The precondition of the delegation.
 
-test('C1: the precondition is the first paragraph, directly before the one that delegates', { skip: 'red-test-TC-2: the plan is not delegated without the section' }, () => {
+test('C1: the precondition is the first paragraph, directly before the one that delegates', () => {
   const all = blocks(delegation());
   assert.ok(all[1]?.startsWith('**No `## Compound rules` section, no delegation**'),
     'the first paragraph of "Delegate to the divergence reviewer" is not the compound-rules precondition');
   assert.ok(all[2]?.startsWith(DELEGATE), 'the precondition is not directly before the paragraph that delegates');
 });
 
-test('C2a: a plan with no ## Compound rules section is not delegated', { skip: 'red-test-AC-2: a plan with such a rule and no table is not sent to review' }, () => {
+test('C2a: a plan with no ## Compound rules section is not delegated', () => {
   says(beforeDelegating(), '**No `## Compound rules` section, no delegation**: write it first (step 4).', 'PI, before delegating,');
 });
 
-test('C2b: a table with a condition that has no check is not sent', { skip: 'red-test-TC-2: not delegated with a condition that has no check' }, () => {
+test('C2b: a table with a condition that has no check is not sent', () => {
   says(beforeDelegating(), 'A table with a condition that has no check is not sent.', 'PI, before delegating,');
 });
 
-test('C2c: a table with one check for two conditions is not sent', { skip: 'red-test-TC-2: not delegated with one check serving two conditions' }, () => {
+test('C2c: a table with one check for two conditions is not sent', () => {
   says(beforeDelegating(), 'A table with one check for two conditions is not sent.', 'PI, before delegating,');
 });
 
-test('C3: the precondition holds for every delegation, a re-review included', { skip: 'red-test-TC-2: a precondition of every delegation' }, () => {
+test('C3: the precondition holds for every delegation, a re-review included', () => {
   says(beforeDelegating(), 'This holds for every delegation of this section, a re-review included.', 'PI, before delegating,');
 });
 
-test('C4: the pass list tells the reviewer where the compound rules are', { skip: 'red-test-TC-2: the reviewer is told where the section is' }, () => {
+test('C4: the pass list tells the reviewer where the compound rules are', () => {
   const all = blocks(delegation());
   const pass = indexIn(all, (b) => b.startsWith(DELEGATE), 'the paragraph that delegates');
   assert.ok(all.slice(pass + 1).includes(PASS_BULLET), `the pass list has no item: ${PASS_BULLET}`);
 });
 
-test('C24: that item of the pass list follows the one on the sweeps', { skip: 'red-test-TC-2: the reviewer is told where the section is' }, () => {
+test('C24: that item of the pass list follows the one on the sweeps', () => {
   const all = blocks(delegation());
   const sweeps = indexIn(all, (b) => b.startsWith('- Where the sweeps are:'), 'the pass list item on the sweeps');
   assert.equal(all[sweeps + 1], PASS_BULLET);
@@ -128,7 +128,7 @@ test('C24: that item of the pass list follows the one on the sweeps', { skip: 'r
 
 // The section the plan writes.
 
-test('C16: "Compound rules" follows the hazard list paragraph and precedes "The three sweeps"', { skip: 'red-test-AC-2: each rule made of conditions is tabled' }, () => {
+test('C16: "Compound rules" follows the hazard list paragraph and precedes "The three sweeps"', () => {
   const all = blocks(step4());
   const at = indexIn(all, (b) => b === '### Compound rules', 'the "Compound rules" heading in step 4');
   assert.ok(all[at - 1].startsWith('**Do not turn the hazard list into the task list.**'),
@@ -137,64 +137,64 @@ test('C16: "Compound rules" follows the hazard list paragraph and precedes "The 
   assert.equal(headings[headings.indexOf('### Compound rules') + 1], '### The three sweeps');
 });
 
-test('C18: the design doc has ## Compound rules after the hazard table and before ## Sweeps', { skip: 'red-test-TC-2: the design doc has ## Compound rules' }, () => {
+test('C18: the design doc has ## Compound rules after the hazard table and before ## Sweeps', () => {
   says(rules(), 'The design doc has a section `## Compound rules`, after the hazard table and before `## Sweeps`.', 'PI "Compound rules"');
 });
 
-test('C6: a type with no design doc has the section in the # Sweeps comment', { skip: 'red-test-TC-2: or the # Sweeps comment where the type has no design doc' }, () => {
+test('C6: a type with no design doc has the section in the # Sweeps comment', () => {
   says(rules(), "Where the type's plan step writes no design doc, it is a section of the story comment opening `# Sweeps`.", 'PI "Compound rules"');
 });
 
-test('C13a: the table has one row per condition, never one row per rule', { skip: 'red-test-AC-2: one row per condition' }, () => {
+test('C13a: the table has one row per condition, never one row per rule', () => {
   says(rules(), 'It holds this table, with one row per condition, never one row per rule:', 'PI "Compound rules"');
 });
 
-test('C13b: the table has its five columns', { skip: 'red-test-TC-2: the condition, the check in which only it fails and the task that writes it' }, () => {
+test('C13b: the table has its five columns', () => {
   const lines = rules().split('\n');
   const at = indexIn(lines, (line) => line === TABLE_HEADER, 'the table header of "Compound rules"');
   assert.equal(lines[at + 1], '|---|---|---|---|---|');
 });
 
-test('C19a: the example gives the first condition of a rule a row, with a check that fails on it alone', { skip: 'red-test-AC-2: the check in which only that condition fails' }, () => {
+test('C19a: the example gives the first condition of a rule a row, with a check that fails on it alone', () => {
   const lines = rules().split('\n');
   const at = indexIn(lines, (line) => line === TABLE_HEADER, 'the table header of "Compound rules"');
   assert.equal(lines[at + 2], FIRST_ROW);
 });
 
-test('C19b: the example gives the second condition of the same rule its own row', { skip: 'red-test-AC-2: one row per condition' }, () => {
+test('C19b: the example gives the second condition of the same rule its own row', () => {
   const lines = rules().split('\n');
   const at = indexIn(lines, (line) => line === TABLE_HEADER, 'the table header of "Compound rules"');
   assert.equal(lines[at + 3], SECOND_ROW);
 });
 
-test('C5a: the conditions are listed from the code, not from the story', { skip: 'red-test-TC-2: one row per condition, from the code' }, () => {
+test('C5a: the conditions are listed from the code, not from the story', () => {
   says(rules(), 'List the conditions from the code (the predicate, the gate method, the query), not from the story.', 'PI "Compound rules"');
 });
 
-test('C21: a rule the plan builds is listed from the design, with its task', { skip: 'red-test-TC-2: each condition with the task that writes it' }, () => {
+test('C21: a rule the plan builds is listed from the design, with its task', () => {
   says(rules(), 'A rule the plan builds is listed from the design, with the task that builds it in place of a line.', 'PI "Compound rules"');
 });
 
-test('C13c: no test or fixture serves two conditions', { skip: 'red-test-TC-2: not with one check serving two conditions' }, () => {
+test('C13c: no test or fixture serves two conditions', () => {
   says(rules(), 'Each condition has a test or fixture of its own, and no test or fixture serves two conditions.', 'PI "Compound rules"');
 });
 
-test('C7: "none" comes with the criteria checked and the files read', { skip: 'red-test-TC-2: or "none" with what was read' }, () => {
+test('C7: "none" comes with the criteria checked and the files read', () => {
   says(rules(), 'With no such rule, the section holds the one word "none", followed by the criteria that were checked and the files read for them.',
     'PI "Compound rules"');
 });
 
-test('C22: the table lists rules and their checks', { skip: 'red-test-AC-2: each rule with its check' }, () => {
+test('C22: the table lists rules and their checks', () => {
   says(rules(), 'The table lists rules and their checks.', 'PI "Compound rules"');
 });
 
-test('C23: the table is not the criterion-to-task mapping, which is still written nowhere', { skip: 'red-test-AC-3: nothing else about planning changes' }, () => {
+test('C23: the table is not the criterion-to-task mapping, which is still written nowhere', () => {
   says(rules(), 'It is not the criterion-to-task mapping of step 8, which is still written nowhere.', 'PI "Compound rules"');
 });
 
 // The hazard register's paragraph on compound rules.
 
-test('C15: the compound-rule paragraph sends its rows to ## Compound rules and keeps its sentences', { skip: 'red-test-AC-2: the rows are tabled' }, () => {
+test('C15: the compound-rule paragraph sends its rows to ## Compound rules and keeps its sentences', () => {
   const all = blocks(step4());
   const at = indexIn(all, (b) => b.startsWith('**A rule made of conditions gets one row per condition.**'), 'the compound-rule paragraph');
   assert.equal(all[at], '**A rule made of conditions gets one row per condition.** When a criterion depends on a rule built from N ' +
@@ -205,20 +205,20 @@ test('C15: the compound-rule paragraph sends its rows to ## Compound rules and k
 
 // Trace it yourself first.
 
-test('C5b: the trace names the rule in the code for every AC and TC clause', { skip: 'red-test-TC-2: one row per condition, from the code' }, () => {
+test('C5b: the trace names the rule in the code for every AC and TC clause', () => {
   holds(trace(), 'Then name, for every AC and TC clause, the rule in the code it depends on:', 'PI "Trace it yourself first"');
 });
 
-test('C14: in the trace, a rule of more than one condition has a row per condition', { skip: 'red-test-AC-2: one row per condition before the first review' }, () => {
+test('C14: in the trace, a rule of more than one condition has a row per condition', () => {
   holds(trace(), 'it depends on: a rule with more than one condition has a row per condition in `## Compound rules` (step 4),',
     'PI "Trace it yourself first"');
 });
 
-test('C20: in the trace, each row has a test of its own', { skip: 'red-test-TC-2: not with one check serving two conditions' }, () => {
+test('C20: in the trace, each row has a test of its own', () => {
   holds(trace(), '(step 4), and each row has a test of its own.', 'PI "Trace it yourself first"');
 });
 
-test('C25: the new sentence follows the sweeps one, and "written nowhere" stays last', { skip: 'red-test-AC-3: the mapping is still written nowhere' }, () => {
+test('C25: the new sentence follows the sweeps one, and "written nowhere" stays last', () => {
   const all = sentences(trace());
   const sweeps = indexIn(all, (s) => s.startsWith('Check your own three sweeps the same way (step 4):'), 'the sentence on the three sweeps');
   assert.ok(all[sweeps + 1]?.startsWith('Then name, for every AC and TC clause,'), 'the new sentence does not follow the sweeps sentence');
@@ -228,11 +228,11 @@ test('C25: the new sentence follows the sweeps one, and "written nowhere" stays 
 
 // Done when.
 
-test('C8: "Done when" asks for the section, the table or "none" with what was read', { skip: 'red-test-TC-2: the design doc or the # Sweeps comment has ## Compound rules' }, () => {
+test('C8: "Done when" asks for the section, the table or "none" with what was read', () => {
   says(doneWhen(), DONE, 'PI "Done when"');
 });
 
-test('C26: that sentence of "Done when" follows the one on the sweeps', { skip: 'red-test-TC-2: the design doc or the # Sweeps comment has ## Compound rules' }, () => {
+test('C26: that sentence of "Done when" follows the one on the sweeps', () => {
   const all = sentences(doneWhen());
   const sweeps = indexIn(all, (s) => s.startsWith('Plus: Every plan has its three sweeps recorded:'), 'the sentence on the sweeps');
   assert.equal(all[sweeps + 1], DONE);
@@ -240,34 +240,34 @@ test('C26: that sentence of "Done when" follows the one on the sweeps', { skip: 
 
 // The reviewer.
 
-test('C9: the reviewer receives where the compound rules are, after the sweeps, and nothing else', { skip: 'red-test-TC-2: the reviewer is told where the section is' }, () => {
+test('C9: the reviewer receives where the compound rules are, after the sweeps, and nothing else', () => {
   const added = "**where the compound rules are** (the design doc's `## Compound rules` section or the story comment opening `# Sweeps`)";
   holds(receives(), added, 'DR "What you receive"');
   assert.match(norm(receives()), /\*\*where the sweeps are\*\* \([^)]*\)(?:,| and|, and) \*\*where the compound rules are\*\* \([^)]*\)[^.]*\. Nothing else, /,
     'the new item does not follow the sweeps inside the list that "Nothing else" closes');
 });
 
-test('C27: the reviewer is told, beside the sweeps, where the compound rules are', { skip: 'red-test-TC-2: the reviewer is told where the section is' }, () => {
+test('C27: the reviewer is told, beside the sweeps, where the compound rules are', () => {
   const paragraph = blocks(receives()).find((b) => b.startsWith('The sweeps are in the design doc'));
   assert.ok(paragraph, 'DR "What you receive" has no paragraph on where the sweeps are');
   says(paragraph, "The compound rules are in the design doc's `## Compound rules` section or in that `# Sweeps` comment, where your prompt says.",
     'DR\'s paragraph on where the sweeps are');
 });
 
-test('C28: the plan\'s section is the planner\'s claim, not the reviewer\'s list', { skip: 'red-test-TC-2: one row per condition, from the code' }, () => {
+test('C28: the plan\'s section is the planner\'s claim, not the reviewer\'s list', () => {
   says(hazardStep(), CLAIM, 'DR step 5');
 });
 
-test('C29: the reviewer lists the conditions from the code itself and compares', { skip: 'red-test-TC-2: one row per condition, from the code' }, () => {
+test('C29: the reviewer lists the conditions from the code itself and compares', () => {
   says(hazardStep(), 'Read it where your prompt says, list the conditions from the code yourself as above, and compare.', 'DR step 5');
 });
 
-test('C10: a missing ## Compound rules section is a BLOCKER, and step 5 still reads the code', { skip: 'red-test-TC-2: the reviewer reports a missing section as a BLOCKER' }, () => {
+test('C10: a missing ## Compound rules section is a BLOCKER, and step 5 still reads the code', () => {
   says(hazardStep(), MISSING, 'DR step 5');
   says(hazardStep(), "List its conditions from there, not from the plan's description of it.", 'DR step 5');
 });
 
-test('C30: that paragraph closes step 5, after the one on a condition with no check', { skip: 'red-test-TC-2: the reviewer reports a missing section as a BLOCKER' }, () => {
+test('C30: that paragraph closes step 5, after the one on a condition with no check', () => {
   const all = blocks(hazardStep());
   const at = indexIn(all, (b) => b.startsWith("**The plan's `## Compound rules` section"), 'the paragraph on the plan\'s section');
   assert.ok(all[at - 1].endsWith('**A condition with no isolating check is a BLOCKER.**'),
@@ -275,7 +275,7 @@ test('C30: that paragraph closes step 5, after the one on a condition with no ch
   assert.equal(at, all.length - 1, 'the paragraph does not close step 5');
 });
 
-test('C11: ## Sweeps read in the report says whether ## Compound rules is there', { skip: 'red-test-TC-2: a missing section is reported' }, () => {
+test('C11: ## Sweeps read in the report says whether ## Compound rules is there', () => {
   const lines = reviewer.split('\n');
   const from = indexIn(lines, (line) => line === '## Sweeps read', 'the template\'s ## Sweeps read');
   const body = lines.slice(from + 1);
@@ -284,14 +284,14 @@ test('C11: ## Sweeps read in the report says whether ## Compound rules is there'
     'the template\'s ## Sweeps read');
 });
 
-test('C12: the BLOCKER row names a missing section, and no other row names the compound rules', { skip: 'red-test-TC-2: the reviewer reports a missing section as a BLOCKER' }, () => {
+test('C12: the BLOCKER row names a missing section, and no other row names the compound rules', () => {
   holds(tagRow('BLOCKER'), 'a missing `## Compound rules` section', 'the BLOCKER row');
   for (const tag of ['QUESTION', 'NOTE']) {
     assert.ok(!/compound[- ]rules/i.test(norm(tagRow(tag))), `the ${tag} row names the compound rules`);
   }
 });
 
-test('C31: in the BLOCKER row, the missing section is the case after the blast-radius one', { skip: 'red-test-TC-2: the reviewer reports a missing section as a BLOCKER' }, () => {
+test('C31: in the BLOCKER row, the missing section is the case after the blast-radius one', () => {
   assert.match(norm(tagRow('BLOCKER')), /a blast-radius item with no owner or reason; a missing `## Compound rules` section(?:;| \|)/,
     'the missing section is not the case after the blast-radius one');
 });

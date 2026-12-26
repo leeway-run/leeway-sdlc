@@ -419,10 +419,27 @@ is nearest.
 **A rule made of conditions gets one row per condition.** When a criterion depends on a rule built from N
 conditions — an access gate, a status filter, an eligibility check — list the conditions from the code, not from
 the story, and give each its own row, proven by a check in which **only that condition fails**. A fixture that
-fails two conditions proves neither.
+fails two conditions proves neither. The rows go in `## Compound rules`, below.
 
 **Do not turn the hazard list into the task list.** Tasks cut from hazards come out wildly uneven in size, hazards
 folded into one task lose criteria of their own, and the real tasks no hazard names get specified thinnest.
+
+### Compound rules
+
+The design doc has a section `## Compound rules`, after the hazard table and before `## Sweeps`. Where the
+type's plan step writes no design doc, it is a section of the story comment opening `# Sweeps`. It holds this
+table, with one row per condition, never one row per rule:
+
+| Rule | Where in the code | Condition | The check in which only it fails | Task |
+|---|---|---|---|---|
+| who may open a report | `<file>:<line>` | the viewer is a member | `<test>`: a non-member, every other condition met | `<task>` |
+| | | the report is published | `<test>`: a draft, every other condition met | `<task>` |
+
+List the conditions from the code (the predicate, the gate method, the query), not from the story. A rule the
+plan builds is listed from the design, with the task that builds it in place of a line. Each condition has a
+test or fixture of its own, and no test or fixture serves two conditions. With no such rule, the section holds
+the one word "none", followed by the criteria that were checked and the files read for them. The table lists
+rules and their checks. It is not the criterion-to-task mapping of step 8, which is still written nowhere.
 
 ### The three sweeps
 
@@ -619,9 +636,15 @@ whether the story moves on.
 Before you delegate, trace the plan against its own criteria. Map every AC and TC clause to the task that delivers it
 and the named test that fails without it. Map every field or capability one task uses to the task that builds it. Fix
 every gap in the task descriptions and the hazard register (step 4's register, in the design doc) before you delegate.
-Check your own three sweeps the same way (step 4): each is recorded, and each read-path item has its test and each blast-radius item its owner or reason. The mapping is written nowhere: not posted as a comment, not in the design doc, not in the reviewer's prompt.
+Check your own three sweeps the same way (step 4): each is recorded, and each read-path item has its test and each blast-radius item its owner or reason.
+Then name, for every AC and TC clause, the rule in the code it depends on: a rule with more than one condition
+has a row per condition in `## Compound rules` (step 4), and each row has a test of its own. The mapping is written nowhere: not posted as a comment, not in the design doc, not in the reviewer's prompt.
 
 ### Delegate to the divergence reviewer with ids, not a story
+
+**No `## Compound rules` section, no delegation**: write it first (step 4). A table with a condition that has
+no check is not sent. A table with one check for two conditions is not sent. This holds for every delegation of
+this section, a re-review included.
 
 Delegate to the **sdlc-divergence-reviewer** agent, fresh, as `HARNESS.md` describes; where it says
 `governed-marker: required`, run its `on` command first and its `off` command as soon as the agent returns,
@@ -631,6 +654,7 @@ however it returns. Pass:
 - The refs of any stories **held at step 1**, named as held, so it lists them rather than tracing them.
 - The **path to the design doc**, or that there is none.
 - Where the sweeps are: the design doc's `## Sweeps` section, or the story comment opening `# Sweeps`.
+- Where the compound rules are: the design doc's `## Compound rules` section, or the story comment opening `# Sweeps`.
 - The **doc map** from `.sdlc/CONFIG.md`, with each doc's `real` / `stub` / `absent` state.
 - The **task-size guidance**: the text of `references/task-size.md`, with each `off` row's point removed and each
   `added` row's text appended, from the `## Task size` section of `.sdlc/CONFIG.md`. No section, or an empty table,
@@ -814,7 +838,7 @@ changes (read back under `project.links`) or named in the ending as left to `run
 its ref in the project description and a row in `.sdlc/leeway.md`, branch names read back, and a first task
 someone could pick up from its description alone.
 
-Plus: Every plan has its three sweeps recorded: read paths, blast radius and completeness, under `## Sweeps` or in a story comment opening `# Sweeps`. **Every hazard names an owning task**, or the doc says which one does not and why. Every task's done-when
+Plus: Every plan has its three sweeps recorded: read paths, blast radius and completeness, under `## Sweeps` or in a story comment opening `# Sweeps`. Every plan has its `## Compound rules` section, the table or "none" with what was read, in the design doc or in the story comment opening `# Sweeps`. **Every hazard names an owning task**, or the doc says which one does not and why. Every task's done-when
 names at least one thing that must be proven false. Every story passed the product check, or its gaps went back
 to the PO as one comment tied to a "how do we proceed?" escalation, and on *Hold* it was handed to shape-feature with a `# Shaping started` comment and planned again on the hand-back (nothing is handed over on *Split* or *Accept*). Every planned story, a new one too, has a `# Interview closed`, posted before its
 design doc, and no escalation of its interview open. Every planned story has its *Technical criteria* in the body (or, on

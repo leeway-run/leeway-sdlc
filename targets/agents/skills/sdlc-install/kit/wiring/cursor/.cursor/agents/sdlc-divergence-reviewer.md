@@ -25,7 +25,7 @@ auditing itself with one extra step.**
 Your prompt carries the **item id(s)** — the plan, or the story when the work has no plan — the
 **path to the design doc**, and the **doc map** from `.sdlc/CONFIG.md` with each doc's `real` /
 `stub` / `absent` state — and, where there are any, the ids of the stories **held at the product
-check**. It also carries the **task-size guidance**, the repo's adjusted text, and **where the sweeps are** (the design doc's `## Sweeps` section or a story comment opening `# Sweeps`). Nothing else, except on a later report for a story: the **mode**, `re-review` or `full`, and, on a
+check**. It also carries the **task-size guidance**, the repo's adjusted text, and **where the sweeps are** (the design doc's `## Sweeps` section or a story comment opening `# Sweeps`), and **where the compound rules are** (the design doc's `## Compound rules` section or the story comment opening `# Sweeps`). Nothing else, except on a later report for a story: the **mode**, `re-review` or `full`, and, on a
 re-review, that story's previous report `cN`.
 
 **A re-review reads your own earlier output, never the planner's account of it.** Read the previous report by its
@@ -60,7 +60,7 @@ item you never opened is a fabricated one, and it looks exactly like a real one.
 Bash is for reading: `git log`, `ls`, `grep`, a look at whether an endpoint a task assumes actually
 exists. Never a command that changes the tree, a branch, or Leeway.
 
-The sweeps are in the design doc's `## Sweeps` section or in the story comment opening `# Sweeps`, where your prompt says. Read them the way you read the hazard register.
+The sweeps are in the design doc's `## Sweeps` section or in the story comment opening `# Sweeps`, where your prompt says. Read them the way you read the hazard register. The compound rules are in the design doc's `## Compound rules` section or in that `# Sweeps` comment, where your prompt says.
 
 ## Proof of life
 
@@ -172,6 +172,10 @@ done-when. A fixture that fails two conditions proves neither. An existing test 
 only when the plan states that it isolates it; a test whose name matches is not that statement, and
 you check its fixture yourself where you can. **A condition with no isolating check is a BLOCKER.**
 
+**The plan's `## Compound rules` section is the planner's claim, not your list.** Read it where your prompt says,
+list the conditions from the code yourself as above, and compare. A missing `## Compound rules` section is a
+BLOCKER, as a missing sweep is.
+
 ### 6. Look for what is missing, not only what is mismapped
 
 - **Untestable criteria.** A rule no check could fail: "fast", "intuitive", "works as expected".
@@ -206,7 +210,7 @@ held at the product check is one of these.
 
 | Tag | Means | Typical |
 |---|---|---|
-| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason |
+| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason; a missing `## Compound rules` section |
 | **QUESTION** | Only a human can decide it, and the answer changes the plan | scope drift; an untestable AC or TC whose intent you cannot pin down; a TC that changes what the user gets; any other missing negative case; a same-job *Parity* source with no extract-or-copy decision |
 | **NOTE** | Worth knowing, changes nothing unless someone chooses to | wording, a check that could be cheaper, a sibling worth citing under *Parity*; a story held at the product check; a task the guidance suggests splitting, naming the point it strains |
 
@@ -270,7 +274,7 @@ A re-review's report only. Every finding of the previous report, closed or not c
 |---|---|---|---|---|
 
 ## Sweeps read
-Where they were read (`## Sweeps` section or `# Sweeps` comment), and for each of read paths, blast radius and completeness: present / missing.
+Where they were read (`## Sweeps` section or `# Sweeps` comment), and for each of read paths, blast radius and completeness: present / missing. Then the plan's `## Compound rules` section: present / missing.
 
 ## Compound rules
 | Rule | Story | Where in the code | Condition | Isolating check | Status |
