@@ -302,3 +302,459 @@ test('M19: every QUESTION of a later report carries the line', () => {
 test('M20: the bullet holds on a later design review', () => {
   says(earlier(), DESIGN);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// The planner's side: G0 to G26, in plan-implementation. Where a later story adds sentences to a place held whole, the
+// pin takes exactly those out first; elsewhere a sentence is held with its neighbours.
+
+const PI = 'skills/plan-implementation/SKILL.md';
+const planner = () => read(PI);
+const questions = () => section(planner(), '### The QUESTIONs');
+// Each sentence, whole, directly after the one before it.
+const follow = (text, ...expected) => {
+  const all = sentences(text);
+  const at = all.indexOf(expected[0]);
+  assert.deepEqual(at < 0 ? [] : all.slice(at, at + expected.length), expected);
+};
+// The paragraph "Decided at the gate", with its list and what follows it, up to the section's first paragraph.
+const decided = () => {
+  const text = questions();
+  const start = text.search(/\*\*Decided\s+at\s+the\s+gate\.\*\*/);
+  assert.notEqual(start, -1, 'no paragraph "Decided at the gate"');
+  const end = text.slice(start).search(/A\s+verdict\s+of\s+PASS\s+WITH\s+DECISIONS/);
+  assert.notEqual(end, -1, '"Decided at the gate" does not stand before the section\'s first paragraph');
+  return text.slice(start, start + end);
+};
+const conditions = () => blocks(decided()).filter((b) => b.startsWith('- '));
+
+const COMMENT = '`# Decided at the gate, of c<report>`';
+const HELD = 'no `# Held on … for c<report>` comment';
+
+const LINE_UNDER = 'Under each QUESTION the report has the line `**Changes what the user gets:** yes | no`.';
+const ALL_FOUR = 'A QUESTION is decided at the gate, with no comment of its own and no escalation, only when all four hold.';
+const FAILS = 'Where any one fails, it goes out as below:';
+const C_LINE = '- its line reads `**Changes what the user gets:** no`. A missing line, `yes` or any other text counts as `yes`;';
+const C_PICK = '- the report marks one of its options `(suggested)`: the reviewer has a pick;';
+const C_WHERE = "- its row in the report's findings table names no `AC-n` under Location;";
+const C_ROUND = '- the round check (below) would neither merge it with another QUESTION nor hold either of the two on the other, ' +
+  'and no `# QUESTION` comment, on this story or another, has asked it already.';
+const PICK = "The pick taken is the reviewer's, never one of your own.";
+const ONLY_REPORTS = "This is for a report's QUESTIONs only: the product gaps, the interview with its departure questions, " +
+  'the floor and repository questions, "Three RETURNs" and a design out of rounds are your own questions, and each is ' +
+  'always an escalation.';
+const UNMARKED = 'A report with no such line under a QUESTION is not a truncated report: "Gate the reply" checks nothing ' +
+  'about the line, and that QUESTION goes out.';
+const FIRSTLY = 'Do the decided ones first, in this order.';
+const POST = 'Post **one comment on the story**, as `<alias>/planner`, with a body opening ' + COMMENT + ', `c<report>` ' +
+  "being the first comment of that story's own report: one line per decided QUESTION, with its number, the question, " +
+  "the reviewer's pick and the reviewer's reason, each as the report words it.";
+const PER_STORY = "With several stories, each story that has a decided QUESTION gets its own comment, and a comment lists " +
+  "that story's QUESTIONs and no other story's.";
+const THEN = 'Then change what each pick changes, as an answer would: in a description or a task, or, for a design review, ' +
+  'in the design doc or the technical criteria.';
+const ONCE = 'There is one such comment per report on a story: it is posted before any `# QUESTION` or `# Held on` comment ' +
+  'of that report, and no line is added to it later.';
+const SAID = "Say in the session, with the report's `cN` and verdict, this comment's `cN` and how many QUESTIONs it decides.";
+const WHICH = 'The report is a coverage report or a design review (step 3, "The design review"), whatever its verdict: ' +
+  'the rule is the same for all.';
+const RETURNED = 'On a RETURN the decided QUESTIONs are listed and put in the plan before the reply that lists the fixed ' +
+  'BLOCKERs and before the next review, and every other QUESTION goes out and is waited on as before.';
+const NOT_YET = 'A design review that is out of rounds (step 3, "Out of rounds") is not sorted yet: nothing of it is ' +
+  'decided, listed or changed while the person is asked how to go on.';
+const ONCE_MORE = 'On *Review the design once more* its QUESTIONs are sorted first, as "Fixing a RETURN" says.';
+const STOPPED = 'On *Stop planning it* nothing of it is sorted.';
+const COUNTS = 'Wherever this skill says every QUESTION of a report is answered, one decided here counts as answered, by ' +
+  'its line in that comment, until a person reopens that line.';
+const UNSORTED = 'On resume, a report with QUESTIONs, no such comment, no `# QUESTION` comment and ' + HELD + ' has not ' +
+  'been sorted: do it now, unless it is a design review out of rounds.';
+const NOT_THERE = 'With the comment posted, put each pick it lists, but for a line a person has reopened, into the ' +
+  'plan where it is not there yet.';
+
+// A later story's sentences are taken out of their one place, so that the rest is held whole with them or without them.
+// They are told by how they open, one each and in order: their words are the later story's to pin.
+const without = (text, after, openings) => {
+  const all = text.split(/(?<=[.!?](?:\*\*)?)\s+/);
+  const next = all.findIndex((s) => s.endsWith(after)) + 1;
+  if (next && openings.every((opening, i) => all[next + i]?.startsWith(opening))) all.splice(next, openings.length);
+  return all.join(' ');
+};
+
+test('G0: "Decided at the gate" is these sentences and no other', () => {
+  const whole = ['**Decided at the gate.**', LINE_UNDER, ALL_FOUR, FAILS, C_LINE, C_PICK, C_WHERE, C_ROUND, PICK, ONLY_REPORTS,
+    UNMARKED, FIRSTLY, POST, PER_STORY, THEN, ONCE, SAID, WHICH, RETURNED, NOT_YET, ONCE_MORE, STOPPED, COUNTS, UNSORTED,
+    NOT_THERE].join(' ');
+  assert.equal(without(norm(decided()), 'each as the report words it.', ['Its last line ']), norm(whole));
+});
+
+test('G1: all four conditions decide a QUESTION', () => {
+  says(decided(), ALL_FOUR);
+});
+
+test('G1b: the paragraph reads the reviewer\'s line', () => {
+  says(decided(), LINE_UNDER);
+});
+
+test('G1c: the paragraph stands right under the heading', () => {
+  assert.ok((blocks(questions())[1] ?? '').startsWith('**Decided at the gate.** '), 'another paragraph is first');
+});
+
+test('G2a: a QUESTION marked yes, or with no line, goes out', () => {
+  assert.equal(conditions()[0], C_LINE);
+});
+
+test('G2b: a QUESTION with no pick goes out', () => {
+  assert.equal(conditions()[1], C_PICK);
+});
+
+test('G2c: a QUESTION with an AC-n under Location goes out', () => {
+  assert.equal(conditions()[2], C_WHERE);
+});
+
+test('G2d: a QUESTION merged, held or already asked on any story goes out', () => {
+  assert.equal(conditions()[3], C_ROUND);
+});
+
+test('G2e: there are exactly four conditions', () => {
+  assert.equal(conditions().length, 4);
+});
+
+test('G3: a QUESTION that fails a condition goes out', () => {
+  says(decided(), FAILS);
+});
+
+test('G4: the pick is never the planner\'s', () => {
+  says(decided(), PICK);
+});
+
+test('G5: the planner\'s own questions are never decided', () => {
+  says(decided(), ONLY_REPORTS);
+});
+
+test('G6: the decided ones are one comment, by the planner', () => {
+  says(decided(), POST);
+});
+
+test('G6b: the decided ones come first', () => {
+  follow(decided(), FIRSTLY, POST);
+});
+
+test('G7: a line holds the number, the question, the pick and the reason', () => {
+  holds(decided(), "one line per decided QUESTION, with its number, the question, the reviewer's pick and the reviewer's reason");
+});
+
+test('G7b: a pick is put in the plan, the design doc included', () => {
+  says(decided(), THEN);
+});
+
+test('G8: one comment per report, before any QUESTION or Held on comment', () => {
+  says(decided(), ONCE);
+});
+
+test('G9: each story\'s comment lists its own QUESTIONs', () => {
+  says(decided(), PER_STORY);
+});
+
+test('G9b: c<report> is the story\'s own report', () => {
+  holds(decided(), "`c<report>` being the first comment of that story's own report");
+});
+
+test('G10: the session names the comment', () => {
+  says(decided(), SAID);
+});
+
+test('G11: a RETURN\'s QUESTIONs are sorted before the fix and the next review', () => {
+  says(decided(), RETURNED);
+});
+
+test('G12: a coverage report or a design review, whatever its verdict', () => {
+  says(decided(), WHICH);
+});
+
+test('G12b: a design review out of rounds is not sorted', () => {
+  says(decided(), NOT_YET);
+});
+
+test('G12c: it is sorted first on Review the design once more', () => {
+  says(decided(), ONCE_MORE);
+});
+
+test('G12d: nothing is sorted on Stop planning it', () => {
+  says(decided(), STOPPED);
+});
+
+test('G13: a decided QUESTION counts as answered', () => {
+  says(decided(), COUNTS);
+});
+
+test('G14: on resume an unsorted report is sorted', () => {
+  says(decided(), UNSORTED);
+});
+
+test('G14b: a report with a Held on comment counts as sorted', () => {
+  assert.ok(sentences(decided()).some((s) => s.includes('has not been sorted') && s.includes(HELD)), `not: ${HELD}`);
+});
+
+test('G15: on resume the listed picks are put in the plan', () => {
+  says(decided(), NOT_THERE);
+});
+
+test('G16: a report with no mark is not truncated, and the gate of the reply does not read it', () => {
+  assert.deepEqual([
+    sentences(decided()).includes(UNMARKED),
+    norm(section(planner(), '### Gate the reply')).includes(MARK),
+  ], [true, false]);
+});
+
+const DECIDES = 'A verdict of PASS WITH DECISIONS has QUESTIONs.';
+const OTHERS = 'Some are decided at the gate (above); only the others are posted, raised and waited on, unless a person ' +
+  'reopens a line.';
+const VERDICT_ROW = "The verdict is the story's own row of `## Verdict per story`, and a QUESTION is posted on the story " +
+  'it names and on no other.';
+
+const POST_EACH = 'Post each QUESTION as **its own top-level comment** on the story, as `<alias>/planner` (`comment add <story> ' +
+  '--stdin body`), with a body opening `# QUESTION <n> of c<report>`, where `c<report>` is the report\'s first comment.';
+const FIRST_PARAGRAPH = [DECIDES, OTHERS, VERDICT_ROW, POST_EACH,
+  'Then raise its escalation with `"comment"` set to that QUESTION comment\'s `cN` (the options, the pick and the advice ' +
+    'are the report\'s, as written: an independent reviewer asks this about your plan, so you do not choose for it; the ' +
+    'context the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone).',
+  'You may add your own view at the end of the context, named as the planner\'s.',
+  'A report that gives no options for a QUESTION: write 2 to 5 yourself, mark none, and say in Advice that the reviewer ' +
+    'gave none.',
+  'A comment holds one open escalation, and a reply has no `cN`, so each QUESTION needs a top-level comment of its own.',
+  'They are questions about the plan, not the gate decision.'].join(' ');
+
+test('G17: the first paragraph says some are decided', () => {
+  assert.equal(blockStarting(questions(), 'A verdict of PASS WITH DECISIONS'), FIRST_PARAGRAPH);
+});
+
+test('G17b: no QUESTION is one only a human can answer', () => {
+  assert.ok(!norm(questions()).includes('QUESTIONs only a human can answer'), 'the old sentence is still there');
+});
+
+const ALL_DECIDED = 'A report whose QUESTIONs were all decided at the gate, with no line reopened, has nothing to wait ' +
+  'on: the reply is posted as soon as the picks are in the plan.';
+const WAIT_PARAGRAPH = ['Wait on every QUESTION\'s escalation at once (step 0, "Wait, then read").',
+  'On an answer, or on resume, raise a held QUESTION (one the report has with no comment yet), unless an answer settled ' +
+    'it, and wait on it the same way.',
+  'When every one is answered, change what an answer changes in a description or a task, then **reply to the report** ' +
+    '(`comment add <story> --parent cN --stdin body`) with a body opening `# QUESTIONs applied`: one line per escalation, ' +
+    'its answer and what it changed, or that it changed nothing, one line per QUESTION decided at the gate, its pick and ' +
+    'what it changed, and one line per held QUESTION an answer settled.',
+  'That reply is what makes them applied.',
+  'Say so.',
+  ALL_DECIDED,
+  'A round trip still in flight decides when the session stops (step 1).'];
+const waiting = () => blockStarting(questions(), "Wait on every QUESTION's escalation at once");
+const NOT_HELD = "A QUESTION on a line of the report's " + COMMENT + ' comment is decided, not held.';
+
+test('G18: the applied reply lists the decided ones', () => {
+  const [wait, ...rest] = WAIT_PARAGRAPH;
+  assert.equal(waiting(), [wait, NOT_HELD, ...rest].join(' '));
+});
+
+test('G19: a report with nothing to wait on gets its reply', () => {
+  follow(questions(), 'Say so.', ALL_DECIDED);
+});
+
+test('G20: a decided QUESTION is not a held one', () => {
+  follow(questions(), WAIT_PARAGRAPH[0], NOT_HELD, WAIT_PARAGRAPH[1]);
+});
+
+const OPEN_ONE = 'It is a QUESTION open, never an answered one: its escalation is raised now, with no second comment, and ' +
+  'waited on with the others.';
+
+test('G21: a QUESTION comment with no escalation is a QUESTION open', () => {
+  const whole = ['**A report\'s QUESTIONs are the escalations on the comments opening `# QUESTION … of c<report>`**; ' +
+      'an escalation on no comment, or on the report itself, is not one.',
+    'A comment opening `# QUESTION` with no escalation on it is a session that ended between the two calls.',
+    OPEN_ONE,
+    'Say in the session, in this order: answer every QUESTION; this session applies the answers as they come, then moves ' +
+      'the story to `ready` (if it has ended, run plan-implementation to apply them and move it).',
+    '`run` refuses the story until they are applied.'].join(' ');
+  assert.equal(without(blockStarting(questions(), "**A report's QUESTIONs are"), OPEN_ONE,
+    ['A reopened line ', 'For the move ', "A report's QUESTIONs are applied "]), whole);
+});
+
+test('G22: a decided QUESTION is not raised', () => {
+  follow(section(planner(), '### Post the full report, then stop at the gate'),
+    'Raise the QUESTIONs, when the report has any (below), wait on them and apply their answers.',
+    'A QUESTION decided at the gate (below) is not raised, unless a person reopens its line.',
+    'Then, with QUESTIONs or none, say where each story is, at `ready` or at the plan gate.');
+});
+
+// The start table stands inside a list item, so its lines are indented.
+const startRows = () =>
+  rows(section(planner(), '## 0. Orient: the binding, the process, the type').split('\n').map((line) => line.trim()).join('\n'));
+const UNSORTED_CELL = 'the plan gate, with the latest report holding QUESTIONs, no `# QUESTION … of c<report>` comment for ' +
+  'it, ' + HELD + ' and no `# QUESTIONs applied` reply (step 8, "The QUESTIONs")';
+const APPLY_CELL = "the plan gate, or `ready` with no step, with the latest report's QUESTIONs answered and not applied " +
+  '(step 8, "The QUESTIONs")';
+const unsortedRow = () => {
+  const row = startRows().find((cells) => cells[0].startsWith('the plan gate, with the latest report holding QUESTIONs'));
+  assert.ok(row, 'no row for a report not yet sorted');
+  return row;
+};
+const at = (first) => startRows().findIndex((cells) => cells[0] === first);
+const WITH_ONE = 'With a ' + COMMENT + ' comment for that report: put each pick it lists into the plan where it is not ' +
+  'there yet.';
+const WITH_NONE = 'With none: the session ended before its QUESTIONs were sorted, so sort them now as that paragraph says.';
+const REST = 'Every QUESTION not on that comment is then raised and waited on as the section says, and the reply follows, ' +
+  'with the move where that section gives one';
+
+test('G23: step 0 has the row, above "answered and not applied"', () => {
+  assert.equal(startRows()[at(APPLY_CELL) - 1]?.[0], UNSORTED_CELL);
+});
+
+test('G23b: the row does not take a story with a Held on comment', () => {
+  holds(unsortedRow()[0], HELD);
+});
+
+test('G23c: the row is not the one without that condition', () => {
+  assert.ok(!unsortedRow()[0].includes('comment for it and no `# QUESTIONs applied` reply'), 'the Held on condition is gone');
+});
+
+test('G23d: the row stands below the seam review\'s', () => {
+  const seam = startRows().findIndex((cells) => cells[0].startsWith('the plan gate, in a project with a seam review due'));
+  assert.ok(seam >= 0 && at(UNSORTED_CELL) > seam, 'not below the seam row');
+});
+
+test('G24: the row\'s second cell, whole', () => {
+  assert.equal(unsortedRow()[1], ['carry on at step 8, "The QUESTIONs", "Decided at the gate".', WITH_ONE, WITH_NONE, REST].join(' '));
+});
+
+test('G24a: with a decided comment the picks are put in the plan', () => {
+  holds(unsortedRow()[1], WITH_ONE);
+});
+
+test('G24b: with none the report is sorted', () => {
+  holds(unsortedRow()[1], WITH_NONE);
+});
+
+test('G24c: the others are raised, with the move only where one is given', () => {
+  holds(unsortedRow()[1], REST);
+});
+
+const EXCEPT = 'A QUESTION decided at the gate, and not reopened, is the one exception: it is a line of the ' +
+  "story's " + COMMENT + ' comment, with no comment of its own and no escalation.';
+
+test('G25: "Done when" excepts a decided QUESTION', () => {
+  const done = section(planner(), '## Done when');
+  follow(done, 'A story whose QUESTION is asked on another story has its `# Held on` comment in place of that QUESTION\'s own.',
+    EXCEPT);
+  assert.ok(blocks(done).some((b) => b.endsWith(EXCEPT)), 'the exception does not end its paragraph');
+});
+
+test('G26: the reviewer is not given the decided comment', () => {
+  follow(section(planner(), '### Delegate to the divergence reviewer with ids, not a story'),
+    'Your replies to it (`# QUESTIONs applied`, `# BLOCKERs fixed`) are your account, and the reviewer never reads them.',
+    'Neither does it read your `# Decided at the gate` comment.',
+    'The `# Departures` list is the one text of yours the reviewer is given, by its `cN`: it quotes clauses and what the ' +
+      'plan would do, and says nothing of which task covers what.');
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// PROCESS: C1 to C8. RUN: K1.
+
+const contract = () => read('PROCESS.md');
+const asks = () => section(contract(), '## Questions to the human are escalations');
+const gate = () => section(contract(), '## The plan gate');
+const ASKED_FIRST = '**No agent asks the human a question in the terminal.** A question for the human is a Leeway ' +
+  'escalation, because an escalation keeps the options that were put and the argument for each, and the human\'s answer, ' +
+  'as a decision record on the issue. This replaces "returns `BLOCKED`" for anything the human must decide; an ' +
+  'implementer still writes the doubt it can live with under *Uncertainties*.';
+const KIND = '**One kind of question is not put to the human at all.**';
+const TERMINAL = 'Nothing about it is asked in the terminal.';
+const NO_OTHER = "No other question is decided this way: not an agent's own, and not one the reviewer did not mark.";
+const EXCEPTION = [
+  KIND,
+  'A QUESTION of a plan review that the reviewer marks as not changing what the user gets, and gives a pick for, is ' +
+    'decided with that pick by the planner and listed in a comment opening ' + COMMENT + ' (`plan-implementation`, ' +
+    '"The QUESTIONs", which still sends some of those to a person).',
+  'It is still a record on the issue, a person may reopen any line, and a reopened line is an escalation like any other.',
+  TERMINAL,
+  NO_OTHER,
+].join(' ');
+const exception = () => blockStarting(asks(), KIND);
+
+test('C0: the paragraph on the exception, whole', () => {
+  assert.equal(exception(), EXCEPTION);
+});
+
+test('C1: PROCESS names the one kind not put to the human', () => {
+  holds(asks(), KIND);
+});
+
+test('C2: nothing about it is asked in the terminal', () => {
+  says(exception(), TERMINAL);
+});
+
+test('C3: no other question is decided this way', () => {
+  says(exception(), NO_OTHER);
+});
+
+test('C4: the first paragraph is unchanged, with the exception directly after it', () => {
+  const [, first, next, after] = blocks(asks());
+  assert.deepEqual([first, next?.startsWith(KIND), after?.startsWith("Write the escalation's fields to a file")],
+    [ASKED_FIRST, true, true]);
+});
+
+const POSTS = 'The orchestrator posts each story its own part of the report as a comment on that story (the rows and ' +
+  'findings that name it and the shared parts; `plan-implementation`, "Post the full report"), decides each QUESTION the ' +
+  'reviewer marked as not changing what the user gets and gave a pick for, unless `plan-implementation` ("The QUESTIONs") ' +
+  'still sends it to a person, listing them in one comment per story opening ' + COMMENT + '.';
+const RAISED = 'Every other QUESTION is raised: it posts each QUESTION as its own top-level comment opening ' +
+  "`# QUESTION <n> of c<report>` (`c<report>` the report's first comment) with one escalation on it, and waits on them.";
+const RUN_READS = '`run` reads the gate from the step and the record: it refuses a story with no coverage report, one still at ' +
+  'the plan gate, and one whose latest report has a QUESTION open, or answered and not applied.';
+const NO_ANSWER = 'A QUESTION decided at the gate needs no answer unless a person reopens its line: its pick is put in ' +
+  'the plan once it is listed, and the same reply names it.';
+
+test('C5: the plan gate decides the marked ones and raises the others', () => {
+  follow(gate(), POSTS, RAISED, "A report's QUESTIONs are the escalations on those comments.");
+});
+
+test('C6: a decided QUESTION needs no answer', () => {
+  follow(gate(), '**No task starts before the move to `ready`**, and an answer to a QUESTION is not that move.',
+  'With QUESTIONs, the order is: answer them, and `plan-implementation` applies the answers (the session waiting on them ' +
+    'does, or a re-invoke once it has ended; it replies `# QUESTIONs applied` to the report) and then moves the story to ' +
+    '`ready` on PASS WITH DECISIONS, with the same comment.',
+  NO_ANSWER, RUN_READS);
+  const item = blocks(gate()).find((b) => b.includes(NO_ANSWER));
+  assert.equal(without(item, RUN_READS, ['A reopened line ']).split(NO_ANSWER)[1], ` ${RUN_READS}`);
+});
+
+test('C7: why a pick may decide it', () => {
+  follow(gate(), 'A decision stays with a human because the reviewer only measures divergence: whether a divergence is a ' +
+    'defect or a choice is a judgement about intent, so a QUESTION or a BLOCKER that needs one goes to a person, and the ' +
+    'story does not move until it is answered.',
+  "A QUESTION whose answer changes nothing the user gets is not a judgement about intent: the reviewer's pick decides it, " +
+    'on a list the person can overrule.',
+  '**What is lost:** it checks the plan against the story, not the story against what anyone wanted.');
+});
+
+test('C8: the Records row holds the decided line', () => {
+  const row = rows(section(contract(), '## Records')).find((cells) => cells[0] === 'plan gate');
+  const head = 'the coverage report as a comment per story by `<div>/reviewer` (`<div>` is the divergence reviewer\'s alias); ' +
+    'a QUESTION decided at the gate as a line of the one comment by `<alias>/planner` opening ' + COMMENT +
+    ', otherwise each QUESTION in it a top-level comment of its own opening `# QUESTION <n> of c<report>`';
+  assert.equal(row?.[1].slice(0, head.length), head);
+});
+
+const FIRST_READ = '- **The latest report\'s QUESTIONs are answered and applied**: every escalation on a comment opening ' +
+  "`# QUESTION … of c<report>`, where `c<report>` is that report's first comment, has an answer (`escalations[].answer`), " +
+  'and the report has a reply opening `# QUESTIONs applied`.';
+const DECIDED_BY = "Each QUESTION is answered by a person, or decided by the planner with the reviewer's pick and listed " +
+  'in a comment opening ' + COMMENT + ', before any task starts.';
+const applied = () => blockStarting(section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start'),
+  "- **The latest report's QUESTIONs are answered and applied**");
+
+test('K1: run\'s precondition takes a decided QUESTION', () => {
+  assert.equal(without(applied(), FIRST_READ,
+    ['The reply ', 'A comment opening `# QUESTION` ', 'A comment opening `# QUESTION <n>', 'Any other ']), [FIRST_READ, DECIDED_BY,
+    'One open waits on that answer; answered and not applied waits on `plan-implementation`, which applies them.',
+    'A report with no QUESTION needs no reply.'].join(' '));
+});
+
+test('K1b: no QUESTION needs a human answer', () => {
+  assert.ok(!applied().includes('needs a human answer'), 'the old sentence is still there');
+});
