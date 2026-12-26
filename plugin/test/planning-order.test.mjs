@@ -562,24 +562,31 @@ const PARA_TEXT =
   'later start "The design review" gives them. An open question holds a story in two cases: its ' +
   'escalation is on that story; or its escalation is on the Plan record or on a sibling and names that ' +
   'story, as a shared question does, or a `Held on` of that story names it. Nothing is written for a ' +
-  'story an open question holds: no design doc, no technical criteria and no task. One thing is still ' +
-  'done for it: a `TC-n` of it that a review of the shared contract returns is corrected, so the ' +
-  'contract can pass. Where step 8 runs for other stories, a held story with no finished task list is ' +
-  'named to the reviewer there as held. What must be done before a story may start is done too: the ' +
-  'planning order is posted, and the shared contract is written and reviewed. Every other story that may ' +
-  'start ("Planning order", "Who may start") is worked on as far as it goes with no answer: to its next ' +
-  'question, or to the end of its plan. **What an answer starts is read story by story.** The ' +
-  'escalations that went out together are waited on together (`PROCESS.md`, "Escalations go out in ' +
-  'rounds"), and each story reads only the ones that hold it: a shared question belongs to the round of ' +
-  'each story it names. Once every one that holds a story is answered, that story carries on, whatever ' +
-  'is still open for another story. The planning order takes each answer as it comes: a line it settles, ' +
-  'or a story it halts, is not held for any other answer. Say which stories go on while which question ' +
-  'is open. A wait that exits during that work is acted on once the write in hand is done, before the ' +
-  'next write for any story. When none of that work is left, do no other work of this plan until a wait ' +
-  'exits. Where no wait starts (`wait: stop`), do that work first and then act as for exit 2. This holds ' +
-  'in every round, the interview\'s first one too: a story with no question open, that may start, starts ' +
-  'while another story\'s question is open, and an answer that later shows it to build on another story ' +
-  'halts it ("Planning order", "Who may start").';
+  'story an open question holds: no design doc, no technical criteria and no task. Three things are ' +
+  'still done for it. A `TC-n` of it that a review of the shared contract returns is corrected, so the ' +
+  'contract can pass. A report of a review already delegated that covers it is still posted when it ' +
+  'comes back. And where a person reopened a line of it and has answered, that answer is written and ' +
+  'replied to as step 8, "The QUESTIONs", says, unless the story is halted: the question they answered ' +
+  'holds nothing any more, and nothing else is written for the story. "The shared contract" leaves a ' +
+  'held story out of everything else it reads again and brings in line. Once no open question and no ' +
+  'halt holds it, on resume too, its design doc, its technical criteria and its tasks are read against ' +
+  'the file as it stands and brought in line, before anything more is written for it. Where step 8 runs ' +
+  'for other stories, a held story with no finished task list is named to the reviewer there as held. ' +
+  'What must be done before a story may start is done too: the planning order is posted, and the shared ' +
+  'contract is written and reviewed. Every other story that may start ("Planning order", "Who may ' +
+  'start") is worked on as far as it goes with no answer: to its next question, or to the end of its ' +
+  'plan. **What an answer starts is read story by story.** The escalations that went out together are ' +
+  'waited on together (`PROCESS.md`, "Escalations go out in rounds"), and each story reads only the ' +
+  'ones that hold it: a shared question belongs to the round of each story it names. Once every one ' +
+  'that holds a story is answered, that story carries on, whatever is still open for another story. The ' +
+  'planning order takes each answer as it comes: the line it settles, or the halt it makes, is posted ' +
+  'without waiting for any other answer. Say which stories go on while which question is open. A wait ' +
+  'that exits during that work is acted on once the write in hand is done, before the next write for ' +
+  'any story. When none of that work is left, do no other work of this plan until a wait exits. Where ' +
+  'no wait starts (`wait: stop`), do that work first and then act as for exit 2. This holds in every ' +
+  'round, the interview\'s first one too: a story with no question open, that may start, starts while ' +
+  'another story\'s question is open, and an answer that later shows it to build on another story halts ' +
+  'it ("Planning order", "Who may start").';
 const BULLET_TEXT =
   '- **A question open on one story holds that story, the stories that wait on it and the stories that ' +
   'wait on its answer, and no other.** The rest of the pass goes on first, and the session waits after ' +
@@ -587,32 +594,38 @@ const BULLET_TEXT =
 const HALT_LINE =
   '- one line per halted story, `<B> is halted for <A>: <the thing A defines that B reads or changes>`;';
 const HALT_TEXT = [
-  '**A story halted on an answer.** A story may have started step 3 before an answer of the round was ' +
-    'in. Where an answer of the interview, in any round, shows that a story that has started reads or ' +
-    'changes a thing another story defines, by the four conditions of "Find what each story builds on", ' +
-    'the started story is halted: post a new `# Planning order` comment with its line, and say so in the ' +
-    'session. A story at its plan gate or past it is not halted: for it the new name is a change to the ' +
-    'shared contract and nothing more ("The shared contract", "A change is made in the file first").',
-  '**Nothing more is written for a halted story, and nothing written for it is taken back.** Its design ' +
-    'doc, its technical criteria, its design reviews and its tasks stay as they are: none is deleted, and ' +
-    'none is rewritten while it is halted. No design review of it is delegated, no task of it is created ' +
-    'or changed, and it is not taken to its plan gate. Where step 8 runs for other stories, it is named to ' +
-    'the reviewer there as held. It stays halted while the story it is halted for has not passed: through ' +
-    'that story\'s returned rounds, a design out of rounds and *Stop planning it*, as a waiting story does. ' +
-    'Say which story is halted for which each time you report where the plan is. A design review of it ' +
-    'that was already delegated is posted when it comes back, and nothing of it is sorted, asked, replied ' +
-    'to or applied until the story goes on. "The shared contract" leaves a halted story out of everything ' +
-    'it reads again and brings in line until then, on a change, on a PASS and after a correction alike: ' +
-    'the row is written, and the story is brought in line when it goes on. One thing is still done for it: ' +
-    'a `TC-n` of it that a review of the contract returns is corrected as that section says, so the ' +
-    'contract can pass.',
-  '**A halted story goes on when the story it is halted for has passed or has left the project**, or ' +
-    'when its line is gone from the latest `# Planning order` comment, read from that comment and that ' +
-    'story\'s own comments, on resume too. Read its design doc, its technical criteria and its tasks again ' +
-    'against the shared contract as it stands, and bring them in line: every shared name spelled as its ' +
-    'row does, and the file cited. Then it carries on from where step 3, "The design review", finds it: ' +
-    'with no design review yet, its design is reviewed; with one that passed, its tasks follow. Where its ' +
-    'type writes no design doc there is none to review, and its tasks follow.',
+  '**A story halted on an answer.** A story may have started step 3 before an answer of the round ' +
+    'was in. Where an answer of the interview, in any round, shows that a story that has started ' +
+    'reads or changes a thing another story defines, by the four conditions of "Find what each story ' +
+    'builds on", the started story is halted: post a new `# Planning order` comment with its line, ' +
+    'and say so in the session. A story at its plan gate or past it is not halted: for it the new ' +
+    'name is a change to the shared contract and nothing more ("The shared contract", "A change is ' +
+    'made in the file first").',
+  '**Nothing more is written for a halted story, and nothing written for it is taken back.** Its ' +
+    'design doc, its technical criteria, its design reviews and its tasks stay as they are: none is ' +
+    'deleted, and none is rewritten while it is halted. No design review of it is delegated, no task ' +
+    'of it is created or changed, and it is not taken to its plan gate. Where step 8 runs for other ' +
+    'stories, it is named to the reviewer there as held. It stays halted while the story it is halted ' +
+    'for has not passed: through that story\'s returned rounds, a design out of rounds and *Stop ' +
+    'planning it*, as a waiting story does. Say which story is halted for which each time you report ' +
+    'where the plan is. A design review of it that was already delegated is posted when it comes ' +
+    'back, and nothing of it is sorted, asked, replied to or applied until the story goes on. "The ' +
+    'shared contract" leaves a halted story out of everything it reads again and brings in line until ' +
+    'then, on a change, on a PASS and after a correction alike: the row is written, and the story is ' +
+    'brought in line when it goes on. A line of it that a person reopens is asked and waited on, and ' +
+    'its answer is put in the plan only once the story goes on: until then step 0\'s table passes over ' +
+    'a reopened line of it that has its answer. One thing is still done for it: a `TC-n` of it that a ' +
+    'review of the contract returns is corrected as that section says, so the contract can pass.',
+  '**A halted story goes on when the story it is halted for has passed or has left the project**, ' +
+    'or when its line is gone from the latest `# Planning order` comment, read from that comment and ' +
+    'that story\'s own comments, on resume too. A pass of that story after the latest comment that ' +
+    'holds the line ends the halt for good, whatever happens to that story later: a new comment does ' +
+    'not repeat the line, and only a halt posted after that pass holds the story again. Read its ' +
+    'design doc, its technical criteria and its tasks again against the shared contract as it stands, ' +
+    'and bring them in line: every shared name spelled as its row does, and the file cited. Then it ' +
+    'carries on from where step 3, "The design review", finds it: with no design review yet, its ' +
+    'design is reviewed; with one that passed, its tasks follow. Where its type writes no design doc ' +
+    'there is none to review, and its tasks follow.',
 ];
 // Where the three paragraphs on a halted story begin in "Who may start".
 const haltAt = () => held(WHO).findIndex((b) => b.startsWith('**A story halted'));
@@ -639,10 +652,24 @@ test('W4: nothing is written for a held story', { skip: 'red-test-TC-3: no parag
   assert.deepEqual(missing(openPara(), 'Nothing is written for a story an open question holds: no design doc, no technical criteria and no task.'), []);
 });
 test('W4b: but a TC-n the contract review returns', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
-  assert.deepEqual(missing(openPara(), 'One thing is still done for it: a `TC-n` of it that a review of the shared contract returns is corrected, so the contract can pass.'), []);
+  assert.deepEqual(missing(openPara(),
+    'Three things are still done for it.',
+    'A `TC-n` of it that a review of the shared contract returns is corrected, so the contract can pass.'), []);
 });
 test('W4c: the plan gate of the others is told of a held story', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
   assert.deepEqual(missing(openPara(), 'Where step 8 runs for other stories, a held story with no finished task list is named to the reviewer there as held.'), []);
+});
+test('W4d: the contract\'s re-reads leave a held story out', { skip: 'red-test-TC-3: the contract still rewrites a held story' }, () => {
+  assert.deepEqual(missing(openPara(), '"The shared contract" leaves a held story out of everything else it reads again and brings in line.'), []);
+});
+test('W4e: it is brought in line once nothing holds it', { skip: 'red-test-TC-3: nothing says when a held story catches up' }, () => {
+  assert.deepEqual(missing(openPara(), 'Once no open question and no halt holds it, on resume too, its design doc, its technical criteria and its tasks are read against the file as it stands and brought in line, before anything more is written for it.'), []);
+});
+test('W4f: a reopened line\'s answer is still written', { skip: 'red-test-TC-3: no rule on a reopened line of a held story' }, () => {
+  assert.deepEqual(missing(openPara(), 'And where a person reopened a line of it and has answered, that answer is written and replied to as step 8, "The QUESTIONs", says, unless the story is halted: the question they answered holds nothing any more, and nothing else is written for the story.'), []);
+});
+test('W4g: a review already out is still posted', { skip: 'red-test-TC-3: a returning review of a held story has no rule' }, () => {
+  assert.deepEqual(missing(openPara(), 'A report of a review already delegated that covers it is still posted when it comes back.'), []);
 });
 test('W5a: every other story that may start goes on', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
   assert.deepEqual(missing(openPara(), 'Every other story that may start ("Planning order", "Who may start") is worked on as far as it goes with no answer'), []);
@@ -694,7 +721,7 @@ test('W12c: a story does not wait for another story\'s answers', { skip: 'red-te
   assert.deepEqual(missing(openPara(), 'Once every one that holds a story is answered, that story carries on, whatever is still open for another story.'), []);
 });
 test('W12d: the planning order takes each answer as it comes', { skip: 'red-test-AC-2: no paragraph on what goes on while a question is open' }, () => {
-  assert.deepEqual(missing(openPara(), 'The planning order takes each answer as it comes: a line it settles, or a story it halts, is not held for any other answer.'), []);
+  assert.deepEqual(missing(openPara(), 'The planning order takes each answer as it comes: the line it settles, or the halt it makes, is posted without waiting for any other answer.'), []);
 });
 test('W13: the session says which stories go on', { skip: 'red-test-TC-3: no paragraph on what goes on while a question is open' }, () => {
   assert.deepEqual(missing(openPara(), 'Say which stories go on while which question is open.'), []);
@@ -768,6 +795,9 @@ test('H9: it goes on once that story has passed or left', { skip: 'red-test-TC-3
 test('H9b: or once its line is gone', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
   assert.deepEqual(missing(sub(WHO), 'or when its line is gone from the latest `# Planning order` comment'), []);
 });
+test('H9c: a pass ends the halt for good', { skip: 'red-test-TC-3: a released halt holds again' }, () => {
+  assert.deepEqual(missing(sub(WHO), 'A pass of that story after the latest comment that holds the line ends the halt for good, whatever happens to that story later: a new comment does not repeat the line, and only a halt posted after that pass holds the story again.'), []);
+});
 test('H10: it is read against the whole contract and brought in line', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
   assert.deepEqual(missing(sub(WHO),
     'Read its design doc, its technical criteria and its tasks again against the shared contract as it stands, and bring them in line',
@@ -781,6 +811,9 @@ test('H11b: with no design doc, at its tasks', { skip: 'red-test-TC-3: no rule o
 });
 test('H12: a review already out is posted, and nothing done with it', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
   assert.deepEqual(missing(sub(WHO), 'A design review of it that was already delegated is posted when it comes back, and nothing of it is sorted, asked, replied to or applied until the story goes on.'), []);
+});
+test('H12b: a halted story\'s reopened line waits', { skip: 'red-test-TC-3: no rule on a reopened line of a halted story' }, () => {
+  assert.deepEqual(missing(sub(WHO), 'A line of it that a person reopens is asked and waited on, and its answer is put in the plan only once the story goes on: until then step 0\'s table passes over a reopened line of it that has its answer.'), []);
 });
 test('H13: the contract\'s re-reads leave it out', { skip: 'red-test-TC-3: no rule on a halted story' }, () => {
   assert.deepEqual(missing(sub(WHO),
