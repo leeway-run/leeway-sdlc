@@ -55,7 +55,18 @@ line", that traces the three line forms.
 - So one report can be in while another review is still out. A planner that fixed it, or wrote the tasks its pass
   allows, would change the tree and the items the other review is checked against ("Gate the reply": `git status`
   and the read log), and would take a good report for a hallucinated one. The subsection says that only the reports
-  are written until every review of the turn is back (TC-2; pin T4b).
+  are written until every review that is out is back (TC-2; pin T4b).
+- A review out alone is held for too: each delegation returns at launch by default, so the planner could change the
+  tree under one review as well as under two (TC-2; pin T4b).
+- "Who may start" says to wait for no review of one story before writing the next. So that it and the hold can both
+  be followed, the subsection says to delegate only once all that can be written without a review is written (AC-2;
+  pin T4c).
+- A wait that exits while a review is out is acted on after the reports are posted. "Wait, then read" gives a sooner
+  time, before the next write and when it exits, so the subsection says which holds. A report is a write, so this
+  narrows TC-3's "a wait that exits is acted on before the next write" while a review is out (pin T4b).
+- "Its final message comes back to you as the tool result" was not so in any run: by default the tool result is the
+  launch notice, and with `run_in_background: false` it says the report "is not repeated here". The words "as the
+  tool result" are cut, and T7 pins the whole section (TC-2).
 
 **Changed while LWY-421.3 was built** (2026-12-26), in the texts of designs 1 and 5, before its pins froze:
 
@@ -481,15 +492,18 @@ Where more than one story was planned together, the Plan record has a `# Plannin
 each as its own fresh agent, whatever their modes: the design reviews of the stories of one pass, a plan gate
 beside them. This holds where `HARNESS.md`, "Delegating to a named agent", says that delegations made together run
 side by side. Gate each reply and post each report as its own section says, one story after another: you are still
-the single writer to Leeway. A review can come back while another is still out: until every review of the turn is
-back, write nothing but their reports. Where `HARNESS.md` does not say so, or says `governed-marker: required`,
-delegate one after another, in the planning order. Delegating together changes nothing else of a delegation: each
-still passes what its own section lists and meets that section's preconditions. The interview already works this way:
-several stories share one round, and every question that depends on no other answer goes out together.
+the single writer to Leeway. Delegate only once all that can be written without a review is written. A review can be
+out alone, or come back while another is still out: until every review that is out is back, write nothing but their
+reports. A wait that exits meanwhile is acted on once those reports are posted, before anything else is written, in
+place of the sooner time "Wait, then read" gives. Where `HARNESS.md` does not say so, or says
+`governed-marker: required`, delegate one after another, in the planning order. Delegating together changes nothing
+else of a delegation: each still passes what its own section lists and meets that section's preconditions. The
+interview already works this way: several stories share one round, and every question that depends on no other answer
+goes out together.
 ```
 
 **`plugin/HARNESS.md`, "Delegating to a named agent"** (`:21-25`), one sentence after "Its final message comes back
-to you as the tool result.":
+to you as the tool result.", whose words "as the tool result" are cut:
 
 ```
 Delegations made in one message run side by side, and each comes back on its own.
@@ -1204,13 +1218,14 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | T2 | same | "Where `HARNESS.md` does not say so" with "delegate one after another, in the planning order" |
 | T3 | same | "or says `governed-marker: required`" |
 | T4 | same | "Gate each reply and post each report as its own section says, one story after another: you are still the single writer to Leeway." |
-| T4b | same | "A review can come back while another is still out: until every review of the turn is back, write nothing but their reports." |
+| T4b | same | "A review can be out alone, or come back while another is still out: until every review that is out is back, write nothing but their reports. A wait that exits meanwhile is acted on once those reports are posted, before anything else is written, in place of the sooner time "Wait, then read" gives." |
+| T4c | same | "Delegate only once all that can be written without a review is written." |
 | T5 | same | "Delegating together changes nothing else of a delegation: each still passes what its own section lists and meets that section's preconditions." |
 | T6 | same | "several stories share one round, and every question that depends on no other answer goes out together" |
-| T7 | `plugin/HARNESS.md`, between "## Delegating to a named agent" and "## Handing over to a skill" | the section ends "Its final message comes back to you as the tool result. Delegations made in one message run side by side, and each comes back on its own." (skipped, with the reason in the test's name, if the probe did not show it or could not be run) |
+| T7 | `plugin/HARNESS.md`, between "## Delegating to a named agent" and "## Handing over to a skill" | the section, whole, ends "Its final message comes back to you. Delegations made in one message run side by side, and each comes back on its own." (skipped, with the reason in the test's name, if the probe did not show it or could not be run) |
 | T8 | `targets/agents/HARNESS.md`, `targets/agents/skills/sdlc-install/kit/HARNESS.md`, every file under `targets/agents/skills/sdlc-install/kit/harness/` | refused: none holds "side by side" |
 | T9 | `docs/targets/claude.md` | a section on delegations made together, with a "Not shown" line; and T7's sentence is in `plugin/HARNESS.md` only if that section says both ran before either came back (skipped, with the reason in the test's name, only if the probe could not be run at all) |
-| T10 | PI "Reviews due together run together" | the subsection is its two paragraphs, the heading line aside, and no other |
+| T10 | PI "Reviews due together run together" | the subsection is its one paragraph, the heading line aside, and no other |
 | T11 | PI "Planning order" | "Reviews due together run together" is there, after "Who may start" and before "On resume" |
 
 **Existing pins a change trips: two, if the texts above are used as written, and a third by the correction to "The
@@ -1348,7 +1363,7 @@ brief.
 | A reviewer is given the planner's order as input | LWY-421.1 | S27 | R1 |
 | Reviews due together are still delegated one by one in Claude Code | LWY-421.2 | T1, T7, T9; the probe; fact 12 of the live proof | R1, R2 |
 | The probe shows nothing, or cannot be run, and reviews going out one after another in Claude Code is accepted in a brief | LWY-421.2 | the task's "What to build": an escalation on LWY-421 before the task merges, named in the `# Live proof` comment; T7 and T9 skipped by name, never deleted | R2 |
-| The planner writes to Leeway from two reviews at once, or while a marker is live | LWY-421.2 | T4, T3 | R1 |
+| The planner writes to Leeway from two reviews at once, or while a marker is live | LWY-421.2 | T4, T4b, T4c, T3 | R1 |
 | A delegation made in a turn skips its section's precondition or inputs | LWY-421.2 | T5 | R1 |
 | A harness that was never measured is told to run reviews side by side | LWY-421.2 | T8, T9 | R1 |
 | The generated copies fall behind | LWY-421.1, LWY-421.3, LWY-421.2 | `node scripts/build-targets.mjs --check` green in each | R1 |
@@ -1440,6 +1455,7 @@ brief.
 | Delegations are made in one turn | PI, "Reviews due together run together" (built here) | more than one is due at the same time | T1 | LWY-421.2 |
 | | | `HARNESS.md` says delegations made together run side by side | T2 | LWY-421.2 |
 | | | `HARNESS.md` does not say `governed-marker: required` | T3 | LWY-421.2 |
+| | | (the order) all that needs no review is written first | T4c | LWY-421.2 |
 | The harness sentence is written | `plugin/HARNESS.md` (built here) | the probe ran | T9 (skipped by name where it could not) | LWY-421.2 |
 | | | it showed both ran before either came back | T9, T7 | LWY-421.2 |
 

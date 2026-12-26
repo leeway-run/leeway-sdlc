@@ -843,8 +843,10 @@ const TOGETHER_TEXT = [
     'each as its own fresh agent, whatever their modes: the design reviews of the stories of one pass, a plan gate ' +
     'beside them. This holds where `HARNESS.md`, "Delegating to a named agent", says that delegations made together ' +
     'run side by side. Gate each reply and post each report as its own section says, one story after another: you ' +
-    'are still the single writer to Leeway. A review can come back while another is still out: until every review ' +
-    'of the turn is back, write nothing but their reports. Where `HARNESS.md` does not say so, or says ' +
+    'are still the single writer to Leeway. Delegate only once all that can be written without a review is written. ' +
+    'A review can be out alone, or come back while another is still out: until every review that is out is back, ' +
+    'write nothing but their reports. A wait that exits meanwhile is acted on once those reports are posted, before ' +
+    'anything else is written, in place of the sooner time "Wait, then read" gives. Where `HARNESS.md` does not say so, or says ' +
     '`governed-marker: required`, delegate one after another, in the planning order. Delegating together changes ' +
     'nothing else of a delegation: each still passes what its own section lists and meets that section\'s ' +
     'preconditions. The interview already works this way: several stories share one round, and every question that ' +
@@ -871,8 +873,11 @@ test('T3: and not where a governed marker is required', { skip: 'red-test-TC-2: 
 test('T4: replies are gated and reports posted one story after another', { skip: 'red-test-TC-2: nothing keeps the planner the single writer beside reviews made together' }, () => {
   assert.deepEqual(missing(together(), 'Gate each reply and post each report as its own section says, one story after another: you are still the single writer to Leeway.'), []);
 });
-test('T4b: only reports are written until every review of the turn is back', { skip: 'red-test-TC-2: nothing holds the other writes while a review is still out' }, () => {
-  assert.deepEqual(missing(together(), 'A review can come back while another is still out: until every review of the turn is back, write nothing but their reports.'), []);
+test('T4b: only reports are written while a review is out', { skip: 'red-test-TC-2: nothing holds the other writes while a review is still out' }, () => {
+  assert.deepEqual(missing(together(), 'A review can be out alone, or come back while another is still out: until every review that is out is back, write nothing but their reports. A wait that exits meanwhile is acted on once those reports are posted, before anything else is written, in place of the sooner time "Wait, then read" gives.'), []);
+});
+test('T4c: all that needs no review is written before a delegation', { skip: 'red-test-AC-2: no order of work lets the reviews of a pass go out together' }, () => {
+  assert.deepEqual(missing(together(), 'Delegate only once all that can be written without a review is written.'), []);
 });
 test('T5: no delegation loses an input or a precondition', { skip: 'red-test-TC-2: nothing says delegating together keeps inputs and preconditions' }, () => {
   assert.deepEqual(missing(together(), 'Delegating together changes nothing else of a delegation: each still passes what its own section lists and meets that section\'s preconditions.'), []);
@@ -884,7 +889,9 @@ test('T10: the subsection is these paragraphs and no other', { skip: 'red-test-T
   assert.deepEqual(blocks(together().split('\n').slice(1).join('\n')), TOGETHER_TEXT);
 });
 test('T7: the Claude harness says delegations made in one message run side by side', { skip: 'red-test-TC-2: the harness says nothing of delegations made together' }, () => {
-  assert.equal(norm(delegating()).endsWith(`Its final message comes back to you as the tool result. ${SIDE_BY_SIDE}, and each comes back on its own.`), true);
+  assert.equal(norm(delegating()), '## Delegating to a named agent Start a subagent with the Agent tool, `subagent_type` set to the agent\'s namespaced name: ' +
+    '`leeway-sdlc:sdlc-implementer`, `leeway-sdlc:sdlc-reviewer` or `leeway-sdlc:sdlc-divergence-reviewer`. Every delegation starts a **fresh** agent. ' +
+    `Its final message comes back to you. ${SIDE_BY_SIDE}, and each comes back on its own.`);
 });
 // A guard, not a red test: no other harness was measured.
 test('T8: no generated harness says side by side', () => {
@@ -896,6 +903,6 @@ test('T8: no generated harness says side by side', () => {
 test('T9: the probe is recorded, with what it did not show, and the harness claims no more than it', { skip: 'red-test-TC-2: docs/targets/claude.md has no record of delegations made together' }, () => {
   const record = section(read('../docs/targets/claude.md'), '## Delegations made together');
   const claimed = norm(read('HARNESS.md')).includes(SIDE_BY_SIDE);
-  const shown = norm(record).includes('**Both ran before either came back:** yes');
+  const shown = norm(record).includes('**Both ran before either came back:** yes.');
   assert.deepEqual([/^- \*\*Not shown:\*\* \S/m.test(record), !claimed || shown], [true, true]);
 });
