@@ -45,13 +45,25 @@ here, not by the number.
   and step 5.2 now" (`:199-200`).
 - **`run` orders the build by blocking relations** (RUN `:1105`), set task by task in PI step 5.6 (`:519-520`).
   That is out of this story's scope and is not touched.
-- **After the six stories before this one**, PI also has, by the shared contract: the `# Departures` comment and
-  the departure questions in the interview's round (LWY-418), the section `## The shared contract` with its review
-  in mode `contract` (LWY-416), the design review in mode `design` with "no task before a pass" and a sentence in
-  step 0, item 4, on where a story's design review stands (LWY-420), the seam review (LWY-417), QUESTIONs decided
-  at the gate (LWY-422), and the `## Compound rules` precondition of the plan gate's delegation (LWY-265). LWY-416
-  is built before this story and its text does not read `# Planning order` (the shared contract, "Comment
-  openings").
+- **After the six stories before this one**, PI also has, by the shared contract and their design docs:
+  - LWY-265: the `## Compound rules` precondition of the plan gate's delegation.
+  - LWY-418: a part `### The departures` inside the interview, between "What is asked" and "The first round"; the
+    `# Departures` comment and the departure questions in the interview's round; step 3's guard, "Nor before the
+    story's departures are settled"; a sentence in "Done when" right after the `# Interview closed` sentence
+    ("Every planned story has a `# Departures` comment, …").
+  - LWY-416: the section `## The shared contract`, a `## ` section with no `### ` inside it, after "### Close it"
+    and before `## 3.`, with its review in mode `contract` and the review in force. It says which stories count
+    toward a shared contract (LWY-416 e1): the ones this session plans and the ones planned already, a `done`
+    story too, never a `cancelled` issue or the Plan record. Step 3's guard has its sentence too: "Nor, in a plan
+    of more than one story, before the shared contract passed its review". Its text does not read
+    `# Planning order` (the shared contract, "Comment openings").
+  - LWY-420: the design review in mode `design` under `### The design review`, the last subsection of step 3,
+    with "no task before a pass" and the table "Where it stands, from Leeway alone"; two sentences in step 0,
+    item 4, the second ending "and the fixes it names in tasks come after the pass."; and "Out of rounds"
+    (LWY-420 e2): a design still returned after its two automatic rounds is put to the person as one escalation,
+    typed `blocker`, with the options *Review the design once more* and *Stop planning it*.
+  - LWY-417: the seam review, in step 8. LWY-422: QUESTIONs decided at the gate, of a coverage report or a design
+    review.
 
 ## The design
 
@@ -66,9 +78,12 @@ text, word for word:
 ## Planning order
 
 **With more than one story to plan, the ones the others build on are planned and reviewed first, and everything
-else together.** This section runs once every story of the session has passed step 1 or is held there. It also
-waits until every story that passed has its `# Interview closed`. Nothing of step 3 is written for any story
-before it. **A plan of one story has no planning order**: it is planned as before, and nothing below applies to it.
+else together.** The stories counted are the ones this session plans. A `cancelled` issue is not counted, and the
+Plan record is not a story. A story of the project that this session does not plan, planned already or not
+started, is not counted and holds nothing back. This section runs once every story of the session has passed
+step 1 or is held there. It also waits until every story that passed has its `# Interview closed`. Nothing of
+step 3 is written for any story before it. **With one story to plan there is no planning order**: it is planned
+as before, and nothing below applies to it.
 
 **The order is never asked.** No escalation and no question in the session asks whether to plan a story first, or
 in which order. You find the order, post it and say it.
@@ -106,8 +121,8 @@ Post one comment on the Plan record, as `<alias>/planner`, with a body opening `
 
 The Plan record is found as "The developer interview" says; with none yet, run step 5.1 and step 5.2 now. Say
 the same lines in the session. **The latest `# Planning order` comment is in force.** Post a new one, never an
-edit, in two cases only: the set of stories changed (one was added, or one came back from shaping); or the shared
-contract's `## Names` table now names a different writer or reader.
+edit, in two cases only: the set of stories changed (one was added, one was `cancelled`, or one came back from
+shaping); or the shared contract's `## Names` table now names a different writer or reader.
 
 **The shared contract comes before any story.** Where the plan has one ("The shared contract"), it is written and
 reviewed after this comment is posted, and no story starts step 3 before it has passed.
@@ -127,6 +142,9 @@ A story **may start** step 3 when both hold:
 - where the plan has a shared contract, that contract has passed its review, as "The shared contract" reads the
   review in force from the Plan record's comments opening `# Shared contract review:`.
 
+These two are the order's own conditions. Step 3's guard still holds each story for itself: its interview closed
+and its departures settled ("The departures").
+
 Then:
 
 - **Every story that may start is worked on in the same pass.** Write the design doc and the technical criteria
@@ -136,10 +154,15 @@ Then:
 - **When a story passes its design review, the stories whose waits are now all released start together in the
   next pass.** The next pass begins once the reviews of the current pass have all come back. Say which started,
   and on whose pass.
-- A story whose design review came back RETURN, or whose design has stopped, keeps the stories that wait on it
-  waiting, and only those. Say which story waits on which each time you report where the plan is.
+- A story whose latest design review reads RETURN keeps the stories that wait on it waiting, and only those:
+  through its automatic rounds, while its design is out of rounds and the person is asked how to go on (step 3,
+  "Out of rounds"), and after the answer *Stop planning it*, until a person asks to plan it again. After *Review
+  the design once more* its new window decides, as for any story. Say which story waits on which each time you
+  report where the plan is.
 - A story that has passed its design review goes on to its tasks and its plan gate. It does not wait for the
   stories that wait on it.
+- **A question open on one story holds that story and the stories that wait on it, and no other.** The rest of
+  the pass goes on first, and the session waits after ("Wait, then read").
 - **The order holds a story only before it starts step 3.** A story that already has a design doc or technical
   criteria is not held again, whatever happens later to the story it waited on: a RETURN at its plan gate, a
   re-plan.
@@ -148,17 +171,22 @@ Then:
 
 From Leeway alone, after the interview's "Where it stands". With more than one story and no `# Planning order` comment on the Plan
 record, a session ended before it was posted: find the order and post it now, before anything more of step 3.
-With one, read the latest and each story's `# Design review:` comments, work out again who may start, and say it:
-nothing is carried from the earlier session. A story the latest comment does not name was added since: post a
+With one, read the latest and each story's `# Design review:` comments, and the shared contract's review where
+the plan has one, work out again who may start, and say it: nothing is carried from the earlier session. A story the latest comment does not name was added since: post a
 new one.
 ```
+
+One bullet of "Who may start" is not LWY-421.1's: "**A question open on one story holds that story and the stories
+that wait on it, and no other.** …" is added by LWY-421.3, with the wait rule it points to (design 5). LWY-421.1
+writes the section without it.
 
 It holds no active "raise" (`skills-wait.test.mjs`), no `--step` or `--status`, no sentence with both "cannot" or
 "may not" and "move" (`moves-when-asked.test.mjs`), and adds no row to the interview's resume table, which stays
 at six (`developer-interview.test.mjs`).
 
-**Step 0, item 4** (`PI:66`), one sentence after the one LWY-420 added there ("… a story with criteria and a design
-that has not passed gets no task yet."):
+**Step 0, item 4** (`PI:66`), one sentence after the two LWY-420 added there (the second ends "… and the fixes it
+names in tasks come after the pass."), and before the count paragraph ("Count its coverage reports …"). This is
+the order the shared contract gives ("Fixed forms": "Step 0 item 4 gains LWY-420's sentence, then LWY-421's"):
 
 ```
 With more than one story to plan, read where the planning order stands as well ("Planning order", "On resume").
@@ -182,9 +210,10 @@ shared contract's `## Names` table once it is written.** The order is posted bef
 must agree, and a new comment is posted when the table changes who writes or reads a name.
 
 **"Done when" (PI `:754-771`)** gains one sentence, after "Every planned story, a new one too, has a `# Interview
-closed`, posted before its design doc, and no escalation of its interview open.": "A plan of more than one story
-has a `# Planning order` comment on its Plan record, posted before the first design doc, and no story's design doc
-was written while a story it waits on had not passed its design review."
+closed`, posted before its design doc, and no escalation of its interview open." and after the sentence LWY-418
+put behind it ("Every planned story has a `# Departures` comment, …"): "Where more than one story was planned
+together, the Plan record has a `# Planning order` comment, posted before the first design doc, and no story's
+design doc was written while a story it waits on had not passed its design review."
 
 ### 2. Reviews that are due together are delegated together
 
@@ -244,26 +273,176 @@ delegation holds. For each rule an earlier story of the release adds:
 - **LWY-418, a missing `# Departures` is a BLOCKER**: `# Departures` is posted on a story in the interview's round.
   The order is found only after every story's `# Interview closed` (pin S3), so every story has its list before
   the order is posted. The `# Planning order` comment is on the Plan record and needs no `# Departures`.
+- **LWY-418, step 3's guard ("Nor before the story's departures are settled") and the paragraph at the head of
+  step 8 ("No story moves with a departure not settled.")**: both unchanged. "Who may start" says the order is one
+  more condition and that step 3's guard still holds each story for itself (pin S30). A departure seen later halts
+  that story's writing only; the stories that wait on it wait as they did, on its design review.
+- **LWY-416 e1, which stories count toward a shared contract**: the contract counts the stories planned already
+  too; the planning order counts only the ones this session plans, because a story planned already is past its
+  design review and holds nothing back (pin S2b; condition 4, pin S7d). So a session that plans one story into a
+  project of several has a shared contract and no planning order, and LWY-416's own guard holds that story until
+  the contract has passed.
 - **LWY-416, the shared contract**: written and reviewed after the order is posted and before any story starts
   step 3 (pins S14, S16). Its section is read, not edited. "The review in force" and its fingerprint are
   LWY-416's (the shared contract, "Fixed forms"); this section points to them and does not restate them.
 - **LWY-420, the design review**: "the design has passed" is read through its table, PASS WITH DECISIONS with its
-  QUESTIONs applied included (and, after LWY-422, decided). A design that has stopped keeps its dependents waiting
-  until a person asks to plan it again (pin S19).
-- **LWY-417, the seam review**: it is one more delegation that may be due beside a plan gate; "whatever their
-  modes" covers it. It is the check on a first-slice story that changed after its dependents started.
+  QUESTIONs applied included (and, after LWY-422, decided).
+- **LWY-420 e2, a design out of rounds**: the story's latest design review reads RETURN, so its design has not
+  passed and its dependents wait: while the person is asked, and after *Stop planning it* until a person asks to
+  plan it again. *Review the design once more* opens a fresh window, read like any other (pins S19b to S19d). This section
+  asks nothing itself: the one question is LWY-420's, on the story that is out of rounds.
+- **LWY-417, the seam review**: it runs after the stories' own reports are posted, so it is never due beside a
+  plan gate of the same stories. It can be due beside another story's design review; "whatever their modes" covers
+  it. It is the check on a first-slice story that changed after its dependents started.
+- **LWY-422, QUESTIONs decided at the gate**: no delegation and no wait is added by it. A design review whose
+  QUESTIONs were all decided has passed once its `# QUESTIONs applied` reply is posted, as LWY-420's table reads
+  it.
 - **What a reviewer reads.** No mode of DR is given the `# Planning order` comment, and no mode's reading list
   names it: it is the planner's account of the plan. DR is not edited (pin S27).
 
+### 5. While a question is open, the other stories go on (LWY-421 e5)
+
+Today "Wait, then read" (PI `:282-311`) ends its first paragraph with "polling nothing and doing no other work of
+this plan", so a question on one story holds every story of the session. LWY-421 e5 decided: carry on with what
+needs no answer. LWY-421.3, a task of its own after LWY-421.1, makes two edits in that subsection and adds one
+bullet to "Who may start", which LWY-421.1 writes without it (the bullet "A question
+open on one story …", above).
+
+**The first paragraph.** "…, each started as `HARNESS.md`, "Waiting for an answer", says, polling nothing and
+doing no other work of this plan." becomes "…, each started as `HARNESS.md`, "Waiting for an answer", says,
+polling nothing." Nothing before "polling nothing" changes, so the `inRound` entry LWY-418.2 adds to
+`skills-wait.test.mjs`, which quotes the sentence's start, still matches.
+
+**A new paragraph**, after the paragraph that ends "Only the answer is an answer: a comment, a status change or an
+edited description is not." and before "**An answer is acted on under the skill whose role raised its
+escalation**". Word for word, on one line in the file:
+
+```
+**While a question is open, the stories it does not hold are worked on first.** Start every wait of the round before any of that work. An open question holds a story in two cases: its escalation is on that story; or its escalation is on the Plan record or on a sibling and names that story, as a shared question does or a `Held on` of that story. Nothing is written for a story an open question holds: no design doc, no technical criteria and no task. Every other story that may start ("Planning order", "Who may start") is worked on as far as it goes with no answer: to its next question, or to the end of its plan. A wait that exits during that work is acted on once the write in hand is done, before the next write for any story. When no such story has work left, do no other work of this plan until a wait exits. Where no wait starts (`wait: stop`), do that work first and then act as for exit 2. The interview's round is the one exception: no story starts step 3 while a question of that round is open, because the planning order is found from the round's answers ("Planning order").
+```
+
+What it rests on, and what it leaves alone:
+
+- **The waits start first.** A wait is a background command (`HARNESS.md`, "Waiting for an answer"), so the work
+  does not delay it and cannot keep it from starting. Each keeps its own 16 hours.
+- **The work is bounded.** A story is worked on to its next question or to the end of its plan (step 8), and the
+  stories are the session's. No loop is added: when none has work left the session does nothing, as today.
+- **An answer is not left until the work runs out.** A wait that exits is acted on after the write in hand and
+  before the next one. PI already says "Another story's wait that exits is acted on when it exits, whichever skill
+  the session is in"; that sentence stays.
+- **A stop exit means what the table says.** Exits 2, 3, 4 and 1 stop the turn, the work in hand included. The
+  table is not edited.
+- **`wait: stop`.** The sentence "Where `HARNESS.md` says `wait: stop`, skip the wait and act at once as for exit
+  2." is pinned (`developer-interview.test.mjs:65`) and stays. The new paragraph says what comes before the turn
+  ends there: the work that needs no answer.
+- **The interview's round still holds every story.** The order is found from the round's answers (pin S3), so no
+  story starts step 3 while one of its questions is open. That is the order's own need, not the old wait sentence.
+  Step 1 is as today: "the ones that pass go on; the held ones wait" (`:174`).
+- **A round is still a round.** "**A partly answered round is still open:** one answer of two starts nothing"
+  stays: it is about the story or stories the round's questions hold. After the order, a round is one report's
+  QUESTIONs or one story's question, so it holds that story.
+- **PROCESS is not edited for this.** "Then wait for the answer" (`PROCESS:408-423`) already says "Where a wait
+  stops the turn, do not continue the work that depends on the answer", and names no rule against other work.
+  RUN `:168`, "do no other work of this run while it waits", is `run`'s own and is not edited: the build is out of
+  this story's scope.
+
+**One existing pin changes, in the same commit, and the brief names it.** `plugin/test/developer-interview.test.mjs:252`,
+"the wait: as run does, on every open one together, polling nothing": its pattern ends "…says, polling nothing and
+doing no other work of this plan" today, and ends "…says, polling nothing\." after. Its name and its section stay.
+No other line of that file changes. Shown by a run: with the two edits made in a scratch copy of the plugin at
+0.3.2, `developer-interview.test.mjs`, `skills-wait.test.mjs`, `parallel-waits.test.mjs`,
+`moves-when-asked.test.mjs`, `round-trip.test.mjs`, `round-trip-strength.test.mjs`, `run-waits.test.mjs`,
+`escalation-recommends.test.mjs` and `self-check.test.mjs` gave 282 tests, of which two failed: this pin, and
+"TC-7: a server without the fields stops the raise with a line naming LWY-159", which is not about this text. The
+task checks that one against the four failures the shared contract names.
+
+### 6. The live proof (LWY-424 e2)
+
+Text pins prove what the skill says, not what a session does. LWY-424 e2 decided: one combined scratch run before
+LWY-421.2 merges proves LWY-417, LWY-422 and this story together. It is owed by LWY-421.2 as its R2 rung, and it
+is made by the orchestrator (the session that builds this story), never by an implementer, as LWY-420.2's is
+(LWY-420 e3). LWY-417's and LWY-422's tasks merge without it.
+
+- **The build.** The head of LWY-421.2's branch after its review passed, with
+  `node scripts/build-targets.mjs --check` green on it. It holds all seven stories of the release. The proof names
+  that commit.
+- **Loading it.** `claude --plugin-dir <that checkout>/plugin` loads a plugin from a directory for one session.
+  How that behaves beside an installed plugin of the same name is not verified. **That is the orchestrator's point
+  to record:** the proof says which command was used, whether the released plugin was installed at the time, and
+  how the session showed that the skill text it ran was the checkout's (a sentence only this release has, such as
+  the heading `## Planning order`).
+- **From a repo bound to Leeway.** This plugin's repo has no `.sdlc/leeway.md`, so the run is made from a
+  throwaway worktree of a repo that has one and whose product is on `https://dev.leeway.run`. Nothing of that
+  worktree is committed.
+- **The scratch project.** A project of its own on `https://dev.leeway.run`, with three stories of a type whose
+  plan step writes a design doc and ends at a plan gate:
+  - **A** defines one new thing that can be named in one line (for example a setting `scratch.limit` in a new
+    file `scratch/limits.md`).
+  - **B** reads that thing by the same name, and says so. It defines nothing A or C reads.
+  - **C** shares nothing with A or B. Its body leaves two choices to the plan: one that changes nothing the user
+    gets (for example whether a three-line helper is copied or extracted), and one that does and that no `AC-n`
+    words (for example the wording of a line it prints). They are there so that a report has one QUESTION marked
+    `no` with a pick and one that is not.
+- **The run, in two parts.** Part 1: `plan-implementation` on the three stories, from the loaded build, to their
+  plan gates. The orchestrator answers the interview's questions as a person would, and leaves C's raised QUESTION
+  open until A and B have their coverage reports. Then it asks, in the session, to reopen the line decided on C,
+  while C is at the plan gate. Part 2, for a seam BLOCKER, with C still at the gate: the orchestrator moves B back
+  to the plan step and edits one task of B, as a person would, so that it reads the thing under a name A does not
+  write, then has the session plan B again. B's new coverage report is newer than the seam review in force and two
+  stories are at the gate, so a seam review is due. Then C's questions are answered.
+- **What the run must show,** from `issue get` on the stories and the Plan record, each with its comment numbers
+  and timestamps, and from the session's transcript where a fact says so:
+  1. (LWY-421) The Plan record has a comment opening `# Planning order`, by the planner role, older than every
+     story's first `# Design review:` comment. It names one wait, B on A, with the thing, and says A and C start
+     now.
+  2. (LWY-421) B's first `# Design review:` comment is later than A's passing one. B has no sub-issue older than
+     it.
+  3. (LWY-421) C's first `# Design review:` comment is older than B's first: C was not held for A.
+  4. (LWY-421 e5) Between the `createdAt` of C's QUESTION escalation and its `answeredAt`, a comment or a
+     sub-issue was created on A or on B, and nothing of the planner's on C but that question's own comment.
+  5. (LWY-422) C has a comment opening `# Decided at the gate, of c<report>` that lists the QUESTION marked `no`
+     with the reviewer's pick. No escalation and no `# QUESTION` comment exists for it.
+  6. (LWY-422) The QUESTION not marked `no` has its own `# QUESTION <n> of c<report>` comment and an escalation
+     tied to it.
+  7. (LWY-422) The reply opening `# QUESTIONs applied` names both, and is later than the answer of fact 6.
+  8. (LWY-422) The reopened line has an escalation on C, raised after the request, and C is not at `ready` while
+     it is open.
+  9. (LWY-417) The Plan record has a comment opening `# Seam review:`, by the reviewer role, posted before any
+     story's status read `ready` (the issue's history where Leeway gives it, the transcript's order of writes
+     where it does not).
+  10. (LWY-417) Each story that review names has a reply opening `# Seam findings of`, under its latest coverage
+      report.
+  11. (LWY-417) After part 2, the seam review in force has a BLOCKER naming B. B is at the plan gate, and C moved
+      to `ready` on its own verdict.
+  12. (LWY-421.2, only where the harness sentence was written) The transcript shows the design reviews of A and C
+      delegated in one message.
+- **A fact that cannot occur.** Which QUESTIONs a reviewer asks, and how it marks them, is the reviewer's. If
+  part 1 gives no QUESTION marked `no`, or none not so marked, facts 5 to 8 are not shown: the proof says so, C's
+  body is changed and the run is made again. The same holds for fact 11 if part 2's edit is caught before the seam
+  review. A proof that lists a fact as not shown is a failed proof.
+- **Where it goes.** One comment on LWY-421.2, posted by the orchestrator as `<alias>/agent`, opening
+  `# Live proof`: the commit, how the plugin was loaded and what was recorded about it, the repo it ran from, the
+  scratch project and its refs, and the twelve facts under the three stories' refs. A run that does not show them
+  is a failed proof. A fault in this story's text goes back to LWY-421.2 or, for LWY-421.1's or LWY-421.3's text, to a fix on the
+  story's branch; a fault in LWY-417's or LWY-422's text is fixed in a new sub-issue of that story, filed by the
+  orchestrator. The run is made again, and LWY-421.2 does not merge before the proof holds.
+- **Afterwards.** The scratch project is deleted, with its stories and tasks; where Leeway refuses the delete,
+  each is set to `cancelled`. The design docs, written in the throwaway worktree, are not committed. The proof
+  comment says which.
+
 ### What does not change
 
-- PI `:285`, "polling nothing and doing no other work of this plan": the order is found after the round's
-  answers, so the sentence stays and its pin is not edited.
-- The interview, its six-row resume table, step 1 and the round trip through shaping.
+- The interview's round, its six-row resume table, step 1 and the round trip through shaping. Of "Wait, then
+  read", only the end of the first paragraph changes and one paragraph is added (design 5): the exit table, the
+  `wait: stop` sentence, "A partly answered round is still open" and the three paragraphs after it stay word for
+  word.
+- `plugin/PROCESS.md`, "Then wait for the answer", and RUN's waits.
 - Step 5.6 (blocking relations) and everything `run` reads: the planning order is not the build order (the
   story's Out of scope).
 - DR: no edit. The modes and their inputs are the other stories'.
 - PI's frontmatter description (1,021 of 1,024 characters): not edited.
+- The sections `## The shared contract` (LWY-416) and `### The design review` with "Out of rounds" (LWY-420), the
+  part `### The departures` (LWY-418) and step 3's guard: read, not edited.
 
 ## Decisions it rests on
 
@@ -273,9 +452,21 @@ delegation holds. For each rule an earlier story of the release adds:
   another" for the writing and design 2 is about delegations only. A drafting role is a later story.
 - LWY-421 e3 (written into the body by c7, `# Departure written`): "in the same pass" and "together in the next
   pass", on the design review's pass. It is what "Who may start" says.
+- LWY-421 e4: the stories that wait on a stopped story stay held, and the session says so each time. It is the
+  third case of the bullet "A story whose latest design review reads RETURN …" in "Who may start".
+- LWY-421 e5: while one story waits on an answer, the session carries on with what needs no answer. It is design
+  5, built by LWY-421.3: the wait sentence loses "and doing no other work of this plan", one paragraph says which stories go on, and
+  one existing pin is edited.
+- LWY-424 e2: one combined scratch run before LWY-421.2 merges, made by the orchestrator, proves LWY-417, LWY-422
+  and this story together. It is design 6 and LWY-421.2's R2 rung.
 - LWY-420 e1: the design review's verdict decides inside the plan step. It is what "Who may start" reads, through
   the table LWY-420 puts in step 3, under the heading `### The design review` and its paragraph "Where it stands,
   from Leeway alone" (the shared contract, "The reviewer's modes"): "the design has passed".
+- LWY-420 e2: a design out of rounds is put to the person, with the options *Review the design once more* and
+  *Stop planning it* (the shared contract, "Fixed forms"). It is why "Who may start" names that state and both
+  answers.
+- LWY-416 e1: which stories count toward a shared contract. It is why this section says which stories it counts
+  itself, and that the two counts differ.
 - LWY-424 e1: LWY-265 is in this release, so a review's verdict is read per story.
 - LWY-421 c2: "a dependency the planner can name" is the test for clear; the session says which story waits on
   which.
@@ -283,9 +474,10 @@ delegation holds. For each rule an earlier story of the release adds:
 ## Tradeoffs
 
 - **The order waits for the interview's answers.** A story with no question of its own still waits for the
-  round, as today. Ordering before the answers would mean ordering on choices nobody has made yet, and would trip
-  the pinned sentence at `:285`. The cost is that an independent story does not start while another's question
-  is open.
+  round, as today. Ordering before the answers would mean ordering on choices nobody has made yet: an answer can
+  change what a story defines. The cost is that no story starts step 3 while a question of the interview's round
+  is open. LWY-421 e5 is read as holding from the order onward, and the new paragraph of "Wait, then read" names
+  this as its one exception.
 - **"In the same pass" is one planner, not several writers** (LWY-421 e2 and e3). The design docs of a pass are
   written one after another. What runs side by side is the reviews.
 - **A dependent starts in the next pass, not the instant its story passes** (LWY-421 e3). Delegations made in one
@@ -294,15 +486,27 @@ delegation holds. For each rule an earlier story of the release adds:
   at its plan gate after its dependents started. Their design docs were written against a design that passed its
   own review, the order does not hold them again, and the seam review (LWY-417) is the check on what changed
   after.
+- **A story whose design is stopped keeps its dependents waiting** (decided, LWY-421 e4). What they would read
+  is not designed, so starting them would be planning against a guess. The cost: after *Stop planning it* the
+  dependents wait with no question of their own open, and only the session's report says so, each time it reports
+  where the plan is.
+- **The session works on while a question is open** (decided, LWY-421 e5). The cost: one pinned sentence of the
+  interview changes and its pin with it, and an answer that arrives during a write is acted on after that write,
+  not at once.
+- **The waits start before the work, not after it.** Started after, a long pass would leave a question with no
+  wait and no deadline. Started before, each wait's 16 hours run while the session works, which costs nothing.
 - **Other agents review one after another.** The plan is still ordered and still not one story at a time; only
   the reviews are slower there. Saying more would be a claim nobody has measured.
 - **Two stories that define things for each other are planned together.** Any other rule would deadlock them or
   pick one by guess. The shared contract carries the names both need.
 - **A comment on the Plan record, not a field.** It is read by people and by a resumed session, it is small, and
   the latest one wins, as `# Technical criteria` comments do.
-- **A text pin proves what the skill says, not what a session does.** No task can plan a real project: an
-  implementer never writes to Leeway. The first real plan of three or more stories is a person's check after the
-  release ("Sequence").
+- **A text pin proves what the skill says, not what a session does.** No implementer plans a real project: it
+  never writes to Leeway. The orchestrator does, once, on a scratch project, before LWY-421.2 merges (LWY-424 e2,
+  design 6). The cost: one run proves three stories, so a fault in LWY-417 or LWY-422 is found after they merged
+  into the plan branch, and is fixed in a new sub-issue there.
+- **The live proof cannot force a reviewer's QUESTION or its mark.** The scratch stories are written to make them
+  likely, and a run that does not show a fact is made again with a changed story (design 6).
 
 ## Sequence
 
@@ -310,25 +514,29 @@ By the shared contract, "Build order of this release": LWY-422, then this story,
 
 1. LWY-421.1: the section "Planning order" but for its delegation subsection, step 0's sentence, "Done when",
    PROCESS. Blocked by the last task of LWY-422 (`'LAST:LWY-422'`), because both edit PI and PROCESS.
-2. LWY-421.2: the probe, the harness sentence, "Reviews due together run together". Blocked by LWY-421.1.
+2. LWY-421.3: the wait rule (design 5): the two edits of "Wait, then read", the bullet in "Who may start" and the
+   one pin they change. Blocked by LWY-421.1, whose section it adds the bullet to and whose test file it adds to.
+3. LWY-421.2: the probe, the harness sentence, "Reviews due together run together". Blocked by LWY-421.3, so the
+   build its live proof runs holds the wait rule.
 
 The release chore is blocked by LWY-421.2.
 
-**A person's follow-up after the release, owed by no task:** on the first real plan of three or more stories,
-check that the Plan record has a `# Planning order` comment and that a story named as waiting had no design doc
-before the design review of the story it waited on passed.
+**Before LWY-421.2 merges, the orchestrator makes the combined scratch run and posts `# Live proof` on
+LWY-421.2** (LWY-424 e2, design 6). It is after LWY-421.2's review passed and before its merge, so the release
+chore, blocked by LWY-421.2, starts only once the proof holds.
 
 ## The pins
 
 All are in the new `plugin/test/planning-order.test.mjs`. Each is a fixed phrase or a pattern on one section,
-matched on one line, read from the repo's files only. `S` pins are LWY-421.1's, `T` pins are LWY-421.2's.
+matched on one line, read from the repo's files only. `S` pins are LWY-421.1's, but for S31; `W` pins and S31 are LWY-421.3's; `T` pins are LWY-421.2's.
 
 | Pin | File, section | It pins |
 |---|---|---|
 | S1 | PI | a section `## Planning order` after "### Close it" and before `## The shared contract`, which is before `## 3. Write the design doc` |
 | S2 | PI "Planning order", opening | "This section runs once every story of the session has passed step 1 or is held there." |
+| S2b | same | "The stories counted are the ones this session plans." with "A `cancelled` issue is not counted, and the Plan record is not a story." and "planned already or not started, is not counted and holds nothing back" |
 | S3 | same | "It also waits until every story that passed has its `# Interview closed`." with "Nothing of step 3 is written for any story before it." |
-| S4 | same | "**A plan of one story has no planning order**" with "it is planned as before" |
+| S4 | same | "**With one story to plan there is no planning order**" with "it is planned as before, and nothing below applies to it" |
 | S5 | same | "**The order is never asked.** No escalation and no question in the session asks whether to plan a story first, or in which order."; the section matches none of the wordings of `RAISE_AT` in `skills-wait.test.mjs` (the regex copied into this test, with a comment naming its source) |
 | S6 | "Find what each story builds on" | "Story B **waits on** story A only when all four hold"; the list under it has exactly four bullets |
 | S7a | same, bullet 1 | "A defines a thing, and B reads or changes that thing" with "Two stories that both change a thing that already exists do not wait on each other for it" |
@@ -342,24 +550,43 @@ matched on one line, read from the repo's files only. `S` pins are LWY-421.1's, 
 | S12 | same | the line form `<B> waits on <A>: <the thing A defines that B reads or changes>`; "a first line naming the stories that wait on nothing"; "one line naming the stories held at step 1"; "No story waits on another: all are planned together." |
 | S13 | same | "Say the same lines in the session." |
 | S14 | same | "**The shared contract comes before any story.**" with "no story starts step 3 before it has passed" |
-| S15a | same | "**The latest `# Planning order` comment is in force.** Post a new one, never an edit" with "the set of stories changed" |
+| S15a | same | "**The latest `# Planning order` comment is in force.** Post a new one, never an edit" with "the set of stories changed (one was added, one was `cancelled`, or one came back from shaping)" |
 | S15b | same | "the shared contract's `## Names` table now names a different writer or reader" |
 | S16 | "Who may start" | the second condition: "that contract has passed its review" with `# Shared contract review:` |
 | S17 | same | the first condition: "every story it waits on, by the latest `# Planning order` comment, has passed its design review" with "The design review" and `# Design review:` |
 | S18 | same | "A story whose type writes no design doc gets no design review: it has passed when its technical criteria are in its body." |
-| S19 | same | "or whose design has stopped, keeps the stories that wait on it waiting, and only those" |
+| S19a | same | "A story whose latest design review reads RETURN keeps the stories that wait on it waiting, and only those" |
+| S19b | same | "while its design is out of rounds and the person is asked how to go on (step 3, "Out of rounds")" |
+| S19c | same | "after the answer *Stop planning it*, until a person asks to plan it again" |
+| S19d | same | "After *Review the design once more* its new window decides, as for any story." |
+| S19e | same | "Say which story waits on which each time you report where the plan is." |
+| S30 | same | "These two are the order's own conditions. Step 3's guard still holds each story for itself: its interview closed and its departures settled ("The departures")." |
+| S31 | same | "**A question open on one story holds that story and the stories that wait on it, and no other.**" with "The rest of the pass goes on first, and the session waits after" |
 | S20 | same | "**Every story that may start is worked on in the same pass.**" with "wait for no review of one before writing the next" and "Their interview questions went out in one round" |
 | S21 | same | "the stories whose waits are now all released start together in the next pass" with "The next pass begins once the reviews of the current pass have all come back." |
 | S22 | same | "It does not wait for the stories that wait on it." |
 | S23 | same | "**The order holds a story only before it starts step 3.**" with "a RETURN at its plan gate, a re-plan" |
 | S24 | "Post it, and say it" | "**It is not the build order.** It adds no blocking relation between stories or between tasks, and `run` reads none of it."; the section holds no `dependency add`, no `--step` and no `--status` |
 | S25a | "On resume" | "no `# Planning order` comment on the Plan record, a session ended before it was posted: find the order and post it now" |
-| S25b | same | "With one, read the latest and each story's `# Design review:` comments" with "nothing is carried from the earlier session" |
+| S25b | same | "With one, read the latest and each story's `# Design review:` comments" with "and the shared contract's review where the plan has one" and "nothing is carried from the earlier session" |
 | S25c | same | "A story the latest comment does not name was added since: post a new one." |
-| S26 | PI step 0 | "With more than one story to plan, read where the planning order stands as well" |
+| S26 | PI step 0, item 4 | "With more than one story to plan, read where the planning order stands as well", after "come after the pass." (LWY-420's second sentence) and before "Count its coverage reports" |
 | S27 | DR; RUN | refused: neither file holds "Planning order" |
-| S28 | PI "Done when" | "has a `# Planning order` comment on its Plan record, posted before the first design doc" |
+| S28 | PI "Done when" | "Where more than one story was planned together, the Plan record has a `# Planning order` comment, posted before the first design doc" with "had not passed its design review" |
 | S29 | PROCESS, the `plan` row; "Records" | "it first posts the planning order on the Plan record"; a Records row whose first cell is `planning order` |
+| W1 | PI "Wait, then read" | "**While a question is open, the stories it does not hold are worked on first.**", after "an edited description is not." and before "**An answer is acted on under the skill" |
+| W2 | same | "Start every wait of the round before any of that work." |
+| W3a | same | "An open question holds a story in two cases: its escalation is on that story" |
+| W3b | same | "or its escalation is on the Plan record or on a sibling and names that story" with "a `Held on` of that story" |
+| W4 | same | "Nothing is written for a story an open question holds: no design doc, no technical criteria and no task." |
+| W5a | same | "Every other story that may start ("Planning order", "Who may start") is worked on as far as it goes with no answer" |
+| W5b | same | "to its next question, or to the end of its plan" |
+| W6 | same | "A wait that exits during that work is acted on once the write in hand is done, before the next write for any story." |
+| W7 | same | "When no such story has work left, do no other work of this plan until a wait exits." |
+| W8 | same | "Where no wait starts (`wait: stop`), do that work first and then act as for exit 2." |
+| W9 | same | "The interview's round is the one exception: no story starts step 3 while a question of that round is open" with "because the planning order is found from the round's answers" |
+| W10 | same | refused: the subsection does not hold "polling nothing and doing no other work of this plan"; the wait sentence ends "says, polling nothing." |
+| W11 | same | unchanged and still there: "**A partly answered round is still open:** one answer of two starts nothing", "Where `HARNESS.md` says `wait: stop`, skip the wait and act at once as for exit 2" and "Another story's wait that exits is acted on when it exits, whichever skill the session is in" |
 | T1 | PI "Reviews due together run together" | "**When more than one delegation to the divergence reviewer is due at the same time, make them in one turn**, each as its own fresh agent, whatever their modes" |
 | T2 | same | "Where `HARNESS.md` does not say so" with "delegate one after another, in the planning order" |
 | T3 | same | "or says `governed-marker: required`" |
@@ -370,15 +597,25 @@ matched on one line, read from the repo's files only. `S` pins are LWY-421.1's, 
 | T8 | `targets/agents/HARNESS.md`, `targets/agents/skills/sdlc-install/kit/HARNESS.md`, every file under `targets/agents/skills/sdlc-install/kit/harness/` | refused: none holds "side by side" |
 | T9 | `docs/targets/claude.md` | a section on delegations made together, with a "Not shown" line; and T7's sentence is in `plugin/HARNESS.md` only if that section says both ran before either came back |
 
-**Existing pins a change trips: none, if the texts above are used as written.** The ones that would trip on a
-looser edit, each named in its task: `developer-interview.test.mjs` (the six resume rows; "doing no other work of
-this plan"; its slice of the interview runs from `## The developer interview` to `## 3. Write the design doc`, so
+**Existing pins a change trips: one, if the texts above are used as written.** `developer-interview.test.mjs:252`
+reads the end of the wait sentence, which design 5 changes: LWY-421.3 edits that one pattern in the same commit
+and names it in its brief. The ones that would trip on a
+looser edit, each named in its task: `developer-interview.test.mjs` (the six resume rows; `:65`, the `wait: stop`
+sentence; `:70`, "A partly answered round is still open"; its slice of the interview runs from `## The developer interview` to `## 3. Write the design doc`, so
 the new section is inside that slice: it adds no table and repeats none of the interview's headings);
-`skills-wait.test.mjs` (no active "raise it/one/the/a/its…");
+`skills-wait.test.mjs` (no active "raise it/one/the/a/its…"; a sentence with "stop" or "stops" in a skill that
+waits must name an exit, `wait: stop` or a deadline: the new paragraph's only such sentence is W8's);
+`parallel-waits.test.mjs` (no "wait on … in turn" and no "wait … one after another" inside one sentence: the new
+paragraph has neither, and "start one background wait per open escalation of the round, all together" stays);
 `moves-when-asked.test.mjs` (no `--step` or `--status`; no sentence with both "cannot" or "may not" and "move":
 "A dependency that cannot be named holds nothing back" holds no "move"); `hand-over.test.mjs` ("Handing over to a
 skill" comes after "Delegating to a named agent", and its sentences are held to `docs/targets/claude.md`);
-`self-check.test.mjs` (scans "Trace it yourself first" only). If a pin does need an edit, the task changes it in
+`self-check.test.mjs` (scans "Trace it yourself first" only); and, of the earlier stories of this release,
+`design-review.test.mjs` (T3a and T3b: LWY-420's two sentences in step 0, item 4, after which this story's
+sentence goes; T29: its "Done when" sentence), `departures.test.mjs` (the part `### The departures`, step 3's
+guard and its "Done when" sentence) and `shared-contract.test.mjs` (the section `## The shared contract`, which
+must keep no `### ` inside it: this story's `### ` subsections all stand before that heading, and the last of
+them, "On resume", ends at it). If a pin does need an edit, the task changes it in
 the same commit and says which and why in its brief.
 
 ## Hazards
@@ -391,22 +628,38 @@ the same commit and says which and why in its brief.
 | A plan of one story gets a planning order | LWY-421.1 | S4 | R1 |
 | Two stories wait on each other and neither starts | LWY-421.1 | S7c | R1 |
 | Two stories that change the same existing thing are put in sequence | LWY-421.1 | S7a | R1 |
-| A held story's wait is silent | LWY-421.1 | S12, S13, S19 | R1 |
+| A held story's wait is silent | LWY-421.1 | S12, S13, S19e | R1 |
 | A dependent starts before its story's design passed | LWY-421.1 | S17 | R1 |
 | A story starts before the shared contract passed | LWY-421.1 | S14, S16 | R1 |
-| A returned story holds stories that do not wait on it | LWY-421.1 | S19 ("and only those") | R1 |
+| A returned story holds stories that do not wait on it | LWY-421.1 | S19a ("and only those") | R1 |
+| A design out of rounds, or one the person stopped, releases the stories that wait on it | LWY-421.1 | S19b, S19c | R1 |
+| A story whose design was reviewed once more and passed still holds its dependents | LWY-421.1 | S19d, S17 | R1 |
+| A `cancelled` story, or the Plan record, is counted as a story to plan, or keeps a story waiting | LWY-421.1 | S2b, S15a | R1 |
+| The order is read as the only condition, and a story starts step 3 with a departure not settled | LWY-421.1 | S30; `departures.test.mjs` green, unedited | R1 |
+| A session that plans one story into a planned project posts an order for it, or skips the shared contract | LWY-421.1 | S2b, S4; `shared-contract.test.mjs` green, unedited | R1 |
 | A story already designed is held again after a gate RETURN of the story it waited on | LWY-421.1 | S23 | R1 |
 | The planning order is taken for the build order | LWY-421.1 | S24, S27; `git diff --stat` shows no change to RUN | R1 |
 | A session ends between the last `# Interview closed` and the order, or between a pass and its dependents' start | LWY-421.1 | S25a, S25b, S26 | R1 |
 | A story is added and the order in force does not name it | LWY-421.1 | S25c, S15a | R1 |
 | The order and the shared contract's `## Names` disagree | LWY-421.1 | S10, S15b | R1 |
-| The interview's pinned wait sentence or its six rows change | LWY-421.1 | `developer-interview.test.mjs` green, unedited | R1 |
+| The interview's six rows, or a pinned sentence of "Wait, then read" other than the one design 5 changes, change | LWY-421.3 | W11; `developer-interview.test.mjs` green with one pattern edited, `git diff` of it showing that line only | R1 |
+| A question on one story still holds every story of the session | LWY-421.3 | W1, W5a, W10, S31 | R1; R2 (fact 4) |
+| A story is written while its own question is open | LWY-421.3 | W3a, W4 | R1; R2 (fact 4) |
+| A story is written while a shared question that names it, or one its `Held on` names, is open | LWY-421.3 | W3b, W4 | R1 |
+| A wait is never started because the work never ends | LWY-421.3 | W2 (the waits start first), W5b and W7 (the work has an end) | R1 |
+| An answer that arrives during the work is acted on late | LWY-421.3 | W6, W11 ("acted on when it exits") | R1 |
+| On a harness that cannot wait, the turn ends before the other stories are worked on, or never ends | LWY-421.3 | W8 | R1 |
+| A story starts step 3 while an interview question of another is open, on an order found without its answer | LWY-421.3 | W9, S3 | R1 |
+| A story that waits on a story with an open question is taken for one the question does not hold | LWY-421.3 | S31, S17 | R1 |
+| The text is right and a session still plans one story at a time, starts a dependent early or idles on one story's question | LWY-421.2 (LWY-424 e2) | the `# Live proof` comment on LWY-421.2, facts 1 to 4 and 12 ("The live proof") | R2 |
+| The live proof runs the released plugin, not the build | LWY-421.2 | the proof names the commit, the command and a sentence only this release has | R2 |
+| The scratch project is left on dev | LWY-421.2 | the proof comment says it was deleted, or which refs were set to `cancelled` | R2 |
 | A reviewer is given the planner's order as input | LWY-421.1 | S27 | R1 |
-| Reviews due together are still delegated one by one in Claude Code | LWY-421.2 | T1, T7, T9 | R1, R2 |
+| Reviews due together are still delegated one by one in Claude Code | LWY-421.2 | T1, T7, T9; the probe; fact 12 of the live proof | R1, R2 |
 | The planner writes to Leeway from two reviews at once, or while a marker is live | LWY-421.2 | T4, T3 | R1 |
 | A delegation made in a turn skips its section's precondition or inputs | LWY-421.2 | T5 | R1 |
 | A harness that was never measured is told to run reviews side by side | LWY-421.2 | T8, T9 | R1 |
-| The generated copies fall behind | LWY-421.1, LWY-421.2 | `node scripts/build-targets.mjs --check` green in each | R1 |
+| The generated copies fall behind | LWY-421.1, LWY-421.3, LWY-421.2 | `node scripts/build-targets.mjs --check` green in each | R1 |
 
 ## Compound rules
 
@@ -418,6 +671,7 @@ the same commit and says which and why in its brief.
 | | | A is planned in this session and has not passed its design review | S7d | LWY-421.1 |
 | | | all four hold (accepted) | S6 | LWY-421.1 |
 | A planning order is posted | PI, "Planning order", first paragraph (built here) | more than one story | S4 | LWY-421.1 |
+| | | each counted is a story this session plans, not `cancelled`, not the Plan record | S2b | LWY-421.1 |
 | | | every story passed step 1 or is held there | S2 | LWY-421.1 |
 | | | each that passed has its `# Interview closed` | S3 | LWY-421.1 |
 | A new `# Planning order` comment is posted | PI, "Post it, and say it" (built here) | the set of stories changed | S15a, S25c | LWY-421.1 |
@@ -425,7 +679,19 @@ the same commit and says which and why in its brief.
 | A story may start step 3 | PI, "Who may start" (built here) | every story it waits on has passed its design review | S17 | LWY-421.1 |
 | | | the shared contract, where there is one, has passed | S16, S14 | LWY-421.1 |
 | | | the wait is read from the latest `# Planning order` comment | S15a ("in force"), S25b | LWY-421.1 |
+| | | (not the order's) the story's own interview is closed and its departures settled: step 3's guard, LWY-418 | S30 says it still holds; the guard itself is unchanged (`departures.test.mjs`, unedited) | LWY-421.1 for S30; the guard is LWY-418.2's |
+| A story waited on keeps its dependents waiting | PI, "Who may start" (built here) | its latest design review reads RETURN, in its automatic rounds | S19a | LWY-421.1 |
+| | | or its design is out of rounds and the question is open | S19b | LWY-421.1 |
+| | | or the answer was *Stop planning it* and nobody asked to plan it again | S19c | LWY-421.1 |
+| | | (released) *Review the design once more*, then a pass in the new window | S19d | LWY-421.1 |
 | The order holds a story | PI, "Who may start" (built here) | it has not started step 3 | S23 | LWY-421.1 |
+| An open question holds a story | PI, "Wait, then read" (built here) | its escalation is on that story | W3a | LWY-421.3 |
+| | | or it is on the Plan record or a sibling and names that story | W3b | LWY-421.3 |
+| | | or that story waits on the story it is on (the order's hold, not this rule's) | S31, S17 | LWY-421.3 |
+| A story is worked on while a question is open | PI, "Wait, then read" (built here) | no open question holds it | W4 | LWY-421.3 |
+| | | it may start, by "Who may start" | W5a | LWY-421.3 |
+| | | the open question is not of the interview's round | W9 | LWY-421.3 |
+| | | every wait of the round is running | W2 | LWY-421.3 |
 | Delegations are made in one turn | PI, "Reviews due together run together" (built here) | more than one is due at the same time | T1 | LWY-421.2 |
 | | | `HARNESS.md` says delegations made together run side by side | T2 | LWY-421.2 |
 | | | `HARNESS.md` does not say `governed-marker: required` | T3 | LWY-421.2 |
@@ -443,6 +709,16 @@ through those stories' sections and are tabled in their design docs.
 | the `# Planning order` comment | the shared contract's review | the comment, no review in force | "Who may start", second condition; LWY-416's own resume rows | S16 |
 | a design review that passed | its dependents' design docs | the comment, the `# Design review:` comments | "On resume", second case | S25b, S17 |
 | a story was added or came back from shaping | a new comment | a story the latest comment does not name | "On resume", third case | S25c |
+| the third RETURN of a story others wait on | the question on how to go on | a design out of rounds with no escalation on its latest review | LWY-420's "Out of rounds", "Where it stands, on a re-invoke": it is asked now. Here: its dependents wait | S19b |
+| that question was asked | its answer | the escalation open | LWY-420's text: wait on it. Here: its dependents wait | S19b |
+| the answer *Stop planning it* | anything else | the escalation answered so | LWY-420's text: say so and write nothing. Here: its dependents wait, and the session says which | S19c, S19e |
+| the answer *Review the design once more* | the new window's pass | `# Re-plan requested` after the answer, or only the answer | LWY-420's text reopens the window. Here: the dependents start in the pass after the new review passes | S19d, S17, S21 |
+| a story others wait on was `cancelled` | a new comment | a `cancelled` story named in the latest comment | "Post it, and say it": the set of stories changed, so a new comment is posted | S15a, S2b |
+
+| a question was raised on one story and its wait started | the other stories' work was done | the escalation open; the other stories partway | step 0 reads each story on its own: the open one's row waits at once, the others' rows carry on. "Wait, then read", the new paragraph | W2, W5a |
+| an answer arrived while another story was being written | the answer was acted on | the escalation answered, nothing applied | step 0's row for that story (an answer not applied), as today; the other story's row carries on | W6 |
+| the work was done on a harness that cannot wait | the turn's end | open escalations, no wait | a re-invoke: step 0, then the same paragraph: nothing is left to work on, so it acts as for exit 2 | W8 |
+| a question of the interview's round was raised | its answer | no `# Planning order`, a story with no `# Interview closed` | the interview's table: wait. No story starts step 3 | W9, S3 |
 
 A plan in flight when a repo takes the release has no `# Planning order`: "On resume" posts one before anything
 more of step 3, and its stories that already have a design doc are not held (S23). A story returned at its plan
@@ -462,24 +738,35 @@ Everything that reads the planning order or what it rests on, with its criterion
 | PI "Planning order", "On resume" | the comment, and each story's `# Design review:` comments | built by LWY-421.1 | TC-1 | S25a to S25c |
 | PI "Who may start" | `# Design review: …` (written by LWY-420), through "The design review" | read, not edited | AC-2 rule 2 | S17, S18 |
 | PI "Who may start" | `# Shared contract review: …` and the review in force (written by LWY-416), through "The shared contract" | read, not edited | AC-1 rule 2 | S16, S14 |
+| PI "Who may start" | a design out of rounds, its escalation and its answer (LWY-420 e2), through step 3, "Out of rounds" | read, not edited | AC-1 rule 3, AC-2 rule 2, TC-1 | S19b to S19d |
+| PI step 3's guard (LWY-418, then LWY-416) | the story's `# Interview closed`, its departures, the shared contract's review | no edit: "Who may start" says it still holds | TC-1 | S30; `departures.test.mjs`, `shared-contract.test.mjs` unedited |
+| PI "The shared contract" (LWY-416), "When" and its table | the stories this session plans, their `# Interview closed`, the Plan record | no edit: it does not read `# Planning order` (the shared contract, "Comment openings") | TC-1 | S14, S27 for DR and RUN; `shared-contract.test.mjs` unedited |
 | PI "Find what each story builds on" | the shared contract file's `## Names` table, columns *Written by* and *Read by* (LWY-416) | read, not edited | AC-1 rule 1 | S10, S15b |
 | PI step 0's count of coverage reports (`:67-81`) and its start table | a story's `# Plan coverage:` comments, step and status | no edit: the comment is on the Plan record and opens `# Planning order` | AC-3 rule 3, TC-3 | S11; `plan-ends-at-planned.test.mjs` unedited |
-| PI "The developer interview", its table (`:224-231`) | a story's question comments and `# Interview closed` | no edit | TC-3 | `developer-interview.test.mjs` unedited |
+| PI "The developer interview", its table (`:224-231`) | a story's question comments and `# Interview closed` | no edit | TC-3 | `developer-interview.test.mjs`: its table pins green, none edited |
+| PI "Wait, then read", the new paragraph | each story's open escalations, the Plan record's and a `Held on`; "Who may start" | LWY-421.3 writes it | AC-2, TC-3 | W1 to W9 |
+| Every site of PI that says "wait" by pointing to "Wait, then read": step 0's rows (`:55`, `:62`), step 1 (`:167`), the interview's table (`:228`), "The next round" (`:316`), step 5's floor questions (`:503`), "The QUESTIONs" (`:685`, `:712`), "Three RETURNs" (`:735`), and the sites LWY-418, LWY-420 and LWY-422 add ("The departures", "Out of rounds", a reopened line) | the wait rule | no edit: each waits "as "Wait, then read" says", so each gets the new paragraph with it, and each is per story | AC-2 | W1; `skills-wait.test.mjs` unedited |
+| `developer-interview.test.mjs:252` | the end of the wait sentence | one pattern edited | TC-3 | the edited pin; W10 |
+| `skills-wait.test.mjs`, the `inRound` entry LWY-418.2 adds | the start of the wait sentence | no edit: the start is unchanged | TC-3 | that file green, unedited |
+| `plugin/PROCESS.md`, "Then wait for the answer" | what a wait holds | no edit: it already holds only "the work that depends on the answer" | TC-3 | `run-waits.test.mjs` unedited |
 | PI "Reviews due together run together" | `plugin/HARNESS.md`, "Delegating to a named agent", and its `governed-marker:` line | LWY-421.2 writes the sentence | TC-2 | T2, T3, T7 |
 | `hand-over.test.mjs` | `plugin/HARNESS.md` against `docs/targets/claude.md` | the new sentence sits in the earlier section | TC-2 | `hand-over.test.mjs` unedited; T9 |
 | RUN (`:1092-1105`) | a story's coverage report, QUESTION comments and blocking relations | no edit: it reads none of the order | TC-1, the story's Out of scope | S24, S27 |
 | DR, every mode | the items it is given | no edit: no mode is given the comment | TC-1 | S27 |
 | PROCESS, the `plan` row and "Records", read by every skill as the contract | what the plan step does | one sentence and one row | AC-1 | S29 |
-| The person | the comment on the Plan record and the same lines in the session | built by LWY-421.1 | AC-1 rule 3 | S12, S13, S19 |
+| The person | the comment on the Plan record and the same lines in the session | built by LWY-421.1 | AC-1 rule 3 | S12, S13, S19e |
 
 ### Blast radius
 
 - `developer-interview.test.mjs` pins the interview's sentences, its six resume rows, and the anchors
   `## 3. Write the design doc`, `### The technical criteria`, `4. **Floor questions, per story` and
-  `5. **The tasks**`: unaffected, because the new section comes after "### Close it" and before `## 3.`, and
-  edits none of them. Its part "Close it" now runs to the new section's first `###` heading; it has no pin that
-  refuses text there. LWY-421.1 runs it unedited.
-- `skills-wait.test.mjs`: unaffected, because the section holds no "raise" in any wording it matches. Run.
+  `5. **The tasks**`: those are unaffected, because the new section comes after "### Close it" and before
+  `## 3.`, and edits none of them. Its part "Close it" now runs to the new section's first `###` heading; it has
+  no pin that refuses text there. One pattern of it is edited, at `:252`, for the wait sentence (design 5):
+  `git diff` of the file shows that line and no other, and every other test of it is green.
+- `skills-wait.test.mjs`: unaffected, because neither the section nor the new paragraph holds a "raise" in any
+  wording it matches, and the paragraph's one sentence with a word that ends a turn names `wait: stop` and an
+  exit. Run, unedited.
 - `moves-when-asked.test.mjs`: unaffected, no `--step` or `--status` in the new text. Run.
 - `self-check.test.mjs` scans "Trace it yourself first" only: unaffected. The planning order is a list of
   stories and names, not the criterion-to-task mapping.
@@ -491,9 +778,23 @@ Everything that reads the planning order or what it rests on, with its criterion
   `docs/targets/*` and with a build: `scripts/targets.mjs` is not edited, so the other agents' files do not
   change; LWY-421.2 regenerates and runs both.
 - `skill-descriptions.test.mjs`: no description changes.
-- `parallel-waits.test.mjs` pins the waits of a round, not delegations: unaffected.
+- `parallel-waits.test.mjs` pins the waits of a round, not delegations. Its phrase "start one background wait
+  per open escalation of the round, all together" stays in PI, and the new paragraph holds no wording its
+  `WAIT_SERIAL` pattern refuses. Run, unedited.
+- `run-waits.test.mjs` and RUN `:168` ("do no other work of this run while it waits"): `run` is not edited.
+- The generated copy `targets/agents/skills/plan-implementation/SKILL.md` holds the old wait sentence (`:291`):
+  LWY-421.3 regenerates it.
+- The sentence "doing no other work of this plan" stands in no other skill, test, script or doc of the repo but
+  the two named (a search of `plugin/`, `scripts/`, `docs/targets/` and `targets/`).
 - The test files the six earlier stories add (named in their design docs): each task runs them with the lanes.
-  LWY-416's and LWY-420's sections are read, and no sentence of them is edited.
+  LWY-416's and LWY-420's sections are read, and no sentence of them is edited. `design-review.test.mjs` pins
+  LWY-420's two sentences in step 0, item 4: this story's sentence follows the second and edits neither.
+  `departures.test.mjs` and `design-review.test.mjs` each pin a sentence of "Done when": this story's sentence
+  follows LWY-418's and edits neither. `shared-contract.test.mjs` reads `## The shared contract` from its heading
+  to `## 3.`: the new section stands before that heading.
+- A test that cuts a `### ` subsection of the new section must end the cut at the next line opening `## ` as
+  well as `### `: "On resume" is followed by `## The shared contract`, not by a `### ` heading. LWY-421.1's
+  `section` helper does so.
 - The generated copy of PI and of PROCESS: each task regenerates. `plugin/HARNESS.md` is Claude Code's own
   harness and is not copied; the other agents' harness files are generated from `scripts/targets.mjs`, which is
   not edited.
