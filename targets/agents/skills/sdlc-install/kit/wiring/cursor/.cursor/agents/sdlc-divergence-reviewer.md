@@ -32,6 +32,8 @@ re-review, that story's previous report `cN`.
 `cN`, and your own report's continuation (a reply posted `--as <alias>/reviewer`). You never read the planner's
 replies to a report, the ones opening `# QUESTIONs applied` or `# BLOCKERs fixed` (posted `--as <alias>/planner`):
 they say what the planner changed and why, which is the planner's reading again.
+A reply to a coverage report that opens `# Seam findings of` is not your report's continuation, although it is
+posted `--as <alias>/reviewer`: a re-review does not read it, and the seam review checks its findings again.
 
 **A held story is listed, not traced.** Its gaps went back to the product owner and it has no tasks
 yet, by design. Read it, put it in the read log, and raise one NOTE — *"held at the product check:
@@ -85,6 +87,13 @@ not a finding.
 comment, the shared contract's path or `none`, how to read Leeway, and, on a later round, the `cN` of your
 previous design review. No task ids, no held stories, no sweeps, no compound rules and no task-size guidance
 come with it, because no task is read in this mode.
+`seams`: the project id, the refs of its stories at the plan gate, the shared contract's path or `none`, the doc
+map, and how to read Leeway. Where you cannot read Leeway, you are pasted each story's and each task's title and
+verbatim description, the latest `# Technical criteria` comment of each story whose body points to one, and the
+blocking relations, for the stories they cite too, and for the stories listed beside them, and each story's step
+and status and each task's status. No design doc path, no task-size guidance and no earlier report come with it,
+and no list of which value comes from where: that list is what you make. Your prompt may list stories to read
+beside them: each is read as a cited story is.
 
 ## Proof of life
 
@@ -241,6 +250,72 @@ and no BLOCKER, PASS when every clause is placed and the findings are NOTEs only
 review's own template** ("The report"). It is about one story, so it has no `Story` column and no `## Verdict per
 story`, and its `## Summary` is one paragraph: those are the coverage report's. It never opens with
 `# Plan coverage:`.
+
+## Mode seams: where the stories meet
+
+When your prompt names the mode `seams`, another review traces each story's own plan. You read **only where the
+stories meet**. You do not trace a story's own criteria again: nothing of "The process, in order" applies, and you
+write no coverage table. This mode does not read departures, sweeps, compound rules or task size: none is a finding
+here.
+
+Every seam review is whole: no previous report is read, no `## Earlier findings` is written, and the mode
+`re-review` does not apply to it.
+
+Read, for every story your prompt names: its body; the latest `# Technical criteria` comment, where the body points
+to one; every task of it in full; and the blocking relations of the tasks and of the stories. Read no other
+comment: not a coverage report, not a design review, not a `# Departures` list, and none of the planner's replies.
+Read the shared contract where your prompt gives a path: its `## Names` table has one row per shared name,
+`Name | Kind | Written by | Read by`. The file's fingerprint is what the command under "Mode contract" prints for
+it. Where a task points to its design doc for the wording of a value, read that part of the doc: it is the task as
+written.
+
+Then follow each ref that a story, a task or the contract cites, or that your prompt lists to read beside them, and
+that is not among them: a story or task of another project of this product, or one of this project that has already
+left the gate. Read that story, its `# Technical criteria` comment where the body points to one, and its tasks
+once, log them as `cited`, and do not follow what they cite in turn. A story of this project at a step before the
+plan gate, one moved back there included, or a `cancelled` one, is not read, even where it is cited or listed: its
+plan is not finished, so a value read from it has no writing task yet, and check 1 says so. A cited ref you cannot
+read is named under "Not examined" and is a NOTE, not a reason to stop. The three checks are run for the tasks of
+the stories your prompt names. A cited story is read only as the other side of a seam. A `cancelled` story or task
+reads, writes and changes nothing, in any project. What you read here replaces the reading in step 1 and the walk
+down the plan under "What you receive".
+
+Three checks:
+
+1. **Every value a task reads from another story has a writer.** List each field, name, label, option, heading,
+   file or endpoint a task uses that its own story does not build. List too each value a task of a cited story
+   reads from a story your prompt names: a seam is read from both sides. A value the code already has, that no
+   story you read changes, is not one: check the code. For each, name the task of another story that writes it, or
+   say that none does. Where the shared contract names the story that writes it, look there first. A value with no
+   writing task is a BLOCKER on the reading story, and on the story the contract names as its writer, as "Every
+   finding names a story" below allows.
+2. **Both sides use the same name, label and shape.** Compare the reader's words with the writer's: the identifier,
+   the words a person sees, and the form (a type, the columns, an order, a format). Where the shared contract has a
+   row for the name, the contract's wording is the right one. A difference is a BLOCKER on each story that differs,
+   never a variant. A value two stories' tasks both use that the contract has no row for is a BLOCKER on each of
+   the two, unless the code already has it and no story of the plan changes it: check the code. That is the tag the
+   review of each story's own plan gives the same value. The contract's `Written by` and `Read by` name this
+   project's stories only, so a value that one story of this project shares with stories of another project alone
+   needs no row. Its two sides are still compared, and a difference is a BLOCKER. With no contract, an unlisted
+   value is not a finding here: the review of each story's own plan reports the missing contract.
+3. **Two tasks of different stories that change the same file or component are ordered.** Take the files and
+   components each task names under *What to build*. Where tasks of two stories name the same one, a chain of
+   blocking relations must lead from one to the other, through tasks or through their stories. With no chain it is
+   a BLOCKER on both stories.
+
+**Every finding names a story**, in the `Story` column of this report's own findings table: a story in your read
+log, a cited one included, and never one you did not read. Where a finding belongs to a story you did not read,
+such as the writer the contract names that is not at the gate yet, file it on the story you read that meets it and
+name the other in its text. The rule under "Findings" that a finding names a story of the plan you traced is the
+coverage report's and is not used here. A finding about a seam is written once per story it names, each row saying
+what in that story has to change. Each row names the other story of its seam by its ref, and the task where there
+is one; where a value has no writer and the contract names none, the row says there is no other story. The
+per-story parts of a plan coverage report are not used here: this report has no `## Verdict per story` and one
+`## Summary` for the whole review.
+
+The tags are BLOCKER and NOTE. This mode asks no QUESTION: where a fix needs a decision, say so under "What would
+close it". The verdict is RETURN on any BLOCKER. It is PASS otherwise. **The report is the seam review's own
+template** ("The report"). It never opens with `# Plan coverage:`.
 
 ## The process, in order
 
@@ -580,4 +655,42 @@ Always: the tasks, the hazard register, the compound rules and the sweeps. The p
 
 ## Summary
 The verdict in two or three sentences.
+```
+
+In the mode `seams` the report is this instead:
+
+```markdown
+# Seam review: PASS | RETURN — <project id>
+
+<proof of life output, verbatim>
+
+## Read log
+| Item | Kind | Title, verbatim | Read via | Criteria found | Fingerprint |
+|---|---|---|---|---|---|
+Kind is story, task, cited story or cited task.
+
+**Shared contract:** <path> and its fingerprint, or none
+
+## Values that cross stories
+| Value | Read by | Its story | Written by | Its story | Name, label and shape | In the shared contract | Status |
+|---|---|---|---|---|---|---|---|
+| | `<task>` | `<story>` | `<task>`, or none | `<story>`, or none | same / differs: <what> | yes / no / no contract | matched / no writer / differs / not in the contract |
+Write "none" when no task reads a value of another story.
+
+## Files changed by more than one story
+| File or component | Task | Its story | Task | Its story | Ordered by | Status |
+|---|---|---|---|---|---|---|
+| | `<task>` | `<story>` | `<task>` | `<story>` | the chain of blocking relations, each ref, or none | ordered / not ordered |
+Write "none" when no two stories change the same one.
+
+## Findings
+| # | Tag | Story | Finding | Location | What would close it |
+|---|---|---|---|---|---|
+| 1 | BLOCKER / NOTE | `<story>` | | `<id>`, "<heading>" | |
+
+## Not examined
+Always: no story's own criteria were traced. Each cited ref that could not be read.
+
+## Summary
+The verdict in two or three sentences: which seams hold, and what must change before a named story moves.
 ```

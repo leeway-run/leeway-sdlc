@@ -140,12 +140,32 @@ for LWY-420.
 
 ### 1. The reviewer's mode `seams` (DR)
 
+Changed while LWY-417.1 was built: the paste of a reviewer that cannot read Leeway holds each story's step and
+status and each task's status, in the entry below and in section 2's delegation, since a story before the plan gate or
+`cancelled` is not read, a `cancelled` story or task reads, writes and changes nothing, and a title and a description do not say which one
+is (AC-1, pins S1d and G12f).
+
+Changed while LWY-417.1 was built: check 2 says a value that one story of this project shares with stories of
+another project alone needs no contract row, since the contract's rows name this project's stories only (LWY-416 e2 and
+the mode `contract`'s third check), so the BLOCKER could not be closed. Its two sides are still compared (TC-1, AC-1,
+pin S15d).
+
+Changed while LWY-417.1 was built: before the three checks, the section says a `cancelled` story or task reads, writes
+and changes nothing, in any project. It will not be built, so it is neither side of a seam and changes no file, and the
+rule on what is not read covers this project's stories only (AC-1, pin S12c).
+
+Changed while LWY-417.1 was built: the sentence on a cited story names its `# Technical criteria` comment, so that a
+reviewer that reads Leeway reads it, as the paste holds it (AC-1, pin S10b).
+
+Changed while LWY-417.1 was built: a blank line keeps the template's `**Shared contract:**` line out of the read
+log's table, as in the coverage report's (TC-1, pin S23c).
+
 **"What you receive, and what you must not"**. The paragraph LWY-416 adds ("A mode other than `full` or `re-review`
 has its own inputs, and nothing else"), after the entry LWY-420 adds for `design`, gains:
 
 > `seams`: the project id, the refs of its stories at the plan gate, the shared contract's path or `none`, the doc
 > map, and how to read Leeway. Where you cannot read Leeway, you are pasted each story's and each task's title and
-> verbatim description, the latest `# Technical criteria` comment of each story whose body points to one, and the blocking relations, for the stories they cite too, and for the stories listed beside them. No design doc path, no task-size guidance and no earlier
+> verbatim description, the latest `# Technical criteria` comment of each story whose body points to one, and the blocking relations, for the stories they cite too, and for the stories listed beside them, and each story's step and status and each task's status. No design doc path, no task-size guidance and no earlier
 > report come with it, and no list of which value comes from where: that list is what you make. Your prompt may list stories to read beside them: each is read as a cited story is.
 
 The paragraph "A re-review reads your own earlier output" (`DR:32-35`) gains one sentence at its end:
@@ -175,11 +195,11 @@ before its tasks`, before `## The process, in order`:
 > is the task as written.
 >
 > Then follow each ref that a story, a task or the contract cites, or that your prompt lists to read beside them, and that is not among them: a story or task of
-> another project of this product, or one of this project that has already left the gate. Read that story and its
+> another project of this product, or one of this project that has already left the gate. Read that story, its `# Technical criteria` comment where the body points to one, and its
 > tasks once, log them as `cited`, and do not follow what they cite in turn. A story of this project at a step before the plan gate, one moved back there included, or a `cancelled` one, is not read, even where it is cited or listed: its plan is not finished, so a value read from it
 > has no writing task yet, and check 1 says so. A cited ref you cannot read is named under "Not examined" and is a
 > NOTE, not a reason to stop. The three checks are run for the tasks of the stories your prompt names. A cited
-> story is read only as the other side of a seam. What you read here replaces the reading in step 1 and the walk
+> story is read only as the other side of a seam. A `cancelled` story or task reads, writes and changes nothing, in any project. What you read here replaces the reading in step 1 and the walk
 > down the plan under "What you receive".
 >
 > Three checks:
@@ -194,7 +214,9 @@ before its tasks`, before `## The process, in order`:
 >    contract has a row for the name, the contract's wording is the right one. A difference is a BLOCKER on each
 >    story that differs, never a variant. A value two stories' tasks both use that the contract has no row for is
 >    a BLOCKER on each of the two, unless the code already has it and no story of the plan changes it: check the
->    code. That is the tag the review of each story's own plan gives the same value. With no contract, an unlisted
+>    code. That is the tag the review of each story's own plan gives the same value. The contract's `Written by` and
+>    `Read by` name this project's stories only, so a value that one story of this project shares with stories of
+>    another project alone needs no row. Its two sides are still compared, and a difference is a BLOCKER. With no contract, an unlisted
 >    value is not a finding here: the review of each story's own plan reports the missing contract.
 > 3. **Two tasks of different stories that change the same file or component are ordered.** Take the files and
 >    components each task names under *What to build*. Where tasks of two stories name the same one, a chain of
@@ -236,6 +258,7 @@ contract's and is the only one in this doc).
 | Item | Kind | Title, verbatim | Read via | Criteria found | Fingerprint |
 |---|---|---|---|---|---|
 Kind is story, task, cited story or cited task.
+
 **Shared contract:** <path> and its fingerprint, or none
 
 ## Values that cross stories
@@ -339,7 +362,7 @@ the gate":
 > **Delegate** to a fresh **sdlc-divergence-reviewer**, with the marker as "Delegate to the divergence reviewer"
 > says, and pass: `mode: seams`; the project id; the refs of the project's stories at the plan gate that have a coverage report; listed apart as stories to read beside them, each other story that an open seam BLOCKER on one of those names in its row, unless `cancelled`, as a ref with nothing of what was found; the shared contract's path, or "none"; the doc map; whether it can read Leeway, and how. If it
 > cannot read Leeway, paste the title and the verbatim description of each of those stories and of every task of
-> each, the latest `# Technical criteria` comment of each story whose body points to one, their blocking relations, and the same for each story they cite and for each story listed beside them. **Never your summary**, and here that includes which value
+> each, the latest `# Technical criteria` comment of each story whose body points to one, their blocking relations, and the same for each story they cite and for each story listed beside them, and each story's step and status and each task's status. **Never your summary**, and here that includes which value
 > you think comes from where: what "Trace it yourself first" mapped stays written nowhere. It gets no design doc
 > path, no task-size guidance, no sweeps' location, no `# Departures` `cN` and no earlier report. The
 > `## Compound rules` precondition of a plan's delegation is not part of this one: no plan is traced. Neither are
@@ -625,6 +648,7 @@ a string is absent, or that a rule is said in the negative.
 |---|---|---|
 | S1 | DR "What you receive", the modes paragraph | the sentence "`seams`: the project id, the refs of its stories at the plan gate, the shared contract's path or `none`, the doc map, and how to read Leeway." |
 | S1c | same entry, the paste | one assertion each: "each story's and each task's title and verbatim description"; "the latest `# Technical criteria` comment of each story whose body points to one"; "and the blocking relations"; "for the stories they cite too"; "and for the stories listed beside them" |
+| S1d | same entry, the paste | "and each story's step and status and each task's status." |
 | S2 | same entry | "No design doc path, no task-size guidance and no earlier report come with it" and "no list of which value comes from where" |
 | S3 | DR "What you receive", the re-review paragraph | "A reply to a coverage report that opens `# Seam findings of` is not your report's continuation" with "a re-review does not read it" |
 | S4 | DR | the heading `## Mode seams: where the stories meet`, after the heading `## Mode design` and before `## The process, in order` |
@@ -634,11 +658,12 @@ a string is absent, or that a rule is said in the negative.
 | S7a-d | same | what is read, one assertion each: "its body; the latest `# Technical criteria` comment"; "every task of it in full"; "the blocking relations of the tasks and of the stories"; "Read no other comment" with "not a `# Departures` list" and "none of the planner's replies" |
 | S8 | same | "`Name \| Kind \| Written by \| Read by`" |
 | S9 | same | "Where a task points to its design doc for the wording of a value, read that part of the doc" |
-| S10a-b | same | "another project of this product, or one of this project that has already left the gate"; "Read that story and its tasks once, log them as `cited`, and do not follow what they cite in turn" |
+| S10a-b | same | "another project of this product, or one of this project that has already left the gate"; "Read that story, its `# Technical criteria` comment where the body points to one, and its tasks once, log them as `cited`, and do not follow what they cite in turn" |
 | S10d | same, and the entry under "What you receive" | "or that your prompt lists to read beside them"; "Your prompt may list stories to read beside them: each is read as a cited story is." |
 | S10c | same | "A story of this project at a step before the plan gate, one moved back there included, or a `cancelled` one, is not read, even where it is cited or listed" with "a value read from it has no writing task yet" |
 | S11 | same | "is a NOTE, not a reason to stop" |
 | S12 | same | "The three checks are run for the tasks of the stories your prompt names" and "only as the other side of a seam" |
+| S12c | same, before the checks | the sentence "A `cancelled` story or task reads, writes and changes nothing, in any project." |
 | S13a-b | same, check 1 | "name the task of another story that writes it, or say that none does"; "A value with no writing task is a BLOCKER on the reading story" |
 | S13c | same, check 1 | "and on the story the contract names as its writer"; "Where the shared contract names the story that writes it, look there first." |
 | S13d | same, check 1 | accepted: "A value the code already has, that no story you read changes, is not one: check the code." |
@@ -647,6 +672,7 @@ a string is absent, or that a rule is said in the negative.
 | S15a | same, check 2 | "A value two stories' tasks both use that the contract has no row for is a BLOCKER on each of the two"; refused: the section does not hold "does not list is a NOTE" |
 | S15b | same, check 2 | "With no contract, an unlisted value is not a finding here" |
 | S15c | same, check 2 | accepted: "unless the code already has it and no story of the plan changes it: check the code" |
+| S15d | same, check 2 | accepted: "The contract's `Written by` and `Read by` name this project's stories only, so a value that one story of this project shares with stories of another project alone needs no row."; and "Its two sides are still compared, and a difference is a BLOCKER." |
 | S16a-b | same, check 3 | "a chain of blocking relations must lead from one to the other, through tasks or through their stories"; "With no chain it is a BLOCKER on both stories." |
 | S16c | same, check 3 | "Take the files and components each task names under *What to build*." |
 | S17d | same | "Each row names the other story of its seam by its ref, and the task where there is one" with "the row says there is no other story" |
@@ -662,6 +688,7 @@ a string is absent, or that a rule is said in the negative.
 | S22 | DR "The report" | the line "In the mode `seams` the report is this instead"; the next fenced block's first line equals the contract's string, character for character |
 | S23 | the seam template | the line `**Shared contract:** <path> and its fingerprint, or none` and "Kind is story, task, cited story or cited task." |
 | S23b | DR "Mode seams" | the sentence "The file's fingerprint is what the command under "Mode contract" prints for it.", in this section and not only in step 6 |
+| S23c | the seam template | a blank line before the `**Shared contract:**` line |
 | S24a-b | the seam template | `## Values that cross stories` with its header row, the status cell "matched / no writer / differs / not in the contract" and its "none" line; `## Files changed by more than one story` with its header row and its "none" line |
 | S25 | the seam template | the `## Findings` header has `Story` after `Tag`, and the row's tag cell is "BLOCKER / NOTE" |
 | S26 | the seam template | it has no line `## Coverage`, `## Questions for the human`, `## Earlier findings` or `## Verdict per story` |
@@ -691,6 +718,7 @@ a string is absent, or that a rule is said in the negative.
 | G11b | same | "Neither are the two departure preconditions of that section: each story named has passed them for its own report." |
 | G12a-d | same, the paste | one assertion each, in the sentence that opens "If it cannot read Leeway, paste": "the title and the verbatim description of each of those stories and of every task of each"; "the latest `# Technical criteria` comment of each story whose body points to one"; "their blocking relations"; "and the same for each story they cite" |
 | G12e | same sentence | "and for each story listed beside them" |
+| G12f | same sentence | "and each story's step and status and each task's status" |
 | G13 | same, the gate of the reply | "every row of its `## Findings` names, in its `Story` column, a story that is in the read log" |
 | G13b | same | "A reply that fails one of the three is handled as that section's table says."; "One that fails the seam review's own check is re-spawned, as a truncated report is, and is not posted." |
 | G14 | same | "are not applied" in the sentence that names **Every finding names a story** and **Every traced story has a verdict**; and "a seam report has no `## Verdict per story`, and its absence is not a truncated report" |
@@ -837,10 +865,10 @@ other lanes and `build-targets --check` were not part of that run.
 | | | fewer than three reports are counted | G30b, G30f | LWY-417.2 |
 | | | (accepted, not fixed again) a `# BLOCKERs fixed` reply already lists the BLOCKER | G30d | LWY-417.2 |
 | | | (accepted, nothing to change) the fix was made in the other story of the seam | G30g | LWY-417.2 |
-| A seam holds | DR, "Mode seams" (built here) | the value has a writing task | S13b; S10c (a writer whose story is not at the gate yet does not count); S13d (accepted: the code already has it) | LWY-417.1 |
+| A seam holds | DR, "Mode seams" (built here) | the value has a writing task | S13b; S10c (a writer whose story is not at the gate yet does not count); S12c (a `cancelled` story or task, in any project, does not count); S13d (accepted: the code already has it) | LWY-417.1 |
 | | | name, label and shape are the same on both sides | S14b; S13e (the side a cited story reads is listed too) | LWY-417.1 |
-| | | where there is a contract, the shared value has a row in it | S15a; S15c (accepted: the code already has it); S15b (accepted: no contract) | LWY-417.1 |
-| | | two tasks of different stories on one file are joined by a chain of blocking relations | S16b | LWY-417.1 |
+| | | where there is a contract, the shared value has a row in it | S15a; S15c (accepted: the code already has it); S15b (accepted: no contract); S15d (accepted: shared by one story of this project with stories of another project alone, and still compared) | LWY-417.1 |
+| | | two tasks of different stories on one file are joined by a chain of blocking relations | S16b; S12c (accepted: a `cancelled` story or task changes nothing) | LWY-417.1 |
 | The seam review's verdict | DR, "Mode seams" (built here) | a BLOCKER reads RETURN | S20a | LWY-417.1 |
 | | | none reads PASS | S20b | LWY-417.1 |
 | | | no QUESTION is asked | S19, S26 | LWY-417.1 |
