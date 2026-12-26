@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // LWY-420.2: plan-implementation (PI) has a story's design reviewed before its tasks, and PROCESS.md records it.
-// T1 to T42 are the pins of docs/archive/lwy-420-the-design-is-reviewed-before-tasks-are.md, "The pins"; a letter
+// T1 to T44 are the pins of docs/archive/lwy-420-the-design-is-reviewed-before-tasks-are.md, "The pins"; a letter
 // splits one into its conditions. T34 alone states an absence that already holds, so it is not a red test.
 const plugin = process.env.PLUGIN_DIR || join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (...path) => readFileSync(join(plugin, ...path), 'utf8').replace(/\r\n/g, '\n');
@@ -104,6 +104,7 @@ test('T5: its tasks are written as before', skip('AC-3', 'no design doc, tasks a
 const HOLD = '**At the plan step, no task is created';
 pinSentences('AC-3', 'no task before a pass', HOLD, [
   ['T6', '**At the plan step, no task is created and no existing task is changed for a story whose design has not passed.**'],
+  ['T44', 'Where another part of this skill has you recheck or change a task such a story already has, do that after its design has passed.'],
 ]);
 pinSentences('AC-1', 'when the design is reviewed, and by whom', HOLD, [
   ['T6b', 'Once the design doc and the technical criteria are written, a fresh **sdlc-divergence-reviewer** reads them against the story in mode `design`, delegated as `HARNESS.md` describes, with the governed-agent marker as in step 8.'],
@@ -130,7 +131,7 @@ pinSentences('AC-1', 'no delegation without a departures list', DEPARTURES, [
 
 const FLOOR = '**Link the floor answers first.**';
 pinSentences('AC-1', 'a decided floor question reads as decided', FLOOR, [
-  ['T40', 'Before you delegate, the design doc links, as `<ref> eN`, each answered floor question (step 5) that binds the story: a design review reads a product point as decided only through that link.'],
+  ['T40', 'Before you delegate, the design doc links, as `<ref> eN`, each answered floor question (step 5) that binds the story: where no `AC-n` states the point, a design review reads it as decided only through that link.'],
 ]);
 
 const PASSED = 'Pass: `mode: design`;';
@@ -193,7 +194,7 @@ test('T16: exactly six rows, in order', skip('TC-2', 'the six states'), () => {
   assert.deepEqual(rows().map(([first]) => first), FIRST);
 });
 const CELLS = [
-  'write the design doc and the technical criteria where they are not written. Where the story came back from the plan gate (step 0 counted one or two coverage reports), first make in the design doc and the technical criteria the changes that report\'s BLOCKERs name; the changes they name in tasks wait for the pass. Where a `# Re-plan requested` comment opened the window after a design out of rounds, first fix what the last design review before it names. Then delegate',
+  'write the design doc and the technical criteria where they are not written. Where the story came back from the plan gate (step 0 counted one or two coverage reports), first make in the design doc and the technical criteria the changes that report\'s BLOCKERs name; the changes they name in tasks wait for the pass. Where a `# Re-plan requested` comment opened the window after a design out of rounds, first do what "Fixing a RETURN" says for the last design review before it, without its `# Design BLOCKERs fixed` reply. Then delegate',
   'the design has passed: carry on at step 4',
   'its QUESTIONs go out, are waited on and are applied as step 8, "The QUESTIONs", says, with the design review as the report (`# QUESTION <n> of c<report>`, then the reply `# QUESTIONs applied`). They move nothing. With every one answered and that reply posted, the design has passed',
   'a session ended between the reply and the next review: delegate again now, change nothing first and post no second reply',
@@ -209,7 +210,7 @@ for (const [id, i, what, phrase] of [
   ['T16a', 0, 'no review leads to the delegation', 'Then delegate'],
   ['T16b1', 0, 'the gate fixes to the design come first', "first make in the design doc and the technical criteria the changes that report's BLOCKERs name"],
   ['T16b2', 0, 'the gate fixes to tasks wait', 'the changes they name in tasks wait for the pass'],
-  ['T16h', 0, 'a reopened window fixes the last review first', 'first fix what the last design review before it names'],
+  ['T16h', 0, 'a reopened window fixes the last review first', 'first do what "Fixing a RETURN" says for the last design review before it, without its `# Design BLOCKERs fixed` reply'],
   ['T16c', 1, 'a PASS carries on', 'carry on at step 4'],
   ['T16d1', 2, 'its QUESTIONs move nothing', 'They move nothing.'],
   ['T16d2', 2, 'it passes on both conditions', 'With every one answered and that reply posted, the design has passed'],
@@ -288,7 +289,7 @@ test('T35d: the wait comes after the raise and before the options', skip('TC-2',
 });
 pinSentences('AC-2', 'the answer that reviews the design once more', AGAIN, [
   ['T35e1', '*Review the design once more*: post the `# Re-plan requested` comment step 8 describes, naming who asked, which starts a fresh window.'],
-  ['T35e2', 'Then fix what that review\'s BLOCKERs name, as "Fixing a RETURN" says without its reply, and delegate: the window has its first review and 2 automatic rounds again.'],
+  ['T35e2', 'Then fix what that review\'s BLOCKERs name, as "Fixing a RETURN" says without its `# Design BLOCKERs fixed` reply, and delegate: the window has its first review and 2 automatic rounds again.'],
 ]);
 pinSentences('AC-2', 'the answer that stops', DROP, [
   ['T35e3', '*Stop planning it*: say the story is stopped, and write nothing more.'],
@@ -304,14 +305,14 @@ const PICK = 'The order above is not a pick';
 pinSentences('TC-2', 'the pick, the context and the resume', PICK, [
   ['T35i', 'The order above is not a pick: put first and mark the one you pick, or mark none and say so in Advice, as step 0 says.'],
   ['T35f', 'The context gives one line per open BLOCKER of that review.'],
-  ['T36', '**Where it stands, on a re-invoke:** with no escalation on that review, a session ended before the question was asked, and it is asked now; with one open, wait on it and write nothing; with one answered *Review the design once more* and no `# Re-plan requested` after it, post that comment and carry on; with one answered *Stop planning it*, say so and write nothing.'],
+  ['T36', '**Where it stands, on a re-invoke:** with no escalation on that review, a session ended before the question was asked, and it is asked now; with one open, wait on it and write nothing; with one answered *Review the design once more* and no `# Re-plan requested` after it, post that comment and carry on; with one answered *Stop planning it*, say so and write nothing, unless the person asks in this session to plan the story again: then post that comment and carry on.'],
   ['T36e', 'The question is never asked twice for the same review.'],
 ]);
 for (const [id, what, phrase] of [
   ['T36a', 'not asked yet, asked now', 'with no escalation on that review, a session ended before the question was asked, and it is asked now;'],
   ['T36b', 'open, waited on', 'with one open, wait on it and write nothing;'],
   ['T36c', 'once more, not acted on', 'with one answered *Review the design once more* and no `# Re-plan requested` after it, post that comment and carry on;'],
-  ['T36d', 'stopped', 'with one answered *Stop planning it*, say so and write nothing.'],
+  ['T36d', 'stopped', 'with one answered *Stop planning it*, say so and write nothing, unless the person asks in this session to plan the story again: then post that comment and carry on.'],
 ]) {
   test(`${id}: on a re-invoke, ${what}`, skip('TC-2', `on a re-invoke, ${what}`), () => holds(para(PICK), phrase, 'Where it stands, on a re-invoke'));
 }
@@ -323,6 +324,11 @@ pinSentences('AC-3', 'the plan gate still runs', '**It does not replace the plan
 ]);
 pinSentences('AC-2', 'each story has its own review', 'Each story has its own design review', [
   ['T26', "Each story has its own design review: one story's review neither holds nor moves another."],
+]);
+pinSentences('AC-3', 'a story whose design has not passed is not gated', 'Each story has its own design review', [
+  ['T43a', 'A story of the plan at the plan step, whose type writes a design doc and whose design has not passed, has no finished task list: this skill does not move it to the plan gate or to `ready`.'],
+  ['T43b', 'The other stories do not wait for it: step 8 runs for those that have their tasks and are still to be gated, with this one named to the reviewer as held, and where there is none, step 8 does not run.'],
+  ['T43c', 'Once its design has passed, its tasks are written and it goes through step 8 as any story does.'],
 ]);
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -340,7 +346,7 @@ for (const [id, criterion, sentence] of [
   ['T28b', 'AC-3', 'They move no story: the story stays at the plan step, and its tasks are written once its design has passed.'],
   ['T28c', 'AC-2', "Say that in the session in place of this section's sentence on `ready`."],
   ['T38', 'AC-2', "Its verdict is its title line's, and every QUESTION in it is the story's."],
-  ['T39', 'AC-1', 'Applying an answer also writes it into the design doc with its `<ref> eN`, whether or not it changes what the doc says: a later design review reads a product point as decided only through that link.'],
+  ['T39', 'AC-1', 'Applying an answer also writes it into the design doc with its `<ref> eN`, whether or not it changes what the doc says: where no `AC-n` states the point, a later design review reads it as decided only through that link.'],
 ]) {
   test(`${id}: ${sentence.slice(0, 70)}`, skip(criterion, 'the QUESTIONs of a design review'), () => {
     says(questions(), sentence, 'the paragraph on a design review\'s QUESTIONs');
@@ -364,7 +370,7 @@ const tableRow = (part, head) => pick(part.split('\n').map(norm), (l) => l.start
 test('T30: the reviewer owns the design review', skip('AC-1', 'the cast names it'), () => {
   const row = tableRow(between(processDoc, '## The cast', '## How the plugin reaches Leeway'), '| Divergence reviewer |');
   // Another review may follow in the cell; words that qualify this one may not.
-  assert.match(row.split(' | ')[2], /; and, before a story's tasks exist, the design review of its design doc($|;|, and )/);
+  assert.match(row.split(' | ')[2], /; and, before a story's tasks exist, the design review of its design doc($|; and, where )/);
 });
 
 test('T31: the plan step has the design reviewed', skip('AC-1', 'the plan row names it'), () => {
