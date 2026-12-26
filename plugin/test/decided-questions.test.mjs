@@ -781,7 +781,8 @@ const R_WRITTEN = 'The answer is written, with its `<ref> eN`, into a descriptio
   'technical criteria, also where it changes nothing else: a later review reads only the items, and would otherwise ask ' +
   'the QUESTION again and could decide it against this answer.';
 const R_IN_PLAN = 'It is in the plan only once that is written and every item it changes is changed, an existing task ' +
-  "included, whatever the design's state.";
+  'included, whatever the design\'s state: this change is an exception to step 3\'s "do that after its design has ' +
+  'passed".';
 const R_WHOLE = 'The reply comes only when the whole report is done: every QUESTION of that report is answered or ' +
   'settled, a held one raised first as above, and every answer is in the plan, as is each pick its `# Decided at the ' +
   'gate` comment lists for a line not reopened.';
@@ -811,9 +812,15 @@ const R_RESUME = 'On resume, at whichever of the three places the story is, a re
   'rule above.';
 const R_MARKED = 'A reopened line with a `# Reopened answer applied` reply on its comment is no longer read here: the ' +
   'other QUESTIONs of its report are waited on and applied as this section says, and their reply lists it.';
-const R_AGAIN = 'Where none of them is open or held any more and no `# QUESTIONs applied` reply is newer than the ' +
-  "line's comment, it is read here again: put their answers in the plan where they are not there yet, and post that " +
-  'reply.';
+const R_AGAIN = 'Where no raised QUESTION of its report is open any more and no `# QUESTIONs applied` reply is newer ' +
+  "than the line's comment, it is read here again.";
+const R_BARE = 'A `# QUESTION` comment of that report with no escalation on it has its escalation raised now, and is ' +
+  'waited on.';
+const R_HELD = 'A held one that an answer settled is not raised; any other is raised as this section says once what ' +
+  'holds it is answered, and is waited on.';
+const R_HOLDER = 'Until then what holds it is waited on, on this story or another, and no `# QUESTIONs applied` reply ' +
+  'is posted.';
+const R_THEN = 'With none left open or held, put every answer in the plan where it is not there yet, and post that reply.';
 const R_ONLY = 'Only a line of a ' + COMMENT + ' comment is reopened this way: a QUESTION a person answered has its ' +
   'answer.';
 const R_BUILT = 'A story at a later step is being built: say so, and reopen nothing.';
@@ -822,7 +829,8 @@ const R_COMMENT = 'A comment reopens nothing, whoever wrote it: only a request i
 test('O0: the paragraph on reopening is these sentences and no other', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
   assert.deepEqual(sentences(reopening()), [REOPEN_HEAD, R_ASK, R_RAISE, R_SEVERAL, R_TWICE, R_KEPT, R_WRITTEN,
     R_IN_PLAN, R_WHOLE, R_REPLY, R_LISTED, R_WITHHELD, R_LATER, R_COUNTS, R_UNTIL, R_MOVES, R_READY, R_OTHER, R_RESUME,
-    R_MARKED, R_AGAIN, R_ONLY, R_BUILT, R_COMMENT]);
+    R_MARKED, R_AGAIN, R_BARE, R_HELD,
+    R_HOLDER, R_THEN, R_ONLY, R_BUILT, R_COMMENT]);
 });
 
 test('O1: it stands between the design review\'s QUESTIONs and the person\'s pass', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
@@ -883,6 +891,10 @@ test('O7b: the answer is written into an item, also where it changes nothing els
 
 test('O7c: it is in the plan only once every item holds it, an existing task included', { skip: 'red-test-AC-3: a task would keep the overruled pick' }, () => {
   says(reopening(), R_IN_PLAN);
+});
+
+test('O7d: a reopened answer does not wait for the design to pass', { skip: 'red-test-AC-3: waiting for the design would be circular' }, () => {
+  holds(reopening(), 'whatever the design\'s state: this change is an exception to step 3\'s "do that after its design has passed".');
 });
 
 test('O8: the reply lists the reopened QUESTION and what no reply lists', { skip: 'red-test-AC-3: no paragraph on reopening yet' }, () => {
@@ -975,7 +987,6 @@ test('O13b: the sentence on the last line, whole, with nothing beside it', { ski
   follow(decided(), POST, LAST_LINE, PER_STORY);
 });
 
-// skills-wait.test.mjs gets the same site with the code, since an entry there cannot be skipped by itself.
 test('O14: the reopened QUESTION is waited on before anything ends the turn', { skip: 'red-test-TC-3: no paragraph on reopening yet' }, () => {
   const text = reopening();
   const wait = text.indexOf('wait on it at once');
@@ -1010,15 +1021,28 @@ test('O16d: a marked line is left to the other QUESTIONs of its report', { skip:
   holds(reopening(), 'their reply lists it');
 });
 
-test('O16e: and read again once none of them is open or held', { skip: 'red-test-AC-3: a marked line could wait for its reply for ever' }, () => {
+test('O16e: and read again once no raised QUESTION of its report is open', { skip: 'red-test-AC-3: a marked line could wait for its reply for ever' }, () => {
   says(reopening(), R_AGAIN);
+});
+
+test('O16f: a comment with no escalation is raised there', { skip: 'red-test-TC-2: no row would raise it' }, () => {
+  says(reopening(), R_BARE);
+});
+
+test('O16g: a held one is raised once what holds it is answered, and not when settled', { skip: 'red-test-AC-3: a held QUESTION would hold the reply for ever' }, () => {
+  says(reopening(), R_HELD);
+});
+
+test('O16h: until then what holds it is waited on, and there is no reply', { skip: 'red-test-AC-3: the session would post early or spin' }, () => {
+  says(reopening(), R_HOLDER);
+  says(reopening(), R_THEN);
 });
 
 const REQUEST_CELL = 'the plan step, the plan gate or `ready` with no step, and the person asks in this session to reopen ' +
   'a line of a ' + COMMENT + ' comment';
 const RESUME_CELL = 'the plan step, the plan gate or `ready` with no step, with a reopened line open, or answered with ' +
   'neither a `# Reopened answer applied` reply on its comment nor a newer `# QUESTIONs applied` reply to its report, ' +
-  'or with that mark, no newer such reply and no QUESTION of its report left open or held (step 8, "The QUESTIONs", ' +
+  'or with that mark, no newer such reply and no raised QUESTION of its report left open (step 8, "The QUESTIONs", ' +
   '"A person may reopen any line")';
 // The start table's rows from its header: [0] is the header, [1] the rule, [2] the first row.
 const startTable = () => {
@@ -1056,8 +1080,8 @@ test('O18b: an applied and marked line does not take the resume row', { skip: 'r
   assert.ok(!resumeRow()[0].includes('open, or answered and not applied (step 8'), 'the mark does not excuse the row');
 });
 
-test('O18c: a marked line whose report has nothing open takes it again', { skip: 'red-test-AC-3: nothing else would post its reply' }, () => {
-  holds(resumeRow()[0], 'or with that mark, no newer such reply and no QUESTION of its report left open or held');
+test('O18c: a marked line whose report has no raised QUESTION open takes it again', { skip: 'red-test-AC-3: nothing else would post its reply' }, () => {
+  holds(resumeRow()[0], 'or with that mark, no newer such reply and no raised QUESTION of its report left open (step 8');
 });
 
 test('O18d: the resume row\'s second cell, whole', { skip: 'red-test-TC-2: no row resumes a reopened line' }, () => {
@@ -1194,4 +1218,12 @@ test('K9f: a story with no such comment has nothing to check', { skip: 'red-test
 test('K9g: the paragraph, whole, ends item 3', { skip: 'red-test-AC-3: a run of one task reads nothing of a reopened line' }, () => {
   assert.equal(blockedItem().length, 2);
   assert.deepEqual(sentences(oneTask()), [NOR, K_READ, K_IS, K_REFUSE, K_WAITS, K_NONE]);
+});
+
+const NO_GATE = 'A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned, and that ' +
+  'no line reopened on it is open or not applied ("Run a sub-issue", step 0, item 3, says how that is read).';
+
+test('K10: a type with no plan gate is refused for a reopened line before the story starts', { skip: 'red-test-AC-3: an issue run would set the build step first' }, () => {
+  const preconditions = section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start');
+  assert.equal(blockStarting(preconditions, 'A type without a plan gate'), NO_GATE);
 });
