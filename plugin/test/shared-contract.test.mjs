@@ -338,6 +338,8 @@ pinSentences('AC-2', 'cited, never restated', AFTER, [
   ['S22b', 'Neither repeats what the row says.'],
   ['S22c', 'A story of another repository cites it as `<owner/repo>: <path>`.'],
   ['S22d', 'Before it carries on at step 3 on a PASS, a session reads the design doc and the tasks that a story of the plan already has against the file and brings them in line: each shared name spelled as its row does, and the file cited.'],
+  ['S22e', 'No name in a `done` task, or in the design doc or the tasks of a `done` story, is respelled, here, after a correction or on a change: they record what was built.'],
+  ['S22f', "Where a row spells a name otherwise than a `done` story or task built it, the row takes the built spelling, or a task still to be built renames it and the row's `Written by` holds that task's story."],
 ]);
 
 const CHANGE = '**A change is made in the file first.**';

@@ -70,7 +70,9 @@ brought in line too (S47b: "The design doc and the tasks of a story whose `TC-n`
 and brought in line too."), because the row does not change and no other sentence reaches them (AC-3, second rule);
 and that a session carrying on at step 3 on a PASS first reads those a story already has (S22d), because a story
 planned before the contract may differ only there, which the review does not read, and a session may have ended before
-they were read (AC-2, AC-3).
+they were read (AC-2, AC-3). Also that what is built is not respelled (S22e) and that a row spelled otherwise than
+it was built takes the built spelling or is renamed by a task still to be built (S22f), because a respelled `done`
+story or task reads as writing a name that no code writes, so the gate would pass it (AC-3, first rule).
 
 A new section, `## The shared contract`, after the interview's "Close it" (PI 321-326) and before `## 3. Write the
 design doc` (PI 328). Its text:
@@ -157,7 +159,10 @@ design doc` (PI 328). Its text:
 > shared name cite the file by its name and spell the name exactly as its row does. Neither repeats what the row says.
 > A story of another repository cites it as `<owner/repo>: <path>`. Before it carries on at step 3 on a PASS, a
 > session reads the design doc and the tasks that a story of the plan already has against the file and brings them in
-> line: each shared name spelled as its row does, and the file cited.
+> line: each shared name spelled as its row does, and the file cited. No name in a `done` task, or in the design doc
+> or the tasks of a `done` story, is respelled, here, after a correction or on a change: they record what was built.
+> Where a row spells a name otherwise than a `done` story or task built it, the row takes the built spelling, or a
+> task still to be built renames it and the row's `Written by` holds that task's story.
 >
 > **A change is made in the file first.** Change the row, and add a line under `## Changes`: the date, the name,
 > what changed, and the stories of its `Read by`. Then read the design doc, the technical criteria and the tasks of
@@ -575,6 +580,8 @@ PROCESS is named. "The section" is `## The shared contract`.
 | S21 | the section | "A report that came back and was not posted is lost with its session." |
 | S22 | the section | "cited, never restated" |
 | S22d | the section | "Before it carries on at step 3 on a PASS, a session reads the design doc and the tasks that a story of the plan already has against the file and brings them in line: each shared name spelled as its row does, and the file cited." |
+| S22e | the section | "No name in a `done` task, or in the design doc or the tasks of a `done` story, is respelled, here, after a correction or on a change: they record what was built." |
+| S22f | the section | "Where a row spells a name otherwise than a `done` story or task built it, the row takes the built spelling, or a task still to be built renames it and the row's `Written by` holds that task's story." |
 | S23 | the section | "A change is made in the file first" with `## Changes` and "the stories of its `Read by`"; "Then read the design doc, the technical criteria and the tasks of each story named again and bring them in line." |
 | S24 | the section | "A story planned into the project after the contract passed is a change too"; "the review in force stands" |
 | S25 | the section, the `sh` fence | the command is byte for byte the one in the reviewer's file, and prints `e2748aeafb42` for a file holding `Line one\n` |
