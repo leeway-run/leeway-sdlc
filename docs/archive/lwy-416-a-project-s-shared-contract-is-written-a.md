@@ -200,6 +200,11 @@ Why each sentence is worded as it is:
 
 ### 3. The reviewer (DR)
 
+Changed while LWY-416.1 was built: the report paragraph of "Mode contract" says the read log has a row for the
+contract file (D76), because the gate of the reply in section 1 requires one and nothing told the reviewer to write
+it; "Shared names" says which command gives the file's fingerprint (D77), because the reviewer's file holds two
+commands and they hash different things.
+
 - **The description, DR 3.** "Use once per plan, at the end of plan-implementation, and again after every RETURN."
   becomes "Use at the plan gate, once per plan and again after every RETURN, and for the other plan reviews
   plan-implementation names by mode." The later modes (LWY-420, LWY-417) need no further edit to it.
@@ -253,8 +258,9 @@ Why each sentence is worded as it is:
   >
   > **The report is this mode's own** ("The report"). A finding names every story it concerns in the `Stories`
   > column. The `Story` column, `## Verdict per story` and the per-story form of `## Summary` are the coverage
-  > report's and are not used here: the contract has one verdict and one summary. Compute the file's fingerprint
-  > from its bytes, with the command below, and put it in the report.
+  > report's and are not used here: the contract has one verdict and one summary. In this mode the read log also has a
+  > row for the contract file: its path under `Item`, `contract` as its `Kind`, and its fingerprint. Compute the
+  > file's fingerprint from its bytes, with the command below, and put it in the report.
 
   followed by the fingerprint command of section 1 in a `sh` fence.
 - **In the modes `full` and `re-review`:** step 1 (DR 113-116) gains "and the shared contract, when your prompt
@@ -279,7 +285,8 @@ Why each sentence is worded as it is:
   >   `Read by` is a BLOCKER on that story. A plan of more than one story with `none` for the path is a BLOCKER on
   >   every story traced. So is one whose latest comment on the Plan record opening `# Shared contract review:`
   >   is not a PASS: an earlier PASS under a later RETURN does not count. So is one whose latest review carries a
-  >   fingerprint that is not the file's now. Count the plan's stories as the planner does: the issues of the
+  >   fingerprint that is not the file's now. The file's fingerprint is what the command under "Mode contract" prints
+  >   for it. Count the plan's stories as the planner does: the issues of the
   >   project with a `# Interview closed` comment or tasks. A `cancelled` issue is not counted; a `done` story is.
   >   The Plan record is not counted. Where the items were pasted, count the stories you were given. A restatement that agrees with its row word for word is a NOTE. To judge the
   >   first case, read the tasks of the writing story in Leeway even when it is not a story you were asked to
@@ -443,7 +450,7 @@ Pins are named as in "The pins" below. `D` pins are in `plugin/test/shared-contr
 | | | every story that uses a row's name is in the row | D25 | LWY-416.1 |
 | | | a plan of more than one story has a contract (the path is not `none`) | D26a | LWY-416.1 |
 | | | the latest review on the Plan record is a PASS | D26b | LWY-416.1 |
-| | | that review carries the fingerprint the file has now | D26c | LWY-416.1 |
+| | | that review carries the fingerprint the file has now | D26c, with D77 for the command that gives it | LWY-416.1 |
 | | | on a re-review the check is run on unchanged items too | D20 | LWY-416.1 |
 | Step 3 may start, in a plan of more than one story | PI, "The shared contract" (built here) | the file exists | S18b | LWY-416.2 |
 | | | a review exists on the Plan record | S18c | LWY-416.2 |
@@ -512,6 +519,8 @@ files only.
 | D30 | "Findings", the BLOCKER row | six assertions, one per appended case, each on that row only; the QUESTION and NOTE rows hold no "contract" |
 | D31 | "The report", the first fenced block | the line "**Shared contract:** `<path>` and its fingerprint, or `none`." after the read log's table and before the line `## Earlier findings` |
 | D32 | "The report", the whole file | exactly one line of the file opens `# Plan coverage:`; the line "In the mode `contract` the report is this instead" comes before the second fenced block; that block opens `# Shared contract review: PASS \| RETURN — <project id>`, holds `**Fingerprint:**`, "a reader not listed" and a findings header with `Stories`, and holds no `## Questions for the human`, no `## Earlier findings` and no `## Verdict per story` |
+| D76 | "Mode contract", the paragraph "**The report is this mode's own**" | "In this mode the read log also has a row for the contract file: its path under `Item`, `contract` as its `Kind`, and its fingerprint.", after the sentence on one verdict and one summary and before "Compute the file's fingerprint" |
+| D77 | step 6, "Shared names" | "The file's fingerprint is what the command under "Mode contract" prints for it.", directly after "So is one whose latest review carries a fingerprint that is not the file's now." |
 
 `plugin/test/shared-contract.test.mjs` (LWY-416.2), on `plugin/skills/plan-implementation/SKILL.md` unless
 PROCESS is named. "The section" is `## The shared contract`.
