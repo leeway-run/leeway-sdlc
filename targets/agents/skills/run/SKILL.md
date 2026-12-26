@@ -1103,9 +1103,10 @@ A refusal here writes nothing: say in the session which precondition failed and 
      still at the plan gate waits on the gate.** One at a step before it is not planned.
    - **The latest report's QUESTIONs are answered and applied**: every escalation on a comment opening
      `# QUESTION … of c<report>`, where `c<report>` is that report's first comment, has an answer
-     (`escalations[].answer`), and the report has a reply opening `# QUESTIONs applied`. Each
-     QUESTION needs a human answer before any task starts. One open waits on that answer; answered and not applied
-     waits on `plan-implementation`, which applies them. A report with no QUESTION needs no reply.
+     (`escalations[].answer`), and the report has a reply opening `# QUESTIONs applied`. Each QUESTION is answered by a
+     person, or decided by the planner with the reviewer's pick and listed in a comment opening
+     `# Decided at the gate, of c<report>`, before any task starts. One open waits on that answer; answered and not
+     applied waits on `plan-implementation`, which applies them. A report with no QUESTION needs no reply.
 
    A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned.
 3. **The story is not blocked** (`issue.blockedBy`). A blocker is cleared when its `status` is `done` or `cancelled`; a blocker that is a story is also cleared at a step after its `build` step (never at `planned`, `ready` or `build` itself), and a blocker that is a sub-issue is cleared only when `done` or `cancelled`, never at a step short of that, `in_review` included.

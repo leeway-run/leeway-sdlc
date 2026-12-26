@@ -206,7 +206,10 @@ writes, and a name spelled otherwise than the contract spells it, are BLOCKERs.
 2. It returns a coverage table, findings tagged BLOCKER / QUESTION / NOTE, and a recommended verdict:
    PASS, PASS WITH DECISIONS, or RETURN. The orchestrator gates the reply like any other.
 3. The orchestrator posts each story its own part of the report as a comment on that story (the rows and findings
-   that name it and the shared parts; `plan-implementation`, "Post the full report"), posts each QUESTION as its own top-level
+   that name it and the shared parts; `plan-implementation`, "Post the full report"), decides each QUESTION the reviewer
+   marked as not changing what the user gets and gave a pick for, unless `plan-implementation` ("The QUESTIONs") still
+   sends it to a person, listing them in one comment per story opening `# Decided at the gate, of c<report>`. Every
+   other QUESTION is raised: it posts each QUESTION as its own top-level
    comment opening `# QUESTION <n> of c<report>` (`c<report>` the report's first comment) with one escalation on it,
    and waits on them. A report's QUESTIONs are the escalations on those comments. A
    QUESTION held for the next round goes out then, or never where an answer settled it (`plan-implementation`, "The QUESTIONs"). No
@@ -218,8 +221,10 @@ writes, and a name spelled otherwise than the contract spells it, are BLOCKERs.
    **No task starts before the move to `ready`**, and an answer to a QUESTION is not that move. With QUESTIONs, the order
    is: answer them, and `plan-implementation` applies the answers (the session waiting on them does, or a re-invoke once it has
    ended; it replies `# QUESTIONs applied` to the report) and then moves the story to `ready` on PASS WITH DECISIONS,
-   with the same comment. `run` reads the gate from the step and the record: it refuses a story with no coverage report, one still
-   at the plan gate, and one whose latest report has a QUESTION open, or answered and not applied.
+   with the same comment. A QUESTION decided at the gate needs no answer unless a person reopens its line: its pick is
+   put in the plan once it is listed, and the same reply names it. `run` reads the gate from the step and the record: it
+   refuses a story with no coverage report, one still at the plan gate, and one whose latest report has a QUESTION open,
+   or answered and not applied.
 
 **The design review comes first, inside the plan step.** For a type whose plan step writes a design doc, the
 divergence reviewer reads the story, the design doc and the technical criteria in mode `design` before any task
@@ -248,8 +253,10 @@ mind, not the story as written, and fills every gap from memory without seeing o
 no memory of the decisions reads only what is on the items, which is all an implementer will ever see.
 The gap it finds costs one edit to a description; the same gap found in diff review costs a round, and
 found after release costs a story. A decision stays with a human because the reviewer only measures
-divergence: whether a divergence is a defect or a choice is a judgement about intent, so a QUESTION or a BLOCKER that needs one goes to a person, and the story does not move until it is answered. **What is lost:**
-it checks the plan against the story, not the story against what anyone wanted. A criterion never
+divergence: whether a divergence is a defect or a choice is a judgement about intent, so a QUESTION or a BLOCKER that
+needs one goes to a person, and the story does not move until it is answered. A QUESTION whose answer changes nothing
+the user gets is not a judgement about intent: the reviewer's pick decides it, on a list the person can overrule.
+**What is lost:** it checks the plan against the story, not the story against what anyone wanted. A criterion never
 written down cannot be found missing.
 
 ## The loop
@@ -358,6 +365,13 @@ continue", in `run`).
 because an escalation keeps the options that were put and the argument for each, and the human's answer,
 as a decision record on the issue. This replaces "returns `BLOCKED`" for anything the human must decide;
 an implementer still writes the doubt it can live with under *Uncertainties*.
+
+**One kind of question is not put to the human at all.** A QUESTION of a plan review that the reviewer marks as not
+changing what the user gets, and gives a pick for, is decided with that pick by the planner and listed in a comment
+opening `# Decided at the gate, of c<report>` (`plan-implementation`, "The QUESTIONs", which still sends some of those
+to a person). It is still a record on the issue, a person may reopen any line, and a reopened line is an escalation like
+any other. Nothing about it is asked in the terminal. No other question is decided this way: not an agent's own, and not
+one the reviewer did not mark.
 
 Write the escalation's fields to a file, then raise it with the plugin's raise script, by the command `HARNESS.md`,
 "Running the plugin's scripts", names (`<raise>` here):
@@ -516,7 +530,7 @@ saying what the issue is and why, in plain words. An issue a skill adopts with a
 | spend outside a round | `spend record <ref> <minutes> [--tokens N] --note "…"`: a round's review, its orchestration, or a round that records no iteration, on its sub-issue, and the run's own time (the baseline, landing a task, the story gate) on the story; totals are read back from `issue get <ref>` (`totals`), never from a comment |
 | brief / finding / verdict | `comment add --stdin body --as <impl>/implementer` (opens `# Handoff brief — <ref> · round <N>`) / `comment add --anchor '{"iteration":N,"path":…,"start":s,"end":e}' --as <rev>/reviewer` / `comment add --kind review --iteration N --settles … --disputes … --raises … --as <rev>/reviewer` (opens `# Review verdict: PASS — <ref> · round <N>` or `# Review verdict: FAIL — <ref> · round <N>`) |
 | dispute needing a human; a hard stop of `run` on an issue | an escalation, raised by `<raise>` from a file of its fields: `type`, `question`, `context`, `tradeoff`, `advice`, `options`, `meanwhile` (Needs you is the one interrupt) |
-| plan gate | the coverage report as a comment per story by `<div>/reviewer` (`<div>` is the divergence reviewer's alias); each QUESTION in it a top-level comment of its own opening `# QUESTION <n> of c<report>` (`c<report>` the report's first comment), with one escalation tied to that comment with `--comment cN`, and the answers applied as a reply to it opening `# QUESTIONs applied`; the story at the plan gate step, then `--status ready` by `plan-implementation` on a PASS (on PASS WITH DECISIONS after `# QUESTIONs applied`), with a comment opening `# Moved to ready` that names the report's `cN` and its verdict; a RETURN stays at the plan gate, and moving it back to the plan step returns it |
+| plan gate | the coverage report as a comment per story by `<div>/reviewer` (`<div>` is the divergence reviewer's alias); a QUESTION decided at the gate as a line of the one comment by `<alias>/planner` opening `# Decided at the gate, of c<report>`, otherwise each QUESTION in it a top-level comment of its own opening `# QUESTION <n> of c<report>` (`c<report>` the report's first comment), with one escalation tied to that comment with `--comment cN`, and the answers applied as a reply to it opening `# QUESTIONs applied`; the story at the plan gate step, then `--status ready` by `plan-implementation` on a PASS (on PASS WITH DECISIONS after `# QUESTIONs applied`), with a comment opening `# Moved to ready` that names the report's `cN` and its verdict; a RETURN stays at the plan gate, and moving it back to the plan step returns it |
 | design review | the report as a comment on the story by `<div>/reviewer`, opening `# Design review:`; the planner's fix as a reply to it opening `# Design BLOCKERs fixed`; its QUESTIONs as the plan gate's; a design out of rounds as one `blocker` escalation tied to the latest design review's comment; no step and no status is set |
 | seam review | the whole report as a comment on the Plan record by `<div>/reviewer`, opening `# Seam review:`, latest wins; each named story's findings as a reply to its latest coverage report by `<div>/reviewer`, or a top-level comment where it has none, opening `# Seam findings of <record ref> c<N>`; no step and no status is set |
 | shaped step to plan step | `plan-implementation`'s move of the story from the shaped step to the plan step, with a comment opening `# Planning started` saying running it was the approval of the body |

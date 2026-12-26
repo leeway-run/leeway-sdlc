@@ -379,126 +379,126 @@ const without = (text, after, openings) => {
   return all.join(' ');
 };
 
-test('G0: "Decided at the gate" is these sentences and no other', { skip: 'red-test-AC-4: no "Decided at the gate" paragraph yet' }, () => {
+test('G0: "Decided at the gate" is these sentences and no other', () => {
   const whole = ['**Decided at the gate.**', LINE_UNDER, ALL_FOUR, FAILS, C_LINE, C_PICK, C_WHERE, C_ROUND, PICK, ONLY_REPORTS,
     UNMARKED, FIRSTLY, POST, PER_STORY, THEN, ONCE, SAID, WHICH, RETURNED, NOT_YET, ONCE_MORE, STOPPED, COUNTS, UNSORTED,
     NOT_THERE].join(' ');
   assert.equal(without(norm(decided()), 'each as the report words it.', ['Its last line ']), norm(whole));
 });
 
-test('G1: all four conditions decide a QUESTION', { skip: 'red-test-AC-1: a marked QUESTION is not decided yet' }, () => {
+test('G1: all four conditions decide a QUESTION', () => {
   says(decided(), ALL_FOUR);
 });
 
-test('G1b: the paragraph reads the reviewer\'s line', { skip: 'red-test-AC-1: the planner does not read the mark yet' }, () => {
+test('G1b: the paragraph reads the reviewer\'s line', () => {
   says(decided(), LINE_UNDER);
 });
 
-test('G1c: the paragraph stands right under the heading', { skip: 'red-test-AC-2: no "Decided at the gate" paragraph yet' }, () => {
+test('G1c: the paragraph stands right under the heading', () => {
   assert.ok((blocks(questions())[1] ?? '').startsWith('**Decided at the gate.** '), 'another paragraph is first');
 });
 
-test('G2a: a QUESTION marked yes, or with no line, goes out', { skip: 'red-test-AC-1: no condition on the mark yet' }, () => {
+test('G2a: a QUESTION marked yes, or with no line, goes out', () => {
   assert.equal(conditions()[0], C_LINE);
 });
 
-test('G2b: a QUESTION with no pick goes out', { skip: 'red-test-AC-1: no condition on the pick yet' }, () => {
+test('G2b: a QUESTION with no pick goes out', () => {
   assert.equal(conditions()[1], C_PICK);
 });
 
-test('G2c: a QUESTION with an AC-n under Location goes out', { skip: 'red-test-AC-4: no condition on the Location yet' }, () => {
+test('G2c: a QUESTION with an AC-n under Location goes out', () => {
   assert.equal(conditions()[2], C_WHERE);
 });
 
-test('G2d: a QUESTION merged, held or already asked on any story goes out', { skip: 'red-test-AC-4: no condition on the round check yet' }, () => {
+test('G2d: a QUESTION merged, held or already asked on any story goes out', () => {
   assert.equal(conditions()[3], C_ROUND);
 });
 
-test('G2e: there are exactly four conditions', { skip: 'red-test-TC-1: no list of conditions yet' }, () => {
+test('G2e: there are exactly four conditions', () => {
   assert.equal(conditions().length, 4);
 });
 
-test('G3: a QUESTION that fails a condition goes out', { skip: 'red-test-AC-1: every other QUESTION is not said to go out yet' }, () => {
+test('G3: a QUESTION that fails a condition goes out', () => {
   says(decided(), FAILS);
 });
 
-test('G4: the pick is never the planner\'s', { skip: 'red-test-AC-2: no rule on whose pick is taken yet' }, () => {
+test('G4: the pick is never the planner\'s', () => {
   says(decided(), PICK);
 });
 
-test('G5: the planner\'s own questions are never decided', { skip: 'red-test-AC-4: its own questions are not excepted yet' }, () => {
+test('G5: the planner\'s own questions are never decided', () => {
   says(decided(), ONLY_REPORTS);
 });
 
-test('G6: the decided ones are one comment, by the planner', { skip: 'red-test-AC-2: no decided comment yet' }, () => {
+test('G6: the decided ones are one comment, by the planner', () => {
   says(decided(), POST);
 });
 
-test('G6b: the decided ones come first', { skip: 'red-test-TC-2: no order yet' }, () => {
+test('G6b: the decided ones come first', () => {
   follow(decided(), FIRSTLY, POST);
 });
 
-test('G7: a line holds the number, the question, the pick and the reason', { skip: 'red-test-AC-2: no decided comment yet' }, () => {
+test('G7: a line holds the number, the question, the pick and the reason', () => {
   holds(decided(), "one line per decided QUESTION, with its number, the question, the reviewer's pick and the reviewer's reason");
 });
 
-test('G7b: a pick is put in the plan, the design doc included', { skip: 'red-test-TC-2: a pick is put nowhere yet' }, () => {
+test('G7b: a pick is put in the plan, the design doc included', () => {
   says(decided(), THEN);
 });
 
-test('G8: one comment per report, before any QUESTION or Held on comment', { skip: 'red-test-TC-2: no decided comment yet' }, () => {
+test('G8: one comment per report, before any QUESTION or Held on comment', () => {
   says(decided(), ONCE);
 });
 
-test('G9: each story\'s comment lists its own QUESTIONs', { skip: 'red-test-TC-2: no decided comment yet' }, () => {
+test('G9: each story\'s comment lists its own QUESTIONs', () => {
   says(decided(), PER_STORY);
 });
 
-test('G9b: c<report> is the story\'s own report', { skip: 'red-test-TC-2: no decided comment yet' }, () => {
+test('G9b: c<report> is the story\'s own report', () => {
   holds(decided(), "`c<report>` being the first comment of that story's own report");
 });
 
-test('G10: the session names the comment', { skip: 'red-test-AC-2: the session does not name a decided comment yet' }, () => {
+test('G10: the session names the comment', () => {
   says(decided(), SAID);
 });
 
-test('G11: a RETURN\'s QUESTIONs are sorted before the fix and the next review', { skip: 'red-test-TC-2: no rule for a RETURN yet' }, () => {
+test('G11: a RETURN\'s QUESTIONs are sorted before the fix and the next review', () => {
   says(decided(), RETURNED);
 });
 
-test('G12: a coverage report or a design review, whatever its verdict', { skip: 'red-test-TC-2: no rule on which reports yet' }, () => {
+test('G12: a coverage report or a design review, whatever its verdict', () => {
   says(decided(), WHICH);
 });
 
-test('G12b: a design review out of rounds is not sorted', { skip: 'red-test-TC-2: no rule for a design out of rounds yet' }, () => {
+test('G12b: a design review out of rounds is not sorted', () => {
   says(decided(), NOT_YET);
 });
 
-test('G12c: it is sorted first on Review the design once more', { skip: 'red-test-TC-2: no rule for a design out of rounds yet' }, () => {
+test('G12c: it is sorted first on Review the design once more', () => {
   says(decided(), ONCE_MORE);
 });
 
-test('G12d: nothing is sorted on Stop planning it', { skip: 'red-test-TC-2: no rule for a design out of rounds yet' }, () => {
+test('G12d: nothing is sorted on Stop planning it', () => {
   says(decided(), STOPPED);
 });
 
-test('G13: a decided QUESTION counts as answered', { skip: 'red-test-TC-2: a decided QUESTION is not counted as answered yet' }, () => {
+test('G13: a decided QUESTION counts as answered', () => {
   says(decided(), COUNTS);
 });
 
-test('G14: on resume an unsorted report is sorted', { skip: 'red-test-TC-2: no resume for an unsorted report yet' }, () => {
+test('G14: on resume an unsorted report is sorted', () => {
   says(decided(), UNSORTED);
 });
 
-test('G14b: a report with a Held on comment counts as sorted', { skip: 'red-test-TC-2: no resume for an unsorted report yet' }, () => {
+test('G14b: a report with a Held on comment counts as sorted', () => {
   assert.ok(sentences(decided()).some((s) => s.includes('has not been sorted') && s.includes(HELD)), `not: ${HELD}`);
 });
 
-test('G15: on resume the listed picks are put in the plan', { skip: 'red-test-TC-2: no resume for a decided comment yet' }, () => {
+test('G15: on resume the listed picks are put in the plan', () => {
   says(decided(), NOT_THERE);
 });
 
-test('G16: a report with no mark is not truncated, and the gate of the reply does not read it', { skip: 'red-test-TC-1: a missing line is not said to be no truncation yet' }, () => {
+test('G16: a report with no mark is not truncated, and the gate of the reply does not read it', () => {
   assert.deepEqual([
     sentences(decided()).includes(UNMARKED),
     norm(section(planner(), '### Gate the reply')).includes(MARK),
@@ -523,11 +523,11 @@ const FIRST_PARAGRAPH = [DECIDES, OTHERS, VERDICT_ROW, POST_EACH,
   'A comment holds one open escalation, and a reply has no `cN`, so each QUESTION needs a top-level comment of its own.',
   'They are questions about the plan, not the gate decision.'].join(' ');
 
-test('G17: the first paragraph says some are decided', { skip: 'red-test-AC-2: every QUESTION is still a human\'s only' }, () => {
+test('G17: the first paragraph says some are decided', () => {
   assert.equal(blockStarting(questions(), 'A verdict of PASS WITH DECISIONS'), FIRST_PARAGRAPH);
 });
 
-test('G17b: no QUESTION is one only a human can answer', { skip: 'red-test-AC-2: the old sentence is still there' }, () => {
+test('G17b: no QUESTION is one only a human can answer', () => {
   assert.ok(!norm(questions()).includes('QUESTIONs only a human can answer'), 'the old sentence is still there');
 });
 
@@ -547,23 +547,23 @@ const WAIT_PARAGRAPH = ['Wait on every QUESTION\'s escalation at once (step 0, "
 const waiting = () => blockStarting(questions(), "Wait on every QUESTION's escalation at once");
 const NOT_HELD = "A QUESTION on a line of the report's " + COMMENT + ' comment is decided, not held.';
 
-test('G18: the applied reply lists the decided ones', { skip: 'red-test-TC-2: the reply does not list decided QUESTIONs yet' }, () => {
+test('G18: the applied reply lists the decided ones', () => {
   const [wait, ...rest] = WAIT_PARAGRAPH;
   assert.equal(waiting(), [wait, NOT_HELD, ...rest].join(' '));
 });
 
-test('G19: a report with nothing to wait on gets its reply', { skip: 'red-test-TC-2: no reply rule for an all decided report yet' }, () => {
+test('G19: a report with nothing to wait on gets its reply', () => {
   follow(questions(), 'Say so.', ALL_DECIDED);
 });
 
-test('G20: a decided QUESTION is not a held one', { skip: 'red-test-TC-2: a decided QUESTION reads as held' }, () => {
+test('G20: a decided QUESTION is not a held one', () => {
   follow(questions(), WAIT_PARAGRAPH[0], NOT_HELD, WAIT_PARAGRAPH[1]);
 });
 
 const OPEN_ONE = 'It is a QUESTION open, never an answered one: its escalation is raised now, with no second comment, and ' +
   'waited on with the others.';
 
-test('G21: a QUESTION comment with no escalation is a QUESTION open', { skip: 'red-test-TC-2: that state is not named yet' }, () => {
+test('G21: a QUESTION comment with no escalation is a QUESTION open', () => {
   const whole = ['**A report\'s QUESTIONs are the escalations on the comments opening `# QUESTION … of c<report>`**; ' +
       'an escalation on no comment, or on the report itself, is not one.',
     'A comment opening `# QUESTION` with no escalation on it is a session that ended between the two calls.',
@@ -575,7 +575,7 @@ test('G21: a QUESTION comment with no escalation is a QUESTION open', { skip: 'r
     ['A reopened line ', 'For the move ', "A report's QUESTIONs are applied "]), whole);
 });
 
-test('G22: a decided QUESTION is not raised', { skip: 'red-test-AC-2: every QUESTION is still raised' }, () => {
+test('G22: a decided QUESTION is not raised', () => {
   follow(section(planner(), '### Post the full report, then stop at the gate'),
     'Raise the QUESTIONs, when the report has any (below), wait on them and apply their answers.',
     'A QUESTION decided at the gate (below) is not raised, unless a person reopens its line.',
@@ -601,50 +601,50 @@ const WITH_NONE = 'With none: the session ended before its QUESTIONs were sorted
 const REST = 'Every QUESTION not on that comment is then raised and waited on as the section says, and the reply follows, ' +
   'with the move where that section gives one';
 
-test('G23: step 0 has the row, above "answered and not applied"', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+test('G23: step 0 has the row, above "answered and not applied"', () => {
   assert.equal(startRows()[at(APPLY_CELL) - 1]?.[0], UNSORTED_CELL);
 });
 
-test('G23b: the row does not take a story with a Held on comment', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+test('G23b: the row does not take a story with a Held on comment', () => {
   holds(unsortedRow()[0], HELD);
 });
 
-test('G23c: the row is not the one without that condition', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+test('G23c: the row is not the one without that condition', () => {
   assert.ok(!unsortedRow()[0].includes('comment for it and no `# QUESTIONs applied` reply'), 'the Held on condition is gone');
 });
 
-test('G23d: the row stands below the seam review\'s', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+test('G23d: the row stands below the seam review\'s', () => {
   const seam = startRows().findIndex((cells) => cells[0].startsWith('the plan gate, in a project with a seam review due'));
   assert.ok(seam >= 0 && at(UNSORTED_CELL) > seam, 'not below the seam row');
 });
 
-test('G24: the row\'s second cell, whole', { skip: 'red-test-TC-2: no row for a report not yet sorted' }, () => {
+test('G24: the row\'s second cell, whole', () => {
   assert.equal(unsortedRow()[1], ['carry on at step 8, "The QUESTIONs", "Decided at the gate".', WITH_ONE, WITH_NONE, REST].join(' '));
 });
 
-test('G24a: with a decided comment the picks are put in the plan', { skip: 'red-test-TC-2: no resume between the comment and the edits' }, () => {
+test('G24a: with a decided comment the picks are put in the plan', () => {
   holds(unsortedRow()[1], WITH_ONE);
 });
 
-test('G24b: with none the report is sorted', { skip: 'red-test-TC-2: no resume between the report and the comment' }, () => {
+test('G24b: with none the report is sorted', () => {
   holds(unsortedRow()[1], WITH_NONE);
 });
 
-test('G24c: the others are raised, with the move only where one is given', { skip: 'red-test-TC-2: no resume before the first QUESTION comment' }, () => {
+test('G24c: the others are raised, with the move only where one is given', () => {
   holds(unsortedRow()[1], REST);
 });
 
 const EXCEPT = 'A QUESTION decided at the gate, and not reopened, is the one exception: it is a line of the ' +
   "story's " + COMMENT + ' comment, with no comment of its own and no escalation.';
 
-test('G25: "Done when" excepts a decided QUESTION', { skip: 'red-test-AC-2: "Done when" still asks a comment for every QUESTION' }, () => {
+test('G25: "Done when" excepts a decided QUESTION', () => {
   const done = section(planner(), '## Done when');
   follow(done, 'A story whose QUESTION is asked on another story has its `# Held on` comment in place of that QUESTION\'s own.',
     EXCEPT);
   assert.ok(blocks(done).some((b) => b.endsWith(EXCEPT)), 'the exception does not end its paragraph');
 });
 
-test('G26: the reviewer is not given the decided comment', { skip: 'red-test-TC-1: the delegation does not name it yet' }, () => {
+test('G26: the reviewer is not given the decided comment', () => {
   follow(section(planner(), '### Delegate to the divergence reviewer with ids, not a story'),
     'Your replies to it (`# QUESTIONs applied`, `# BLOCKERs fixed`) are your account, and the reviewer never reads them.',
     'Neither does it read your `# Decided at the gate` comment.',
@@ -676,23 +676,23 @@ const EXCEPTION = [
 ].join(' ');
 const exception = () => blockStarting(asks(), KIND);
 
-test('C0: the paragraph on the exception, whole', { skip: 'red-test-AC-4: PROCESS has no exception yet' }, () => {
+test('C0: the paragraph on the exception, whole', () => {
   assert.equal(exception(), EXCEPTION);
 });
 
-test('C1: PROCESS names the one kind not put to the human', { skip: 'red-test-AC-4: PROCESS has no exception yet' }, () => {
+test('C1: PROCESS names the one kind not put to the human', () => {
   holds(asks(), KIND);
 });
 
-test('C2: nothing about it is asked in the terminal', { skip: 'red-test-AC-4: PROCESS has no exception yet' }, () => {
+test('C2: nothing about it is asked in the terminal', () => {
   says(exception(), TERMINAL);
 });
 
-test('C3: no other question is decided this way', { skip: 'red-test-AC-4: PROCESS has no exception yet' }, () => {
+test('C3: no other question is decided this way', () => {
   says(exception(), NO_OTHER);
 });
 
-test('C4: the first paragraph is unchanged, with the exception directly after it', { skip: 'red-test-TC-3: no paragraph after the first one yet' }, () => {
+test('C4: the first paragraph is unchanged, with the exception directly after it', () => {
   const [, first, next, after] = blocks(asks());
   assert.deepEqual([first, next?.startsWith(KIND), after?.startsWith("Write the escalation's fields to a file")],
     [ASKED_FIRST, true, true]);
@@ -709,11 +709,11 @@ const RUN_READS = '`run` reads the gate from the step and the record: it refuses
 const NO_ANSWER = 'A QUESTION decided at the gate needs no answer unless a person reopens its line: its pick is put in ' +
   'the plan once it is listed, and the same reply names it.';
 
-test('C5: the plan gate decides the marked ones and raises the others', { skip: 'red-test-AC-1: PROCESS raises every QUESTION' }, () => {
+test('C5: the plan gate decides the marked ones and raises the others', () => {
   follow(gate(), POSTS, RAISED, "A report's QUESTIONs are the escalations on those comments.");
 });
 
-test('C6: a decided QUESTION needs no answer', { skip: 'red-test-TC-2: PROCESS does not say how a decided one is applied' }, () => {
+test('C6: a decided QUESTION needs no answer', () => {
   follow(gate(), '**No task starts before the move to `ready`**, and an answer to a QUESTION is not that move.',
   'With QUESTIONs, the order is: answer them, and `plan-implementation` applies the answers (the session waiting on them ' +
     'does, or a re-invoke once it has ended; it replies `# QUESTIONs applied` to the report) and then moves the story to ' +
@@ -723,7 +723,7 @@ test('C6: a decided QUESTION needs no answer', { skip: 'red-test-TC-2: PROCESS d
   assert.equal(without(item, RUN_READS, ['A reopened line ']).split(NO_ANSWER)[1], ` ${RUN_READS}`);
 });
 
-test('C7: why a pick may decide it', { skip: 'red-test-AC-2: "Why" still sends every QUESTION to a person' }, () => {
+test('C7: why a pick may decide it', () => {
   follow(gate(), 'A decision stays with a human because the reviewer only measures divergence: whether a divergence is a ' +
     'defect or a choice is a judgement about intent, so a QUESTION or a BLOCKER that needs one goes to a person, and the ' +
     'story does not move until it is answered.',
@@ -732,7 +732,7 @@ test('C7: why a pick may decide it', { skip: 'red-test-AC-2: "Why" still sends e
   '**What is lost:** it checks the plan against the story, not the story against what anyone wanted.');
 });
 
-test('C8: the Records row holds the decided line', { skip: 'red-test-AC-2: Records knows no decided comment' }, () => {
+test('C8: the Records row holds the decided line', () => {
   const row = rows(section(contract(), '## Records')).find((cells) => cells[0] === 'plan gate');
   const head = 'the coverage report as a comment per story by `<div>/reviewer` (`<div>` is the divergence reviewer\'s alias); ' +
     'a QUESTION decided at the gate as a line of the one comment by `<alias>/planner` opening ' + COMMENT +
@@ -748,13 +748,13 @@ const DECIDED_BY = "Each QUESTION is answered by a person, or decided by the pla
 const applied = () => blockStarting(section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start'),
   "- **The latest report's QUESTIONs are answered and applied**");
 
-test('K1: run\'s precondition takes a decided QUESTION', { skip: 'red-test-AC-2: run still asks a human answer for each' }, () => {
+test('K1: run\'s precondition takes a decided QUESTION', () => {
   assert.equal(without(applied(), FIRST_READ,
     ['The reply ', 'A comment opening `# QUESTION` ', 'A comment opening `# QUESTION <n>', 'Any other ']), [FIRST_READ, DECIDED_BY,
     'One open waits on that answer; answered and not applied waits on `plan-implementation`, which applies them.',
     'A report with no QUESTION needs no reply.'].join(' '));
 });
 
-test('K1b: no QUESTION needs a human answer', { skip: 'red-test-AC-2: the old sentence is still there' }, () => {
+test('K1b: no QUESTION needs a human answer', () => {
   assert.ok(!applied().includes('needs a human answer'), 'the old sentence is still there');
 });
