@@ -172,7 +172,8 @@ Why each sentence is worded as it is:
   escalation with `<raise>` as step 0 says", gets an `inRound` entry (below).
 - "halts", not "stops": the word a wait's exit uses is kept for the exits.
 - The two labels are fixed and exact, so that a later session and the reviewer both tell an accepted wording from a
-  kept one by comparing a string (`escalations[].answer.label`), not by reading a note.
+  kept one by comparing a string (`escalations[].answer.label`). The note is read for one thing only, other wording
+  than the one shown.
 - **A line in force, a line's question and "settled" are each defined once, and every other sentence uses the
   three names.** A dropped line is still a line of the comment, so the rules say "a line in force" and a dropped one
   is neither asked nor counted by step 3's guard. A line has its question only while the latest question comment of
@@ -305,6 +306,9 @@ section 1 decide every state:
 
 ### 4. The reviewer (DR)
 
+Changed while LWY-418.1 was built: the two texts below read the answer's note as well as its label, since other
+wording in a note is asked again and is no yes to the shown one (LWY-418 e1).
+
 - **"What you receive", DR 26-30.** After "**where the sweeps are** (...)" and LWY-265's "**where the compound rules
   are** (...)" add "and, per story, the **`cN` of its `# Departures` comment**". A new paragraph after "You never
   receive the planner's summary" (DR 42-45):
@@ -316,7 +320,7 @@ section 1 decide every state:
   > comment on the story opening `# Departures` is the list in force. For this you read four things, and no other
   > comment of the planner's: the list, by its `cN`; the story's comments opening `# Departure written`, each of
   > which names an escalation `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted;
-  > each escalation one of them names, for its answer's label, which is `Keep the story's wording` or
+  > each escalation one of them names, for its answer's note and its label, which is `Keep the story's wording` or
   > `Change it to the wording shown`; and the comment opening `# Departure question <n>: <ref>` that escalation is
   > tied to, which holds the line that was shown. The story's `thread`, which `issue get` returns, is Leeway's
   > record and not the planner's: its `step` entries say when the story went back to `shape` (step 6). The list
@@ -342,8 +346,9 @@ section 1 decide every state:
   > - **Departures.** A story with no `cN` given for its `# Departures` comment is a BLOCKER. A story with no comment
   >   opening `# Departures` at the `cN` given is a BLOCKER. A `cN` that is not the story's latest comment opening
   >   `# Departures` is a BLOCKER: that list is not in force. A `# Departure written` comment that names no
-  >   escalation of the story answered `Change it to the wording shown` is a BLOCKER. One whose new wording is not
-  >   the wording that question showed is a BLOCKER. One in force whose new wording is not in the body is a BLOCKER.
+  >   escalation of the story answered `Change it to the wording shown` without a note giving other wording than
+  >   the one shown is a BLOCKER. One whose new wording is not the wording that question showed is a BLOCKER. One in
+  >   force whose new wording is not in the body is a BLOCKER.
   >   In each of the last three a clause changed and nobody said yes to it. A `# Departure written` comment is in
   >   force until a hand that may change the clause changes it again. A later `# Departure written` comment whose
   >   old clause is its new clause, a part of it, or a stretch that holds it or a part of it, ends it. A `step` entry into `shape` in the story's
@@ -464,7 +469,7 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 | V3b | same paragraph | "The one word `None` is a list too" |
 | V4 | same | "`<n>. (dropped: <why>)`" |
 | V5 | same | "The latest comment on the story opening `# Departures` is the list in force" |
-| V6a-d | same | what is read, one assertion each: "the list, by its `cN`"; "comments opening `# Departure written`"; "each escalation one of them names"; "the comment opening `# Departure question <n>: <ref>` that escalation is tied to" |
+| V6a-d | same | what is read, one assertion each: "the list, by its `cN`"; "comments opening `# Departure written`"; "each escalation one of them names, for its answer's note and its label"; "the comment opening `# Departure question <n>: <ref>` that escalation is tied to" |
 | V6e | same | what a `# Departure written` comment holds: "each of which names an escalation `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted" |
 | V6f | same | "The story's `thread`, which `issue get` returns, is Leeway's record and not the planner's" with "its `step` entries" |
 | V7 | same | "and no other comment of the planner's" |
@@ -479,6 +484,7 @@ LWY-418.2's, in `plugin/test/departures.test.mjs` (it reads PI and PROCESS).
 | V14b | same bullet | the sentence "A story with no comment opening `# Departures` at the `cN` given is a BLOCKER." |
 | V14c | same bullet | the sentence holding "is not the story's latest comment opening `# Departures`" and "BLOCKER" |
 | V15a | same bullet | the sentence holding "names no escalation of the story answered `Change it to the wording shown`" and "BLOCKER" |
+| V15h | same bullet | in the sentence of V15a, the note's condition: "without a note giving other wording than the one shown is a BLOCKER" |
 | V15b | same bullet | the sentence "One whose new wording is not the wording that question showed is a BLOCKER." |
 | V15c | same bullet | the sentence "One in force whose new wording is not in the body is a BLOCKER."; and the bullet has no sentence "One whose new wording is not in the body is a BLOCKER." |
 | V15d | same bullet | "A `# Departure written` comment is in force until a hand that may change the clause changes it again." |
@@ -578,7 +584,7 @@ so `report-per-story.test.mjs` and `compound-rules.test.mjs` were not part of th
 | The reviewer still raises a departure as a QUESTION, so it reaches the product owner late | LWY-418.1 | V12, V18 | R1 |
 | The reviewer takes the planner's list as proof of coverage | LWY-418.1 | V9 | R1 |
 | The reviewer reads the planner's other comments as its account of the plan | LWY-418.1 | V6a-d, V7 | R1 |
-| A clause is reworded with no yes behind it and passes the gate | LWY-418.1 | V15a, V15b, V15c. Stated limit: the reviewer can compare only where a `# Departure written` comment exists. A clause reworded with no such comment leaves it nothing to compare, and the one guard there is the planning skill's own rule, P15 (LWY-418.2) | R1 |
+| A clause is reworded with no yes behind it and passes the gate | LWY-418.1 | V15a, V15h, V15b, V15c. Stated limit: the reviewer can compare only where a `# Departure written` comment exists. A clause reworded with no such comment leaves it nothing to compare, and the one guard there is the planning skill's own rule, P15 (LWY-418.2) | R1 |
 | An older `# Departure written`, its clause since changed again by an accepted departure (one that quotes the same text, a part of it or a longer stretch) or by shaping, returns the story at every review | LWY-418.1 | V15c (only one in force is held to the body), V15d, V15e, V15f, V15g | R1 |
 | The reviewer cannot tell what a `# Departure written` comment holds, or reads the line form loosely | LWY-418.1 | V6e, V3a | R1 |
 | The reviewer is given an old list, not the one in force | LWY-418.1 | V14c | R1 |
@@ -642,6 +648,7 @@ so `report-per-story.test.mjs` and `compound-rules.test.mjs` were not part of th
 | | | a `# Departures` comment is at that `cN` | V14b | LWY-418.1 |
 | | | that comment is the latest one | V14c | LWY-418.1 |
 | | | every `# Departure written` names an escalation answered `Change it to the wording shown` | V15a | LWY-418.1 |
+| | | that answer's note gives no other wording than the one shown | V15h | LWY-418.1 |
 | | | its new wording is the wording the question showed | V15b | LWY-418.1 |
 | | | where it is in force, its new wording is in the body | V15c | LWY-418.1 |
 | A `# Departure written` comment is in force | DR step 6 (built here) | no later `# Departure written` has an old clause that overlaps its new clause: the same text, a part of it, or a longer stretch that holds it or a part of it | V15e | LWY-418.1 |
