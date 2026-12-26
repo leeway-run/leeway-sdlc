@@ -12,6 +12,8 @@ on the answer to LWY-417 e2 and AC-2 as reworded (5); the gate of the reply has 
 holds titles and criteria (7); the mode names the fingerprint command (8); the cast's words are joined by a
 semicolon (9). Section 2 ends with "How a seam BLOCKER is closed" and "Where it stands on resume".
 
+**Revised a third time after the third plan-gate review (one BLOCKER, three NOTEs):** every findings row of a seam names the other story by its ref, the paste covers the stories listed beside the named ones, the read-log check says "every story at the plan gate you named", and two stale wordings are corrected.
+
 **Revised again after the second plan-gate review (two BLOCKERs).** A finding is filed only on a story the
 reviewer read, and names an unread story in its text (finding 1). "In force" is taken per story, and a seam
 BLOCKER stays open until a later review reads its story as a `story`, so a review that did not read a story
@@ -143,8 +145,7 @@ has its own inputs, and nothing else"), after the entry LWY-420 adds for `design
 
 > `seams`: the project id, the refs of its stories at the plan gate, the shared contract's path or `none`, the doc
 > map, and how to read Leeway. Where you cannot read Leeway, you are pasted each story's and each task's title and
-> verbatim description, the latest `# Technical criteria` comment of each story whose body points to one, and the
-> blocking relations, for the stories they cite too. No design doc path, no task-size guidance and no earlier
+> verbatim description, the latest `# Technical criteria` comment of each story whose body points to one, and the blocking relations, for the stories they cite too, and for the stories listed beside them. No design doc path, no task-size guidance and no earlier
 > report come with it, and no list of which value comes from where: that list is what you make. Your prompt may list stories to read beside them: each is read as a cited story is.
 
 The paragraph "A re-review reads your own earlier output" (`DR:32-35`) gains one sentence at its end:
@@ -201,8 +202,7 @@ before its tasks`, before `## The process, in order`:
 >    a BLOCKER on both stories.
 >
 > **Every finding names a story**, in the `Story` column of this report's own findings table: a story in your read log, a cited one included, and never one you did not read. Where a finding belongs to a story you did not read, such as the writer the contract names that is not at the gate yet, file it on the story you read that meets it and name the other in its text. The rule under "Findings" that a finding names a story of the plan you traced is the
-> coverage report's and is not used here. A finding about a seam is written once per story it names, each row
-> saying what in that story has to change. The per-story parts of a plan coverage report are not used here: this
+> coverage report's and is not used here. A finding about a seam is written once per story it names, each row saying what in that story has to change. Each row names the other story of its seam by its ref, and the task where there is one; where a value has no writer and the contract names none, the row says there is no other story. The per-story parts of a plan coverage report are not used here: this
 > report has no `## Verdict per story` and one `## Summary` for the whole review.
 >
 > The tags are BLOCKER and NOTE. This mode asks no QUESTION: where a fix needs a decision, say so under "What would
@@ -339,16 +339,14 @@ the gate":
 > **Delegate** to a fresh **sdlc-divergence-reviewer**, with the marker as "Delegate to the divergence reviewer"
 > says, and pass: `mode: seams`; the project id; the refs of the project's stories at the plan gate that have a coverage report; listed apart as stories to read beside them, each other story that an open seam BLOCKER on one of those names in its row, unless `cancelled`, as a ref with nothing of what was found; the shared contract's path, or "none"; the doc map; whether it can read Leeway, and how. If it
 > cannot read Leeway, paste the title and the verbatim description of each of those stories and of every task of
-> each, the latest `# Technical criteria` comment of each story whose body points to one, their blocking
-> relations, and the same for each story they cite. **Never your summary**, and here that includes which value
+> each, the latest `# Technical criteria` comment of each story whose body points to one, their blocking relations, and the same for each story they cite and for each story listed beside them. **Never your summary**, and here that includes which value
 > you think comes from where: what "Trace it yourself first" mapped stays written nowhere. It gets no design doc
 > path, no task-size guidance, no sweeps' location, no `# Departures` `cN` and no earlier report. The
 > `## Compound rules` precondition of a plan's delegation is not part of this one: no plan is traced. Neither are
 > the two departure preconditions of that section: each story named has passed them for its own report.
 >
 > **Gate the reply** with the first three checks of "Gate the reply" above: the report is the agent's final message
-> with the proof of life and a read log; `git status --short` is what it was; the read log holds every story you
-> named and every task of each, with the titles as Leeway holds them. The two checks that section has for a plan's
+> with the proof of life and a read log; `git status --short` is what it was; the read log holds every story at the plan gate you named and every task of each, with the titles as Leeway holds them. The two checks that section has for a plan's
 > report, **Every finding names a story** and **Every traced story has a verdict**, are not applied: a seam report
 > has no `## Verdict per story`, and its absence is not a truncated report. The seam review has one check of its
 > own: every row of its `## Findings` names, in its `Story` column, a story that is in the read log. A reply that
@@ -453,6 +451,23 @@ read from Leeway (step 0's new row, G2a).
 | `cancelled` | not read, so no row is on it (S10c, S17c); a row on the story that meets it names it | never moved | none | nothing to close. The other story's BLOCKER is re-read without it (G9c: "unless `cancelled`") |
 | not yet at the gate | not read, so no row is on it; the row is on the story that reads from it and names it (S17c) | the reading story is held (G20b) | when it reaches the gate it has no review in force, so a review is due by the first bullet (G7b) | that review reads both; where the reading story has left for the plan step, the review its next report makes due is given this story (G9c) |
 | of another project | read as cited; the row is on it; posted on it as a comment (G16, G20g) | never (G20g); the story of this project the finding also names is held | in its own project; none of its items is changed from here (G21h) | not applicable to it; the story of this project is closed as "alone at the gate" above, once gated again (G30g) |
+
+**The closing review, walked once per kind of BLOCKER** (third review, finding 1). Every row names the other
+story by its ref (S17d), the delegation lists that story (G9c) and pastes it where the reviewer does not read
+Leeway (G12e), and the reviewer reads it as a cited story (S10d).
+
+| The BLOCKER | Its row is on | The row names | The closing review of the held story reads | Does the row carry what it needs |
+|---|---|---|---|---|
+| check 1, no writer, the contract names the writer's story | the reader, and the writer's story where it was read | the other of the two, with the task | both, and lists the value from both sides (S13e) | yes |
+| check 1, no writer, no story known | the reader | "no other story" | the reader, and what it cites | yes: nothing is listed, the value still has no writer, and the BLOCKER is given again until a task the review reads writes it. It fails towards holding |
+| check 2, the wording differs | each story that differs | the other story and its task | both, and compares them with the contract | yes |
+| check 2, not in the contract | each of the two stories | the other story and its task | both, so that "two stories' tasks both use it" can be seen, and the contract | yes |
+| check 3, a shared file with no order | both stories | the other story and its task | both, with their blocking relations | yes |
+
+Where the other story is at a step before the plan gate or `cancelled`, it is listed and not read (S10c). A
+`cancelled` one has left the seam. One at the plan step keeps its own open BLOCKER where its side was at fault,
+and the review its next report makes due is given the story that went ahead. Where only the story that went ahead
+was at fault, it was held by its own row, and its closing review reads what it cites.
 
 ### 3. PROCESS
 
@@ -609,7 +624,7 @@ a string is absent, or that a rule is said in the negative.
 | Pin | File, section | It pins |
 |---|---|---|
 | S1 | DR "What you receive", the modes paragraph | the sentence "`seams`: the project id, the refs of its stories at the plan gate, the shared contract's path or `none`, the doc map, and how to read Leeway." |
-| S1c | same entry, the paste | one assertion each: "each story's and each task's title and verbatim description"; "the latest `# Technical criteria` comment of each story whose body points to one"; "and the blocking relations"; "for the stories they cite too" |
+| S1c | same entry, the paste | one assertion each: "each story's and each task's title and verbatim description"; "the latest `# Technical criteria` comment of each story whose body points to one"; "and the blocking relations"; "for the stories they cite too"; "and for the stories listed beside them" |
 | S2 | same entry | "No design doc path, no task-size guidance and no earlier report come with it" and "no list of which value comes from where" |
 | S3 | DR "What you receive", the re-review paragraph | "A reply to a coverage report that opens `# Seam findings of` is not your report's continuation" with "a re-review does not read it" |
 | S4 | DR | the heading `## Mode seams: where the stories meet`, after the heading `## Mode design` and before `## The process, in order` |
@@ -634,6 +649,7 @@ a string is absent, or that a rule is said in the negative.
 | S15c | same, check 2 | accepted: "unless the code already has it and no story of the plan changes it: check the code" |
 | S16a-b | same, check 3 | "a chain of blocking relations must lead from one to the other, through tasks or through their stories"; "With no chain it is a BLOCKER on both stories." |
 | S16c | same, check 3 | "Take the files and components each task names under *What to build*." |
+| S17d | same | "Each row names the other story of its seam by its ref, and the task where there is one" with "the row says there is no other story" |
 | S17 | same | "**Every finding names a story**, in the `Story` column of this report's own findings table" and "written once per story it names" |
 | S17c | same | refused: "and never one you did not read"; "file it on the story you read that meets it and name the other in its text"; and, in check 1, "as "Every finding names a story" below allows" |
 | S17b | same | "a story in your read log, a cited one included" and "The rule under "Findings" that a finding names a story of the plan you traced is the coverage report's and is not used here." |
@@ -674,12 +690,13 @@ a string is absent, or that a rule is said in the negative.
 | G11 | same | "The `## Compound rules` precondition of a plan's delegation is not part of this one" |
 | G11b | same | "Neither are the two departure preconditions of that section: each story named has passed them for its own report." |
 | G12a-d | same, the paste | one assertion each, in the sentence that opens "If it cannot read Leeway, paste": "the title and the verbatim description of each of those stories and of every task of each"; "the latest `# Technical criteria` comment of each story whose body points to one"; "their blocking relations"; "and the same for each story they cite" |
+| G12e | same sentence | "and for each story listed beside them" |
 | G13 | same, the gate of the reply | "every row of its `## Findings` names, in its `Story` column, a story that is in the read log" |
 | G13b | same | "A reply that fails one of the three is handled as that section's table says."; "One that fails the seam review's own check is re-spawned, as a truncated report is, and is not posted." |
 | G14 | same | "are not applied" in the sentence that names **Every finding names a story** and **Every traced story has a verdict**; and "a seam report has no `## Verdict per story`, and its absence is not a truncated report" |
 | G15a | same | in the sentence that opens "**Gate the reply** with the first three checks of "Gate the reply" above": "the report is the agent's final message with the proof of life and a read log" |
 | G15b | same sentence | "`git status --short` is what it was" |
-| G15c | same sentence | "the read log holds every story you named and every task of each, with the titles as Leeway holds them" |
+| G15c | same sentence | "the read log holds every story at the plan gate you named and every task of each, with the titles as Leeway holds them" |
 | G16a-c | same, posting | "**Post it twice, in this order.**" with the Plan record first; both calls `--as <alias>/reviewer`; the opening `# Seam findings of <record ref> c<N>` with "the finding rows that name the story" |
 | G16d | same | "on every story a finding names, the cited ones too": a story named only by a NOTE gets its comment too (no "BLOCKER" stands between "Then, on every story" and "a reply to that story's latest coverage report") |
 | G17 | same | "A named story with no coverage report gets it as a top-level comment." |
@@ -725,7 +742,7 @@ a string is absent, or that a rule is said in the negative.
 | G30g | same paragraph | "Where what a seam BLOCKER names was changed in the other story of the seam, a story of another project included, nothing is changed here" with "gating the story again gives it a newer report, and the seam review that report makes due reads the other story as it now stands" |
 
 **Existing pins a change trips: none, if the texts above are used as written.** The ones a looser edit would trip
-are named in "Blast radius", each with its task. This was run, not read: on 2026-12-26, and again after the second review's changes, every text quoted in
+are named in "Blast radius", each with its task. This was run, not read: on 2026-12-26, and again after the second and the third review's changes, every text quoted in
 sections 1 to 3 was put into a scratch copy of `feat/lwy-420.2-hold-a-story-s-tasks-until-its-design-ha` at
 `f53affa` (LWY-420 is not merged into the plan branch yet), and `node --test "plugin/test/*.test.mjs"` gave 1857
 passes and the same 4 failures before and after, the four the shared contract names. The two new test files, the
@@ -781,10 +798,10 @@ other lanes and `build-targets --check` were not part of that run.
 | A story of this project is held for ever because the fix belongs to a story of another project, which no review of this project re-gates | LWY-417.2 | G30g, with G7c and G7d: gating the held story again makes the review due | R1 |
 | The cast's new words trip LWY-420's frozen pin T30 | LWY-417.2 | G25; `design-review.test.mjs` green, unedited | R1 |
 | A repo on another agent keeps an old reviewer file that does not know `mode: seams` | the release chore, LWY-439 ("Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets") | its "Negative case": the notes' upgrade paragraph names `sync-repo` and each of `contract`, `design` and `seams` as a mode name | R1 in that issue; here a stated limit |
-| The reviewer files a row on a story it did not read (a writer not at the gate yet), and the gate re-spawns every reply | LWY-417.1, LWY-417.2 | S17c, with G13 |R1 |
-| A newer seam review that did not read a story, or read it only as cited, drops that story's BLOCKER, and it reaches `ready` unfixed | LWY-417.2 | G6b, G6c, G21f |R1 |
-| A story moved back to the plan step, or a `cancelled` one, is read half-planned as a cited story | LWY-417.1 | S10c |R1 |
-| The review that closes a BLOCKER never reads the other story of the seam (it is past the gate and not cited), finds nothing and closes it | LWY-417.2, LWY-417.1 | G9c; S10d |R1 |
+| The reviewer files a row on a story it did not read (a writer not at the gate yet), and the gate re-spawns every reply | LWY-417.1, LWY-417.2 | S17c, with G13 | R1 |
+| A newer seam review that did not read a story, or read it only as cited, drops that story's BLOCKER, and it reaches `ready` unfixed | LWY-417.2 | G6b, G6c, G21f | R1 |
+| A story moved back to the plan step, or a `cancelled` one, is read half-planned as a cited story | LWY-417.1 | S10c | R1 |
+| The review that closes a BLOCKER never reads the other story of the seam (it is past the gate and not cited), finds nothing and closes it | LWY-417.2, LWY-417.1 | G9c, G12e; S10d, S17d (the row names the other story, or the list has nothing to take) | R1 |
 
 ## Compound rules
 
@@ -811,7 +828,8 @@ other lanes and `build-targets --check` were not part of that run.
 | | | it is a reply to the latest coverage report, or top-level where there is none | G16c, G17 | LWY-417.2 |
 | A seam BLOCKER is closed | PI step 8, "Which review counts" and "Fixing one" (built here) | a later seam review exists | G6b, G21f (refused: no reply and no coverage report closes one) | LWY-417.2 |
 | | | that review lists the story in its read log with the kind `story` | G6c (refused: a review that did not check the story) | LWY-417.2 |
-| | | (so that it can find the seam again) it was given the other story the BLOCKER names | G9c; S10d | LWY-417.2; LWY-417.1 |
+| | | (so that it can find the seam again) the BLOCKER's row names the other story | S17d | LWY-417.1 |
+| | | (the same) it was given that story, pasted where the reviewer does not read Leeway | G9c, G12e; S10d | LWY-417.2; LWY-417.1 |
 | A finding's row is filed on a story | DR, "Every finding names a story" (built here); PI, the gate of the reply | the story is in the read log | S17b, S17c; G13 | LWY-417.1; LWY-417.2 |
 | | | (accepted) the story at fault was not read: the row is on the story read that meets it, and names the other | S17c | LWY-417.1 |
 | A story is read as returned by a seam BLOCKER | PI step 0, item 4, "A seam BLOCKER returns its story too" (built here) | the window holds a coverage report | G30a | LWY-417.2 |
@@ -926,7 +944,7 @@ What this story reads, and who writes it:
 - RUN: unaffected, because a held story stays at the plan gate, and a person may still pass the gate over a
   BLOCKER (`PI:727`).
 - Plans already at the gate when 0.3.3 arrives: a project with more than one story at the gate and no seam review
-  has one due at the next `plan-implementation` on it ("or there is no seam review yet"). Stories already at
+  has one due at the next `plan-implementation` on it ("or has none in force"). Stories already at
   `ready` are not touched. Owner: LWY-417.2 (G7b).
 - A project planned before LWY-416, with no shared contract: the path is "none", check 2 compares the task texts,
   and no NOTE is written for an unlisted value. Owner: LWY-417.1 (S15b).
