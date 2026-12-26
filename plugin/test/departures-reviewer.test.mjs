@@ -53,12 +53,9 @@ function indexIn(list, passes, what) {
   assert.ok(at >= 0, `${what} is missing`);
   return at;
 }
-// One of two conditions held in one sentence: how it opens, or how it closes.
+// A piece of a sentence that another pin holds whole: how it opens.
 function opens(text, head, where) {
   assert.ok(sentences(text).some((s) => s.startsWith(head)), `${where} has no sentence opening: ${head}`);
-}
-function closes(text, tail, where) {
-  assert.ok(sentences(text).some((s) => s.endsWith(tail)), `${where} has no sentence closing: ${tail}`);
 }
 
 const receives = () => present(section(reviewer, '## What you receive, and what you must not'), 'DR "What you receive"');
@@ -77,7 +74,6 @@ const INPUT = 'and, per story, the **`cN` of its `# Departures` comment**';
 const LIST_OPENING = "**The `# Departures` list is the planner's, and you read it for one thing.**";
 const CLAUSE_OPENING = '**Read each clause as its reader would.**';
 const BULLET_OPENING = '- **Departures.**';
-const REREAD_OPENING = '- The departures are read on every story, changed or not:';
 
 // The paragraph of "What you receive" on the list, as written in the file.
 const listRaw = () => {
@@ -91,6 +87,12 @@ const readSentence = () => {
   return all[indexIn(all, (s) => s.startsWith('For this you read '), 'the sentence on what is read')];
 };
 const reads = (phrase) => holds(readSentence(), phrase, 'the sentence on what is read');
+const READ_SENTENCE = "For this you read four things, and no other comment of the planner's: the list, by its `cN`; " +
+  "the story's comments opening `# Departure written`, each of which names an escalation `eN`, the question's `cN`, " +
+  'the `AC-n`, and the old clause and the new, both quoted; ' +
+  "each escalation one of them names, for its answer's note and its label, which is `Keep the story's wording` or " +
+  '`Change it to the wording shown`; and the comment opening `# Departure question <n>: <ref>` that escalation is tied to, ' +
+  'which holds the line that was shown.';
 
 const bullet = () => {
   const all = blocks(step6());
@@ -190,8 +192,8 @@ test('V6e: what a # Departure written comment holds', { skip: 'red-test-TC-1: V6
   reads(", each of which names an escalation `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted;");
 });
 
-test('V6c: it reads each escalation one of them names', { skip: 'red-test-TC-1: V6c' }, () => {
-  reads("; each escalation one of them names, for its answer's label,");
+test('V6c: it reads each escalation one of them names, for its note and its label', { skip: 'red-test-TC-1: V6c' }, () => {
+  reads("; each escalation one of them names, for its answer's note and its label,");
 });
 
 test('V6d: it reads the question comment that escalation is tied to', { skip: 'red-test-TC-1: V6d' }, () => {
@@ -208,43 +210,35 @@ test('V8b: the label that changes the wording, byte for byte', { skip: 'red-test
   reads(' or `Change it to the wording shown`;');
 });
 
-test('V6f: the story\'s thread is Leeway\'s record, not the planner\'s', { skip: 'red-test-TC-1: V6f' }, () => {
-  opens(listText(), "The story's `thread`, which `issue get` returns, is Leeway's record and not the planner's:",
-    'DR\'s paragraph on the list');
+test('V48: the sentence on what is read, whole', { skip: 'red-test-TC-1: V48' }, () => {
+  assert.equal(readSentence(), READ_SENTENCE);
 });
 
-test('V41: the thread\'s step entries say when the story went back to shape', { skip: 'red-test-TC-4: V41' }, () => {
-  closes(listText(), ': its `step` entries say when the story went back to `shape` (step 6).', 'DR\'s paragraph on the list');
+test('V6f: the story\'s thread is Leeway\'s record, and its step entries say when the story went back to shape', { skip: 'red-test-TC-1: V6f' }, () => {
+  says(listText(), "The story's `thread`, which `issue get` returns, is Leeway's record and not the planner's: " +
+    'its `step` entries say when the story went back to `shape` (step 6).', 'DR\'s paragraph on the list');
 });
 
 test('V27: the list says what was asked', { skip: 'red-test-AC-3: V27' }, () => {
   says(listText(), 'The list tells you what was asked.', 'DR\'s paragraph on the list');
 });
 
-test('V9: the list never says what is covered', { skip: 'red-test-AC-3: V9' }, () => {
-  opens(listText(), 'It never tells you what is covered:', 'DR\'s paragraph on the list');
-});
-
-test('V28: a clause is delivered when a task builds it, whatever the list says', { skip: 'red-test-AC-3: V28' }, () => {
-  closes(listText(), ': a clause is delivered when a task builds it, whatever the list says.', 'DR\'s paragraph on the list');
+test('V9: the list never says what is covered: a task that builds a clause delivers it', { skip: 'red-test-AC-3: V9' }, () => {
+  says(listText(), 'It never tells you what is covered: a clause is delivered when a task builds it, whatever the list says.',
+    'DR\'s paragraph on the list');
 });
 
 // Re-review.
 
 test('V22: a re-review reads the departures on every story, changed or not', { skip: 'red-test-TC-4: V22' }, () => {
-  opens(rereadBullet(), REREAD_OPENING, 'DR "Re-review"');
+  says(rereadBullet(), '- The departures are read on every story, changed or not: ' +
+    'a list and a `# Departure written` comment are comments and have no fingerprint.', 'DR "Re-review"');
 });
 
-test('V42: the list and a # Departure written comment have no fingerprint', { skip: 'red-test-TC-4: V42' }, () => {
-  closes(rereadBullet(), ': a list and a `# Departure written` comment are comments and have no fingerprint.', 'DR "Re-review"');
-});
-
-test('V29: ## Departures read has its rows in a re-review too', { skip: 'red-test-TC-4: V29' }, () => {
-  opens(rereadBullet(), 'So `## Departures read` has its rows in a re-review too,', 'DR "Re-review"');
-});
-
-test('V30: the "Departures" bullet of step 6 is checked on every story', { skip: 'red-test-TC-4: V30' }, () => {
-  closes(rereadBullet(), ', and step 6\'s "Departures" bullet is checked on every story.', 'DR "Re-review"');
+test('V29: ## Departures read has its rows in a re-review too, and step 6 is checked on every story', { skip: 'red-test-TC-4: V29' }, () => {
+  says(rereadBullet(),
+    'So `## Departures read` has its rows in a re-review too, and step 6\'s "Departures" bullet is checked on every story.',
+    'DR "Re-review"');
 });
 
 test('V23: a clause is read again wherever the body or a delivering task changed', { skip: 'red-test-TC-4: V23' }, () => {
@@ -286,21 +280,14 @@ test('V11: added detail is not a departure', { skip: 'red-test-AC-3: V11' }, () 
   says(step3(), 'A task that adds detail the clause does not mention is not one.', 'DR step 3');
 });
 
-test('V12a: a departure is a BLOCKER, on the list or not, answered or not', { skip: 'red-test-TC-4: V12a' }, () => {
-  opens(step3(), "A departure is a BLOCKER, on the planner's list or not, answered or not:", 'DR step 3');
-});
-
-test('V32: an accepted departure is already in the body', { skip: 'red-test-TC-4: V32' }, () => {
-  closes(step3(), ': an accepted one is already in the body, so what you find is one nobody accepted.', 'DR step 3');
+test('V12a: a departure is a BLOCKER, on the list or not, and an accepted one is in the body', { skip: 'red-test-TC-4: V12a' }, () => {
+  says(step3(), "A departure is a BLOCKER, on the planner's list or not, answered or not: " +
+    'an accepted one is already in the body, so what you find is one nobody accepted.', 'DR step 3');
 });
 
 test('V12b, V18: a departure is never a QUESTION, and the QUESTION and NOTE rows name none', { skip: 'red-test-TC-4: V12b' }, () => {
-  opens(step3(), 'It is never a QUESTION:', 'DR step 3');
+  says(step3(), 'It is never a QUESTION: the planner asks it before the design, and you do not ask it at the gate.', 'DR step 3');
   for (const tag of ['QUESTION', 'NOTE']) assert.doesNotMatch(tagRow(tag), /departure/i, `the ${tag} row names a departure`);
-});
-
-test('V33: the planner asks it before the design, and the reviewer does not ask it at the gate', { skip: 'red-test-TC-4: V33' }, () => {
-  closes(step3(), ': the planner asks it before the design, and you do not ask it at the gate.', 'DR step 3');
 });
 
 test('V13: the finding names the story whose clause it is', { skip: 'red-test-TC-4: V13' }, () => {
@@ -311,8 +298,9 @@ test('V13: the finding names the story whose clause it is', { skip: 'red-test-TC
 
 const NO_CN = 'A story with no `cN` given for its `# Departures` comment is a BLOCKER.';
 const NO_COMMENT = 'A story with no comment opening `# Departures` at the `cN` given is a BLOCKER.';
-const OLD_LIST = "A `cN` that is not the story's latest comment opening `# Departures` is a BLOCKER:";
-const NO_ANSWER = 'A `# Departure written` comment that names no escalation of the story answered `Change it to the wording shown` is a BLOCKER.';
+const OLD_LIST = "A `cN` that is not the story's latest comment opening `# Departures` is a BLOCKER: that list is not in force.";
+const NO_ANSWER = 'A `# Departure written` comment that names no escalation of the story answered `Change it to the wording shown` ' +
+  'without a note giving other wording than the one shown is a BLOCKER.';
 const OTHER_WORDS = 'One whose new wording is not the wording that question showed is a BLOCKER.';
 const NOT_IN_BODY = 'One in force whose new wording is not in the body is a BLOCKER.';
 const LAST_THREE = 'In each of the last three a clause changed and nobody said yes to it.';
@@ -333,14 +321,27 @@ test('V14b: no # Departures comment at the cN is a BLOCKER', { skip: 'red-test-T
 });
 
 test('V14c: a cN that is not the latest # Departures comment is a BLOCKER', { skip: 'red-test-TC-4: V14c' }, () => {
-  opens(bullet(), OLD_LIST, 'the "Departures" bullet');
+  says(bullet(), OLD_LIST, 'the "Departures" bullet');
 });
 
-test('V34: because that list is not in force', { skip: 'red-test-TC-4: V34' }, () => {
-  closes(bullet(), ' is a BLOCKER: that list is not in force.', 'the "Departures" bullet');
+// The one sentence on an escalation: its two conditions, the label and the note, and then the whole of it.
+const answerSentence = () => {
+  const all = sentences(bullet());
+  return all[indexIn(all, (s) => s.startsWith('A `# Departure written` comment that names no escalation'),
+    'the sentence on a # Departure written with no accepted answer')];
+};
+
+test('V15a: a # Departure written with no escalation answered to change the wording is a BLOCKER', { skip: 'red-test-TC-4: V15a' }, () => {
+  holds(answerSentence(), 'names no escalation of the story answered `Change it to the wording shown`', 'the sentence on the answer');
+  assert.ok(answerSentence().endsWith(' is a BLOCKER.'), 'the sentence on the answer does not end in a BLOCKER');
 });
 
-test('V15a: a # Departure written with no accepted answer is a BLOCKER', { skip: 'red-test-TC-4: V15a' }, () => {
+test('V15h: an answer whose note gives other wording does not back the write', { skip: 'red-test-TC-4: V15h' }, () => {
+  // The backtick closes the label, whichever it is, so that "with or without a note" fails.
+  holds(answerSentence(), '` without a note giving other wording than the one shown is a BLOCKER.', 'the sentence on the answer');
+});
+
+test('V49: the sentence on the answer, whole', { skip: 'red-test-TC-4: V49' }, () => {
   says(bullet(), NO_ANSWER, 'the "Departures" bullet');
 });
 
@@ -382,11 +383,8 @@ test('V15e: a later # Departure written on an overlapping clause ends it', { ski
 });
 
 test('V15f: a later step into shape ends it too', { skip: 'red-test-TC-4: V15f' }, () => {
-  opens(bullet(), "A `step` entry into `shape` in the story's `thread`, later than the comment, ends it too:", 'the "Departures" bullet');
-});
-
-test('V37: because the product owner has had the body since', { skip: 'red-test-TC-4: V37' }, () => {
-  closes(bullet(), ' ends it too: the product owner has had the body since.', 'the "Departures" bullet');
+  says(bullet(), "A `step` entry into `shape` in the story's `thread`, later than the comment, ends it too: " +
+    'the product owner has had the body since.', 'the "Departures" bullet');
 });
 
 test('V15g: one no longer in force is held to the two checks before, never to the body', { skip: 'red-test-TC-4: V15g' }, () => {
@@ -401,15 +399,16 @@ test('V16: a held story needs no list', { skip: 'red-test-TC-4: V16' }, () => {
 
 test('V17a: the BLOCKER row names a departure, on the list or not', { skip: 'red-test-TC-4: V17a' }, () => {
   holds(tagRow('BLOCKER'),
-    '; a departure (an acceptance clause the plan would not deliver as worded), on the `# Departures` list or not', 'the BLOCKER row');
+    '; a departure (an acceptance clause the plan would not deliver as worded), on the `# Departures` list or not;', 'the BLOCKER row');
 });
 
 test('V17b: the BLOCKER row names a story with no list in force', { skip: 'red-test-TC-4: V17b' }, () => {
-  holds(tagRow('BLOCKER'), '; a story with no `# Departures` list in force', 'the BLOCKER row');
+  holds(tagRow('BLOCKER'), '; a story with no `# Departures` list in force;', 'the BLOCKER row');
 });
 
 test('V17c: the BLOCKER row names a # Departure written that no accepted answer backs', { skip: 'red-test-TC-4: V17c' }, () => {
-  holds(tagRow('BLOCKER'), '; a `# Departure written` that no accepted answer backs', 'the BLOCKER row');
+  // The case ends the cell or the next one follows it.
+  assert.match(tagRow('BLOCKER'), /; a `# Departure written` that no accepted answer backs(?:;| \|)/);
 });
 
 test('V38: in the BLOCKER row, the departure follows the missing ## Compound rules section', { skip: 'red-test-TC-4: V38' }, () => {
