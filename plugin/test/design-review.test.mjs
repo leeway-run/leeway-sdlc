@@ -331,7 +331,7 @@ pinSentences('AC-3', 'a story whose design has not passed is not gated', 'Each s
 ]);
 pinSentences('AC-2', 'a design question does not hold the other stories', 'Each story has its own design review', [
   ['T45a', 'Each question a design review leads to (a QUESTION, the decision a BLOCKER\'s fix needs, or how to go on once out of rounds) is posted and asked as this skill says, and however soon that part says to wait, the wait starts only once all that can be done for the plan\'s other stories is done, on a re-invoke too.'],
-  ['T45b', 'Then each answer already in is acted on, and every question still open is waited on together: that wait does no other work of the plan (step 0, "Wait, then read").'],
+  ['T45b', 'Then each answer already in is acted on, and every question still open is waited on together (step 0, "Wait, then read").'],
 ]);
 
 // ---------------------------------------------------------------------------------------------------------------

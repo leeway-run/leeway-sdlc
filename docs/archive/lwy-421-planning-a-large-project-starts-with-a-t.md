@@ -52,7 +52,8 @@ line", that traces the three line forms.
   names the escalation (TC-3; pin W3b).
 - A design review's questions wait as every other question does: "The design review" (LWY-420) starts their wait
   after the other stories' work, against "every wait of the round is started before any other work" (TC-3). Its two
-  sentences are not edited; the new paragraph says which holds (pin W2b).
+  sentences were not edited for this; the new paragraph says which holds (pin W2b). The second did change, by the
+  correction below.
 - A `TC-n` that a review of the shared contract returns is corrected for a story an open question holds, as for a
   halted one, or one question keeps the contract from passing and holds every story (AC-2; pin W4b).
 - "The shared contract" reads again and brings in line a held story too, on a change, on a PASS and after a
@@ -79,6 +80,9 @@ line", that traces the three line forms.
 - A halted story's returned design review is not sorted either, and nothing of it is asked or replied to (TC-3;
   pin H12).
 - A halted story whose type writes no design doc goes on to its tasks, with no design review (pin H11b).
+- After the pins froze, in code review: "The design review" loses the clause "that wait does no other work of the plan": once the waits are started
+  first, it told the planner to idle while other stories had work (AC-2, TC-3). LWY-420's pin of that sentence,
+  T45b in `design-review.test.mjs`, changes with it, and no other line of that file.
 
 ## What exists today
 
@@ -875,7 +879,7 @@ story at its gate is halted; a story is held for an answer nobody can name.
 - PI's frontmatter description (1,021 of 1,024 characters): not edited.
 - The section `## The shared contract` (LWY-416) but for its "When" paragraph, the subsection `### The design
   review` with "Out of rounds" (LWY-420), the part `### The departures` (LWY-418) and step 3's guard: read, not
-  edited.
+  edited, but for one clause of "The design review", "that wait does no other work of the plan", which is removed.
 
 ### Contract rows to change
 
@@ -1193,7 +1197,8 @@ and S31 are LWY-421.3's; `T` pins are LWY-421.2's. A pin marked (e6) holds desig
 | T8 | `targets/agents/HARNESS.md`, `targets/agents/skills/sdlc-install/kit/HARNESS.md`, every file under `targets/agents/skills/sdlc-install/kit/harness/` | refused: none holds "side by side" |
 | T9 | `docs/targets/claude.md` | a section on delegations made together, with a "Not shown" line; and T7's sentence is in `plugin/HARNESS.md` only if that section says both ran before either came back (skipped, with the reason in the test's name, only if the probe could not be run at all) |
 
-**Existing pins a change trips: two, if the texts above are used as written.**
+**Existing pins a change trips: two, if the texts above are used as written, and a third by the correction to "The
+design review" made while LWY-421.3 was built: `design-review.test.mjs`, the entry T45b.**
 `developer-interview.test.mjs:252` reads the end of the wait sentence, which design 5 changes: LWY-421.3 edits
 that one pattern in the same commit and names it in its brief. `shared-contract.test.mjs:123` (branch), the entry
 S3a, is a whole-sentence pin of the first sentence of "When", which design 7 changes: LWY-421.1 edits that one
@@ -1541,7 +1546,8 @@ Everything that reads the planning order or what it rests on, with its criterion
   the two named (a search of `plugin/`, `scripts/`, `docs/targets/` and `targets/`). The sentence "has its
   `# Interview closed`." of "When" stands in PI, its generated copy and S3a, and nowhere else (the same search).
 - The test files the six earlier stories add (named in their design docs): each task runs them with the lanes.
-  LWY-420's section is read, and no sentence of it is edited. `design-review.test.mjs` pins LWY-420's two
+  LWY-420's section is read, and one clause of it is removed, with its pin T45b in `design-review.test.mjs`
+  (LWY-421.3). `design-review.test.mjs` also pins LWY-420's two
   sentences in step 0, item 4: this story's sentence follows the second and edits neither. `departures.test.mjs`
   and `design-review.test.mjs` each pin a sentence of "Done when": this story's sentence follows LWY-418's and
   edits neither.
