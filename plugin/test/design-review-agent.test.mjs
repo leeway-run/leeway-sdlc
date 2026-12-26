@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // LWY-420.1: the divergence reviewer (DR) checks one story's design, before its tasks, in the mode `design`. Text
-// pins on DR alone. A1 to A21 are the pins of docs/archive/lwy-420-the-design-is-reviewed-before-tasks-are.md,
+// pins on DR alone. A1 to A25 are the pins of docs/archive/lwy-420-the-design-is-reviewed-before-tasks-are.md,
 // "The pins"; a letter splits one into its conditions and its places.
 const plugin = process.env.PLUGIN_DIR || join(dirname(fileURLToPath(import.meta.url)), '..');
 const reviewer = readFileSync(join(plugin, 'agents', 'sdlc-divergence-reviewer.md'), 'utf8').replace(/\r\n/g, '\n');
@@ -370,6 +370,49 @@ test('A12: check 4, a choice named and not made is a BLOCKER', skip('TC-1', 'an 
   inCheck(4, OPEN_CHOICE);
 });
 
+// The sentence of a check that follows the given one; '' when none does.
+const after = (n, sentence) => {
+  const all = sentences(check(n));
+  return all[indexIn(all, (s) => s === sentence, sentence) + 1] || '';
+};
+
+const TC_ASKED_ONCE = "For a `TC-n`, this check stands in place of step 2's QUESTION on it.";
+const tcAskedOnce = () => pick(sentences(check(3)), (s) => s.startsWith('For a `TC-n`'), 'the sentence on a TC-n');
+
+test("A22: check 3 stands in place of step 2's QUESTION on a TC-n, whole", skip('AC-1', 'a decided TC-n is not asked again'), () => {
+  assert.equal(after(3, 'An open one decides nothing.'), TC_ASKED_ONCE);
+});
+
+for (const [id, what, phrase] of [
+  ['A22a', 'for a TC-n only', 'For a `TC-n`, '],
+  ['A22b', 'this check replaces it', ', this check stands in place of '],
+  ['A22c', "only step 2's QUESTION on it", " in place of step 2's QUESTION on it."],
+]) {
+  test(`${id}: ${what}`, skip('AC-1', 'one part of the TC-n rule'), () => {
+    holds(tcAskedOnce(), phrase, 'that sentence');
+  });
+}
+
+const OPEN_LEFT = 'A line the story marks `OPEN:` that the design leaves unbuilt and says so is not such a choice, ' +
+  'and its place under check 1 is the heading that says so.';
+const openLeft = () => pick(sentences(check(4)), (s) => s.startsWith('A line the story marks'), 'the sentence on an OPEN line left unbuilt');
+
+test('A23: check 4, an OPEN line left unbuilt, and said so, is accepted, whole', skip('AC-1', 'an undecided OPEN line is not refused'), () => {
+  assert.equal(after(4, OPEN_CHOICE), OPEN_LEFT);
+});
+
+for (const [id, what, phrase] of [
+  ['A23a', 'only a line the story marks OPEN:', 'A line the story marks `OPEN:` that '],
+  ['A23b', 'only one the design leaves unbuilt', ' that the design leaves unbuilt '],
+  ['A23c', 'only when the design says so', ' unbuilt and says so is '],
+  ['A23d', 'it is not an open choice', ' is not such a choice,'],
+  ['A23e', 'its place under check 1', ' and its place under check 1 is the heading that says so.'],
+]) {
+  test(`${id}: check 4, ${what}`, skip('AC-1', 'one part of the OPEN line rule'), () => {
+    holds(openLeft(), phrase, 'that sentence');
+  });
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // What is not judged, the later round and the verdict: A13 to A16, A21.
 
@@ -535,6 +578,12 @@ test('A18c: and names the design doc and the shared contract under it', skip('TC
   assert.equal(norm(part('Read log').slice(2).join('\n')), 'Design doc: `<path>`. Shared contract: `<path>`, or none.');
 });
 
+test('A25: a blank line keeps the design doc line out of the table', skip('TC-1', 'the line is not a table row'), () => {
+  const lines = template();
+  const at = indexIn(lines, (l) => l.startsWith('Design doc: '), 'the "Design doc:" line');
+  assert.deepEqual(lines.slice(at - 2, at), ['|---|---|---|---|---|---|', '']);
+});
+
 test('A18d: ## Earlier findings, a later round only', skip('TC-1', 'earlier findings on a later round'), () => {
   assert.equal(norm(part('Earlier findings').slice(0, -2).join('\n')),
     'A later round only. Every finding of the previous design review, closed or not closed.');
@@ -594,7 +643,8 @@ test('A18l: it holds no ## Verdict per story', skip('TC-1', 'no verdict per stor
 
 const asked = (s) => says(part('Questions for the human').join('\n'), s, 'the template\'s "Questions for the human"');
 const ASKED = 'As in the plan coverage report: each QUESTION as one question a person can answer in a line, numbered ' +
-  'to match the findings table, with its options (2 to 5, your pick first and marked `(suggested)`) and the advice.';
+  'to match the findings table, with its options (2 to 5, your pick first and marked `(suggested)`, or none marked ' +
+  'where you truly have no pick) and the advice.';
 
 test('A18m: each QUESTION with its options and advice, whole', skip('TC-1', 'the questions carry options'), () => {
   asked(ASKED);
@@ -607,6 +657,16 @@ test('A18n: 2 to 5 options', skip('TC-1', 'the number of options'), () => {
 test('A18o: the pick is marked (suggested)', skip('TC-1', 'the pick is marked'), () => {
   holds(part('Questions for the human').join('\n'), '`(suggested)`', 'the template\'s "Questions for the human"');
 });
+
+for (const [id, what, phrase] of [
+  ['A24a', 'the pick comes first and is marked', ' your pick first and marked `(suggested)`, '],
+  ['A24b', 'or none is marked', ', or none marked '],
+  ['A24c', 'only where there truly is no pick', ' or none marked where you truly have no pick)'],
+]) {
+  test(`${id}: ${what}`, skip('TC-1', 'one part of the pick'), () => {
+    holds(part('Questions for the human').join('\n'), phrase, 'the template\'s "Questions for the human"');
+  });
+}
 
 const UNSEEN = "Always: the tasks, the hazard register, the compound rules and the sweeps. The plan gate's review traces them.";
 

@@ -61,6 +61,17 @@ receive", which both name every task (TC-1, pin A20).
 Changed while LWY-420.1 was built: the mode's section says a design doc without a hazard register, compound rules or
 sweeps is not a finding, since they are written after this review (TC-1, AC-2, pin A21).
 
+Changed while LWY-420.1 was built: check 3 says that for a `TC-n` it stands in place of step 2's QUESTION, so a
+decided one is not asked again (AC-1, pin A22).
+
+Changed while LWY-420.1 was built: check 4 says a line marked `OPEN:` that the design leaves unbuilt, and says so,
+is not an open choice, and that its place under check 1 is the heading that says so, so the line also counts as
+placed for the verdict (AC-1, pin A23).
+
+Changed while LWY-420.1 was built: the template's questions allow "none marked" where the reviewer has no pick, as
+the coverage report's do (TC-1, pin A24), and a blank line keeps "Design doc:" out of the read log's table (TC-1,
+pin A25).
+
 **"What you receive, and what you must not"** (`DR:24-64`). LWY-416 adds a last paragraph there, "A mode other than
 `full` or `re-review` has its own inputs, and nothing else", which lists mode `contract`. This story adds the next
 mode to that paragraph, in the same form:
@@ -102,9 +113,12 @@ contract: the shared contract alone` and placed after it, before `## The process
 >    is a QUESTION. So is a design that settles a line the story marks `OPEN:`. **An escalation decides a point on
 >    three conditions:** the doc links it as `<ref> eN`, it asked that point, and a person answered it. You may read
 >    that one escalation on the issue it names (the story, its Plan record or another story): its question, its
->    options and its answer, and nothing else of that issue. An open one decides nothing.
+>    options and its answer, and nothing else of that issue. An open one decides nothing. For a `TC-n`, this check
+>    stands in place of step 2's QUESTION on it.
 > 4. **Nothing in the design is left open.** A choice the doc names and does not make ("to be decided", two
->    alternatives with no pick) is a BLOCKER: every task cut from it would make the choice again.
+>    alternatives with no pick) is a BLOCKER: every task cut from it would make the choice again. A line the story
+>    marks `OPEN:` that the design leaves unbuilt and says so is not such a choice, and its place under check 1 is
+>    the heading that says so.
 >
 > The hazard register, `## Compound rules` and `## Sweeps`, where the doc already has them, are not judged in this
 > mode: they name tasks and tests, and the plan gate's review traces them. Say so under "Not examined". A doc
@@ -132,6 +146,7 @@ mode `design` the report is this instead" (LWY-416's form). Its first line is th
 ## Read log
 | Item | Kind | Title, verbatim | Read via | Criteria found | Fingerprint |
 |---|---|---|---|---|---|
+
 Design doc: `<path>`. Shared contract: `<path>`, or none.
 
 ## Earlier findings
@@ -162,7 +177,8 @@ Each choice the doc names and does not make, quoted, or "none".
 
 ## Questions for the human
 As in the plan coverage report: each QUESTION as one question a person can answer in a line, numbered to match
-the findings table, with its options (2 to 5, your pick first and marked `(suggested)`) and the advice.
+the findings table, with its options (2 to 5, your pick first and marked `(suggested)`, or none marked where you
+truly have no pick) and the advice.
 
 ## Not examined
 Always: the tasks, the hazard register, the compound rules and the sweeps. The plan gate's review traces them.
@@ -456,6 +472,10 @@ section" is `## Mode design: one story's design, before its tasks`.
 | A19 | the frontmatter description | LWY-416's pin D1 passes with `shared-contract-reviewer.test.mjs` unedited |
 | A20 | the section | "What you read here replaces the reading in step 1 and the walk down the plan under "What you receive"." |
 | A21 | the section | "A doc without them is not a finding either: they are written after this review." |
+| A22 | check 3 | after "An open one decides nothing.": "For a `TC-n`, this check stands in place of step 2's QUESTION on it." |
+| A23 | check 4 | after the sentence A12 pins: "A line the story marks `OPEN:` that the design leaves unbuilt and says so is not such a choice, and its place under check 1 is the heading that says so." |
+| A24 | the design template, `## Questions for the human` | "your pick first and marked `(suggested)`, or none marked where you truly have no pick" |
+| A25 | the design template, `## Read log` | a blank line between the table and "Design doc:" |
 
 `plugin/test/design-review.test.mjs` (LWY-420.2), on `plugin/skills/plan-implementation/SKILL.md` unless another
 file is named. "The subsection" is `### The design review`.
