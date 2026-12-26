@@ -245,6 +245,13 @@ converged mean the task is mis-specified, and that is a human decision.
 3. **Check whether it is blocked.** `issue.blockedBy` lists `{ref, title, status}`. A blocker is cleared when its `status` is `done` or `cancelled`; a blocker that is a story is also cleared at a step after its `build` step (never at `planned`, `ready` or `build` itself), and a blocker that is a sub-issue is cleared only when `done` or `cancelled`, never at a step short of that, `in_review` included. A blocked task does
    not start: name the blockers and stop.
 
+   **Nor does a task start while a line reopened on its story is open or not applied.** Read the story's `comments`
+   and `escalations`. A reopened line is a comment opening `# QUESTION <n> of c<report>` whose `<n>` is a line of the
+   story's comment opening `# Decided at the gate, of c<report>`. Where one has no escalation on it, or its escalation
+   has no answer (`escalations[].answer`), or that report has no reply opening `# QUESTIONs applied` newer than it,
+   the task does not start: name the line and stop, writing nothing. One open waits on that answer; answered and not
+   applied waits on `plan-implementation`. A story with no such comment has nothing to check here.
+
 4. **Round 0, or straight to implementing.** Read the task's rung from its `## Evidence` section, against the evidence
    doc in the doc map.
 
@@ -1097,12 +1104,19 @@ A refusal here writes nothing: say in the session which precondition failed and 
      still at the plan gate waits on the gate.** One at a step before it is not planned.
    - **The latest report's QUESTIONs are answered and applied**: every escalation on a comment opening
      `# QUESTION … of c<report>`, where `c<report>` is that report's first comment, has an answer
-     (`escalations[].answer`), and the report has a reply opening `# QUESTIONs applied`. Each QUESTION is answered by a
-     person, or decided by the planner with the reviewer's pick and listed in a comment opening
-     `# Decided at the gate, of c<report>`, before any task starts. One open waits on that answer; answered and not
-     applied waits on `plan-implementation`, which applies them. A report with no QUESTION needs no reply.
+     (`escalations[].answer`), and the report has a reply opening `# QUESTIONs applied`. The reply counts only when it
+     is newer than the newest of those comments: a line reopened after it is a QUESTION open again. A comment opening
+     `# QUESTION` with no escalation on it is a QUESTION open. A comment opening `# QUESTION <n> of c<other>` that names
+     another report of the story (an earlier coverage report, or a design review), where `<n>` is a line of the story's
+     comment opening `# Decided at the gate, of c<other>`, is a reopened line of that report, whenever it was posted,
+     and is held to the same two conditions against it. Any other `# QUESTION` comment of another report belongs to a
+     review the latest report replaced, and holds nothing. Each QUESTION is answered by a person, or decided by the
+     planner with the reviewer's pick and listed in a comment opening `# Decided at the gate, of c<report>`, before any
+     task starts. One open waits on that answer; answered and not applied waits on `plan-implementation`, which
+     applies them. A report with no QUESTION needs no reply.
 
-   A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned.
+   A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned, and that no line
+   reopened on it is open or not applied ("Run a sub-issue", step 0, item 3, says how that is read).
 3. **The story is not blocked** (`issue.blockedBy`). A blocker is cleared when its `status` is `done` or `cancelled`; a blocker that is a story is also cleared at a step after its `build` step (never at `planned`, `ready` or `build` itself), and a blocker that is a sub-issue is cleared only when `done` or `cancelled`, never at a step short of that, `in_review` included.
 4. **Leeway answers.** Read the story and its children; a failed call, or an empty result where something must
    exist, is stop 10 below, not an empty story.

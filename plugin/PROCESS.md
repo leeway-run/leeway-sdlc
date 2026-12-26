@@ -224,7 +224,8 @@ writes, and a name spelled otherwise than the contract spells it, are BLOCKERs.
    with the same comment. A QUESTION decided at the gate needs no answer unless a person reopens its line: its pick is
    put in the plan once it is listed, and the same reply names it. `run` reads the gate from the step and the record: it
    refuses a story with no coverage report, one still at the plan gate, and one whose latest report has a QUESTION open,
-   or answered and not applied.
+   or answered and not applied. A reopened line is a QUESTION open again: `run` refuses the story, and a task of it run
+   on its own, until it is answered and applied.
 
 **The design review comes first, inside the plan step.** For a type whose plan step writes a design doc, the
 divergence reviewer reads the story, the design doc and the technical criteria in mode `design` before any task
