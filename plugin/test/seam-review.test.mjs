@@ -116,23 +116,26 @@ const SUBSECTION_TEXT = [
     'report. The seam review has one check of its own: every row of its `## Findings` names, in its `Story` ' +
     'column, a story that is in the read log. A reply that fails one of the three is handled as that section\'s ' +
     'table says. One that fails the seam review\'s own check is re-spawned, as a truncated report is, and is not ' +
-    'posted.',
+    'posted. A second failure of that check is not re-spawned: as after a second failure in that table\'s ' +
+    '**Hallucination** row, do not run the review yourself, tell the human the gate degraded and put the hierarchy ' +
+    'in front of them to trace by hand.',
   '**Post it twice, in this order.** First the whole report on the Plan record, `--as <alias>/reviewer` ' +
     '(`comment add <record ref> --stdin body`). It opens `# Seam review:`, and its `cN` there is `c<N>` below. A ' +
     'report over the 20,000-character comment cap goes across that comment and a reply to it, never cut. Then, on ' +
-    'every story a finding names, the cited ones too, a reply to that story\'s latest coverage report (`comment ' +
+    'every story a finding names in its `Story` column, the cited ones too, a reply to that story\'s latest coverage ' +
+    'report (`comment ' +
     'add <story> --parent cN --stdin body`, `--as <alias>/reviewer`) with a body opening `# Seam findings of ' +
     '<record ref> c<N>`: the finding rows that name the story and the rows of the report\'s two tables that name ' +
     'it, in the report\'s words. A named story with no coverage report gets it as a top-level comment. A session ' +
-    'that ended between the two is seen from Leeway: a finding of the latest seam review names a story that has ' +
-    'no comment opening `# Seam findings of <record ref> c<N>`. Post what is missing, from the report on the Plan ' +
+    'that ended between the two is seen from Leeway: a finding of the latest seam review names in its `Story` column ' +
+    'a story that has no comment opening `# Seam findings of <record ref> c<N>`. Post what is missing, from the report on the Plan ' +
     'record, before anything else. A report that came back and was not posted on the Plan record is lost with its ' +
     'session: the review is still due, and it runs again.',
   '**What it holds.** No story of the project is moved to `ready` while a seam review is due. A story of the ' +
     'project that an open seam BLOCKER names is not moved to `ready`, whatever its own verdict: for the steps ' +
     'below it is a RETURN, and its seam BLOCKERs are BLOCKERs of its latest coverage report. A story no open seam ' +
-    'BLOCKER names moves on its own verdict. One story\'s seam BLOCKER never holds a story it does not name. The ' +
-    'story a BLOCKER names is the one in its row\'s `Story` column: the other story the row gives by ref is not ' +
+    'BLOCKER names moves on its own verdict. One story\'s seam BLOCKER never holds a story it does not name. For ' +
+    'what is held, the story a BLOCKER names is the one in its row\'s `Story` column: the other story the row gives by ref is not ' +
     'held by that row. A NOTE holds nothing. A BLOCKER that names a story past the gate is a comment on that ' +
     'story and holds nothing while it is there. A story of another project is never held by it: it gets the ' +
     'finding as a comment, and the story of this project that the same finding names stays held.',
@@ -153,7 +156,11 @@ const SUBSECTION_TEXT = [
     'the interview\'s next round. A fix that belongs to a story of another project is not made here: this session ' +
     'changes no item of another project, and the story of this project stays at the plan gate with its report. ' +
     'Nor is a description, a test or a hazard owner changed in a story of this project that is past the plan ' +
-    'gate, and the story held for that fix stays at the plan gate with its report. The seam review asks no ' +
+    'gate, and the story held for that fix stays at the plan gate with its report. A blocking relation between such ' +
+    'a story and a held one only ever makes the held story\'s task wait. Where the fix belongs to a story of ' +
+    'another project, or to one of this project past the plan gate, say in the session which story needs the ' +
+    'change, and that the held story can be released once it is changed there, a person has moved the held story ' +
+    'back to the plan step and it is gated again. The seam review asks no ' +
     'QUESTION of its own. Only a story whose items changed is reviewed again. Its new report makes a seam review ' +
     'due, and that seam review is what closes the BLOCKER for every story it read as a `story`: no reply, no ' +
     'coverage report and no review that did not read the story closes one. A story returned to the plan step is ' +
@@ -364,6 +371,7 @@ pins('AC-2', 'PI does not check the seam reply', GATE, [
   ['G13', 'The seam review has one check of its own: every row of its `## Findings` names, in its `Story` column, a story that is in the read log.'],
   ['G13b1', "A reply that fails one of the three is handled as that section's table says."],
   ['G13b2', "One that fails the seam review's own check is re-spawned, as a truncated report is, and is not posted."],
+  ['G13b3', "A second failure of that check is not re-spawned: as after a second failure in that table's **Hallucination** row, do not run the review yourself, tell the human the gate degraded and put the hierarchy in front of them to trace by hand."],
 ]);
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -376,15 +384,15 @@ pins('AC-2', 'PI posts no seam finding', POST, [
   ['G16b1', 'First the whole report on the Plan record, `--as <alias>/reviewer` (`comment add <record ref> --stdin body`).'],
   ['G16b2', 'It opens `# Seam review:`, and its `cN` there is `c<N>` below.'],
   ['G19', 'A report over the 20,000-character comment cap goes across that comment and a reply to it, never cut.'],
-  ['G16c', "Then, on every story a finding names, the cited ones too, a reply to that story's latest coverage report (`comment add <story> --parent cN --stdin body`, `--as <alias>/reviewer`) with a body opening `# Seam findings of <record ref> c<N>`: the finding rows that name the story and the rows of the report's two tables that name it, in the report's words."],
+  ['G16c', "Then, on every story a finding names in its `Story` column, the cited ones too, a reply to that story's latest coverage report (`comment add <story> --parent cN --stdin body`, `--as <alias>/reviewer`) with a body opening `# Seam findings of <record ref> c<N>`: the finding rows that name the story and the rows of the report's two tables that name it, in the report's words."],
   ['G17', 'A named story with no coverage report gets it as a top-level comment.'],
-  ['G18a', 'A session that ended between the two is seen from Leeway: a finding of the latest seam review names a story that has no comment opening `# Seam findings of <record ref> c<N>`.'],
+  ['G18a', 'A session that ended between the two is seen from Leeway: a finding of the latest seam review names in its `Story` column a story that has no comment opening `# Seam findings of <record ref> c<N>`.'],
   ['G18', 'Post what is missing, from the report on the Plan record, before anything else.'],
   ['G18b', 'A report that came back and was not posted on the Plan record is lost with its session: the review is still due, and it runs again.'],
 ]);
 test('G16d: a story named by a NOTE alone gets its comment too', NO_POST, () => {
   const sentence = sentenceOpening(para(POST), 'Then, on every story', 'the posting');
-  holds(sentence, 'on every story a finding names, the cited ones too', 'the second post');
+  holds(sentence, 'on every story a finding names in its `Story` column, the cited ones too', 'the second post');
   assert.ok(!sentence.split("a reply to that story's latest coverage report")[0].includes('BLOCKER'), 'the second post is limited to a BLOCKER');
 });
 test('G16e: the Plan record is posted first', { skip: 'red-test-AC-2: PI posts no seam finding' }, () => {
@@ -402,7 +410,7 @@ pins('AC-2', 'PI holds no story on a seam BLOCKER', '**What it holds.**', [
   ['G20b', 'A story of the project that an open seam BLOCKER names is not moved to `ready`, whatever its own verdict: for the steps below it is a RETURN, and its seam BLOCKERs are BLOCKERs of its latest coverage report.'],
   ['G20c', 'A story no open seam BLOCKER names moves on its own verdict.'],
   ['G20d', "One story's seam BLOCKER never holds a story it does not name."],
-  ['G20h', "The story a BLOCKER names is the one in its row's `Story` column: the other story the row gives by ref is not held by that row."],
+  ['G20h', "For what is held, the story a BLOCKER names is the one in its row's `Story` column: the other story the row gives by ref is not held by that row."],
   ['G20e', 'A NOTE holds nothing.'],
   ['G20f', 'A BLOCKER that names a story past the gate is a comment on that story and holds nothing while it is there.'],
   ['G20g', 'A story of another project is never held by it: it gets the finding as a comment, and the story of this project that the same finding names stays held.'],
@@ -437,6 +445,10 @@ pins('TC-2', 'PI does not say how a seam BLOCKER is fixed', FIXING, [
 pins('AC-2', 'PI does not keep the session off items it may not change', FIXING, [
   ['G21h', 'A fix that belongs to a story of another project is not made here: this session changes no item of another project, and the story of this project stays at the plan gate with its report.'],
   ['G21i', 'Nor is a description, a test or a hazard owner changed in a story of this project that is past the plan gate, and the story held for that fix stays at the plan gate with its report.'],
+  ['G21j', "A blocking relation between such a story and a held one only ever makes the held story's task wait."],
+]);
+pins('AC-2', 'PI does not tell the person where the fix belongs', FIXING, [
+  ['G21k', 'Where the fix belongs to a story of another project, or to one of this project past the plan gate, say in the session which story needs the change, and that the held story can be released once it is changed there, a person has moved the held story back to the plan step and it is gated again.'],
 ]);
 
 test('G32: the subsection holds these paragraphs and no other', { skip: 'red-test-AC-1: PI has no seam review' }, () => {
@@ -453,7 +465,7 @@ test('G22: "Post the full report" puts the seam review before any move', { skip:
   assert.equal(paragraph, `${MOVES} ("The seam review", above). The moves and the loop below read the story's own verdict and its open seam BLOCKERs together: a story a seam BLOCKER names is a RETURN.`);
   const own = list.findIndex((b) => b.startsWith('**Each story is moved on its own verdict.**'));
   assert.ok(own >= 0, 'the paragraph "Each story is moved on its own verdict" is missing');
-  assert.ok(list.indexOf(paragraph) > own, 'the new paragraph is not after "Each story is moved on its own verdict"');
+  assert.equal(list.indexOf(paragraph), own + 1, 'the new paragraph is not directly after "Each story is moved on its own verdict"');
 });
 
 test('G23: answered QUESTIONs move no story a seam BLOCKER names', { skip: 'red-test-AC-2: "The QUESTIONs" does not hold a named story' }, () => {
