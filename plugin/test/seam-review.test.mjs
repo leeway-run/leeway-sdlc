@@ -161,7 +161,7 @@ const SUBSECTION_TEXT = [
     'another project, or to one of this project past the plan gate, say in the session which story needs the ' +
     'change, and that the held story can be released once it is changed there, a person has moved the held story ' +
     'back to the plan step and it is gated again. The seam review asks no ' +
-    'QUESTION of its own. Only a story whose items changed is reviewed again. Its new report makes a seam review ' +
+    'QUESTION of its own. In the wording loop, only a story whose items changed is reviewed again. Its new report makes a seam review ' +
     'due, and that seam review is what closes the BLOCKER for every story it read as a `story`: no reply, no ' +
     'coverage report and no review that did not read the story closes one. A story returned to the plan step is ' +
     'fixed as step 0 says ("A seam BLOCKER returns its story too"), its seam BLOCKERs with its report\'s own.',
@@ -189,7 +189,7 @@ test('G1: step 0 lists the seam review among the reviewer\'s writes', { skip: 'r
 });
 
 const ROW = 'the plan gate, in a project with a seam review due or with a `# Seam findings of` comment not posted (step 8, "The seam review")';
-const CELL = 'carry on at step 8, "The seam review": post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says. This row writes no move of its own. Where the story is then at `ready`, say so and stop; otherwise read this table again';
+const CELL = 'carry on at step 8, "The seam review": post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says. This row writes no move of its own. Where the story is then at `ready`, say so and stop; otherwise read this table again, without this row';
 const seamRow = () => pick(tableRows(item4()), ([first]) => first === ROW, `the row "${ROW}"`);
 const NO_ROW = { skip: 'red-test-TC-2: step 0 has no row for a seam review' };
 test('G2a: the row for a seam review due stands above the answered QUESTIONs', { skip: 'red-test-TC-2: step 0 has no row for a seam review' }, () => {
@@ -201,7 +201,7 @@ test('G2a: the row for a seam review due stands above the answered QUESTIONs', {
 });
 for (const [id, what, phrase] of [
   ['G2b', 'writes no move', 'This row writes no move of its own.'],
-  ['G2c', 'how it ends', 'Where the story is then at `ready`, say so and stop; otherwise read this table again'],
+  ['G2c', 'how it ends', 'Where the story is then at `ready`, say so and stop; otherwise read this table again, without this row'],
   ['G2d', 'what it does', 'post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says.'],
 ]) {
   test(`${id}: the row: ${what}`, NO_ROW, () => {
@@ -438,7 +438,7 @@ pins('TC-2', 'PI does not say how a seam BLOCKER is fixed', FIXING, [
   ['G21b', 'A missing order between two existing tasks is a wording fix: a blocking relation between existing tasks.'],
   ['G21c', "A value no task writes needs a new task or a decision, so its story stays at the plan gate with its report, and the next plan asks it as the interview's next round."],
   ['G21d', 'The seam review asks no QUESTION of its own.'],
-  ['G21e', 'Only a story whose items changed is reviewed again.'],
+  ['G21e', 'In the wording loop, only a story whose items changed is reviewed again.'],
   ['G21f', 'Its new report makes a seam review due, and that seam review is what closes the BLOCKER for every story it read as a `story`: no reply, no coverage report and no review that did not read the story closes one.'],
   ['G21g', 'A story returned to the plan step is fixed as step 0 says ("A seam BLOCKER returns its story too"), its seam BLOCKERs with its report\'s own.'],
 ]);

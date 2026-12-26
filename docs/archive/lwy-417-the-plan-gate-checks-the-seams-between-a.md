@@ -330,6 +330,12 @@ Changed while LWY-417.2 was built: the gate of the reply says where a second fai
 goes. The "Truncated report" row it follows has no bound, and the task's *Bounds* has a second failure go to the
 person, so it takes the second failure of the "Hallucination" row (pin G13b3).
 
+Changed while LWY-417.2 was built: step 0's row ends "read this table again, without this row". A seam gate that failed
+twice leaves the review due, so the row would match again in the same session and spawn the reviewer without limit,
+where *Bounds* has a second failure go to the person (pin G2c). "Fixing one" says "In the wording loop, only a story
+whose items changed is reviewed again", since a held story a person moved back is gated again with nothing changed
+(TC-2, pin G21e).
+
 **Step 0, item 2** (`PI:28-29`). LWY-416 and LWY-420 leave the sentence as "The reviewer's reports (the gate's
 coverage report, the shared contract's review, and a story's design review) are the only writes made
 `--as <alias>/reviewer`." This story adds one report inside its brackets, before "and a story's design review", so
@@ -346,7 +352,7 @@ step, with the latest report's QUESTIONs answered and not applied" (`PI:61`). Th
 ("Step 0's rows, in order"): LWY-422.3 later puts two rows at the head of the table, and LWY-422.2 puts one
 between this row and the "answered and not applied" row.
 
-> | the plan gate, in a project with a seam review due or with a `# Seam findings of` comment not posted (step 8, "The seam review") | carry on at step 8, "The seam review": post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says. This row writes no move of its own. Where the story is then at `ready`, say so and stop; otherwise read this table again |
+> | the plan gate, in a project with a seam review due or with a `# Seam findings of` comment not posted (step 8, "The seam review") | carry on at step 8, "The seam review": post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says. This row writes no move of its own. Where the story is then at `ready`, say so and stop; otherwise read this table again, without this row |
 
 **Step 0, item 4**, one paragraph of its own at the end of the item, after the count paragraph's last sentence
 ("Three or more: do not re-plan; step 8, "Three RETURNs"."). No sentence of the count paragraph is edited.
@@ -433,8 +439,8 @@ the gate":
 > fix: a blocking relation between existing tasks. A value no task writes needs a new task or a decision, so its
 > story stays at the plan gate with its report, and the next plan asks it as the interview's next round. A fix that
 > belongs to a story of another project is not made here: this session changes no item of another project, and the
-> story of this project stays at the plan gate with its report. Nor is a description, a test or a hazard owner changed in a story of this project that is past the plan gate, and the story held for that fix stays at the plan gate with its report. A blocking relation between such a story and a held one only ever makes the held story's task wait. Where the fix belongs to a story of another project, or to one of this project past the plan gate, say in the session which story needs the change, and that the held story can be released once it is changed there, a person has moved the held story back to the plan step and it is gated again. The seam review asks no QUESTION of its own. Only
-> a story whose items changed is reviewed again. Its new report makes a seam review due, and that seam review is what closes the BLOCKER for every story it read as a `story`: no reply, no coverage report and no review that did not read the story closes one. A story returned
+> story of this project stays at the plan gate with its report. Nor is a description, a test or a hazard owner changed in a story of this project that is past the plan gate, and the story held for that fix stays at the plan gate with its report. A blocking relation between such a story and a held one only ever makes the held story's task wait. Where the fix belongs to a story of another project, or to one of this project past the plan gate, say in the session which story needs the change, and that the held story can be released once it is changed there, a person has moved the held story back to the plan step and it is gated again. The seam review asks no QUESTION of its own. In the
+> wording loop, only a story whose items changed is reviewed again. Its new report makes a seam review due, and that seam review is what closes the BLOCKER for every story it read as a `story`: no reply, no coverage report and no review that did not read the story closes one. A story returned
 > to the plan step is fixed as step 0 says ("A seam BLOCKER returns its story too"), its seam BLOCKERs with its
 > report's own.
 
@@ -723,7 +729,7 @@ a string is absent, or that a rule is said in the negative.
 | G1 | PI step 0, item 2 | "the seam review with each story's seam findings," inside the brackets of the sentence that holds "are the only writes made `--as <alias>/reviewer`", before "and a story's design review)"; the item holds no "`--as <alias>/reviewer` too" |
 | G2a | PI step 0, the start table | the row whose first cell is "the plan gate, in a project with a seam review due or with a `# Seam findings of` comment not posted (step 8, "The seam review")", placed above the row for the QUESTIONs answered and not applied |
 | G2b | same row | "This row writes no move of its own" |
-| G2c | same row | "Where the story is then at `ready`, say so and stop; otherwise read this table again" |
+| G2c | same row | "Where the story is then at `ready`, say so and stop; otherwise read this table again, without this row" |
 | G2d | same row | "post what a session left out, delegate and post what is due, and let the stories it releases go on as that section says" |
 | G3 | PI step 8 | the heading `### The seam review`, after `### Gate the reply` and before `### Post the full report` |
 | G4a | PI "The seam review" | the sentence "A project with one story gets none." |
@@ -774,7 +780,7 @@ a string is absent, or that a rule is said in the negative.
 | G21b | same | accepted: "A missing order between two existing tasks is a wording fix" |
 | G21c | same | refused: "A value no task writes needs a new task or a decision" with "its story stays at the plan gate with its report" |
 | G21d | same | "The seam review asks no QUESTION of its own." |
-| G21e | same | "Only a story whose items changed is reviewed again." |
+| G21e | same | "In the wording loop, only a story whose items changed is reviewed again." |
 | G21f | same | "that seam review is what closes the BLOCKER for every story it read as a `story`" with, refused, "no reply, no coverage report and no review that did not read the story closes one" |
 | G21g | same | "A story returned to the plan step is fixed as step 0 says ("A seam BLOCKER returns its story too")" |
 | G21h | same | refused: "A fix that belongs to a story of another project is not made here: this session changes no item of another project, and the story of this project stays at the plan gate with its report." |
@@ -858,6 +864,7 @@ other lanes and `build-targets --check` were not part of that run.
 | A story of this project is held for ever because the fix belongs to a story of another project, which no review of this project re-gates | LWY-417.2 | G30g, with G7c and G7d: gating the held story again makes the review due | R1 |
 | The cast's new words trip LWY-420's frozen pin T30 | LWY-417.2 | G25; `design-review.test.mjs` green, unedited | R1 |
 | A reviewer that keeps failing the seam review's own check is re-spawned without end | LWY-417.2 | G13b3 | R1 |
+| After a seam gate that failed twice, step 0's row matches again in the same session and the reviewer is spawned without limit | LWY-417.2 | G2c | R1 |
 | A blocking relation added for a held story makes a task of a story past the gate wait on one that is not built | LWY-417.2 | G21j | R1 |
 | The person is not told that the fix belongs in another story, or how the held one is released, and it stays held | LWY-417.2 | G21k | R1 |
 | A repo on another agent keeps an old reviewer file that does not know `mode: seams` | the release chore, LWY-439 ("Release leeway-sdlc 0.3.3: version files, release notes, regenerated targets") | its "Negative case": the notes' upgrade paragraph names `sync-repo` and each of `contract`, `design` and `seams` as a mode name | R1 in that issue; here a stated limit |
