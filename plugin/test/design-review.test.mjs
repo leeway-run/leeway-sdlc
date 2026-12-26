@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // LWY-420.2: plan-implementation (PI) has a story's design reviewed before its tasks, and PROCESS.md records it.
-// T1 to T44 are the pins of docs/archive/lwy-420-the-design-is-reviewed-before-tasks-are.md, "The pins"; a letter
+// T1 to T45 are the pins of docs/archive/lwy-420-the-design-is-reviewed-before-tasks-are.md, "The pins"; a letter
 // splits one into its conditions. T34 alone states an absence that already holds, so it is not a red test.
 const plugin = process.env.PLUGIN_DIR || join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (...path) => readFileSync(join(plugin, ...path), 'utf8').replace(/\r\n/g, '\n');
@@ -329,6 +329,10 @@ pinSentences('AC-3', 'a story whose design has not passed is not gated', 'Each s
   ['T43a', 'A story of the plan at the plan step, whose type writes a design doc and whose design has not passed, has no finished task list: this skill does not move it to the plan gate or to `ready`.'],
   ['T43b', 'The other stories do not wait for it: step 8 runs for those that have their tasks and are still to be gated, with this one named to the reviewer as held, and where there is none, step 8 does not run.'],
   ['T43c', 'Once its design has passed, its tasks are written and it goes through step 8 as any story does.'],
+]);
+pinSentences('AC-2', 'a design question does not hold the other stories', 'Each story has its own design review', [
+  ['T45a', 'Each question a design review leads to (a QUESTION, the decision a BLOCKER\'s fix needs, or how to go on once out of rounds) is posted and asked as this skill says, and however soon that part says to wait, the wait starts only once all that can be done for the plan\'s other stories is done, on a re-invoke too.'],
+  ['T45b', 'Then each answer already in is acted on, and every question still open is waited on together: that wait does no other work of the plan (step 0, "Wait, then read").'],
 ]);
 
 // ---------------------------------------------------------------------------------------------------------------

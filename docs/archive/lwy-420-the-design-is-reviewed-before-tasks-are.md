@@ -229,6 +229,10 @@ re-invoke too (TC-2, pins T36, T36d).
 Changed while LWY-420.2 was built: the two sentences on the link name the other way a point is decided, an `AC-n`,
 as check 3 of the mode does (AC-1, pins T39, T40).
 
+Changed while LWY-420.2 was built: the subsection puts the wait on a design review's questions after the other
+stories' work, since "Wait, then read" does no other work of the plan while it waits, so one question would hold
+every story (AC-2, AC-3, pin T45).
+
 **Step 0, item 2** (`PI:28-29`): LWY-416 turns the sentence into "The reviewer's reports (the gate's coverage report,
 and the shared contract's review) are the only writes made `--as <alias>/reviewer`." This story adds one report to
 its brackets, which then read: "(the gate's coverage report, the shared contract's review, and a story's design
@@ -352,6 +356,11 @@ edited; the second sentence above gives the order inside that fix.
 > it: step 8 runs for those that have their tasks and are still to be gated, with this one named to the reviewer as
 > held, and where there is none, step 8 does not run. Once its design has passed, its tasks are written and it goes
 > through step 8 as any story does.
+> Each question a design review leads to (a QUESTION, the decision a BLOCKER's fix needs, or how to go on once out of
+> rounds) is posted and asked as this skill says, and however soon that part says to wait, the wait starts only once
+> all that can be done for the plan's other stories is done, on a re-invoke too. Then each answer already in is acted
+> on, and every question still open is waited on together: that wait does no other work of the plan (step 0, "Wait,
+> then read").
 
 Why each added sentence is worded as it is:
 
@@ -370,6 +379,10 @@ Why each added sentence is worded as it is:
 - The first row's second sentence is for a story back from the plan gate. Its design and criteria are written, so
   without it the row would delegate the old design and the gate's fix to the design would be made after the pass,
   unreviewed.
+
+- The last two sentences set when a wait starts, not how it is made, which `developer-interview.test.mjs` pins and
+  LWY-421 keeps. They say "asked", with no active "raise", and they cover the interview's round and the departure
+  that a BLOCKER's fix may need, which would hold the other stories the same way.
 
 **Step 0, item 5, "Where the human is asked"** (`PI:94-95`). The sentence "The type is `clarification` for every
 question this skill asks (…) and `blocker` for "Three RETURNs", where planning the story has stopped." gains six
@@ -589,6 +602,8 @@ file is named. "The subsection" is `### The design review`.
 | T41 | the subsection | "**Where it cannot read Leeway**": what is pasted, each item, and "No task is pasted." |
 | T42 | PROCESS, "The plan gate" | "A PASS WITH DECISIONS passes once they are applied, with no further review." |
 | T43 | the subsection, after T26's sentence | a story at the plan step "whose type writes a design doc and whose design has not passed" is not moved "to the plan gate or to `ready`"; step 8 runs for the others "that have their tasks and are still to be gated", with it "named to the reviewer as held"; with none "step 8 does not run"; once passed "it goes through step 8 as any story does" |
+| T45a | the subsection, the same paragraph | "Each question a design review leads to" (a QUESTION, a BLOCKER's decision, out of rounds) is posted and asked, and "however soon that part says to wait, the wait starts only once all that can be done for the plan's other stories is done, on a re-invoke too" |
+| T45b | same | "Then each answer already in is acted on, and every question still open is waited on together: that wait does no other work of the plan (step 0, "Wait, then read")." |
 | T44 | the subsection, after T6's sentence | "Where another part of this skill has you recheck or change a task such a story already has, do that after its design has passed." |
 
 One existing test file is edited, by LWY-420.2, in the same commit: `plugin/test/skills-wait.test.mjs` gains one
