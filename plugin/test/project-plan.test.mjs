@@ -85,6 +85,23 @@ const server = () => opens('**A project served by its plan needs a server that h
 const refused = () => opens('**A refused plan write');
 const nevers = () => opens('**Three things the plugin never does on a plan:**');
 
+const PLACES =
+  "A ref is named for it in one of three places: the last line of the project's description " +
+  "(`Plan record: <ref>`), the project's row in the *Nit collectors* table of `.sdlc/leeway.md`, or an issue " +
+  "titled `Plan record` in the project's `issue list`.";
+const COUNTS = 'The ref counts only when `issue get <ref>` answers an issue whose `project.id` is this project.';
+const BY_PLAN =
+  'By its plan, only when none of the three names a ref that counts: a project this session creates, a project ' +
+  'nobody gave a Plan record, and a project whose every named ref answers `not_found` or names an issue of ' +
+  'another project.';
+const NOTHING_MADE =
+  'No issue titled `Plan record` is created for it, no `Plan record:` line is written, and no row is added to the ' +
+  'table.';
+const NEVERS =
+  'Three things the plugin never does on a plan: post an update tagged `question` without its escalation, drop or ' +
+  "reword a line of the body that is not the planner's own, and write to the plan of a project that has a Plan " +
+  'record.';
+
 test('P1: the section stands once, between the escalations and the Records', { skip: 'red-test-TC-1: PROCESS.md has no section on the plan of a project' }, () => {
   const headings = processDoc.split('\n').filter((line) => line.startsWith('## '));
   const at = headings.indexOf(HEADING);
@@ -95,6 +112,7 @@ test('P1: the section stands once, between the escalations and the Records', { s
 });
 
 test('P2: a project is served one way only', { skip: 'red-test-AC-4: the section is absent' }, () => {
+  says(lead(), 'A project planned before 0.3.3 has an issue titled `Plan record` instead, and keeps it.');
   says(lead(), 'A project is served one way only.');
 });
 
@@ -103,27 +121,31 @@ test('P3: which way is read from Leeway, before the first write', { skip: 'red-t
 });
 
 test('P4a: a ref is named by the last line of the description', { skip: 'red-test-TC-1: the section is absent' }, () => {
-  holds(byRecord(), "A ref is named for it in one of three places: the last line of the project's description (`Plan record: <ref>`)");
+  says(byRecord(), PLACES);
 });
 
 test('P4b: a ref is named by the row of the Nit collectors table', { skip: 'red-test-TC-1: the section is absent' }, () => {
-  holds(byRecord(), "the project's row in the *Nit collectors* table of `.sdlc/leeway.md`");
+  says(byRecord(), PLACES);
 });
 
 test('P4c: a ref is named by an issue titled Plan record', { skip: 'red-test-TC-1: the section is absent' }, () => {
-  holds(byRecord(), "or an issue titled `Plan record` in the project's `issue list`");
+  says(byRecord(), PLACES);
 });
 
 test('P5a: a ref counts only when issue get answers an issue', { skip: 'red-test-TC-1: the section is absent' }, () => {
-  holds(byRecord(), 'The ref counts only when `issue get <ref>` answers an issue');
+  says(byRecord(), COUNTS);
 });
 
 test('P5b: that issue is of this project', { skip: 'red-test-TC-1: the section is absent' }, () => {
-  holds(byRecord(), 'answers an issue whose `project.id` is this project');
+  says(byRecord(), COUNTS);
 });
 
 test('P5c: one ref that counts is enough, a stale row beside it included', { skip: 'red-test-AC-2: the section is absent' }, () => {
-  holds(byRecord(), 'One ref that counts is enough', 'whatever the other two places say');
+  says(
+    byRecord(),
+    'One ref that counts is enough, whatever the other two places say: a stale row beside a good description ' +
+      'line is still a project with a Plan record.',
+  );
 });
 
 test('P5d: of two refs that differ, the description wins, then the table', { skip: 'red-test-AC-2: the section is absent' }, () => {
@@ -131,35 +153,35 @@ test('P5d: of two refs that differ, the description wins, then the table', { ski
 });
 
 test('P6: no plan command runs for a project with a Plan record', { skip: 'red-test-AC-2: the section is absent' }, () => {
-  holds(byRecord(), 'no plan command is run for the project');
-});
-
-test('P7a: a project this session creates is served by its plan', { skip: 'red-test-AC-1: the section is absent' }, () => {
-  holds(byPlan(), 'a project this session creates');
-});
-
-test('P7b: a project nobody gave a Plan record is served by its plan', { skip: 'red-test-AC-1: the section is absent' }, () => {
-  holds(byPlan(), 'a project nobody gave a Plan record');
-});
-
-test('P7c: by its plan only when none of the three refs counts', { skip: 'red-test-TC-1: the section is absent' }, () => {
-  holds(
-    byPlan(),
-    'only when none of the three names a ref that counts',
-    'a project whose every named ref answers `not_found` or names an issue of another project',
+  says(
+    byRecord(),
+    'Everything the skills say about the Plan record then holds as written, the collector is that ref, and no ' +
+      'plan command is run for the project.',
   );
 });
 
+test('P7a: a project this session creates is served by its plan', { skip: 'red-test-AC-1: the section is absent' }, () => {
+  says(byPlan(), BY_PLAN);
+});
+
+test('P7b: a project nobody gave a Plan record is served by its plan', { skip: 'red-test-AC-1: the section is absent' }, () => {
+  says(byPlan(), BY_PLAN);
+});
+
+test('P7c: by its plan only when none of the three refs counts', { skip: 'red-test-TC-1: the section is absent' }, () => {
+  says(byPlan(), BY_PLAN);
+});
+
 test('P8a: no Plan record issue is created for a project served by its plan', { skip: 'red-test-AC-4: the section is absent' }, () => {
-  holds(byPlan(), 'No issue titled `Plan record` is created for it');
+  says(byPlan(), NOTHING_MADE);
 });
 
 test('P8b: no Plan record line is written', { skip: 'red-test-AC-4: the section is absent' }, () => {
-  holds(byPlan(), 'no `Plan record:` line is written');
+  says(byPlan(), NOTHING_MADE);
 });
 
 test('P8c: no row is added to the table', { skip: 'red-test-AC-4: the section is absent' }, () => {
-  holds(byPlan(), 'no row is added to the table');
+  says(byPlan(), NOTHING_MADE);
 });
 
 test('P9: the way holds for every write', { skip: 'red-test-TC-1: the section is absent' }, () => {
@@ -167,20 +189,24 @@ test('P9: the way holds for every write', { skip: 'red-test-TC-1: the section is
 });
 
 test('P10: a stale row is left and said once', { skip: 'red-test-TC-1: the section is absent' }, () => {
-  holds(after(), 'A row that names a ref which is no longer an issue is left as it is and said once in the session');
+  says(
+    after(),
+    'A row that names a ref which is no longer an issue is left as it is and said once in the session: Leeway ' +
+      "turned that Plan record into the project's plan, and the row can be deleted.",
+  );
 });
 
 test('P10b: an old Plan record ref is read as the plan address', { skip: 'red-test-TC-1: the section is absent' }, () => {
-  holds(
+  says(
     after(),
-    'an old Plan record ref in a heading or a `Held on`',
-    '`# Seam findings of <old ref> c<N>`',
-    '`Held on <old ref> eN`',
-    "means the plan's address with the same `c<N>` or `eN`, and is read so",
+    "Leeway kept that record's comments and escalations with their numbers, so an old Plan record ref in a " +
+      'heading or a `Held on` (`# Seam findings of <old ref> c<N>`, `Held on <old ref> eN`) means the plan\'s ' +
+      'address with the same `c<N>` or `eN`, and is read so.',
   );
 });
 
 test('P11a: the server is checked before the first write', { skip: 'red-test-TC-2: the section is absent' }, () => {
+  says(server(), 'A project served by its plan needs a server that has one.');
   says(server(), 'Before the first write, run `<cli> --server <server> plan ask --help`.');
 });
 
@@ -189,7 +215,11 @@ test('P11b: exit 0 goes on', { skip: 'red-test-TC-2: the section is absent' }, (
 });
 
 test('P11c: an unknown command writes nothing and stops', { skip: 'red-test-AC-3: the section is absent' }, () => {
-  holds(server(), 'A non-zero exit whose error holds `unknown command`: write nothing, stop');
+  const stop = sentenceWith(server(), '`unknown command`');
+  assert.ok(
+    stop.startsWith('A non-zero exit whose error holds `unknown command`: write nothing, stop, and say '),
+    'the sentence on the old server opens otherwise',
+  );
 });
 
 test('P11d: the stop sentence, word for word', { skip: 'red-test-AC-3: the section is absent' }, () => {
@@ -223,146 +253,205 @@ const row = (head) => {
   assert.equal(found.length, 1, `rows opening: ${head}`);
   return found[0];
 };
-const onPlan = (head) => row(head)[1] ?? '';
 
 const QUESTION = 'a question several stories share';
 const HELD = 'a shared question that is held';
 const ONE = 'read one escalation of the Plan record';
 const REPORT = 'a report over the 20,000-character cap';
 
+// The rows of the design's table, word for word, each under the opening of its first cell.
+const ROWS = {
+  'create the issue': [
+    "create the issue, write `Plan record: <ref>` into the project's description, append the table row",
+    "write the plan's body, and bring it up to date at every planning: `plan edit <KEY> <projectId> --as " +
+      '<alias>/planner --stdin body`, built from the body `project get` reads now, the planner\'s own lines ' +
+      'replaced and every other line kept (`plan-implementation`, step 5.2)',
+  ],
+  'a status line': [
+    'a status line, a status update, the `# Planning order` comment: `comment add <record> --stdin body`',
+    '`plan post <KEY> <projectId> --tag status --stdin body`, the same opening',
+  ],
+  'a nit:': [
+    'a nit: one line as a comment on the collector',
+    '`plan post <KEY> <projectId> --tag nit --stdin body`',
+  ],
+  'a review of the whole plan': [
+    'a review of the whole plan posted on the Plan record (`# Shared contract review:`, `# Seam review:`), ' +
+      '`--as <alias>/reviewer`',
+    '`plan post <KEY> <projectId> --tag status --as <alias>/reviewer --stdin body`, the same opening',
+  ],
+  [REPORT]: [
+    'a report over the 20,000-character cap goes across the comment and a reply',
+    'it goes across updates, posted in order. Every part but the last ends with the line `Continues in the next ' +
+      'update.`, and every part after the first opens `# Continued from c<N>`, `c<N>` being the first part. A ' +
+      'first part with that last line and no later update naming it is a report that was not posted whole: the ' +
+      'review is still due',
+  ],
+  [QUESTION]: [
+    'a question several stories share: a comment on the Plan record, then an escalation with `"comment"` set to ' +
+      'its `cN`',
+    'one call, `<raise> --server <server> --as <alias>/<role> --plan <projectId> <KEY> <fields file> -- <cli>`. ' +
+      'The file also holds `"body"`, the text the comment would have had, opening as it would have, and ' +
+      '`"covers"`, the refs of the stories it binds, and it holds no `"comment"`. The update and its escalation ' +
+      'are written together or not at all',
+  ],
+  [HELD]: [
+    'a shared question that is held: a comment on the Plan record holding `Held on <ref> eN`, with no ' +
+      'escalation, raised later "on that comment"',
+    'a status update with the same opening and the same `Held on <ref> eN` lines: `plan post <KEY> <projectId> ' +
+      '--tag status --stdin body`. Once every escalation it holds on is answered and it is still undecided, it ' +
+      'is raised by the one call above, its `"body"` the same text with `Held on` replaced by the line `Raised ' +
+      'from c<N>`, `c<N>` being the held update. A held update with no later question naming it so is still held',
+  ],
+  'read it:': [
+    'read it: `issue get <record> --json`, `comments` and `escalations[]`',
+    '`project get <KEY> <projectId> --json`: `plan.updates[]`, newest first, and `plan.questions[]`',
+  ],
+  [ONE]: [
+    "read one escalation of the Plan record with `issue get <ref> --json` (the wait's exit 5 and the role to " +
+      'answer as, the re-read after an answer, "On resume")',
+    '`project get <KEY> <projectId> --json`, `plan.questions[]`: the entry whose `ref` is the address and whose ' +
+      '`number` is N, its `by.actor.role` included. A question asked about it is answered with `clarification ' +
+      'answer <address> eN qN`',
+  ],
+  '"the latest comment on the Plan record opening X"': [
+    '"the latest comment on the Plan record opening X"',
+    'the first entry of `plan.updates` whose `body` opens X',
+  ],
+  '"after", by `createdAt`': ['"after", by `createdAt`', 'by `at`'],
+  'wait on an escalation of the Plan record': [
+    'wait on an escalation of the Plan record: `wait-answer \u2026 <record> <eN>`',
+    '`wait-answer \u2026 --plan <projectId> <address> <eN>`, the address and `eN` as the raise printed them ' +
+      '(`escalation.ref`, `escalation.escalation`)',
+  ],
+  '`<record ref>` in a heading': [
+    '`<record ref>` in a heading or a `Held on <ref> eN`',
+    "the plan's address: `# Seam findings of LWY-L1 c12`, `Held on LWY-L1 e2`",
+  ],
+  "the collector's status": [
+    "the collector's status: `in_review` at the plan's end, `done` once the plan has merged into `main`",
+    "no status is set. The plan's end posts a status update opening `# Plan status: in review`, and the merge " +
+      'one opening `# Plan status: merged into main`; the latest of the two says where the plan stands',
+  ],
+  '"the Plan record aside"': [
+    '"the Plan record aside", "never run the Plan record", "the Plan record is not a story"',
+    'nothing to set aside: the plan is not an issue and is in no list',
+  ],
+};
+// The whole row, both cells, so that no condition of it is dropped, reversed or widened.
+const isRow = (head) => assert.deepEqual(row(head), ROWS[head]);
+
 test('P12: the table has its header and fifteen rows', { skip: 'red-test-TC-1: the section has no table' }, () => {
   const [header, ...body] = table();
   assert.deepEqual(header, ['For a project with a Plan record', 'For a project served by its plan']);
   assert.equal(body.length, 15);
+  says(rule(), 'Where a skill names the Plan record, a project served by its plan does this instead.');
+  says(rule(), "The plan's address is `<KEY>-<project key>`: `plan.address`, and the `ref` of each of its questions.");
 });
 
 test('P13: creating the issue becomes writing the body at every planning', { skip: 'red-test-TC-7: the section has no table' }, () => {
-  holds(
-    onPlan('create the issue'),
-    '`plan edit <KEY> <projectId> --as <alias>/planner --stdin body`',
-    'bring it up to date at every planning',
-    "the planner's own lines replaced and every other line kept",
-    '`plan-implementation`, step 5.2',
-  );
+  isRow('create the issue');
 });
 
 test('P14: a status line and the planning order become status updates', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  const [use, plan] = row('a status line');
-  holds(use, '`# Planning order`');
-  holds(plan, '`plan post <KEY> <projectId> --tag status --stdin body`, the same opening');
+  isRow('a status line');
 });
 
 test('P15: a nit becomes a nit update', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan('a nit:'), '`plan post <KEY> <projectId> --tag nit --stdin body`');
+  isRow('a nit:');
 });
 
 test('P16: a review of the whole plan becomes a status update as the reviewer', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  const [use, plan] = row('a review of the whole plan');
-  holds(use, '`# Shared contract review:`', '`# Seam review:`');
-  holds(plan, '`plan post <KEY> <projectId> --tag status --as <alias>/reviewer --stdin body`, the same opening');
+  isRow('a review of the whole plan');
 });
 
 test('P17a: every part but the last says the report goes on', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan(REPORT), 'Every part but the last ends with the line `Continues in the next update.`');
+  isRow(REPORT);
 });
 
 test('P17b: every part after the first names the first', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan(REPORT), 'every part after the first opens `# Continued from c<N>`');
+  isRow(REPORT);
 });
 
 test('P17c: a first part with no continuation is not a posted report', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan(REPORT), 'is a report that was not posted whole: the review is still due');
+  isRow(REPORT);
 });
 
 test('P18a: a shared question is raised by one call on the plan', { skip: 'red-test-TC-4: the section has no table' }, () => {
-  holds(onPlan(QUESTION), 'one call', '--plan <projectId> <KEY> <fields file>');
+  isRow(QUESTION);
 });
 
 test('P18b: the body of the question opens as the comment would', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan(QUESTION), '`"body"`', 'opening as it would have');
+  isRow(QUESTION);
 });
 
 test('P18c: the question covers the stories it binds', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan(QUESTION), '`"covers"`', 'the refs of the stories it binds');
+  isRow(QUESTION);
 });
 
 test('P18d: the file of a question on a plan holds no comment', { skip: 'red-test-TC-4: the section has no table' }, () => {
-  holds(onPlan(QUESTION), 'it holds no `"comment"`');
+  isRow(QUESTION);
 });
 
 test('P18e: the update and the escalation are written together', { skip: 'red-test-TC-4: the section has no table' }, () => {
-  holds(onPlan(QUESTION), 'written together or not at all');
+  isRow(QUESTION);
 });
 
 test('P18f: a held shared question is a status update', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(
-    onPlan(HELD),
-    'a status update with the same opening and the same `Held on <ref> eN` lines',
-    '`plan post <KEY> <projectId> --tag status --stdin body`',
-  );
+  isRow(HELD);
 });
 
 test('P18g: a held question is raised once all it holds on is answered', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(
-    onPlan(HELD),
-    'Once every escalation it holds on is answered and it is still undecided, it is raised by the one call above',
-    '`Raised from c<N>`',
-  );
+  isRow(HELD);
 });
 
 test('P18h: a held update no question names is still held', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan(HELD), 'A held update with no later question naming it so is still held');
+  isRow(HELD);
 });
 
 test('P19: the record is read as the updates and questions of the plan', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan('read it:'), '`project get <KEY> <projectId> --json`', '`plan.updates[]`', 'newest first', '`plan.questions[]`');
+  isRow('read it:');
 });
 
 test('P19b: one escalation is read from the questions of the plan', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(
-    onPlan(ONE),
-    '`plan.questions[]`',
-    'the entry whose `ref` is the address and whose `number` is N',
-    'its `by.actor.role` included',
-  );
+  isRow(ONE);
 });
 
 test('P19c: a question asked about it is answered at the address', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan(ONE), '`clarification answer <address> eN qN`');
+  isRow(ONE);
 });
 
 test('P20: the latest comment opening X is the first update opening X', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan('"the latest comment on the Plan record opening X"'), 'the first entry of `plan.updates` whose `body` opens X');
+  isRow('"the latest comment on the Plan record opening X"');
 });
 
 test('P21: after is told by at', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  assert.equal(onPlan('"after", by `createdAt`'), 'by `at`');
+  isRow('"after", by `createdAt`');
 });
 
 test('P22: the wait takes the plan form', { skip: 'red-test-TC-4: the section has no table' }, () => {
-  holds(
-    onPlan('wait on an escalation of the Plan record'),
-    '--plan <projectId> <address> <eN>',
-    '`escalation.ref`',
-    '`escalation.escalation`',
-  );
+  isRow('wait on an escalation of the Plan record');
 });
 
 test('P23: the record ref is the plan address', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan('`<record ref>` in a heading'), "the plan's address", '`# Seam findings of LWY-L1 c12`', '`Held on LWY-L1 e2`');
+  isRow('`<record ref>` in a heading');
 });
 
 test('P24: a plan has no status to set', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan("the collector's status"), 'no status is set');
+  isRow("the collector's status");
 });
 
 test('P25: the plan is not an issue to set aside', { skip: 'red-test-AC-1: the section has no table' }, () => {
-  holds(onPlan('"the Plan record aside"'), 'the plan is not an issue and is in no list');
+  isRow('"the Plan record aside"');
 });
 
 test('P26a: a refused plan write is written nowhere else', { skip: 'red-test-TC-5: the section is absent' }, () => {
   says(refused(), 'A refused plan write is never written somewhere else.');
-  holds(refused(), '`comment_limit`', '`escalation_limit`', '`project_archived`', 'any other refusal is a failed Leeway call');
+  says(
+    refused(),
+    '`comment_limit` (500 updates), `escalation_limit` (50 questions), `project_archived` or any other refusal is ' +
+      'a failed Leeway call: say the code and handle it as the skill handles any failed write.',
+  );
 });
 
 test('P26b: never a comment on an issue and never a new Plan record', { skip: 'red-test-TC-5: the section is absent' }, () => {
@@ -370,15 +459,15 @@ test('P26b: never a comment on an issue and never a new Plan record', { skip: 'r
 });
 
 test('P27a: never a question update without its escalation', { skip: 'red-test-TC-4: the section is absent' }, () => {
-  holds(nevers(), 'post an update tagged `question` without its escalation');
+  says(nevers(), NEVERS);
 });
 
 test('P27b: never a line of a person dropped or reworded', { skip: 'red-test-TC-7: the section is absent' }, () => {
-  holds(nevers(), "drop or reword a line of the body that is not the planner's own");
+  says(nevers(), NEVERS);
 });
 
 test('P27c: never the plan of a project that has a Plan record', { skip: 'red-test-AC-4: the section is absent' }, () => {
-  holds(nevers(), 'write to the plan of a project that has a Plan record');
+  says(nevers(), NEVERS);
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -396,7 +485,7 @@ test('P28: step 0 item 3 decides the way, before item 4, and cites PROCESS', { s
 });
 
 test('P29: the server check runs before anything is written', { skip: 'red-test-TC-2: step 0 has no server check' }, () => {
-  holds(entry(), 'run the server check there before anything is written');
+  assert.match(plain(entry()), /for a project served by its plan,? run the server check there before anything is written/i);
 });
 
 test('P30: a story in no project goes into one served by its plan', { skip: 'red-test-AC-1: step 0 says nothing of the plan of a project' }, () => {
@@ -410,7 +499,12 @@ test('P30b: a new story is checked for before its project is created', { skip: '
   const step = all.findIndex((s) => s.startsWith('Then step 5.1'));
   assert.ok(step >= 0, 'no sentence opening "Then step 5.1"');
   assert.ok(check < step, 'the check does not stand before "Then step 5.1"');
-  holds(all[check], "where the story's project is one this skill creates or one with no Plan record", 'nothing is created');
+  assert.equal(
+    all[check],
+    "Before that, where the story's project is one this skill creates or one with no Plan record, run the server " +
+      'check (`PROCESS.md`, "A project\'s plan, or its Plan record"): on a server with no project plan nothing is ' +
+      'created.',
+  );
 });
 
 test('P31: where the skill names the Plan record, the table stands in', { skip: 'red-test-TC-1: step 0 says nothing of the plan of a project' }, () => {
@@ -426,7 +520,12 @@ test('P32: the table holds a row only for a project with a Plan record', { skip:
 });
 
 test('P33: a question that binds several stories goes on the plan', { skip: 'red-test-AC-1: the interview puts a shared question only on the Plan record' }, () => {
-  holds(oneIssue(), 'In a project served by its plan it goes on the plan, in one call', '`"body"`', '`"covers"`', 'all of this project');
+  says(
+    oneIssue(),
+    'In a project served by its plan it goes on the plan, in one call (`PROCESS.md`, "A project\'s plan, or its ' +
+      'Plan record"): its `"body"` opens as the comment would and its `"covers"` are the same stories, all of this ' +
+      'project.',
+  );
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -445,6 +544,7 @@ const owned = (name) => block(step52(), `- \`## ${name}\`:`);
 test('P34: step 5 and step 5.1 name the plan beside the Plan record', { skip: 'red-test-AC-1: step 5 knows only the Plan record' }, () => {
   holds(intro(), "plus the project's plan, or, for a project that has one, its **Plan record** issue (the nit collector)");
   holds(step51(), 'its status updates are comments on the Plan record, or status updates on its plan');
+  assert.ok(!plain(intro()).includes('plus the Plan record issue'), 'the intro still gives every project a Plan record');
 });
 
 test('P34b: the description of a project served by its plan has no status line', { skip: 'red-test-AC-4: step 5.1 puts the first status line in every description' }, () => {
@@ -457,34 +557,40 @@ test('P34b: the description of a project served by its plan has no status line',
 
 test('P35: step 5.2 is led by the plan or the Plan record', { skip: 'red-test-AC-1: step 5.2 is led by the Plan record alone' }, () => {
   assert.ok(step5().split('\n').some((line) => line.startsWith(LEAD)), `no line opening: ${LEAD}`);
+  // The two branches, by the words that name them.
+  holds(step52(), 'erved by its plan', 'erved by its Plan record');
+  assert.ok(!step5().includes('2. **The Plan record, now, once'), 'the old lead of step 5.2 remains');
 });
 
 test('P36a: the body is written every time the step is reached and at step 8', { skip: 'red-test-TC-7: step 5.2 writes no body' }, () => {
-  holds(
-    sentenceWith(step52(), "Write the plan's body"),
-    "Write the plan's body, or bring it up to date, every time this step is reached, and once more at step 8 before any story moves",
-    'whoever wrote it last',
+  says(
+    step52(),
+    "Write the plan's body, or bring it up to date, every time this step is reached, and once more at step 8 " +
+      'before any story moves, whoever wrote it last.',
   );
+  says(step52(), 'Read `project get` now: `plan.body`, or nothing while `plan` is `null`.');
 });
 
 test('P36b: an empty body starts with a heading and a paragraph written once', { skip: 'red-test-TC-7: step 5.2 writes no body' }, () => {
-  holds(
+  says(
     step52(),
-    'A body that is empty or missing starts with `# Plan: <project name>` and one paragraph',
-    "written once: after that they are a person's text like any other",
+    'A body that is empty or missing starts with `# Plan: <project name>` and one paragraph: what the plan ' +
+      'delivers, and that its status lines, nits and shared questions are the updates below.',
   );
+  says(step52(), "That heading and paragraph are written once: after that they are a person's text like any other.");
 });
 
 test('P36c: the first status line is posted once', { skip: 'red-test-AC-1: step 5.2 posts no status update on a plan' }, () => {
-  holds(step52(), 'post the first status line with `plan post --tag status`, unless the plan has a status update already');
+  const first = 'post the first status line with `plan post --tag status`, unless the plan has a status update already.';
+  assert.ok(sentenceWith(step52(), 'post the first status line').endsWith(first), `no sentence ending: ${first}`);
 });
 
 test('P36d: no issue, no description line and no table edit', { skip: 'red-test-AC-4: step 5.2 has no path that creates nothing for a new project' }, () => {
-  holds(step52(), 'No issue is created, the description gets no `Plan record:` line, and `.sdlc/leeway.md` is not edited.');
+  says(step52(), 'No issue is created, the description gets no `Plan record:` line, and `.sdlc/leeway.md` is not edited.');
 });
 
 test('P36e: the planner owns four sections by their headings', { skip: 'red-test-TC-7: step 5.2 names no section of the body' }, () => {
-  holds(sentenceWith(step52(), 'The planner owns four sections'), 'by their headings', '`## Stories`', '`## Build order`', '`## Design docs`', '`## Plan branch`');
+  says(step52(), 'The planner owns four sections, by their headings: `## Stories`, `## Build order`, `## Design docs` and `## Plan branch`.');
 });
 
 test('P36f: a section ends at the next heading', { skip: 'red-test-TC-7: step 5.2 names no section of the body' }, () => {
@@ -496,38 +602,43 @@ test('P36g: a second heading of the same name is a person\'s', { skip: 'red-test
 });
 
 test('P36h: the planner lines are told by four openings', { skip: 'red-test-TC-7: step 5.2 names no line of the planner' }, () => {
-  const openings = sentenceWith(step52(), "In those sections the planner's lines are the ones that open");
-  holds(openings, '`- <KEY>-<number>`');
-  holds(openings, '`- Shared contract:`');
-  holds(openings, '`- No story waits on another.`');
-  holds(openings, '`- Branch:`');
+  says(
+    step52(),
+    "In those sections the planner's lines are the ones that open `- <KEY>-<number>`, `- Shared contract:`, " +
+      '`- No story waits on another.` or `- Branch:`.',
+  );
   says(step52(), "Every other line of the body is a person's.");
 });
 
 test('P36i: the line form of each section', { skip: 'red-test-TC-7: step 5.2 gives no line form' }, () => {
-  holds(
+  says(
     owned('Stories'),
-    '`- <ref> <title>: <what it delivers, in one line>`',
-    'one per story of the project that is planned or being planned',
-    'a `cancelled` one left out',
+    '`## Stories`: `- <ref> <title>: <what it delivers, in one line>`, one per story of the project that is ' +
+      'planned or being planned, a `cancelled` one left out.',
   );
-  holds(
+  says(
     owned('Build order'),
-    '`- <B> waits on <A>`',
-    'B, or a task of B, is blocked by A or by a task of A',
-    'as Leeway holds it',
-    '`- No story waits on another.`',
+    '`## Build order`: `- <B> waits on <A>`, one per pair of stories of the project where B, or a task of B, is ' +
+      'blocked by A or by a task of A, as Leeway holds it, or the one line `- No story waits on another.`',
   );
-  holds(owned('Design docs'), '`- <ref>: <path>`', '`- <ref>: not written yet`', '`- Shared contract: <path>`', '`- Shared contract: none`');
-  holds(owned('Plan branch'), '`- Branch: <name> in <owner/repo>`', 'one per repository', '`- Branch: none`');
+  says(
+    owned('Design docs'),
+    '`## Design docs`: `- <ref>: <path>`, or `- <ref>: not written yet`, one per story, then `- Shared contract: ' +
+      '<path>` or `- Shared contract: none`.',
+  );
+  says(owned('Plan branch'), '`## Plan branch`: `- Branch: <name> in <owner/repo>`, one per repository, or `- Branch: none`.');
 });
 
+const BUILD =
+  "In each of the four sections, put today's lines in place of the planner's lines, and keep every other line of " +
+  'the section, in its order, after them.';
+
 test('P36j: the planner lines are replaced by those of today', { skip: 'red-test-TC-7: step 5.2 builds no body' }, () => {
-  holds(step52(), "put today's lines in place of the planner's lines");
+  says(step52(), BUILD);
 });
 
 test('P36k: every other line of a section is kept after them', { skip: 'red-test-TC-7: step 5.2 builds no body' }, () => {
-  holds(step52(), 'keep every other line of the section, in its order, after them');
+  says(step52(), BUILD);
 });
 
 test('P36l: everything outside the four sections is kept', { skip: 'red-test-TC-7: step 5.2 builds no body' }, () => {
@@ -543,7 +654,11 @@ test('P36n: the text of a person is never dropped or reworded', { skip: 'red-tes
 });
 
 test('P36o: a change inside a planner line is written over', { skip: 'red-test-TC-7: step 5.2 builds no body' }, () => {
-  holds(step52(), "A person's change inside one of the planner's lines is not kept", 'it is written again from them');
+  says(
+    step52(),
+    "A person's change inside one of the planner's lines is not kept: that line says what Leeway and the repo " +
+      'hold, and it is written again from them.',
+  );
 });
 
 test('P36p: the session says each line changed or removed', { skip: 'red-test-TC-7: step 5.2 builds no body' }, () => {
@@ -551,32 +666,45 @@ test('P36p: the session says each line changed or removed', { skip: 'red-test-TC
 });
 
 test('P36q: only a body that differs is written', { skip: 'red-test-TC-7: step 5.2 writes no body' }, () => {
-  holds(step52(), 'Write only a body that differs from the one read');
+  says(step52(), 'Write only a body that differs from the one read.');
 });
 
 test('P36r: nothing comes between the read and the write', { skip: 'red-test-TC-7: step 5.2 writes no body' }, () => {
-  holds(step52(), 'with nothing done between the read and the write');
+  says(
+    step52(),
+    'Write it with `plan edit <KEY> <projectId> --as <alias>/planner --stdin body`, with nothing done between the ' +
+      'read and the write.',
+  );
 });
 
 test('P36s: a read-back that differs is built from and written once more', { skip: 'red-test-TC-7: step 5.2 writes no body' }, () => {
+  says(step52(), 'Then read it back.');
   says(step52(), 'A read-back that is not the body sent means someone wrote meanwhile: build again from the read-back and write once more.');
 });
 
 test('P36t: there is no third write', { skip: 'red-test-TC-7: step 5.2 writes no body' }, () => {
-  holds(step52(), 'If the second read-back differs too, say so and go on');
+  says(step52(), 'If the second read-back differs too, say so and go on: the next planning brings it up to date.');
 });
 
 test('P36u: nothing of a person is cut to fit', { skip: 'red-test-TC-7: step 5.2 writes no body' }, () => {
+  says(step52(), 'A body over 20,000 characters is refused by Leeway.');
   says(step52(), "Nothing of a person's is cut to make it fit: it is a failed write.");
 });
 
 test('P36x: both comparisons leave out white space at the ends', { skip: 'red-test-TC-7: step 5.2 compares no body' }, () => {
-  holds(step52(), 'both comparisons of this paragraph leave out white space at the start and at the end');
+  says(step52(), 'Leeway trims a body, so both comparisons of this paragraph leave out white space at the start and at the end.');
 });
 
 test('P37: PI creates no issue titled Plan record', { skip: 'red-test-TC-3: step 5.2 still holds the create command' }, () => {
   assert.ok(step5().includes('issue create <KEY>'), 'step 5 has no issue create command, so the absence proves nothing');
   assert.ok(!skill.includes('--title "Plan record"'), 'PI still holds --title "Plan record"');
+  // What goes with the command: its sentence and the three bullets under "Then:".
+  for (const gone of [
+    'Create it with the plan',
+    'write its ref into the project description',
+    'append `| <projectId> | <ref> |` to the *Nit collectors* table',
+    "post the plan's first status line: `comment add <ref> --stdin body`",
+  ]) assert.ok(!plain(second()).includes(gone), `step 5.2 still says: ${gone}`);
 });
 
 // Holds today: the path of a project that has a Plan record stays.
@@ -616,7 +744,11 @@ test('P36v: step 8 writes the body again before any story moves', { skip: 'red-t
   };
   assert.ok(at('**No story moves with a departure not settled.**') < at(BODY), 'not after the departures');
   assert.ok(at(BODY) < at('**A type without a plan gate**'), 'not before "A type without a plan gate"');
-  holds(list[at(BODY)], 'For a project served by its plan', 'as step 5.2 says');
+  says(
+    list[at(BODY)],
+    'For a project served by its plan, write the body once more as step 5.2 says: by now the stories, their tasks ' +
+      'and blocking relations, the design docs and the plan branch exist.',
+  );
 });
 
 test('P36w: a re-plan writes the body too', { skip: 'red-test-TC-7: step 8 writes no body' }, () => {
@@ -624,23 +756,24 @@ test('P36w: a re-plan writes the body too', { skip: 'red-test-TC-7: step 8 write
 });
 
 test('P39: the delegation passes the plan line', { skip: 'red-test-AC-1: no delegation says the project has a plan' }, () => {
-  holds(planLine(), 'For a project served by its plan, the line `plan: <KEY> <projectId> (<address>)`');
+  says(planLine(), 'For a project served by its plan, the line `plan: <KEY> <projectId> (<address>)`.');
   says(planLine(), 'A delegation without it is of a project with a Plan record.');
 });
 
 test('P39b: the plan line is passed in every mode', { skip: 'red-test-AC-1: no delegation says the project has a plan' }, () => {
-  const every = sentenceWith(planLine(), 'It is passed in every delegation to the reviewer, in every mode');
-  holds(every, '`contract`');
-  holds(every, '`design`');
-  holds(every, '`seams`');
-  holds(every, '`full`');
-  holds(every, '`re-review`');
-  holds(every, 'also where a section says to pass only what it lists');
+  says(
+    planLine(),
+    'It is passed in every delegation to the reviewer, in every mode (`contract`, `design`, `seams`, `full`, ' +
+      '`re-review`), also where a section says to pass only what it lists.',
+  );
 });
 
 test('P40: a reviewer that cannot read Leeway is pasted the updates', { skip: 'red-test-AC-1: only comments of the Plan record are pasted' }, () => {
   const paste = block(delegate(), '- Whether it can read Leeway');
-  holds(sentenceWith(paste, 'updates'), 'opening `# Shared contract review:`', 'past');
+  assert.match(
+    plain(paste),
+    /the plan's updates opening `# Shared contract review:` are pasted as the Plan record's comments would be/i,
+  );
 });
 
 test('P41: Done when names the plan beside the Plan record', { skip: 'red-test-AC-1: "Done when" asks for a Plan record of every project' }, () => {
@@ -648,7 +781,7 @@ test('P41: Done when names the plan beside the Plan record', { skip: 'red-test-A
     section(skill, '## Done when'),
     'the Plan record with its ref in the project description and a row in `.sdlc/leeway.md`, or, for a project ' +
       "served by its plan, the plan's body written and its first status update posted, with no issue titled " +
-      '`Plan record` in the project and no row for it',
+      '`Plan record` in the project and no row for it, branch names read back',
   );
 });
 
@@ -659,23 +792,22 @@ const receives = () => section(reviewer, '## What you receive, and what you must
 const noRecord = () => block(receives(), '**A project with no Plan record.**');
 
 test('P42: the reviewer reads the plan by the same openings', { skip: 'red-test-AC-1: DR is not told of the plan of a project' }, () => {
-  holds(
+  says(
     noRecord(),
-    'When your prompt holds a line `plan: <KEY> <projectId> (<address>)`',
-    '--json project get <KEY> <projectId>',
-    '`plan.updates[]`',
-    'newest first',
-    'by the same openings',
+    'When your prompt holds a line `plan: <KEY> <projectId> (<address>)`, the project has no Plan record issue: ' +
+      'what the sections below read on the Plan record, you read from `<cli> --server <server> --json project get ' +
+      '<KEY> <projectId>`, in `plan.updates[]`, newest first, by the same openings.',
   );
+  says(noRecord(), '`<record ref>` is `<address>`.');
 });
 
 test('P42b: the reviewer reads an escalation in the questions of the plan', { skip: 'red-test-AC-1: DR is not told of the plan of a project' }, () => {
-  holds(
+  says(
     noRecord(),
-    'An escalation a section lets you read on the Plan record is in `plan.questions[]`',
-    'the entry whose `ref` is `<address>` and whose `number` is N',
-    '`issue get` answers `not_found` to that address',
+    'An escalation a section lets you read on the Plan record is in `plan.questions[]` of the same read: the entry ' +
+      'whose `ref` is `<address>` and whose `number` is N.',
   );
+  says(noRecord(), '`issue get` answers `not_found` to that address.');
 });
 
 test('P42c: the plan line is given in every mode', { skip: 'red-test-AC-1: DR is not told of the plan of a project' }, () => {
@@ -692,8 +824,15 @@ test('P44: with no plan line nothing changes', { skip: 'red-test-AC-2: DR has no
 
 // Holds today: no report opens so that did not before.
 test('P45: one template of DR opens with # Plan coverage:', () => {
-  const openings = [...reviewer.matchAll(/^```[a-z]+\n(.*)$/gm)].filter((m) => m[1].startsWith('# Plan coverage:'));
-  assert.equal(openings.length, 1);
+  const lines = reviewer.split('\n');
+  let fenced = false;
+  let templates = 0;
+  lines.forEach((line, i) => {
+    if (!/^\s*```/.test(line)) return;
+    fenced = !fenced;
+    if (fenced && lines[i + 1]?.trim().startsWith('# Plan coverage:')) templates++;
+  });
+  assert.equal(templates, 1);
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -705,13 +844,13 @@ test('P46: the scaffold says which projects have a row', { skip: 'red-test-AC-4:
   says(collectors, "A project planned since has no row: its status, nits and shared questions are on the project's plan in Leeway.");
   says(collectors, 'Empty at install.');
   assert.ok(collectors.split('\n').includes('| Project id | Nit collector |'), 'the header row changed');
+  assert.ok(!norm(collectors).includes('appended by `plan-implementation`'), 'the old sentence remains');
 });
 
 test('P47: the install skill says which projects have a row', { skip: 'red-test-AC-4: the install skill has plan-implementation append every project' }, () => {
-  holds(
-    block(install, '- `.sdlc/leeway.md` from'),
-    'an empty nit-collector table, which holds a row only for a project that has a Plan record issue',
-  );
+  const item = block(install, '- `.sdlc/leeway.md` from');
+  holds(item, 'an empty nit-collector table, which holds a row only for a project that has a Plan record issue.');
+  assert.ok(!plain(item).includes('that `plan-implementation` appends to'), 'the old clause remains');
 });
 
 // Holds today: the interview keeps its two sentences.
