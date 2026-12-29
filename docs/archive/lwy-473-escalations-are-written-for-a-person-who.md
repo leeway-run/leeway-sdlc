@@ -114,11 +114,19 @@ escalations`, after the list of fields. Every raise of every skill follows it:
 **What a rewrite may not touch**, whoever wrote the question: what is being decided, the number of options, their order, and
 which one is suggested. A subagent's question and a review's QUESTION are reworded for the person and are otherwise passed on
 as given. **Wording quoted from a story is never reworded**: a departure's clause and its proposed wording, which its option repeats word
-for word, stay as they are, and the plain words go around them. **The original is posted whole**, in the comment the escalation is tied to, under `## As first written`. Where the
-flow already ties it to a comment that holds the original (a `# QUESTION`, a brief, a `# Decided and continued`), that comment is the
-original and nothing is posted twice. **A finding's comment does not hold it:** a reviewer's `Escalates:` block is in the verdict, and its
-escalation is tied to the finding. So the finding's comment is posted with the block added whole under `## As first written`; a
-second block on one finding, which has a comment of its own, holds its own block the same way.
+for word, stay as they are, and the plain words go around them. 
+
+**The original is one click away, by one rule.** When the wording raised differs from the first one, the first one is whole (its
+question, context, trade-off, advice and every option with its argument and the pick) under `## As first written` in the comment the
+escalation is tied to. The one exception is a comment that already holds all of that: a brief with its `## Question` block, and
+`# Decided and continued`, which keeps the block as written. No other comment does, so every other one follows the rule:
+
+- **A comment posted for the question** (a `# QUESTION`, first or reopened, an interview, floor or departure question, a gap list, a
+  proposal) is posted once the wording is settled, with the section at its end. A `# QUESTION` holds the report's question, options,
+  pick and advice there.
+- **A comment that is there already**, or that is posted for another reason (a finding, whose `Escalates:` block is in the verdict): the
+  section goes in a reply to it.
+- **No comment:** see the end of this section.
 
 **The reader never holds a question back.** Where the harness cannot start it, or it fails once, the question goes out with
 `"reader": "not read: <why>"`, its context ends with the line `Not checked by a fresh reader: <why>` (e11), and the session says so.
@@ -163,8 +171,13 @@ Two subsections of PROCESS, after the one above.
 
 **Every skill that raises cites, and does not restate** (TC-1): RUN, PI, SF, `sync-repo`, `sdlc-install` and `sdlc-tune` each point
 to PROCESS's three subsections, and their own descriptions of what a field holds go ("what each way costs", "the QUESTION itself and
-the findings it rests on", and the like). What is the skill's own stays: the type, the options, the comment it ties to. A fields
-file's example stays, in the new form.
+the findings it rests on", and the like). What is the skill's own stays: the type, the options, the comment it ties to, and **what one
+particular raise must hold**. Only the general description of a field goes, the kind that would be true of any question. These are
+examples of what stays: PI's departure question ("the clause and the proposed wording quoted in full in `"context"`", and the option
+that repeats the wording), its design out of rounds ("one line per open BLOCKER of that review"), its Three RETURNs ("what the rounds
+could not trace") and its product gaps ("each gap in a line of its own"); RUN's "each outstanding finding, blocker or line in one plain
+line", its stalled round and the lines of a friction or debt question; `sync-repo`'s "what differs, each change with the lines it
+touches"; `sdlc-tune`'s "before and after". A fields file's example stays, in the new form.
 
 `### The overview in the session`. After a round is raised, and whenever the session stops, waits or finishes with a question
 open, it shows one table of the open questions of the issue, story or project it works on: the ref and `eN`, the question, the
@@ -222,7 +235,8 @@ answer" is replaced by a pointer to this subsection.
 | a harness with no agent wired yet (the first install) cannot raise | LWY-473.2 | `raise.test.mjs`, "not read: <why> with its line is accepted" | R1 |
 | the reader is handed the project's instructions and knows the terms it should trip over | LWY-473.1 | `question-reader.test.mjs` pins `omitClaudeMd: true`; the orchestrator's live run with and without the line | R4 |
 | on another coding agent the reader can write to git or Leeway | LWY-473.1 | `guard.test.mjs`, "the question reader is governed" | R1 |
-| a reviewer's question is reworded and its first wording is nowhere near it | LWY-473.2 | `ask-the-person.test.mjs`, "a finding's comment holds the block as first written" | R1 |
+| a question is reworded and its first wording is nowhere near it | LWY-473.2 | `ask-the-person.test.mjs`, "the first wording is whole in the linked comment, or in a reply to it" | R1 |
+| the clean-up of the skills takes what one raise must hold, such as the wording a person approves | LWY-473.4 | `departures.test.mjs` and `design-review.test.mjs` ("T35f") stay green, unedited | R1 |
 | a repo on another agent has the new skills and an older copy of `raise.mjs`, which refuses the unknown key `reader`, so no question can be raised | LWY-439 (the release chore) | the printed release notes name `raise.mjs`, `sdlc-question-reader` and `sync-repo` together | R1 |
 
 ## Compound rules
@@ -255,6 +269,8 @@ judges who gave it, in two places, the design review and the departures check, e
   "never only" in all six, `escalation-recommends` "TC-4: plan-implementation and shape-feature name their types" (its second
   assertion) and `decided-questions` `FIRST_PARAGRAPH` ("the context the QUESTION and the findings it rests on"). Owner LWY-473.4: the
   loop then wants the three citations in each skill, and "never only a reference" stays pinned once, in PROCESS.
+- Pins on what one raise must hold, unaffected because that stays: `departures.test.mjs` (the clause and the proposed wording in the
+  context), `design-review.test.mjs` "T35f" (one line per open BLOCKER). LWY-473.4 edits neither.
 - `skills-wait.test.mjs`, "a person at the terminal does not stop install or tune from waiting": both assertions. Owner LWY-473.4.
 - `hooks/adapters/guard.mjs`, `GOVERNED_NAME`: the list of the plugin's agents that a guard on another coding agent holds to. Owner
   LWY-473.1, with `guard.test.mjs`.
