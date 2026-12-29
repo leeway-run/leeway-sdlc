@@ -47,7 +47,8 @@ moves them, so a task finds each place by its words.
 
 `plugin/agents/sdlc-question-reader.md`: `model: haiku`, at most 2,500 characters of body. It is given the drafts of one
 round, numbered, and nothing else: no ref, no path, no doc map, no reason why they are asked. It opens nothing, and its
-text says so, since not every harness can give an agent no tools. For each question it returns:
+text says so. Its `tools:` line is `Read` alone, the smallest that is sure to be a valid list and that keeps it read-only for the
+generator; it has no `Bash`, so it cannot reach Leeway or the repo's history. For each question it returns:
 
 ```
 Question <n>: CLEAR | UNCLEAR
@@ -111,25 +112,47 @@ that comment is the original and nothing is posted twice.
 raised. With `"unclear: …"` the context must contain `A fresh reader could not tell:`, or it is refused. The key is not sent to
 Leeway. It holds in the plan form (LWY-440) too.
 
-**"Unedited" in RUN and BRIEF** becomes "its decision, options, order and pick as given, its words made readable
-(`PROCESS.md`, "Written for the person, then read by a fresh reader")" at each site above, and the pins move with it. The
-subagents' own templates do not change: they write for the orchestrator, who writes for the person.
+**Every sentence that has a question copied as it stands** becomes "its decision, options, order and pick as given, its words made
+readable (`PROCESS.md`, "Written for the person, then read by a fresh reader")". They are these, and the pin of each moves with it
+(`criteria-triage`, `escalation-recommends`, `decide-and-continue`, `decided-questions`, `question-options`):
+
+| File | Words today |
+|---|---|
+| PROCESS | "passes its fields through unchanged"; "Always raised, unedited"; "does not paraphrase it" |
+| RUN | "the block's own `Type:` line, unedited" (the type stays as given); "do not decide unedited … copied into its field of the file as written"; "Always raised, unedited"; "fields unedited, its own type"; "its fields unedited except"; "**unedited**, as the implementer … copied into the fields file as written"; "Each line of the block goes to its field, unedited" |
+| `run/templates/BRIEF.md` | "raises this, unedited"; "goes to its own field of the escalation, unchanged" |
+| `run/templates/VERDICT.md` | "goes into a fields file as written" |
+| `agents/sdlc-implementer.md` | "raises it as an escalation, unchanged" |
+| PI, "The QUESTIONs" and the reopened line | "the options, the pick and the advice are the report's, as written"; "the report's options, pick and advice as written" |
+
+A comment that keeps a block "as written" (`# Decided and continued`, `# Decided from the criteria`) stays: it is the original.
+
+**A raise tied to no comment today** (`sdlc-install`'s questions, a verdict's question about the round as a whole) posts one first
+when its wording changed, holding `## As first written`, and is tied to it. In LWY-440's plan form the original goes in `"body"`,
+under the same heading.
 
 ### 4. Shaping suggests an answer
 
 SF raises `"advice"` and one `"suggested": true` option like every other skill, with the catch. Its two sentences and PROCESS's
-two are replaced. It adds: a suggestion is never taken as the PO's answer, an unanswered gap stays `OPEN:`, and where the agent
+two are replaced, and so is step 2's "No advice and no suggested option" for a question on a rule of the intent doc: it had its
+own reason (TC-5 of the story that added it, pinned in `shaping-product-check.test.mjs`), and LWY-473 e7 covers every shaping
+question, so it gets a suggestion too. It adds: a suggestion is never taken as the PO's answer, an unanswered gap stays `OPEN:`, and where the agent
 has no pick it says so. *Leave it OPEN* stays an option and is never the suggested one.
 
 ### 5. The overview, and answers in the session
 
 Two subsections of PROCESS, after the one above.
 
+**Every skill that raises cites, and does not restate** (TC-1): RUN, PI, SF, `sync-repo`, `sdlc-install` and `sdlc-tune` each point
+to PROCESS's three subsections, and their own descriptions of what a field holds go ("what each way costs", "the QUESTION itself and
+the findings it rests on", and the like). What is the skill's own stays: the type, the options, the comment it ties to. A fields
+file's example stays, in the new form.
+
 `### The overview in the session`. After a round is raised, and whenever the session stops, waits or finishes with a question
 open, it shows one table of the open questions of the issue, story or project it works on: the ref and `eN`, the question, the
 suggested answer, the catch. Those that hold up work come first and are marked so, then the ones that matter most. It says the
 person can answer in Leeway or right there. No open question: no table. It is read from `escalation list <KEY> --projectId`,
-so a question of an earlier run is in it. An unchanged overview is not shown twice in a row.
+so a question of an earlier run is in it. It is shown at every such moment, also when nothing changed since the last one (AC-5).
 
 `### An answer given in the session`. A person's reply that clearly picks an option of an open question is their answer. The
 orchestrator records it, as `<alias>/agent`: `escalation answer <ref> <eN> --option "<label>" --note <note>`, the note opening
@@ -142,7 +165,9 @@ questions at once is recorded on each, with the same quote.
 - **Never:** an answer the person did not give, a guess, a standing instruction ("do what you think best") recorded as a pick,
   or the agent's words in the quote.
 
-DR's rule becomes: a person answered it when the answer has no agent on it, or its note opens `In the person's words, in the
+DR says it once, in a section of its own, `## When an answer is a person's`, and cites it from both checks that rest on an answer: the
+design review's "a person answered it", and step 6's **Departures**, where a `# Departure written` whose escalation was answered by
+an agent without the person's words is a BLOCKER. The rule: a person answered it when the answer has no agent on it, or its note opens `In the person's words, in the
 session on `. Any other answer by an agent does not count, as today. `sdlc-install`'s "a reply typed in the terminal is not an
 answer" is replaced by a pointer to this subsection.
 
@@ -159,6 +184,8 @@ answer" is replaced by a pointer to this subsection.
   The questions of one round are independent by rule, so little leaks.
 - **A key in the raise script** breaks a raise written by hand without it. The refusal names the key and its three values, so
   the agent repairs it in the next call.
+- **Answers recorded before this release** by an agent, in other words, do not count for a later review of an old plan. Such a
+  question is asked again, once.
 - **No fresh check of the meaning.** The orchestrator compares the reader's sentence with the original. A second agent for that
   would double the wait; the original is one click away for the person.
 
@@ -188,7 +215,8 @@ for each: agent and no note, agent and another note, agent and the opening, no a
 ## Sweeps
 
 **Read paths.** No op of Leeway changes. The answer's note is read by PI, RUN, SF and DR from `escalations[].answer`; only DR
-judges who gave it (`answer-in-session.test.mjs`).
+judges who gave it, in two places, the design review and the departures check, each with its test in
+`answer-in-session.test.mjs`.
 
 **Blast radius.**
 - Every raise site must carry `reader`: RUN (stalled round, BLOCKED brief, verdict, decide-and-continue, debt, friction, the
@@ -196,7 +224,11 @@ judges who gave it (`answer-in-session.test.mjs`).
   `sync-repo`, `sdlc-install`, `sdlc-tune`. Owner LWY-473.2: the examples of a fields file gain the key, and a test finds none
   without it.
 - `raise.test.mjs`, `bin-wrappers.test.mjs` and `skills-wait.test.mjs` call or pin the raise. Owner LWY-473.2.
-- `escalation-recommends`, `criteria-triage`, `decide-and-continue`: pins on "unedited" and "No pick". Owners LWY-473.2 and .3.
+- `escalation-recommends`, `criteria-triage`, `decide-and-continue`, `decided-questions`, `question-options`: pins on the sentences of
+  the table in section 3. Owner LWY-473.2.
+- `shaping-product-check.test.mjs` (step 2 has "No advice and no suggested option" and no other "advice" or "suggested") and the
+  fields-file test of `escalation-recommends` (`shape-feature` has no advice). Owner LWY-473.3.
+- `planning-order.test.mjs`, "T7": the HARNESS sentence that lists the agents. Owner LWY-473.1.
 - The lists of the three agents: `HARNESS.md:24`, PROCESS `:4` and "The cast", `detection.md:186-187`, README. Owner LWY-473.1.
 - `targets/agents/`: regenerated by every task. A repo on another agent gets the reader with `sync-repo`, which this release's
   notes already ask for. The release chore names it, with the older `raise.mjs` (Hazards).
@@ -210,8 +242,9 @@ merged into the plan branch.
 
 Made by the orchestrator, never by an implementer, once LWY-473.2's review has passed and before it merges. It takes eight real
 questions of this release, two each from planning a story, a build round, a debt proposal and shaping, among them LWY-421.3 e1
-and LWY-459 e1. Each goes through the new steps as written: draft, a fresh `sdlc-question-reader` loaded from the branch,
-rewrite. One comment on LWY-473.2 opening `# Before and after` shows, per question, the old text, the new text, and what the
+and LWY-459 e1. Each goes through the new steps as written: draft, a fresh `sdlc-question-reader`, rewrite. The reader runs in
+a headless Claude Code session started with `--plugin-dir <the task's worktree>/plugin --setting-sources project`, as LWY-421.2's live
+proof did. The shaping questions are shown with the suggestion they get from LWY-473.3. One comment on LWY-473.2 opening `# Before and after` shows, per question, the old text, the new text, and what the
 reader said each time. Then one escalation asks the person whether they are good enough: *Good enough*, or *Not yet* with a
 note. On *Not yet* the task goes back with the note. Nothing is raised or changed on the old issues.
 
