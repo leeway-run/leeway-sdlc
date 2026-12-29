@@ -261,3 +261,91 @@ test('K9: --plan with no value is a usage error', () => {
   assert.match(r.stderr, /raise: .*--plan/)
   assert.match(r.stderr, /usage:/)
 })
+
+// "reader" (LWY-473.2): what a fresh reader made of the question. Each refusal case differs from a file that is taken in
+// one condition only, in the plain form and in the plan form.
+
+const UNCLEAR_LINE = 'A fresh reader could not tell:'
+const UNCHECKED_LINE = 'Not checked by a fresh reader:'
+const withLine = (line) => `${FIELDS.context}\n${line} zebra-context`
+const BOTH_LINES = `${withLine(UNCLEAR_LINE)}\n${UNCHECKED_LINE} zebra-context`
+const FORMS = [
+  ['clear', FIELDS.context],
+  ['unclear: zebra-unclear', withLine(UNCLEAR_LINE)],
+  ['not read: zebra-unread', withLine(UNCHECKED_LINE)],
+]
+const BOTH_WAYS = [
+  ['plain', (extra) => run({ ...FIELDS, ...extra })],
+  ['plan', (extra) => onPlan({ ...PLAN_FIELDS, ...extra })],
+]
+
+const refusedForReader = (extra, ...more) => {
+  for (const [form, send] of BOTH_WAYS) {
+    const why = `${form}: ${JSON.stringify(extra.reader)}`
+    const r = send(extra)
+    assert.equal(r.status, 2, `${why}: ${r.stderr}`)
+    assert.equal(r.calls.length, 0, `${why}: the CLI ran`)
+    assert.match(r.stderr, /nothing was raised/, why)
+    const line = r.stderr.split('\n')[0]
+    for (const words of ['"reader"', 'clear', 'unclear: <what>', 'not read: <why>', ...more]) assert.ok(line.includes(words), `${why}: the refusal does not name ${words}: ${line}`)
+  }
+}
+
+test('a file with no reader is refused, and the CLI is not run', { skip: 'red-test-TC-4: the script does not require "reader"' }, () => {
+  // An undefined value leaves the key out of the file.
+  refusedForReader({ reader: undefined, context: BOTH_LINES })
+})
+
+test('a "reader" that is none of the three forms is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
+  for (const reader of ['', 'yes', 'Clear', 'clear enough', 'clear: it was', 'unclear', 'not read', 'read: x', 'it was unclear: x', 'it was not read: x', 'Unclear: x', true]) {
+    refusedForReader({ reader, context: BOTH_LINES })
+  }
+})
+
+test('"unclear:" or "not read:" with nothing after it is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
+  for (const reader of ['unclear:', 'unclear:  ', 'not read:', 'not read:  ']) refusedForReader({ reader, context: BOTH_LINES })
+})
+
+test('unclear without its line in the context is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
+  for (const context of [FIELDS.context, withLine(UNCHECKED_LINE), withLine('A fresh reader could not tell')]) {
+    refusedForReader({ reader: 'unclear: the pick', context }, UNCLEAR_LINE)
+  }
+})
+
+test('not read without its line in the context is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
+  for (const context of [FIELDS.context, withLine(UNCLEAR_LINE), withLine('Not checked by a fresh reader')]) {
+    refusedForReader({ reader: 'not read: no agent is wired', context }, UNCHECKED_LINE)
+  }
+})
+
+// One test for each form, so that a form refused by mistake is named.
+for (const [name, [reader, context], criterion] of [
+  ['"clear" is accepted', FORMS[0], { skip: 'red-test-TC-4: the script refuses "reader"' }],
+  ['"unclear: <what>" with its line is accepted', FORMS[1], { skip: 'red-test-TC-3: the script refuses "reader"' }],
+  ['not read: <why> with its line is accepted', FORMS[2], { skip: 'red-test-TC-3: the script refuses "reader"' }],
+]) {
+  test(name, criterion, () => {
+    for (const [form, send] of BOTH_WAYS) {
+      // The line need not be the context's last.
+      for (const extra of [{ reader, context }, { reader, context: `${context}\nand 2 more findings` }]) {
+        const r = send(extra)
+        assert.equal(r.status, 0, `${form}: ${r.stderr}`)
+        assert.equal(r.calls.length, 1, form)
+      }
+    }
+  })
+}
+
+test('reader is never an argument of the CLI', { skip: 'red-test-TC-4: the script refuses "reader"' }, () => {
+  for (const [form, send] of BOTH_WAYS) {
+    for (const [reader, context] of FORMS) {
+      const r = send({ reader, context })
+      assert.equal(r.status, 0, `${form}: ${r.stderr}`)
+      const [argv] = r.calls
+      for (const a of argv) {
+        assert.ok(!a.startsWith('--reader'), `${form}: ${a}`)
+        assert.ok(a !== reader && !a.includes('zebra-unclear') && !a.includes('zebra-unread'), `${form}: ${a}`)
+      }
+    }
+  }
+})
