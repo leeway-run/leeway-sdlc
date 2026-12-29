@@ -42,9 +42,12 @@ const parse = (text) => {
 };
 const agent = () => parse(agentText());
 
+const DESCRIPTION = 'Reads numbered draft questions with none of the background and says, for each, what is being ' +
+  'decided and what it did not understand. Give it the drafts and nothing else, with no ref, path or reason. It gives ' +
+  'no opinion on the options.';
 const ANSWER = [
   'Question <n>: CLEAR | UNCLEAR',
-  'Being decided: <one sentence, in its own words>',
+  'Being decided: <one sentence, in your own words>',
   'If I pick <label>: <one sentence per option>',
   'I did not understand: <words or sentences, or "nothing">',
 ];
@@ -66,7 +69,10 @@ test('its frontmatter names it and its model, and holds no other key', { skip: '
   assert.deepEqual([...keys].sort(), ['description', 'model', 'name', 'omitClaudeMd', 'tools']);
   assert.equal(front.name, NAME);
   assert.equal(front.model, 'haiku');
-  assert.ok(front.description, 'the description is empty');
+});
+
+test('its description asks for the drafts alone and gives no opinion', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+  assert.equal(agent().front.description, DESCRIPTION);
 });
 
 test('its tools line is Read alone: no Bash, Edit or Write', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
@@ -82,8 +88,7 @@ test('its body is at most 2,500 characters', { skip: 'red-test-AC-3: the agent d
   assert.ok(length <= 2500, `the body is ${length} characters`);
 });
 
-// The whole body is pinned, so that no sentence can be added that sends it to read something. The SubagentStart
-// hook hands a matched agent the repo's required reading, so its matcher must not reach this one.
+// The SubagentStart hook hands a matched agent the repo's required reading.
 const opensNothing = (text) => assert.deepEqual(blocks(parse(text).body), BODY);
 
 test('it is given the drafts and nothing else, and opens nothing', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
@@ -123,8 +128,8 @@ test('a term the question does not explain is one it does not know', { skip: 're
   paragraph(UNKNOWN);
 });
 
-// The design's words to leave out or explain ("2. The short form"), each with a use that must be caught. No word of
-// the list is allowed in any sense: the text can say "numbered questions" where "round" would be meant.
+// The design's words to leave out or explain ("2. The short form"), each with a use that must be caught. None is
+// allowed in any sense.
 const TERMS = [
   [/\bseam\b/i, 'the seam review'],
   [/\bcoverage\b/i, 'the coverage report'],
@@ -146,7 +151,7 @@ test('its text names no term of the process', { skip: 'red-test-AC-3: the agent 
   assert.deepEqual(TERMS.filter(([pattern]) => pattern.test(`${front.description}\n${body}`)).map(([pattern]) => pattern.source), []);
 });
 
-// Where each harness of targets/agents keeps a subagent, and the line that says it cannot edit, where it has one.
+// Where each harness of targets/agents keeps a subagent, and the read-only line the generator writes for it, if any.
 const WIRED = {
   codex: [`.codex/agents/${NAME}.toml`],
   copilot: [`.github/agents/${NAME}.agent.md`],
@@ -170,13 +175,12 @@ test('it is generated for every harness targets/agents wires', { skip: 'red-test
   assert.ok(existsSync(join(kit, 'agents', `${NAME}.md`)), `the kit has no agents/${NAME}.md`);
 });
 
-test('where a harness can say an agent cannot edit, the generated reader says it', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+test('where the generator writes a read-only line, the reader has it', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
   for (const [id, [, readOnly]] of Object.entries(WIRED)) {
     if (readOnly) assert.match(generated(id), readOnly, id);
   }
 });
 
-// planning-order.test.mjs "T7" holds today's sentence, with three names: it moves with this one.
 test('HARNESS names it among the agents to delegate to', { skip: 'red-test-TC-2: HARNESS names three agents' }, () => {
   assert.equal(norm(section(read('HARNESS.md'), '## Delegating to a named agent')),
     "## Delegating to a named agent Start a subagent with the Agent tool, `subagent_type` set to the agent's namespaced name: " +
@@ -204,6 +208,12 @@ test('PROCESS says the plugin holds four agents', { skip: 'red-test-TC-2: PROCES
     '**Status at this version.** `V` holds everything this file names: the hooks (`git-guard`, `leeway-guard`, ' +
     '`version-notice`, and the adapters that run the guards in other agents), the four agents, the templates and the ' +
     'skills (`sdlc-install`, `sdlc-tune`, `shape-feature`, `plan-implementation`, `run`, `update`, `sync-repo`).');
+});
+
+test('README counts six roles', { skip: 'red-test-TC-2: README counts five roles' }, () => {
+  const sentence = 'An agent SDLC for Claude Code, built on [Leeway](https://leeway.run): six roles, a plan gate, an ' +
+    'adversarial implement-review loop, a verification gate, and a risk-based evidence ladder.';
+  assert.ok(norm(read('../README.md')).includes(` ${sentence} `), `README.md has no sentence: ${sentence}`);
 });
 
 test('sdlc-install looks for an agent of its name among the collisions', { skip: 'red-test-TC-2: detection.md names three agents' }, () => {
