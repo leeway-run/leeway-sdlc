@@ -89,11 +89,11 @@ const third = () => {
   return bullet;
 };
 
-test('U1: item 3 refuses a project with no Plan record on a server with no project plan', { skip: 'red-test-AC-3: item 3 has no third bullet' }, () => {
+test('U1: item 3 refuses a project with no Plan record on a server with no project plan', () => {
   assert.ok(third().startsWith(`${OLD_SERVER}:`), `the third bullet does not open: ${OLD_SERVER}`);
 });
 
-test('U2: the bullet cites PROCESS, says the sentence given there and stops', { skip: 'red-test-TC-2: item 3 has no third bullet' }, () => {
+test('U2: the bullet cites PROCESS, says the sentence given there and stops', () => {
   assert.equal(
     third(),
     `${OLD_SERVER}: decide which way the ref's project is served and, for one served by its plan, run the server ` +
@@ -102,7 +102,7 @@ test('U2: the bullet cites PROCESS, says the sentence given there and stops', { 
   );
 });
 
-test('U3: the refusal writes nothing and is not one of a done or cancelled ref', { skip: 'red-test-AC-3: item 3 has no third bullet' }, () => {
+test('U3: the refusal writes nothing and is not one of a done or cancelled ref', () => {
   assert.ok(refusals().includes('**Refuse what is not work**, saying why and writing nothing:'), 'the lead of item 3 changed');
   assert.doesNotMatch(third(), /`done`|`cancelled`/);
 });
@@ -114,14 +114,14 @@ const AFTER_TABLE =
   'on", the wait\'s exit 5, "On resume"), it reads as that table says.';
 const RECORD_PARA = "**The project's plan, or its Plan record.**";
 
-test('U4: after the table of item 4, the plan takes the place of the Plan record', { skip: 'red-test-TC-1: "What the ref is" has no paragraph on the plan' }, () => {
+test('U4: after the table of item 4, the plan takes the place of the Plan record', () => {
   const list = blocks(whatTheRefIs());
   const lastRow = at(list, '| `project get` answers');
   assert.ok(at(list, RECORD_PARA) > lastRow, 'the paragraph does not stand after the table of item 4');
   assert.equal(plain(list[at(list, RECORD_PARA)]), AFTER_TABLE);
 });
 
-test('U4b: an escalation at a plan address is read as the table says, in the three places', { skip: 'red-test-AC-1: "What the ref is" has no paragraph on the plan' }, () => {
+test('U4b: an escalation at a plan address is read as the table says, in the three places', () => {
   const paragraph = block(whatTheRefIs(), RECORD_PARA);
   says(
     paragraph,
@@ -135,7 +135,7 @@ test('U4b: an escalation at a plan address is read as the table says, in the thr
 // ---------------------------------------------------------------------------------------------------------------
 // RUN: the nit.
 
-test('U5: under the follow-ups table, a nit goes on the plan and on no issue', { skip: 'red-test-AC-4: no nit update is named under the follow-ups table' }, () => {
+test('U5: under the follow-ups table, a nit goes on the plan and on no issue', () => {
   const followUps = section(run, '#### What a deferred finding becomes');
   const under = followUps.slice(followUps.lastIndexOf('\n| Anything else |') + 1);
   assert.ok(under.startsWith('| Anything else |'), 'the follow-ups table has no last row "Anything else"');
@@ -166,7 +166,7 @@ const READ =
   'Where this section or "Run a project" reads a status off the collector, read the opening of the plan\'s latest ' +
   'status update of these two instead, and none of them as not started.';
 
-test('U6a: a plan has no status to set, said in one paragraph before the status update', { skip: "red-test-AC-4: The plan's end has no paragraph for a project served by its plan" }, () => {
+test('U6a: a plan has no status to set, said in one paragraph before the status update', () => {
   const list = blocks(planEnd());
   assert.ok(at(list, PLAN_PARA) < at(list, '**Before the status update**'), 'not before "Before the status update"');
   says(planPara(), NO_ISSUE);
@@ -174,33 +174,33 @@ test('U6a: a plan has no status to set, said in one paragraph before the status 
   assert.equal(plain(planPara()), [NO_ISSUE, UPDATE, ASK, FINAL, READ].join(' '));
 });
 
-test('U6b: the status update opens "# Plan status: in review"', { skip: "red-test-AC-1: The plan's end has no paragraph for a project served by its plan" }, () => {
+test('U6b: the status update opens "# Plan status: in review"', () => {
   says(planPara(), UPDATE);
 });
 
-test('U6c: the status update is not posted twice', { skip: "red-test-AC-1: The plan's end has no paragraph for a project served by its plan" }, () => {
+test('U6c: the status update is not posted twice', () => {
   says(planPara(), UPDATE);
   assert.match(plain(planPara()), /posted unless the plan's latest status update already opens so\b/);
   assert.match(plain(planPara()), /already opens so and names the same pull requests and follow-ups\./);
 });
 
-test('U6d: the ask for the pull request is read before it is raised', { skip: "red-test-AC-1: The plan's end has no paragraph for a project served by its plan" }, () => {
+test('U6d: the ask for the pull request is read before it is raised', () => {
   says(planPara(), ASK);
 });
 
-test('U6e: it is asked with the plan form of the raise, covering no story', { skip: "red-test-AC-1: The plan's end has no paragraph for a project served by its plan" }, () => {
+test('U6e: it is asked with the plan form of the raise, covering no story', () => {
   says(planPara(), ASK);
 });
 
-test('U6f: it is waited on with the plan form of the wait', { skip: "red-test-AC-1: The plan's end has no paragraph for a project served by its plan" }, () => {
+test('U6f: it is waited on with the plan form of the wait', () => {
   says(planPara(), ASK);
 });
 
-test('U6g: with no plan branch the final update says merged into main', { skip: "red-test-AC-1: The plan's end has no paragraph for a project served by its plan" }, () => {
+test('U6g: with no plan branch the final update says merged into main', () => {
   says(planPara(), FINAL);
 });
 
-test('U6h: where the plan stands is read off its latest status update, none as not started', { skip: "red-test-AC-1: The plan's end has no paragraph for a project served by its plan" }, () => {
+test('U6h: where the plan stands is read off its latest status update, none as not started', () => {
   says(planPara(), READ);
 });
 
@@ -209,7 +209,7 @@ test('U6h: where the plan stands is read off its latest status update, none as n
 
 const merge = () => section(run, '## When the plan merges into `main`');
 
-test('U7: at the merge the final status update goes on the plan and no issue is moved', { skip: 'red-test-AC-4: step 3 of the merge names no final update on the plan' }, () => {
+test('U7: at the merge the final status update goes on the plan and no issue is moved', () => {
   const step = between(merge(), '3. **Only then close the Plan record:**', 'The person may close the Plan record');
   const parts = step.split(/^[ \t]*```.*$/m);
   assert.equal(parts.length, 3, 'step 3 does not hold one code block');
@@ -220,7 +220,7 @@ test('U7: at the merge the final status update goes on the plan and no issue is 
   );
 });
 
-test('U8: Done when names the two status updates and no Plan record issue', { skip: "red-test-AC-4: Done when, At the plan's end, says nothing of the plan" }, () => {
+test('U8: Done when names the two status updates and no Plan record issue', () => {
   const done = block(section(run, '## Done when'), "**At the plan's end:**");
   assert.equal(
     sentences(done).at(-1),
@@ -243,7 +243,7 @@ test('U9: run holds no command that writes the body of a plan', () => {
 // ---------------------------------------------------------------------------------------------------------------
 // PROCESS: the three lines.
 
-test('U10: Records puts a nit on the plan where the project has no Plan record', { skip: 'red-test-AC-1: the Records row "nits / friction" names the collector only' }, () => {
+test('U10: Records puts a nit on the plan where the project has no Plan record', () => {
   assert.deepEqual(row(section(processDoc, '## Records'), 'nits / friction'), [
     'nits / friction',
     "comments on the project's nit collector, or nit updates on the project's plan where it has no Plan record " +
@@ -252,7 +252,7 @@ test('U10: Records puts a nit on the plan where the project has no Plan record',
   ]);
 });
 
-test('U11: a nit is a line on the collector or on the plan, and never an issue', { skip: 'red-test-AC-4: "Anything else" names the collector only' }, () => {
+test('U11: a nit is a line on the collector or on the plan, and never an issue', () => {
   assert.deepEqual(row(section(processDoc, '## Where a finding goes'), 'Anything else'), [
     'Anything else',
     "**One line, as a comment on the nit collector, or as a nit update on the project's plan where the project has " +
@@ -260,7 +260,7 @@ test('U11: a nit is a line on the collector or on the plan, and never an issue',
   ]);
 });
 
-test('U12: Definition of done says what stands for the two states of a plan', { skip: 'red-test-AC-1: Definition of done has no sentence for a project served by its plan' }, () => {
+test('U12: Definition of done says what stands for the two states of a plan', () => {
   const all = sentences(section(processDoc, '## Definition of done'));
   const before = all.findIndex((s) => s.endsWith('and `in_review` until then (`run`, "The plan\'s end").'));
   assert.ok(before >= 0, 'the last sentence on the plan is not there');
@@ -285,7 +285,7 @@ test('U13: two lines of run set done something that is not a story or a task', (
 
 const step52 = () => between(section(planning, '## 5. Create the hierarchy'), '\n2. **', '\n3. **The stories**');
 
-test('U14: a row added for a project with a Plan record is staged', { skip: 'red-test-AC-2: step 5.2 does not say that the added row is staged' }, () => {
+test('U14: a row added for a project with a Plan record is staged', () => {
   const step = step52();
   const branch = step.slice(step.indexOf('**Served by its Plan record:**'));
   assert.ok(branch.startsWith('**Served by its Plan record:**'), 'step 5.2 has no branch "Served by its Plan record"');

@@ -601,7 +601,7 @@ saying what the issue is and why, in plain words. An issue a skill adopts with a
 | departures | the list as a comment on the story by `<alias>/planner` opening `# Departures`, latest wins; one comment per departure opening `# Departure question <n>: <ref>` with one escalation on it; an accepted wording written into the criterion with `issue update <story> --stdin description` as `<alias>/agent`, then a comment opening `# Departure written` |
 | shared contract | the file `<plans directory>/<first 8 hex of the project id>-shared-contract.md`, for a plan of more than one story; its review a comment on the Plan record by `<div>/reviewer` opening `# Shared contract review:`, carrying the file's fingerprint, latest wins |
 | planning order | a comment on the Plan record by `<alias>/planner` opening `# Planning order`: which story waits on which and for what thing, which waits on an open answer and which is halted; the latest is in force, in every session that plans a story it names |
-| nits / friction | comments on the project's nit collector / one issue of type chore per item in the product's friction project (`friction-project:` in `.sdlc/leeway.md`) |
+| nits / friction | comments on the project's nit collector, or nit updates on the project's plan where it has no Plan record ("A project's plan, or its Plan record") / one issue of type chore per item in the product's friction project (`friction-project:` in `.sdlc/leeway.md`) |
 | status | always `issue update --step` or `--status`; never by iteration or escalation; a move the person asks for as `<alias>/agent`, named in the session ("The cast") |
 
 ## Where a finding goes
@@ -612,7 +612,7 @@ Not every finding is open work. **If you cannot name the consequence of leaving 
 |---|---|
 | Security, isolation or data exposure — any severity. Or a correctness bug reachable in production | **File it now** as an issue. No approval, no delay |
 | Technical debt — the fix is a design decision, not a chore | **Propose it, and file only on a human yes** |
-| Anything else | **One line, as a comment on the nit collector.** No issue |
+| Anything else | **One line, as a comment on the nit collector, or as a nit update on the project's plan where the project has no Plan record.** No issue |
 | Friction — a tooling, test-data, local-setup or process gap that cost the task time | **Propose it for the friction project, and file only on a human yes**, one issue per item |
 
 Without this bar every finding becomes a ticket: most hang off no story, stay open, and some say in their
@@ -637,3 +637,5 @@ On top of what your repo's floor says every change owes:
   once that pull request reads `merged` (`run`, "When the plan merges into `main`"). With no plan branch, the
   stories merge into `main` one by one, and the Plan record goes `done` only once every `done` story reads merged
   into `main`, and `in_review` until then (`run`, "The plan's end").
+  A project served by its plan has no issue to move: the two states are the status updates opening
+  `# Plan status: in review` and `# Plan status: merged into main`, posted at the same two points.
