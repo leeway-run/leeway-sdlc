@@ -159,12 +159,12 @@ test('a CLI that cannot be started exits 127 or 126, not 2, so nobody is sent to
 const { comment: _comment, ...NO_COMMENT } = FIELDS
 const PLAN_FIELDS = { ...NO_COMMENT, body: 'Which way do we go?', covers: ['LWY-1', 'LWY-2'] }
 
-const onPlan = (fields, option = ['--plan', 'p1']) => {
+const onPlan = (fields) => {
   const dir = mkdtempSync(join(tmpdir(), 'raise-plan-'))
   try {
     const file = join(dir, 'fields.json')
     writeFileSync(file, JSON.stringify(fields))
-    return run(fields, { args: ['--server', 'https://x.test', '--as', 'quiet-wren/agent', ...option, 'LWY', file, '--', 'leeway'] })
+    return run(fields, { args: ['--server', 'https://x.test', '--as', 'quiet-wren/agent', '--plan', 'p1', 'LWY', file, '--', 'leeway'] })
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -192,9 +192,17 @@ test('K2: --body and --covers go before --type, covers as a JSON array, an empty
     const r = onPlan({ ...PLAN_FIELDS, covers })
     assert.equal(r.status, 0, r.stderr)
     const flags = r.calls[0].slice(9)
-    assert.deepEqual(flags.map((a) => a.split('=')[0]), ['--body', '--covers', '--type', '--question', '--context', '--tradeoff', '--advice', '--options', '--meanwhile'])
-    assert.equal(flags[0], '--body=Which way do we go?')
-    assert.equal(flags[1], sent)
+    assert.deepEqual(flags, [
+      '--body=Which way do we go?',
+      sent,
+      `--type=${FIELDS.type}`,
+      `--question=${FIELDS.question}`,
+      `--context=${FIELDS.context}`,
+      `--tradeoff=${FIELDS.tradeoff}`,
+      `--advice=${FIELDS.advice}`,
+      `--options=${JSON.stringify(FIELDS.options)}`,
+      `--meanwhile=${FIELDS.meanwhile}`,
+    ])
   }
 })
 

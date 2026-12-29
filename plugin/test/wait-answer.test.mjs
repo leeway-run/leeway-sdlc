@@ -279,6 +279,15 @@ const stillWaiting = (r) => {
   assert.ok(r.calls.length >= 3, `${r.calls.length} calls`)
 }
 
+test('K9b: --plan with no value is a usage error', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+  const r = await run([issue(esc(2))], ['e2', '--plan'])
+  assert.equal(r.status, 1, r.stderr)
+  assert.equal(r.calls.length, 0)
+  assert.doesNotMatch(r.stderr, /unknown option/)
+  assert.match(r.stderr, /wait-answer: .*--plan/)
+  assert.match(r.stderr, /usage:/)
+})
+
 test('K11: --plan runs `project get <KEY> <projectId>`, never `issue get`', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
   const r = await runPlan([onPlan(planQ(2)), onPlan(planQ(2, answered('Yes')))])
   assert.equal(r.status, 0, r.stderr)
