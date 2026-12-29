@@ -50,6 +50,9 @@ printed here, `--server` included.
    - **the Plan record**: the issue is the nit collector the *Nit collectors* table in `.sdlc/leeway.md` names for
      its `project.id`. It is a container for comments, not work, and nothing runs it;
    - **an issue or sub-issue whose `issue.status` is `done` or `cancelled`**: there is nothing left to run.
+   - **a project with no Plan record issue, on a server with no project plan**: decide which way the ref's project
+     is served and, for one served by its plan, run the server check (`PROCESS.md`, "A project's plan, or its Plan
+     record"). Where it fails as an old server, say the sentence given there and stop.
 4. **Then run it as what it is:**
 
    | The read says | It is | Run |
@@ -60,6 +63,11 @@ printed here, `--server` included.
 
    An issue run is a sub-issue run per sub-issue with what a whole story needs on top, and a project run is an
    issue run per issue: the loop, the verification gate and the round records are "Run a sub-issue"'s, written once.
+
+**The project's plan, or its Plan record.** From here on, wherever this skill names the Plan record or the nit
+collector, a project served by its plan does what the table in that section of `PROCESS.md` gives in its place, and
+wherever it reads an escalation with `issue get <ref>` and the ref is a plan's address ("Wait, then carry on", the
+wait's exit 5, "On resume"), it reads as that table says.
 
 ## Who writes, and as whom
 
@@ -808,6 +816,9 @@ their own) by `PROCESS.md`, "Where a finding goes":
 | Technical debt: the fix is a design decision | **Ask, and file only on a yes**: an escalation on the sub-issue, `"type": "debt"`, its context the finding and what leaving it costs, with options "File it" and "Keep it a nit", each with its argument, raised as `<alias>/agent`, `--meanwhile` saying, standalone, that the loop carries on because nothing in hand waits on it. The run carries on and never waits on the proposal, in a sub-issue run or an issue run: it reads the answer at its next reading point ("Reading the answers behind"), and on "File it" files the issue there, as above, quoting the answer's `label` and `note`; on "Keep it a nit" it stays a nit |
 | Anything else | **One line, as a comment on the project's nit collector**, no issue: the collector is the ref in `.sdlc/leeway.md`'s *Nit collectors* table for `project.id`: `leeway comment add <collector> --as <alias>/agent --stdin body <nit.md` |
 
+In a project served by its plan the line is a nit update on the plan, `leeway plan post <KEY> <project.id> --as
+<alias>/agent --tag nit --stdin body <nit.md`, and nothing is written to an issue.
+
 **Debt proposals from one verdict are one round**: raised together, with those one answer would settle merged into
 one. They come after every `Escalates:` block of the verdict is answered, because that answer can change which findings stay
 deferred.
@@ -977,6 +988,14 @@ Reached from the story gate's step 6, and from a project run that finds nothing 
 wait below ended without an answer, the session ended before it, or the last story reached `done` outside the gate
 (a person moved it past a `manual` step): `run` refuses a `done` story and the Plan record, so re-invoking `run` **on
 the project** is the way back. Each step reads before it writes, so running it again writes only what is missing.
+
+**In a project served by its plan** there is no issue to set, so step 1 of the first list is left out and no status
+is written. The status update is a status update on the plan whose body opens `# Plan status: in review`, posted
+unless the plan's latest status update already opens so and names the same pull requests and follow-ups. The ask for
+the pull request is read first in `plan.questions`, and asked with the plan form of the raise, covering no story,
+then waited on with the plan form of the wait. With no plan branch and every story merged, the final status update
+opens `# Plan status: merged into main`. Where this section or "Run a project" reads a status off the collector, read
+the opening of the plan's latest status update of these two instead, and none of them as not started.
 
 **Before the status update**, read the answers behind ("Reading the answers behind"), every story of the project. By you, as `<alias>/agent`:
 
@@ -1456,6 +1475,9 @@ approved review is not that word, and neither is the end of a run. Once the pers
    leeway issue update <collector> --as <alias>/agent --status done
    ```
 
+   In a project served by its plan the final status update is `leeway plan post <KEY> <project> --as <alias>/agent
+   --tag status --stdin body <status.md`, its body opening `# Plan status: merged into main`, and no issue is moved.
+
 The person may close the Plan record themselves; if it already reads `done`, leave it.
 
 ## Done when
@@ -1474,3 +1496,5 @@ the project, and the ending says the project reads "in review" and names it; it 
 has merged into `main` on the person's word, or, with no plan branch, once every `done` story reads merged into `main`,
 and the ending then says the plan has merged into `main`. With no plan branch, while a story does not, the ending says
 the Plan record reads `in_review` and names each story's pull request not yet in `main`.
+In a project served by its plan the same two points are the plan's status updates opening `# Plan status: in review`
+and `# Plan status: merged into main`, and no issue titled `Plan record` exists in the project.
