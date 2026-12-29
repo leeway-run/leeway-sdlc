@@ -13,6 +13,17 @@
 // field one argument of its own and none through a shell, so a backtick, a `$`, an apostrophe or a newline in a field
 // reaches Leeway as written. `--name=value` keeps a value that starts with a dash a value.
 //
+// The plan form raises a question on a project's plan:
+//
+//   node raise.mjs --server <url> --as <alias>/<role> --plan <projectId> <KEY> <fields file> -- <cli command...>
+//
+//   <KEY>                  the product's key, in place of <ref>
+//   <fields file>          also holds "body", a string, the text of the update the question is posted as, and "covers",
+//                          an array of the refs of the stories it covers, which may be empty. It holds no "comment".
+//
+// It runs `<cli> --server <url> --json plan ask <KEY> <projectId> --as <alias>/<role> --body=… --covers=<JSON array>
+// --type=… --question=… …` once, and is otherwise as above.
+//
 // Exit codes: the CLI's own, with its stdout (the raised escalation as JSON) and its stderr passed through unchanged;
 // or 2 before anything is sent, with a line on stderr, for a wrong call or a fields file that is unreadable, not JSON,
 // missing a field or holding one it does not know; or 127 (not found) or 126 (any other reason) when the CLI could not be
@@ -28,7 +39,10 @@ const USAGE = 2
 const REQUIRED = ['type', 'question', 'context', 'options', 'meanwhile']
 const OPTIONAL = ['tradeoff', 'advice', 'comment']
 // The order the flags go in, fixed so a log of two raises reads the same.
-const ORDER = ['type', 'question', 'context', 'tradeoff', 'advice', 'options', 'meanwhile', 'comment']
+const ORDER = ['body', 'covers', 'type', 'question', 'context', 'tradeoff', 'advice', 'options', 'meanwhile', 'comment']
+// What only one of the two forms takes.
+const PLAN_ONLY = ['body', 'covers']
+const PLAIN_ONLY = ['comment']
 
 const refuse = (msg) => {
   process.stderr.write(`raise: ${msg}\nusage: node raise.mjs --server <url> --as <alias>/<role> <ref> <fields file> -- <cli...>\nnothing was raised\n`)
@@ -43,21 +57,25 @@ export const parse = (argv) => {
   const positional = []
   let server
   let as
+  let plan
   for (let i = 0; i < words.length; i++) {
     const w = words[i]
     if (w === '--server') server = words[++i]
     else if (w === '--as') as = words[++i]
-    else if (w.startsWith('--')) refuse(`unknown option ${w}`)
+    else if (w === '--plan') {
+      plan = words[++i]
+      if (!plan) refuse('--plan needs a project id')
+    } else if (w.startsWith('--')) refuse(`unknown option ${w}`)
     else positional.push(w)
   }
   if (!server) refuse('--server is required')
   if (!as) refuse('--as <alias>/<role> is required')
   if (positional.length !== 2) refuse('give the ref and the fields file')
-  return { server, as, ref: positional[0], file: positional[1], cli }
+  return { server, as, ref: positional[0], file: positional[1], cli, ...(plan && { plan }) }
 }
 
 // The fields file, checked for shape only: what Leeway accepts (lengths, a context that is only a reference) is the server's to say.
-export const fields = (text, file = 'the fields file') => {
+export const fields = (text, file = 'the fields file', plan) => {
   let f
   try {
     f = JSON.parse(text)
@@ -65,11 +83,17 @@ export const fields = (text, file = 'the fields file') => {
     refuse(`${file} is not JSON: ${e.message}`)
   }
   if (!f || typeof f !== 'object' || Array.isArray(f)) refuse(`${file} is not one JSON object`)
-  for (const k of Object.keys(f)) if (!ORDER.includes(k)) refuse(`${file} has a field raise does not know: "${k}"`)
-  for (const k of REQUIRED) if (!(k in f)) refuse(`${file} has no "${k}"`)
-  for (const k of [...REQUIRED, ...OPTIONAL]) {
+  const otherForm = plan ? PLAIN_ONLY : PLAN_ONLY
+  const required = plan ? [...REQUIRED, ...PLAN_ONLY] : REQUIRED
+  for (const k of Object.keys(f)) if (!ORDER.includes(k) || otherForm.includes(k)) refuse(`${file} has a field raise does not know: "${k}"`)
+  for (const k of required) if (!(k in f)) refuse(`${file} has no "${k}"`)
+  for (const k of [...required, ...OPTIONAL]) {
     if (!(k in f)) continue
-    if (k === 'options' ? !Array.isArray(f[k]) : typeof f[k] !== 'string') refuse(`"${k}" in ${file} must be ${k === 'options' ? 'an array' : 'a string'}`)
+    if (k === 'options') {
+      if (!Array.isArray(f[k])) refuse(`"${k}" in ${file} must be an array`)
+    } else if (k === 'covers') {
+      if (!Array.isArray(f[k]) || !f[k].every((ref) => typeof ref === 'string')) refuse(`"${k}" in ${file} must be an array of strings`)
+    } else if (typeof f[k] !== 'string') refuse(`"${k}" in ${file} must be a string`)
   }
   return f
 }
@@ -79,12 +103,10 @@ export const argsFor = (o, f) => [
   '--server',
   o.server,
   '--json',
-  'escalation',
-  'raise',
-  o.ref,
+  ...(o.plan ? ['plan', 'ask', o.ref, o.plan] : ['escalation', 'raise', o.ref]),
   '--as',
   o.as,
-  ...ORDER.filter((k) => k in f).map((k) => `--${k}=${k === 'options' ? JSON.stringify(f[k]) : f[k]}`),
+  ...ORDER.filter((k) => k in f).map((k) => `--${k}=${typeof f[k] === 'string' ? f[k] : JSON.stringify(f[k])}`),
 ]
 
 // Run only as a script, so a test can import the parts without raising anything.
@@ -96,7 +118,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
   } catch (e) {
     refuse(`cannot read ${o.file}: ${e.message}`)
   }
-  const child = spawn(o.cli[0], argsFor(o, fields(text, o.file)), { stdio: ['ignore', 'inherit', 'inherit'] })
+  const child = spawn(o.cli[0], argsFor(o, fields(text, o.file, o.plan)), { stdio: ['ignore', 'inherit', 'inherit'] })
   child.on('error', (e) => {
     process.stderr.write(`raise: cannot run ${o.cli[0]}: ${e.message}\nnothing was raised\n`)
     process.exit(e.code === 'ENOENT' ? 127 : 126)

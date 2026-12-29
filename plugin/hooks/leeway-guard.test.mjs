@@ -219,3 +219,20 @@ test('more nested scripts than the budget allows are blocked, fewer are judged',
 test('naming raise.mjs without running it is not a raise (LWY-182)', () => {
   for (const command of ['cat raise.mjs', 'git diff -- plugin/test/raise.test.mjs', 'node --test plugin/test/raise.test.mjs', 'ls ./raise.mjs']) expectExit(command, 0);
 });
+
+// Guards on the project plan (LWY-440.1): green before it, and they pin what must not be loosened.
+
+test('K21: a governed agent is refused the three plan writes, and may read the project', () => {
+  for (const command of [
+    'leeway plan post LWY p --tag nit --body x',
+    'leeway plan edit LWY p --body x',
+    'leeway plan ask LWY p --body x',
+  ]) expectExit(command, 2)
+  expectExit('leeway project get LWY p --json', 0)
+})
+
+test('K22: a governed agent is refused the raise script with --plan, and may wait with --plan', () => {
+  const result = expectExit('leeway-sdlc-raise --server https://app.leeway.run --as a/implementer --plan p LWY f.json -- leeway', 2)
+  assert.match(result.stderr, /raise script raises an escalation/)
+  expectExit('leeway-sdlc-wait-answer --server https://app.leeway.run --plan p LWY-L1 e1 -- leeway', 0)
+})

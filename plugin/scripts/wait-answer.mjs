@@ -8,7 +8,7 @@
 //   --first <s>            seconds before the first check (default 60); each gap after it doubles
 //   --cap <s>              the longest gap between checks (default 900)
 //   --deadline <s>         give up this long after the script started (default 57600, 16 hours)
-//   --call-timeout <s>     the longest one `issue get` may take (default 60)
+//   --call-timeout <s>     the longest one check may take (default 60)
 //   --max-failures <n>     give up after this many failed checks in a row (default 4)
 //
 // Each check runs `<cli> --server <url> --json issue get <ref>` and reads `escalations[]`, the entry whose `ref` is <ref> and `number` is N:
@@ -17,6 +17,16 @@
 // A question asked about it, an entry of its `clarifications` whose `answer` is null, stops the wait early with exit 5, so the caller
 // can answer it and wait again; it is read from the same check. The escalation's answer wins, so an answered escalation exits 0 with a
 // question still open, and an answered question does not stop the wait.
+//
+// The plan form waits on a question on a project's plan:
+//
+//   node wait-answer.mjs --server <url> --plan <projectId> <address> <eN> [options] -- <cli command...>
+//
+//   <address>              the plan's address, `<KEY>-<project key>`, in place of <ref>
+//
+// Each check runs `<cli> --server <url> --json project get <KEY> <projectId>`, <KEY> being the address up to its first `-`, and reads
+// `plan.questions[]`, the entry whose `ref` is the address and `number` is N. `"plan": null` or no such entry exits 1; output with no
+// `plan` key is a failed check. Everything else is as above.
 //
 // Exit codes, with a line on stderr for every one but 0 and 5:
 //   0  answered: prints {"label","note","by"} as JSON on stdout
@@ -51,7 +61,10 @@ export const parse = (argv) => {
   for (let i = 0; i < words.length; i++) {
     const w = words[i]
     if (w === '--server') server = words[++i]
-    else if (w in names) {
+    else if (w === '--plan') {
+      opts.plan = words[++i]
+      if (!opts.plan) usage('--plan needs a project id')
+    } else if (w in names) {
       const n = Number(words[++i])
       if (!(n > 0)) usage(`${w} needs a positive number`)
       opts[names[w]] = n
@@ -67,10 +80,12 @@ export const parse = (argv) => {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-// One read. Resolves { issue } or { failure: 'unreachable' | 'unauthorised', detail }.
+// One read. Resolves { escalations } or { failure: 'unreachable' | 'unauthorised', detail }.
 const check = (o) =>
   new Promise((resolve) => {
-    const child = spawn(o.cli[0], [...o.cli.slice(1), '--server', o.server, '--json', 'issue', 'get', o.ref], {
+    const read = o.plan ? ['project', 'get', o.ref.split('-')[0], o.plan] : ['issue', 'get', o.ref]
+    const name = `${read[0]} ${read[1]}`
+    const child = spawn(o.cli[0], [...o.cli.slice(1), '--server', o.server, '--json', ...read], {
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     let out = ''
@@ -87,7 +102,7 @@ const check = (o) =>
       child.kill('SIGKILL')
       child.stdout.destroy()
       child.stderr.destroy()
-      finish({ failure: 'unreachable', detail: `issue get took longer than ${o.callTimeout}s` })
+      finish({ failure: 'unreachable', detail: `${name} took longer than ${o.callTimeout}s` })
     }, o.callTimeout * 1000)
     child.stdout.on('data', (d) => (out += d))
     child.stderr.on('data', (d) => (err += d))
@@ -96,12 +111,15 @@ const check = (o) =>
       const detail = err.trim() || out.trim()
       // The CLI ends both "not logged in" and "did not accept the saved token" with "Run: leeway login --server <url>".
       if (code !== 0) return finish({ failure: /leeway login/.test(err) ? 'unauthorised' : 'unreachable', detail })
-      let issue
+      let doc
       try {
-        issue = JSON.parse(out)
+        doc = JSON.parse(out)
       } catch {}
-      if (!Array.isArray(issue?.escalations)) return finish({ failure: 'unreachable', detail: 'issue get did not print one JSON document with an escalations array' })
-      finish({ issue })
+      // A project with no plan yet has `"plan": null`, which holds no escalation.
+      const escalations = !o.plan ? doc?.escalations : doc?.plan === null ? [] : doc?.plan?.questions
+      const wanted = o.plan ? 'a plan key' : 'an escalations array'
+      if (!Array.isArray(escalations)) return finish({ failure: 'unreachable', detail: `${name} did not print one JSON document with ${wanted}` })
+      finish({ escalations })
     })
   })
 
@@ -121,7 +139,7 @@ const wait = async (o) => {
       }
     } else {
       failures = 0
-      const esc = r.issue.escalations.find((e) => e.ref === o.ref && e.number === o.number)
+      const esc = r.escalations.find((e) => e.ref === o.ref && e.number === o.number)
       if (!esc) return { code: EXIT.usage, message: `${o.ref} has no escalation e${o.number}` }
       if (esc.answer) return { code: EXIT.answered, json: { label: esc.answer.label, note: esc.answer.note, by: esc.answer.by } }
       const open = Array.isArray(esc.clarifications) ? esc.clarifications.find((c) => c.answer === null) : undefined
