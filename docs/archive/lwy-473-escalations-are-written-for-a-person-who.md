@@ -63,10 +63,22 @@ look up. It gives no opinion on which option is right.
 
 **Why an agent and not a mode of DR:** decided in e8. DR also knows every term the question must avoid.
 
+**It is not handed the project's instructions.** A Claude Code agent gets the repo's `CLAUDE.md` at its start, with everything that
+file includes, and those hold the very terms a question must not lean on. `omitClaudeMd: true` in its frontmatter keeps them out.
+Measured on 2026-12-29 with Claude Code 2.1.358, one headless run each, in a project with a large `CLAUDE.md`: without the line the
+agent quoted the project's name and a port from it and started at 11,981 tokens; with it, it had none of it and started at 2,655.
+Other agents may still hand theirs over, and nothing here can stop that. So its text also says: a term the question does not
+explain is one it does not know, wherever else it may have met it.
+
+**It is a governed agent like the other three.** On another coding agent its `tools:` line is not carried over, only "read-only", so
+`hooks/adapters/guard.mjs` names it in `GOVERNED_NAME`, and it is delegated as `HARNESS.md` says, the marker around it where that is
+required.
+
 ### 2. The short form, in the fields we have
 
 A new file, `plugin/craft/HOW-WE-ASK.md`, at most 6,000 characters, holds how to write a question. PROCESS cites it and says
-to read it before the first raise of a session. It holds:
+to read it before the first raise of a session. PROCESS's own list keeps what is not about wording: the types, the number of options, the
+pick's place and mark, "Never only a reference", the limits and the triage. What each text says goes to the new file. It holds:
 
 - **Who reads it:** someone who has seen neither the code, the reviews nor the earlier rounds.
 - **The form and its fields:**
@@ -101,9 +113,12 @@ escalations`, after the list of fields. Every raise of every skill follows it:
 
 **What a rewrite may not touch**, whoever wrote the question: what is being decided, the number of options, their order, and
 which one is suggested. A subagent's question and a review's QUESTION are reworded for the person and are otherwise passed on
-as given. **The original is posted whole**, in the comment the escalation is tied to, under `## As first written`. Where the
-flow already ties it to a comment that holds the original (a `# QUESTION`, a brief, a finding, a `# Decided and continued`),
-that comment is the original and nothing is posted twice.
+as given. **Wording quoted from a story is never reworded**: a departure's clause and its proposed wording, which its option repeats word
+for word, stay as they are, and the plain words go around them. **The original is posted whole**, in the comment the escalation is tied to, under `## As first written`. Where the
+flow already ties it to a comment that holds the original (a `# QUESTION`, a brief, a `# Decided and continued`), that comment is the
+original and nothing is posted twice. **A finding's comment does not hold it:** a reviewer's `Escalates:` block is in the verdict, and its
+escalation is tied to the finding. So the finding's comment is posted with the block added whole under `## As first written`; a
+second block on one finding, which has a comment of its own, holds its own block the same way.
 
 **The reader never holds a question back.** Where the harness cannot start it, or it fails once, the question goes out with
 `"reader": "not read: <why>"`, its context ends with the line `Not checked by a fresh reader: <why>` (e11), and the session says so.
@@ -205,6 +220,9 @@ answer" is replaced by a pointer to this subsection.
 | a sentence somewhere still says "unedited" or "no suggested option" | LWY-473.2, LWY-473.3 | a test that greps `plugin/` for each old sentence and finds none | R1 |
 | an agent's own answer passes as the person's | LWY-473.4 | `answer-in-session.test.mjs`, "an agent's answer without the opening is not a person's" and "a standing instruction is not a pick" | R1 |
 | a harness with no agent wired yet (the first install) cannot raise | LWY-473.2 | `raise.test.mjs`, "not read: <why> with its line is accepted" | R1 |
+| the reader is handed the project's instructions and knows the terms it should trip over | LWY-473.1 | `question-reader.test.mjs` pins `omitClaudeMd: true`; the orchestrator's live run with and without the line | R4 |
+| on another coding agent the reader can write to git or Leeway | LWY-473.1 | `guard.test.mjs`, "the question reader is governed" | R1 |
+| a reviewer's question is reworded and its first wording is nowhere near it | LWY-473.2 | `ask-the-person.test.mjs`, "a finding's comment holds the block as first written" | R1 |
 | a repo on another agent has the new skills and an older copy of `raise.mjs`, which refuses the unknown key `reader`, so no question can be raised | LWY-439 (the release chore) | the printed release notes name `raise.mjs`, `sdlc-question-reader` and `sync-repo` together | R1 |
 
 ## Compound rules
@@ -232,11 +250,19 @@ judges who gave it, in two places, the design review and the departures check, e
   the table in section 3. Owner LWY-473.2.
 - `shaping-product-check.test.mjs` (step 2 has "No advice and no suggested option" and no other "advice" or "suggested") and the
   fields-file test of `escalation-recommends` (`shape-feature` has no advice). Owner LWY-473.3.
+- Pins on what a field holds. In PROCESS: `escalation-recommends` "TC-4, TC-5: the contract names the fields" (its last assertion) and
+  "AC-4: a context is the specific thing" (its first). Owner LWY-473.2. In the skills: the loop of that same "AC-4" test, which wants
+  "never only" in all six, `escalation-recommends` "TC-4: plan-implementation and shape-feature name their types" (its second
+  assertion) and `decided-questions` `FIRST_PARAGRAPH` ("the context the QUESTION and the findings it rests on"). Owner LWY-473.4: the
+  loop then wants the three citations in each skill, and "never only a reference" stays pinned once, in PROCESS.
+- `skills-wait.test.mjs`, "a person at the terminal does not stop install or tune from waiting": both assertions. Owner LWY-473.4.
+- `hooks/adapters/guard.mjs`, `GOVERNED_NAME`: the list of the plugin's agents that a guard on another coding agent holds to. Owner
+  LWY-473.1, with `guard.test.mjs`.
 - `planning-order.test.mjs`, "T7": the HARNESS sentence that lists the agents. Owner LWY-473.1.
 - The lists of the three agents: `HARNESS.md:24`, PROCESS `:4` and "The cast", `detection.md:186-187`, README. Owner LWY-473.1.
 - `targets/agents/`: regenerated by every task. A repo on another agent gets the reader with `sync-repo`, which this release's
   notes already ask for. The release chore names it, with the older `raise.mjs` (Hazards).
-- `plugin/hooks/leeway-guard.mjs`: unaffected, because the reader runs nothing.
+- `plugin/hooks/leeway-guard.mjs`: unaffected, because in Claude Code the reader has no shell, and elsewhere the adapter above calls it.
 - Migrations: none.
 
 **Completeness.** No screen, so no phone frame. No migration. `run` keeps the plan branch current and reads "blocked by" as
