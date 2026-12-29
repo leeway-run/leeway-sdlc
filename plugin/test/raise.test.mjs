@@ -33,6 +33,7 @@ const FIELDS = {
   options: [{ label: "Fix `it`", argument: NASTY, suggested: true }, { label: 'Stop', argument: "it's $x" }],
   meanwhile: NASTY,
   comment: 'c4',
+  reader: 'clear',
 }
 
 const run = (fields, { plan = { stdout: '{"escalation":{"escalation":"e3"}}\n' }, args, bin = false } = {}) => {
@@ -303,29 +304,29 @@ const refusedOutsideTheContext = (reader, line) => {
   refusedForReader({ reader, body: held }, { names, ways: BOTH_WAYS.filter(([form]) => form === 'plan') })
 }
 
-test('a file with no reader is refused, and the CLI is not run', { skip: 'red-test-TC-4: the script does not require "reader"' }, () => {
+test('a file with no reader is refused, and the CLI is not run', () => {
   // An undefined value leaves the key out of the file.
   refusedForReader({ reader: undefined, context: BOTH_LINES })
 })
 
-test('a "reader" that is none of the three forms is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
+test('a "reader" that is none of the three forms is refused', () => {
   for (const reader of ['', 'yes', 'Clear', 'clear enough', 'clear: it was', 'unclear', 'not read', 'read: x', 'it was unclear: x', 'it was not read: x', 'Unclear: x', true]) {
     refusedForReader({ reader, context: BOTH_LINES })
   }
 })
 
-test('"unclear:" or "not read:" with nothing after it is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
+test('"unclear:" or "not read:" with nothing after it is refused', () => {
   for (const reader of ['unclear:', 'unclear:  ', 'not read:', 'not read:  ']) refusedForReader({ reader, context: BOTH_LINES })
 })
 
-test('unclear without its line in the context is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
+test('unclear without its line in the context is refused', () => {
   for (const context of [FIELDS.context, withLine(UNCHECKED_LINE), withLine('A fresh reader could not tell')]) {
     refusedForReader({ reader: 'unclear: the pick', context }, { names: ['"reader"', UNCLEAR_LINE] })
   }
   refusedOutsideTheContext('unclear: the pick', UNCLEAR_LINE)
 })
 
-test('not read without its line in the context is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
+test('not read without its line in the context is refused', () => {
   for (const context of [FIELDS.context, withLine(UNCLEAR_LINE), withLine('Not checked by a fresh reader')]) {
     refusedForReader({ reader: 'not read: no agent is wired', context }, { names: ['"reader"', UNCHECKED_LINE] })
   }
@@ -334,9 +335,9 @@ test('not read without its line in the context is refused', { skip: 'red-test-TC
 
 // One test for each form, so that a form refused by mistake is named.
 for (const [name, [reader, context], criterion] of [
-  ['"clear" is accepted', FORMS[0], { skip: 'red-test-TC-4: the script refuses "reader"' }],
-  ['"unclear: <what>" with its line is accepted', FORMS[1], { skip: 'red-test-TC-3: the script refuses "reader"' }],
-  ['not read: <why> with its line is accepted', FORMS[2], { skip: 'red-test-TC-3: the script refuses "reader"' }],
+  ['"clear" is accepted', FORMS[0], {}],
+  ['"unclear: <what>" with its line is accepted', FORMS[1], {}],
+  ['not read: <why> with its line is accepted', FORMS[2], {}],
 ]) {
   test(name, criterion, () => {
     for (const [form, send] of BOTH_WAYS) {
@@ -350,7 +351,7 @@ for (const [name, [reader, context], criterion] of [
   })
 }
 
-test('reader is never an argument of the CLI', { skip: 'red-test-TC-4: the script refuses "reader"' }, () => {
+test('reader is never an argument of the CLI', () => {
   for (const [form, send] of BOTH_WAYS) {
     for (const [reader, context] of FORMS) {
       const r = send({ reader, context })

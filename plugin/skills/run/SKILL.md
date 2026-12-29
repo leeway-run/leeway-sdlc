@@ -112,8 +112,9 @@ escalations"). Write them as JSON where run's other bodies go, then raise it wit
 
 No field goes on a command line: a field drawn from a brief, a verdict or the code holds backticks, `$` and
 apostrophes, and the file carries them as written. The fields are `"type"`, `"question"`, `"context"`,
-`"tradeoff"`, `"advice"`, the options with your pick first, marked `"suggested": true`, `"meanwhile"`, and
-`"comment"` where the path ties it to one. The options a path below names are the choices, not their order.
+`"tradeoff"`, `"advice"`, the options with your pick first, marked `"suggested": true`, `"meanwhile"`, `"reader"`, and
+`"comment"` where the path ties it to one. How they are worded, read by a fresh reader and marked in `"reader"` is in
+`PROCESS.md`, "Written for the person, then read by a fresh reader". The options a path below names are the choices, not their order.
 Where you truly have no pick, invent none: no option is suggested, and Advice says there is no pick and why. The context
 names the specific thing: each outstanding finding, blocker or line in one plain line, never only its `cN`. The type
 of each raise:
@@ -121,15 +122,15 @@ of each raise:
 | Raise | `"type"` |
 |---|---|
 | a stalled round; a round cap or a round-0 cap; a frozen test that needs a spec amendment; a merge conflict at the story gate; an issue run's stop on the story | `blocker` |
-| a `BLOCKED` brief's `## Question` or a reviewer's `Escalates:` block that is a stop, after the triage ("Before raising a block: do the criteria decide it?") | the block's own `Type:` line, unedited |
+| a `BLOCKED` brief's `## Question` or a reviewer's `Escalates:` block that is a stop, after the triage ("Before raising a block: do the criteria decide it?") | the block's own `Type:` line, as given |
 | a continued block ("Stop, or decide and continue") | `clarification` |
 | the ask for the plan's pull request ("The plan's end"); a person asked to act first ("Wait, then carry on", step 5) | `clarification` |
 | a debt proposal ("What a deferred finding becomes") | `debt` |
 | a friction proposal ("Land the task", step 6; "The friction harvest") | `nit` |
 
 After the triage, an implementer's `## Question` and a reviewer's `Escalates:` block already carry their fields: raise one the
-criteria do not decide unedited, in the block's order, its pick marked as the block marks it, each line copied into its field of the file as written,
-backticks and all, except a reviewer's *Test* line, which is not copied into the fields file.
+criteria do not decide with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"), each line in its own field,
+except a reviewer's *Test* line, which is not copied into the fields file.
 
 **Statuses and steps are set, never inferred.** The only calls that move a sub-issue or a story are `issue update
 <ref> --step <id>` and `--status <status>`. No iteration, comment, verdict or escalation moves anything; a stalled
@@ -581,7 +582,7 @@ a step that fails stops the round.
    never counted and never retried silently, and you do not force a commit to get past it:
 
    ```json
-   {"type":"blocker","question":"Round N produced no new commit on <branch>: how should it go on?","context":"<what the round did, in plain lines>","tradeoff":"<what another round costs against doing it inline or stopping>","advice":"<which option this round's evidence picks and why, or that it picks none and why>","options":[{"label":"Re-run the implementer","argument":"The prompt was at fault; the next round goes out with a sharper prompt, and may produce the change.","suggested":true},{"label":"Take it inline","argument":"The task is smaller than a round; the orchestrator does it itself and says the workflow degraded."},{"label":"Re-scope or cancel","argument":"The task is already satisfied or mis-specified; no more rounds run, and the task is re-scoped or cancelled."}],"meanwhile":"The sub-issue keeps its status and nothing is merged."}
+   {"type":"blocker","question":"Round N produced no new commit on <branch>: how should it go on?","context":"<what the round did, in plain lines>","tradeoff":"<what another round costs against doing it inline or stopping>","advice":"<which option this round's evidence picks and why, or that it picks none and why>","options":[{"label":"Re-run the implementer","argument":"The prompt was at fault; the next round goes out with a sharper prompt, and may produce the change.","suggested":true},{"label":"Take it inline","argument":"The task is smaller than a round; the orchestrator does it itself and says the workflow degraded."},{"label":"Re-scope or cancel","argument":"The task is already satisfied or mis-specified; no more rounds run, and the task is re-scoped or cancelled."}],"meanwhile":"The sub-issue keeps its status and nothing is merged.","reader":"clear"}
    ```
 
    ```sh
@@ -638,7 +639,7 @@ criteria are not the human's to answer twice, and a real choice still reaches th
 
 - **Decided** when one option follows from the story's `AC-n` and `TC-n` and every other leaves one unmet or contradicts
   one. Adding a field to an existing op's response that a criterion needs counts as decided.
-- **Always raised, unedited**, however the criteria read:
+- **A block is always raised**, with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"), however the criteria read, where one of these holds:
   the criteria allow more than one answer; a product or scope choice;
   a new op or whether something is an op; removing or renaming a response field; the schema; auth; an ownership boundary;
   a rule in the intent doc. When you cannot tell, raise it.
@@ -671,9 +672,8 @@ there and comes no further. A spec amendment, a `freeze` BLOCKER included, never
 
 **The stop list.** A block is a stop when going on would touch production, a merge into `main` or real data; involve a
 secret; take the wider of two access options; or when it marks no option `(suggested)` (no sensible pick), or reports an action
-the permission check refused. When the orchestrator cannot tell, it is a stop. A stop is raised and waited on exactly as
-today: fields unedited, its own type, and it is hard stop 11. A block on the stop list is never continued, and where a block
-meets both paths the stricter is taken.
+the permission check refused. When the orchestrator cannot tell, it is a stop. A stop is raised, with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader") and under its own type, and is waited on; it is hard stop 11.
+A block on the stop list is never continued, and where a block meets both paths the stricter is taken.
 
 **Decide and continue**, every other block. In this order, and the escalation is never raised without its comment and follow-up
 first:
@@ -683,8 +683,8 @@ first:
    building another answer would change.
 2. **Post `# Decided and continued — <ref> · round <N>`** on the sub-issue as `<alias>/agent`: the block as written, the pick
    taken and why (the stricter option where access is involved), and the follow-up's ref.
-3. **Raise the escalation**, tied to that comment, as the role of the block (implementer or reviewer), its fields unedited except
-   two: `"type": "clarification"` (never `blocker`), and `"meanwhile"`, saying the run carried on with the pick, naming the
+3. **Raise the escalation**, tied to that comment, as the role of the block (implementer or reviewer). The block goes with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"). Two fields are not the block's:
+   `"type": "clarification"` (never `blocker`), and `"meanwhile"`, saying the run carried on with the pick, naming the
    follow-up's ref and that an answer matching the pick closes it.
 4. **Name the escalation on the follow-up.** Its title becomes `Follow-up: <ref> eN — <question, shortened>` and
    `Escalation: <ref> eN` is added to its description. The title carries it because `issue list` returns titles and no
@@ -703,9 +703,8 @@ An implementer that returns `Status: BLOCKED` has stopped on a decision for the 
    line as `none (BLOCKED, nothing committed)`.
 3. Run the triage ("Before raising a block: do the criteria decide it?") on each `## Question` block. One the criteria decide
    raises nothing: run the next round with the decision in the prompt, the step set back as on resume (below), and the sub-issue
-   not set `blocked`. Then the stop list ("Stop, or decide and continue"): a stop raises its `## Question` block **unedited**, as the implementer, tied to the brief, each line to its field: *Type*,
-   *Question*, *Context*, *Trade-off*, *Advice* and *Meanwhile* copied into the fields file as written, backticks and
-   all, its options in its order with `"suggested": true` on the one it marks, and `"comment"` the brief's `cN`; then
+   not set `blocked`. Then the stop list ("Stop, or decide and continue"): a stop raises its `## Question` block as the implementer, tied to the brief, with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"). Each line goes to its field (*Type*,
+   *Question*, *Context*, *Trade-off*, *Advice* and *Meanwhile*), `"suggested": true` goes on the option the block marks, and `"comment"` is the brief's `cN`; then
    `<raise> --server <server> --as <alias>/implementer <ref> <fields file> -- <cli>`. Any other block is continued, with the
    follow-up, comment and escalation steps of that subsection.
    A brief with a second block raises it in the same round: a comment holds one open escalation, so post that block
@@ -785,19 +784,21 @@ sufficient: the verdict exists nowhere else.
    "Stop, or decide and continue": a stop becomes an escalation on the sub-issue, as the reviewer, and you wait on it ("Wait, then carry on"); any other is continued, its escalation raised without a wait and its pick a live finding for the next round. A stop's escalation:
 
    ```json
-   {"type":"<Type>","question":"<Question>","context":"<Context>","tradeoff":"<Trade-off>","advice":"<Advice>","options":[{"label":"…","argument":"…","suggested":true},{"label":"…","argument":"…"}],"meanwhile":"<Meanwhile>","comment":"cN"}
+   {"type":"<Type>","question":"<Question>","context":"<Context>","tradeoff":"<Trade-off>","advice":"<Advice>","options":[{"label":"…","argument":"…","suggested":true},{"label":"…","argument":"…"}],"meanwhile":"<Meanwhile>","comment":"cN","reader":"<clear, unclear: <what> or not read: <why>>"}
    ```
 
    ```sh
    <raise> --server <server> --as <alias>/reviewer <ref> <fields file> -- <cli>
    ```
 
-   Each line of the block goes to its field, unedited, backticks and all, and `"suggested": true` on the option it
+   Each line of the block goes to its field. The block goes with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"): `"suggested": true` is on the option it
    marks, or on none where its Advice says there is no pick. The *Test* line is not copied into the fields file.
 
    A stop's `"comment": "cN"` ties it to the **finding it concerns** (the `Escalates:` block says which `F<n>`). It is never the
    verdict's `cN`: the server accepts only a top-level `kind=comment` there and answers `unknown_comment` for a
-   review. A question about the round as a whole omits it. A verdict with more than one `Escalates:` block raises
+   review. A stop about the round as a whole omits it where it is raised in the block's own words. Where the wording raised differs from the block's, post a comment first, holding the block's wording under `## As first written`, and tie the escalation to it (`PROCESS.md`, "Written for the person, then read by a fresh reader").
+   For a stop tied to a finding's comment, where the wording raised differs from the block's, the block's wording goes under `## As first written` in a reply to that comment (`PROCESS.md`, "Written for the person, then read by a fresh reader").
+   A verdict with more than one `Escalates:` block raises
    them all in this round; a second block on one finding gets a comment of its own, naming the finding, and its
    escalation is tied to that, since a comment holds one open escalation. A continued block's `"comment"` is the `cN` of its
    `# Decided and continued` comment, never the finding's, which a stop on that finding may hold. Report each escalation id and the issue, wait

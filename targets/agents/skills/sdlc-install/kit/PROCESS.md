@@ -379,7 +379,7 @@ Write the escalation's fields to a file, then raise it with the plugin's raise s
 "Running the plugin's scripts", names (`<raise>` here):
 
 ```json
-{"type":"<type>","question":"…","context":"…","tradeoff":"…","advice":"…","options":[{"label":"…","argument":"…","suggested":true},{"label":"…","argument":"…"}],"meanwhile":"…","comment":"cN"}
+{"type":"<type>","question":"…","context":"…","tradeoff":"…","advice":"…","options":[{"label":"…","argument":"…","suggested":true},{"label":"…","argument":"…"}],"meanwhile":"…","comment":"cN","reader":"<clear, unclear: <what> or not read: <why>>"}
 ```
 
 ```sh
@@ -389,17 +389,16 @@ Write the escalation's fields to a file, then raise it with the plugin's raise s
 **Every field goes in the file, never on a command line.** A question, a context, an argument or a piece of advice
 is drawn from a report or the code, and holds backticks, `$` and apostrophes that a shell would run, expand or end a
 quote on, so the text would arrive cut or changed. The script reads the file and runs the CLI's `escalation raise`
-once, each field an argument of its own and none through a shell, so every field arrives as written. It prints what
+once, each field but `"reader"` an argument of its own and none through a shell, so every field arrives as written. It prints what
 the CLI prints, the raised escalation as JSON (`escalation.escalation` is its `eN`), and exits with the CLI's code;
 for a file it cannot use (not JSON, a field missing or of the wrong kind, or one it does not know) it raises
 nothing and exits 2, with a line starting `raise:`: fix the file and raise again. An exit of 126 or 127 means the script, or the CLI
 it runs, could not be started (not executable, or not on the `PATH`): the file is not at fault, so stop the turn and say so. Write the file as JSON with the `Write` tool: in `run`, where run's other bodies go (run, "Where `run`'s own files go"); in
-any other skill, a file outside the repo, by absolute path. `"type"`, `"question"`, `"context"`, `"options"` and
-`"meanwhile"` always; `"tradeoff"`, `"advice"` and `"comment"` where the asker has them. The CLI's own raise, with
+any other skill, a file outside the repo, by absolute path. `"type"`, `"question"`, `"context"`, `"options"`, `"meanwhile"` and `"reader"` always; `"tradeoff"`, `"advice"` and `"comment"` where the asker has them. The CLI's own raise, with
 the fields as flags, is not a call a run makes.
 
 An escalation is decided from what it carries, so a person can make the decision from the escalation alone, without
-opening the report behind it:
+opening the report behind it. **What each text says** is in `craft/HOW-WE-ASK.md`.
 
 - **`"type"`, always, by what kind of question it is.** `blocker`: the work has stopped on a failure or a block,
   and cannot go on as planned until a person decides: a `BLOCKED` brief, a stalled round, a cap, a frozen test that
@@ -410,23 +409,17 @@ opening the report behind it:
   secret; take the wider of two access options; or when it marks no option `(suggested)` (no sensible pick), or reports an action
   the permission check refused. When the orchestrator cannot tell, it is a stop. `debt` for a debt proposal, `nit` for a friction proposal. Each skill names the type of each of its
   raises.
-- **`"context"`: the specific thing behind the question, in plain lines**, taken from the report, the brief or the
-  code: each blocker, finding or question summarised in one line of its own, with what it is about. **Never only a
-  reference**: "See c12", a URL or a ref alone is no context, and the server refuses it (`invalid_context`). A `cN`
+- **Never only a reference**: "See c12", a URL or a ref alone is no context, and the server refuses it (`invalid_context`). A `cN`
   may follow a line as where the detail is, never stand in for it.
-- **`"tradeoff"`**: what the choice costs either way, where the asker can say it. **`"advice"`**: which option the
-  asker picks and why, in a sentence or two, or that it has no pick and why. Left out where the asker has neither,
-  as `shape-feature` is.
-- **2 to 5 options**, each a `label` and an `argument` that says what happens if it is picked: what the agent does
-  next, and what it costs. A question with one option is an instruction; a question with six has not been thought
-  through.
+- **2 to 5 options**, each a `label` and an `argument` that says what happens if it is picked. A question with one
+  option is an instruction; a question with six has not been thought through.
 - **The pick comes first and is marked `"suggested": true`**, the only option so marked, and Advice says why. Where
   the agent truly has no pick it invents none: no option is suggested, and Advice says there is no pick and why. No
   argument repeats the pick: the recommendation is in Advice and on the option, nowhere else. An orchestrator
   raising an implementer's `## Question` or a reviewer's `Escalates` block first does the triage (`run`, "Before raising a
-  block: do the criteria decide it?") and, for what it does not decide, passes its fields through unchanged and
-  keeps its order and its pick. One option that follows from the story's `AC-n` and `TC-n` while every other leaves one unmet or
-  contradicts one is decided, and nothing is raised. Always raised, unedited:
+  block: do the criteria decide it?") and, for what it does not decide, raises the block with its decision, options, order and pick as given, its words made readable ("Written for the person, then read by a fresh reader").
+  One option that follows from the story's `AC-n` and `TC-n` while every other leaves one unmet or
+  contradicts one is decided, and nothing is raised. A block is always raised, with its decision, options, order and pick as given, its words made readable ("Written for the person, then read by a fresh reader"), where one of these holds:
   the criteria allow more than one answer; a product or scope choice;
   a new op or whether something is an op; removing or renaming a response field; the schema; auth; an ownership boundary;
   a rule in the intent doc.
@@ -512,9 +505,55 @@ sitting. These hold for every skill, however few or many questions it has:
   can, and later rounds are follow-ups only.
 - **A later round drops what an answer settled.** It is not asked again, and it is not raised for confirmation.
 
-An implementer that returns `BLOCKED` carries a `## Question` section. The orchestrator does not
-paraphrase it: it runs the gate on the brief, posts the brief as a comment, raises the escalation from the
-block, and waits. **An escalation never moves an issue**; a status changes only by `--step` or `--status`.
+An implementer that returns `BLOCKED` carries a `## Question` section. The orchestrator runs the gate on the brief,
+posts the brief as a comment, raises the escalation from the block, and waits. Where the orchestrator raises that
+section, it goes with its decision, options, order and pick as given, its words made readable ("Written for the person, then read by a fresh reader").
+**An escalation never moves an issue**; a status changes only by `--step` or `--status`.
+
+### Written for the person, then read by a fresh reader
+
+Every question any skill raises goes through these steps, a `debt` or `nit` proposal included. Read
+`craft/HOW-WE-ASK.md` before the first raise of a session: it says how a question is written.
+
+1. **Draft** every question of the round in the short form of `craft/HOW-WE-ASK.md`.
+2. **Read:** start one `sdlc-question-reader`, fresh, for the whole round, and give it only the drafts, numbered: no
+   ref, no path and no reason. Delegate it as `HARNESS.md` says, with the marker around it where that is required.
+3. **Compare** what it says is being decided with what the first wording asks. Where it answers `CLEAR` and names the
+   same decision, the question is ready to raise. Otherwise rewrite it, and have one fresh reader read the rewritten
+   questions of the round.
+4. **At most two rewrites** of a question. One that still does not pass step 3 after the second is raised all the same,
+   and its context ends with the line `A fresh reader could not tell: <what>`.
+5. **Raise** it with `"reader"` in the fields file: `"clear"`, `"unclear: <what>"` or `"not read: <why>"`. The script
+   refuses a file without one of these, and one with `unclear:` or `not read:` whose context lacks the line that goes
+   with it. It never sends the key to Leeway.
+
+**The reader never holds a question back.** Where the harness cannot start it, or it fails once, raise the question
+with `"reader": "not read: <why>"`, end its context with the line `Not checked by a fresh reader: <why>`, and say so
+in the session. No question is dropped or answered because it was hard to rewrite.
+
+The context stays within its 1,000 characters with either line in it.
+
+**What a rewrite may not touch**, whoever wrote the question: what is being decided, what each option does and what it
+costs, how many options there are, their order, and which one is suggested. A subagent's question and a review's
+QUESTION are reworded for the person and are otherwise passed on as given.
+
+**Wording quoted from a story is never reworded.** A departure question quotes a clause and its proposed wording, and
+one of its options repeats the proposed wording: quoted wording stays word for word, and the plain words go around it.
+
+**The first wording stays one click away.** Where what is raised differs from the first wording, the first wording is
+whole under `## As first written` in the comment the escalation is tied to, or in a reply to it. Whole means its
+question, context, trade-off, advice and every option with its argument and the pick. The one exception is a comment
+that already holds all of that: a brief with its `## Question` block, and `# Decided and continued`, which keeps the
+block as written. No other comment holds it all, so every other one gets the section.
+
+- **A comment posted for the question** (a `# QUESTION`, first or reopened, an interview, floor or departure
+  question, a gap list, a proposal) is posted once the wording is settled, with the section at its end. In a
+  `# QUESTION`, the section holds the report's question, options, pick and advice.
+- **A comment that is there already, or that is posted for another reason** (a finding, whose `Escalates:` block is in
+  the verdict): the section goes in a reply to it.
+- **The plan form** (`--plan`) takes no comment: the section goes in its `"body"`.
+- **Any other raise tied to no comment** (`sdlc-install`'s questions, a verdict's question about the round as a whole),
+  where the wording changed: post a comment holding the section first, and tie the escalation to it.
 
 ## A project's plan, or its Plan record
 

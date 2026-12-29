@@ -60,7 +60,7 @@ escalation's fields as JSON to a file outside the repo, by absolute path, and ra
 scripts", names. No field goes on a command line:
 
 ```json
-{"type":"clarification","question":"<at most 1,000 characters>","context":"<what exists today in that area and what is unclear, in plain lines>","tradeoff":"<what each answer costs, where you can say it>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"},{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"}],"meanwhile":"<what continues, or nothing>","comment":"cN"}
+{"type":"clarification","question":"<at most 1,000 characters>","context":"<what exists today in that area and what is unclear, in plain lines>","tradeoff":"<what each answer costs, where you can say it>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"},{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"}],"meanwhile":"<what continues, or nothing>","comment":"cN","reader":"<clear, unclear: <what> or not read: <why>>"}
 ```
 
 2 to 5 options, the likeliest answer first, and one of them is always *Leave it OPEN* where the question is a

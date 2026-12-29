@@ -57,16 +57,16 @@ const AS_GIVEN = 'its decision, options, order and pick as given, its words made
 
 const craft = () => read('craft/HOW-WE-ASK.md');
 
-test('HOW-WE-ASK is at most 6,000 characters', { skip: 'red-test-TC-1: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
+test('HOW-WE-ASK is at most 6,000 characters', () => {
   const { length } = craft();
   assert.ok(length <= 6000, `it is ${length} characters`);
 });
 
-test('it says who reads a question', { skip: 'red-test-AC-1: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
+test('it says who reads a question', () => {
   holds(craft(), 'Write every question for someone who has seen neither the code, the reviews nor the earlier rounds.', 'HOW-WE-ASK');
 });
 
-test('it puts what the person would notice or pay before the technical detail', { skip: 'red-test-AC-1: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
+test('it puts what the person would notice or pay before the technical detail', () => {
   holds(craft(), 'Put what they would notice, or what it would cost them, before any technical detail.', 'HOW-WE-ASK');
 });
 
@@ -81,7 +81,7 @@ const FORM = [
   '| the technical detail, and the first wording where it was changed | the linked comment |',
 ];
 
-test("its table gives each part of the short form and the part's field", { skip: 'red-test-AC-2: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
+test("its table gives each part of the short form and the part's field", () => {
   const lines = craft().split('\n');
   const start = lines.indexOf(FORM[0]);
   assert.notEqual(start, -1, `no table headed ${FORM[0]}`);
@@ -89,23 +89,23 @@ test("its table gives each part of the short form and the part's field", { skip:
   assert.deepEqual(lines.slice(start, end === -1 ? lines.length : end), FORM);
 });
 
-test('with no suggestion, it says so and why, and invents none', { skip: 'red-test-AC-2: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
+test('with no suggestion, it says so and why, and invents none', () => {
   holds(craft(), 'With no suggestion, invent none: `"tradeoff"` says what the choice costs either way, and `"advice"` says there is none and why.', 'HOW-WE-ASK');
 });
 
-test('it says how each option would feel to use, where that clearly changes', { skip: 'red-test-AC-2: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
+test('it says how each option would feel to use, where that clearly changes', () => {
   holds(craft(), 'When the choice clearly changes what people experience when using the product, each option says what they would see, do or wait for.', 'HOW-WE-ASK');
 });
 
-test('it names every word of the process to leave out or explain', { skip: 'red-test-AC-1: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
+test('it names every word of the process to leave out or explain', () => {
   holds(craft(), 'Leave out these words, or explain each one where you use it: seam review, coverage, gate, held, halted, round, frozen test, `AC-n`, `TC-n`, `cN`, `eN`, rung.', 'HOW-WE-ASK');
 });
 
-test('a ref follows a sentence and never carries it', { skip: 'red-test-AC-1: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
+test('a ref follows a sentence and never carries it', () => {
   holds(craft(), 'A ref may follow a sentence, never carry it: the sentence reads the same with the ref left out, and such a ref needs no explaining.', 'HOW-WE-ASK');
 });
 
-test('it shows two real questions, each before and after', { skip: 'red-test-AC-2: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
+test('it shows two real questions, each before and after', () => {
   const text = craft();
   for (const ref of ['LWY-421.3 e1', 'LWY-459 e1']) {
     const heading = text.split('\n').find((l) => /^#{2,3} /.test(l) && l.includes(ref));
@@ -170,49 +170,49 @@ const inSubsection = (...wanted) => {
   for (const b of wanted) assert.ok(got.includes(b), `"${SECTION}" has no paragraph: ${b}`);
 };
 
-test('the subsection says these things and nothing else', { skip: 'red-test-TC-1: PROCESS has no subsection on written-then-read yet' }, () => {
+test('the subsection says these things and nothing else', () => {
   assert.deepEqual(blocks(subsection()), BLOCKS);
 });
 
-test('every skill follows it, and reads HOW-WE-ASK before the first raise', { skip: 'red-test-TC-1: PROCESS has no subsection on written-then-read yet' }, () => {
+test('every skill follows it, and reads HOW-WE-ASK before the first raise', () => {
   inSubsection(INTRO);
 });
 
-test('a question is drafted, read, compared and raised, in that order', { skip: 'red-test-AC-3: PROCESS has no subsection on written-then-read yet' }, () => {
+test('a question is drafted, read, compared and raised, in that order', () => {
   inSubsection(DRAFT, READ, COMPARE, RAISE);
   const got = blocks(subsection());
   assert.deepEqual([DRAFT, READ, COMPARE, LIMIT, RAISE].map((b) => got.indexOf(b) - got.indexOf(DRAFT)), [0, 1, 2, 3, 4]);
 });
 
-test('one fresh reader reads a whole round, given only the drafts', { skip: 'red-test-TC-3: PROCESS has no subsection on written-then-read yet' }, () => {
+test('one fresh reader reads a whole round, given only the drafts', () => {
   inSubsection(READ);
 });
 
-test('at most two rewrites, and then it is raised with what was unclear', { skip: 'red-test-TC-3: PROCESS has no subsection on written-then-read yet' }, () => {
+test('at most two rewrites, and then it is raised with what was unclear', () => {
   inSubsection(COMPARE, LIMIT, LENGTH);
 });
 
-test('where the reader cannot run, the question goes out, says it was not checked, and the session says so', { skip: 'red-test-TC-3: PROCESS has no subsection on written-then-read yet' }, () => {
+test('where the reader cannot run, the question goes out, says it was not checked, and the session says so', () => {
   inSubsection(NEVER_HELD);
 });
 
-test('a rewrite may not touch the decision, the options, their order or the pick', { skip: 'red-test-TC-5: PROCESS has no subsection on written-then-read yet' }, () => {
+test('a rewrite may not touch the decision, the options, their order or the pick', () => {
   inSubsection(UNTOUCHED);
 });
 
-test('wording quoted from a story is never reworded', { skip: 'red-test-TC-5: PROCESS has no subsection on written-then-read yet' }, () => {
+test('wording quoted from a story is never reworded', () => {
   inSubsection(QUOTED);
 });
 
-test('the first wording is whole in the linked comment, or in a reply to it', { skip: 'red-test-TC-5: PROCESS has no subsection on written-then-read yet' }, () => {
+test('the first wording is whole in the linked comment, or in a reply to it', () => {
   inSubsection(FIRST, POSTED, THERE);
 });
 
-test('a raise with no comment posts one first, and the plan form holds the first wording in "body"', { skip: 'red-test-TC-5: PROCESS has no subsection on written-then-read yet' }, () => {
+test('a raise with no comment posts one first, and the plan form holds the first wording in "body"', () => {
   inSubsection(PLAN, NONE);
 });
 
-test('the field list leaves what each text says to HOW-WE-ASK, and requires "reader"', { skip: 'red-test-TC-1: the field list still says what each text holds' }, () => {
+test('the field list leaves what each text says to HOW-WE-ASK, and requires "reader"', () => {
   const all = escalations();
   const at = all.indexOf(`### ${SECTION}`);
   const list = at === -1 ? all : all.slice(0, at);
@@ -223,14 +223,14 @@ test('the field list leaves what each text says to HOW-WE-ASK, and requires "rea
   }
 });
 
-test("the raise script's header documents \"reader\"", { skip: 'red-test-TC-4: the script does not know "reader" yet' }, () => {
+test("the raise script's header documents \"reader\"", () => {
   const header = norm(read('scripts/raise.mjs').split('\nimport ')[0].replace(/^\/\/ ?/gm, ''));
   for (const words of ['"reader"', '"clear"', '"unclear: <what>"', '"not read: <why>"', 'A fresh reader could not tell:', 'Not checked by a fresh reader:', 'never sent to Leeway']) {
     assert.ok(header.includes(words), `the header does not say: ${words}`);
   }
 });
 
-test('every example of a fields file under plugin/ has a "reader"', { skip: 'red-test-TC-4: no example has a "reader" yet' }, () => {
+test('every example of a fields file under plugin/ has a "reader"', () => {
   const examples = docs().flatMap(([path, text]) =>
     [...text.matchAll(/^( *)```json\n([\s\S]*?)\n\1```$/gm)].map((m) => [path, JSON.parse(m[2])]).filter(([, f]) => 'question' in f),
   );
@@ -265,12 +265,12 @@ const OLD = [
   'arrives as you wrote it',
 ];
 
-test("no sentence of the design's table is left under plugin/", { skip: 'red-test-TC-5: the sentences still copy a question as it stands' }, () => {
+test("no sentence of the design's table is left under plugin/", () => {
   const found = docs().flatMap(([path, text]) => OLD.filter((old) => norm(text).includes(old)).map((old) => `${path}: ${old}`));
   assert.deepEqual(found, []);
 });
 
-test('PROCESS passes a block on as given and readable, at all three places', { skip: 'red-test-TC-5: PROCESS still passes a block on unedited' }, () => {
+test('PROCESS passes a block on as given and readable, at all three places', () => {
   for (const sentence of [
     'An orchestrator raising an implementer\'s `## Question` or a reviewer\'s `Escalates` block first does the triage (`run`, "Before raising a block: do the criteria decide it?") and, for what it does not decide, raises the block with ' +
       `${AS_GIVEN} ("${SECTION}").`,
@@ -282,11 +282,11 @@ test('PROCESS passes a block on as given and readable, at all three places', { s
 const run = () => read('skills/run/SKILL.md');
 const says = (text, sentence, where) => assert.ok(norm(text).includes(sentence), `${where} does not say: ${sentence}`);
 
-test("run keeps the block's type as given", { skip: `red-test-TC-5: run still copies a block's lines unedited` }, () => {
+test("run keeps the block's type as given", () => {
   says(run(), "| a `BLOCKED` brief's `## Question` or a reviewer's `Escalates:` block that is a stop, after the triage (\"Before raising a block: do the criteria decide it?\") | the block's own `Type:` line, as given |", 'the table of types');
 });
 
-test('run raises a block as given and readable, at each place', { skip: `red-test-TC-5: run still copies a block's lines unedited` }, () => {
+test('run raises a block as given and readable, at each place', () => {
   for (const sentence of [
     "After the triage, an implementer's `## Question` and a reviewer's `Escalates:` block already carry their fields: raise one the criteria do not decide with " +
       `${AS_GIVEN} ${CITE}, each line in its own field, except a reviewer's *Test* line, which is not copied into the fields file.`,
@@ -298,12 +298,12 @@ test('run raises a block as given and readable, at each place', { skip: `red-tes
   ]) says(run(), sentence, 'run');
 });
 
-test("run sends a reviewer's first wording to a reply to the finding", { skip: 'red-test-TC-5: run does not point to the first-wording rule' }, () => {
+test("run sends a reviewer's first wording to a reply to the finding", () => {
   const step = section(run(), '### 4. Gate again, record, act');
   holds(step, `For a stop tied to a finding's comment, where the wording raised differs from the block's, the block's wording goes under \`## As first written\` in a reply to that comment ${CITE}.`, 'run, "Gate again, record, act"');
 });
 
-test("run no longer leaves a reworded question about the whole round with no comment", { skip: 'red-test-TC-5: run omits the comment whatever the wording' }, () => {
+test("run no longer leaves a reworded question about the whole round with no comment", () => {
   const step = section(run(), '### 4. Gate again, record, act');
   holds(step, "A stop about the round as a whole omits it where it is raised in the block's own words.", 'run, "Gate again, record, act"');
   holds(step, `Where the wording raised differs from the block's, post a comment first, holding the block's wording under \`## As first written\`, and tie the escalation to it ${CITE}.`, 'run, "Gate again, record, act"');
@@ -311,7 +311,7 @@ test("run no longer leaves a reworded question about the whole round with no com
   assert.ok(!norm(read('skills/run/templates/VERDICT.md')).includes('a question about the whole round is tied to none.'), 'VERDICT still says such a question is never tied to a comment');
 });
 
-test('the brief, the verdict and the implementer say a block is raised as given and readable', { skip: 'red-test-TC-5: the templates still say a block is raised unedited' }, () => {
+test('the brief, the verdict and the implementer say a block is raised as given and readable', () => {
   const brief = read('skills/run/templates/BRIEF.md');
   const verdict = read('skills/run/templates/VERDICT.md');
   says(brief, `The orchestrator raises this block as a Leeway escalation, with ${AS_GIVEN} ${CITE}. Write it as the human will read it:`, 'BRIEF');
@@ -326,13 +326,13 @@ test('the brief, the verdict and the implementer say a block is raised as given 
 const plan = () => read('skills/plan-implementation/SKILL.md');
 const HELD = "the report's question, options, pick and advice";
 
-test("a QUESTION is raised as given and readable, and its comment holds the report's own words", { skip: 'red-test-TC-5: plan-implementation raises the report as written' }, () => {
+test("a QUESTION is raised as given and readable, and its comment holds the report's own words", () => {
   const s = section(plan(), '### The QUESTIONs');
   says(s, `(the report's QUESTION goes with ${AS_GIVEN} ${CITE}: an independent reviewer asks this about your plan, so you do not choose for it`, 'the QUESTIONs');
   holds(s, `The comment is posted once the wording is settled, and where the wording raised differs from the report's, it ends with \`## As first written\`: ${HELD} ${CITE}.`, 'the QUESTIONs');
 });
 
-test('a reopened QUESTION follows the same', { skip: 'red-test-TC-5: plan-implementation raises a reopened line as written' }, () => {
+test('a reopened QUESTION follows the same', () => {
   const s = section(plan(), '### The QUESTIONs');
   says(s, `Raise its escalation with \`"comment"\` set to that comment's \`cN\`. The report's QUESTION goes with ${AS_GIVEN} ${CITE}.`, 'reopening');
   holds(s, `That comment too is posted once the wording is settled, and where the wording raised differs from the report's, it ends with \`## As first written\`: ${HELD} ${CITE}.`, 'reopening');

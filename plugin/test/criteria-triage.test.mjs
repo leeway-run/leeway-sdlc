@@ -74,13 +74,13 @@ test('AC-4: adding a field to an existing op\'s response that a criterion needs 
   assert.match(triage(), /adding a field to an existing op's response that a criterion needs.{0,40}counts as decided/i);
 });
 
-test('AC-5: the triage lists what is still raised unedited, each kind', () => {
+test('AC-5: the triage lists what is always raised, each kind, as given', () => {
   const list = listOf(triage());
   for (const kind of [
     /more than one answer/, /product or scope choice/, /new op or whether something is an op/,
     /removing or renaming a response field/, /\bschema\b/, /\bauth\b/, /ownership boundary/, /rule in the intent doc/,
   ]) assert.match(list, kind);
-  assert.match(triage(), /unedited/);
+  assert.match(triage(), /its decision, options, order and pick as given, its words made readable/);
 });
 
 test('AC-5, AC-6, TC-2: AC-5\'s always-raised list is the same words in run/SKILL.md and PROCESS.md', () => {
@@ -115,14 +115,14 @@ test('AC-4: a decided `## Question` runs the next round with the decision in the
 });
 
 // Replaces the pin on "Raise its `## Question` block **unedited**, as the implementer, ..." (escalation-recommends, "TC-4: ...").
-test('AC-4, AC-5: "A BLOCKED brief" runs the triage first, then raises the block unedited, each line to its field', () => {
-  assert.match(blocked(), /(triage|criteria decide).*a stop raises its `## Question` block \*\*unedited\*\*, as the implementer, tied to the brief, each line to its field: \*Type\*, \*Question\*, \*Context\*, \*Trade-off\*, \*Advice\* and \*Meanwhile\* copied into the fields file as written, backticks and all/);
+test('AC-4, AC-5: "A BLOCKED brief" runs the triage first, then raises the block as given, each line to its field', () => {
+  assert.match(blocked(), /(triage|criteria decide).*a stop raises its `## Question` block as the implementer, tied to the brief, with its decision, options, order and pick as given, its words made readable \([^)]*\)\. Each line goes to its field \(\*Type\*, \*Question\*, \*Context\*, \*Trade-off\*, \*Advice\* and \*Meanwhile\*\)/);
 });
 
 // Replaces the pin on "Each line of the block goes to its field, unedited, backticks and all, ..." (escalation-recommends).
-test('AC-4, AC-5: the verdict handling runs the triage first, then each line of a raised block goes to its field unedited', () => {
+test('AC-4, AC-5: the verdict handling runs the triage first, then each line of a raised block goes to its field', () => {
   // Case-sensitive on "Each line", as the pin it replaces is (escalation-recommends l.200).
-  assert.match(afterReview(), /([Tt]riage|[Cc]riteria decide).*Each line of the block goes to its field, unedited, backticks and all, and `"suggested": true` on the option it marks/);
+  assert.match(afterReview(), /([Tt]riage|[Cc]riteria decide).*Each line of the block goes to its field\. The block goes with its decision, options, order and pick as given, its words made readable \([^)]*\): `"suggested": true` is on the option it marks/);
 });
 
 test('AC-4: a decided `Escalates:` block is a live finding for the next round, and a PASS with one runs one more round counted against roundCap', () => {
@@ -140,16 +140,16 @@ test('AC-4: at roundCap a decided block gets no extra round, hard stop 1 fires a
 });
 
 // Replaces the pin on the raise-table row (escalation-recommends, "TC-4: run names the type of each of its raises in its table").
-test('AC-5: the raise-table row says the block is raised unedited after the triage', () => {
+test('AC-5: the raise-table row says the block keeps its type after the triage', () => {
   const run = read('skills/run/SKILL.md');
   const row = /\| a `BLOCKED` brief's `## Question` or a reviewer's `Escalates:` block that is a stop[^|]*\|[^|]*\|/.exec(run);
   assert.ok(row, 'raise-table row not found');
-  assert.match(row[0], /(triage|criteria).*the block's own `Type:` line, unedited|the block's own `Type:` line, unedited.*(triage|criteria)/i);
+  assert.match(row[0], /(triage|criteria).*the block's own `Type:` line, as given|the block's own `Type:` line, as given.*(triage|criteria)/i);
 });
 
-test('AC-5: the paragraph under the table raises a block unedited after the triage, its order and pick kept', () => {
+test('AC-5: the paragraph under the table raises a block as given after the triage, its order and pick kept', () => {
   const p = slice(read('skills/run/SKILL.md'), '| a friction proposal ("Land the task", step 6; "The friction harvest") | `nit` |', '**Statuses and steps are set');
-  assert.match(p, /(?:triage|criteria decide).{0,300}in the block's order, its pick marked as the block marks it, each line copied into its field of the file as written, backticks and all|in the block's order, its pick marked as the block marks it, each line copied into its field of the file as written, backticks and all.{0,300}(?:triage|criteria decide)/i);
+  assert.match(p, /(?:triage|criteria decide).{0,300}with its decision, options, order and pick as given, its words made readable \([^)]*\), each line in its own field/i);
 });
 
 test('AC-4: the hard-stop table\'s closing paragraph says only a block on the stop list is a stop', () => {
@@ -159,10 +159,8 @@ test('AC-4: the hard-stop table\'s closing paragraph says only a block on the st
 });
 
 // Replaces the pin on "passes its fields through unchanged and keeps its order and its pick" (escalation-recommends, "TC-4, TC-5: the contract ...").
-// Deliberately strict (TC-4): it keeps the old pin's "its fields through unchanged ... keeps its order and its pick", so Green's
-// "passes the rest through unchanged" (design doc) must keep those words and add the triage.
-test('AC-5, AC-6: PROCESS.md passes the fields through unchanged only after the triage', () => {
-  assert.match(processEscalations(), /(?:triage|criteria decide).{0,400}(passes|pass) its fields through unchanged.{0,80}keeps its order and its pick|(passes|pass) its fields through unchanged.{0,80}(?:triage|criteria decide).{0,80}keeps its order and its pick|(passes|pass) its fields through unchanged.{0,80}keeps its order and its pick.{0,200}(?:triage|criteria decide)/i);
+test('AC-5, AC-6: PROCESS.md raises the block as given only after the triage', () => {
+  assert.match(processEscalations(), /(?:triage|criteria decide).{0,400}raises the block with its decision, options, order and pick as given, its words made readable/i);
 });
 
 test('AC-4, AC-6: the reviewer reports a gap the criteria decide as a finding with its fix, not an Escalates block', () => {
