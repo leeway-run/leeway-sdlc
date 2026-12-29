@@ -22,7 +22,9 @@ agent to invoke `plan-implementation` for it even while pairing, or `manual` whe
 
 ## Nit collectors
 
-One row per project, appended by `plan-implementation` when it creates or adopts a project. Empty at install.
+One row per project that has a Plan record issue, which is a project planned before leeway-sdlc 0.3.3. A project
+planned since has no row: its status, nits and shared questions are on the project's plan in Leeway. Empty at
+install.
 
 | Project id | Nit collector |
 |---|---|

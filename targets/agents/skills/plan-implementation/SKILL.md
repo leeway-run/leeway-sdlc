@@ -25,7 +25,7 @@ whatever happened.
 ## 0. Orient: the binding, the process, the type
 
 1. **The binding.** Read `.sdlc/leeway.md`: `server:`, `product:` (the key, `<KEY>` below), `cli:` (`<cli>` below
-   is that command) and the *Nit collectors* table. Read `.sdlc/CONFIG.md`: the doc map, *Plans directory*,
+   is that command) and the *Nit collectors* table (a row only for a project that has a Plan record). Read `.sdlc/CONFIG.md`: the doc map, *Plans directory*,
    *Plan branch*, *Ticket templates*. Pass `--server <server>` on every call. No token and no credential is
    written to a file or shown.
 2. **Who writes.** `--as <alias>/planner` on every write, the alias this session's: an adjective and a bird
@@ -54,6 +54,13 @@ whatever happened.
    after its `plan` step (`gate` "planned" in the presets). A `gate` step before `plan` is the shaped step, where
    shaping ends: it is not the plan gate. Find each in `process get` by kind and position, never by id.
    The type's `branchPrefix` names its branches (step 6). A sub-issue takes its story's type.
+
+   **The project's plan, or its Plan record.** Decide which way the story's project is served, as `PROCESS.md`, "A
+   project's plan, or its Plan record", says, and for a project served by its plan run the server check there before
+   anything is written. A story in no project yet goes into a project this skill creates, which is served by its
+   plan. From here on, wherever this skill names the Plan record, a project served by its plan does what that
+   section's table gives in its place, and wherever it reads an escalation with `issue get <ref>` and the ref is a
+   plan's address, it reads as that table says. Several stories in several projects are decided per project.
 4. **Start where shaping ends.** Read `issue.step.id` and `issue.status` against the type's steps; the first row
    that fits decides:
 
@@ -237,14 +244,17 @@ asked"), never in the terminal. Several stories share one round.
 story. One that binds several goes on their project's Plan record, naming them, and no other story gets a mark. The
 Plan record's ref ends the project's description (`project get`: `Plan record: <ref>`), or, if a crash left that out, it
 is the issue titled `Plan record` in `issue list`. With neither and such a question to raise, run step 5.1 and step 5.2
-now.
+now. In a project served by its plan it goes on the plan, in one call (`PROCESS.md`, "A project's plan, or its Plan
+record"): its `"body"` opens as the comment would and its `"covers"` are the same stories, all of this project.
 
 **A story step 1 held gets no interview until it passes.** Step 1 runs first, so a product gap and an interview
 question are never in one round: the gap's escalation is for the PO, and this round is for the developer.
 
 **A story that does not exist yet is created first, so a question can name it.** Only a type with a `plan` step and no
 `shape` gets here, checked in `process get` before anything is created; with `shape` it is a step 1 gap. First look in
-`project list` and that project's `issue list` for what a crash left. Then step 5.1, since `issue update` has no project
+`project list` and that project's `issue list` for what a crash left. Before that, where the story's project is one
+this skill creates or one with no Plan record, run the server check (`PROCESS.md`, "A project's plan, or its Plan
+record"): on a server with no project plan nothing is created. Then step 5.1, since `issue update` has no project
 field, and step 5.3's command, with its body and type and no tasks. Take it through step 0 and interview it like any
 other: step 5 adopts both. One found only at step 4 or 5 is the same: nothing is written for it until a `# Interview
 closed` names it.
@@ -1003,7 +1013,7 @@ comment opening `# Sweeps`. A plan without all three does not pass the plan gate
 ## 5. Create the hierarchy
 
 A **project** (the plan) holding **issues** (the stories), each holding **sub-issues** (the tasks), plus the
-**Plan record** issue (the nit collector). Bodies go in with `--stdin <field>` from a file by absolute path
+project's plan, or, for a project that has one, its **Plan record** issue (the nit collector). Bodies go in with `--stdin <field>` from a file by absolute path
 outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id from the `--json` output:
 `project.id` for a project, `issue.ref` for an issue. A title is at most 200 characters. Every issue gets a
 `--summary` of at most 280 characters: what it is and why, in plain words.
@@ -1017,36 +1027,72 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
 
    The description links the design doc, names the plan branch if *Plan branch* in `CONFIG.md`
    asks for one (`feat/p_<first 8 hex of project id>-<slug of the name, at most 40>`; `none` means stories branch
-   from the integration branch and there is nothing to name), and carries the first status line. A project has no
-   settable status: its status updates are comments on the Plan record.
+   from the integration branch and there is nothing to name), and carries the first status line. For a project served
+   by its plan the description carries no status line: the first one is the plan's first status update (step 5.2). A
+   project has no settable status: its status updates are comments on the Plan record, or status updates on its plan.
 
-2. **The Plan record, now, once, in the project:**
+2. **The project's plan, or its Plan record, now, once:**
 
-   ```sh
-   <cli> --server <server> --as <alias>/planner --json issue create <KEY> --projectId <projectId> --type <type> --title "Plan record" --summary "<at most 280 characters>" --status backlog --stdin description <record.md
-   ```
+   **Served by its plan** (every project this skill creates, and one adopted with no Plan record).
 
-   `<type>` is `chore` when the process has it and it has no `shape`, `plan` or `gate` step; else the first type in
-   `process get` with none of the three (a bug counts on the board as a defect, so `chore` is preferred); else the
-   process's default type, so the record is not plannable work; the record's description says which type
-   it took and why.
+   **Write the plan's body, or bring it up to date, every time this step is reached, and once more at step 8
+   before any story moves**, whoever wrote it last. Here the project may be minutes old: the body says what
+   exists now, and step 8 says the rest. Read `project get` now: `plan.body`, or nothing while `plan` is `null`.
+
+   **The planner owns four sections, by their headings:** `## Stories`, `## Build order`, `## Design docs` and
+   `## Plan branch`. A section runs from its heading to the next line that opens `# ` or `## `, or to the end
+   of the body. Where a heading stands twice, the first is the planner's and the others are a person's.
+
+   **In those sections the planner's lines are the ones that open** `- <KEY>-<number>`, `- Shared contract:`,
+   `- No story waits on another.` or `- Branch:`. Every other line of the body is a person's.
+   - `## Stories`: `- <ref> <title>: <what it delivers, in one line>`, one per story of the project that is
+     planned or being planned, a `cancelled` one left out.
+   - `## Build order`: `- <B> waits on <A>`, one per pair of stories of the project where B, or a task of B,
+     is blocked by A or by a task of A, as Leeway holds it, or the one line `- No story waits on another.`
+   - `## Design docs`: `- <ref>: <path>`, or `- <ref>: not written yet`, one per story, then `- Shared
+     contract: <path>` or `- Shared contract: none`.
+   - `## Plan branch`: `- Branch: <name> in <owner/repo>`, one per repository, or `- Branch: none`.
+
+   **Build the new body from the old one.** In each of the four sections, put today's lines in place of the
+   planner's lines, and keep every other line of the section, in its order, after them. Keep everything
+   outside the four sections as it is, character for character. A section the body lacks is added at its end,
+   in the order above. A body that is empty or missing starts with `# Plan: <project name>` and one paragraph:
+   what the plan delivers, and that its status lines, nits and shared questions are the updates below. That
+   heading and paragraph are written once: after that they are a person's text like any other.
+
+   **A person's text is never dropped or reworded.** A person's change inside one of the planner's lines is
+   not kept: that line says what Leeway and the repo hold, and it is written again from them. Say in the
+   session each of the planner's lines the write changed or removed, the old line and the new.
+
+   **Write only a body that differs from the one read.** Leeway trims a body, so both comparisons of this
+   paragraph leave out white space at the start and at the end. Write it with `plan edit <KEY> <projectId> --as
+   <alias>/planner --stdin body`, with nothing done between the read and the write. Then read it back. A
+   read-back that is not the body sent means someone wrote meanwhile: build again from the read-back and write
+   once more. If the second read-back differs too, say so and go on: the next planning brings it up to date.
+   A body over 20,000 characters is refused by Leeway. Nothing of a person's is cut to make it fit: it is a
+   failed write.
+
+   Then post the first status line with `plan post --tag status`, unless the plan has a status update already.
+   **No issue is created, the description gets no `Plan record:` line, and `.sdlc/leeway.md` is not edited.**
+   `run` never writes the body.
+
+   **Served by its Plan record:**
 
    Its description says what it is: one comment per nit and per status update, and any interview question that binds
    several stories, never an edit to its body. It stays
-   `backlog` while the plan runs: it is not work anyone picks up. Create it **with the plan**, not when the first
-   nit arrives: a container invented mid-flight gets invented differently every time. Then:
-   - **write its ref into the project description** (`project update <KEY> <projectId> --stdin description`,
-     now ending `Plan record: <ref>`) and read it back with `project get`: re-read the description first, since
-     the resend replaces it;
-   - **append `| <projectId> | <ref> |` to the *Nit collectors* table in `.sdlc/leeway.md`**, unless a row for
-     that project id is already there. **This is the one repo file this skill edits.** It is a binding file, so
-     it holds an id and a ref and nothing else; stage it for the orchestrator's commit;
-   - post the plan's first status line: `comment add <ref> --stdin body`.
+   `backlog` while the plan runs: it is not work anyone picks up.
 
    Adopting a project that already has a Plan record (a row there, or the interview made it): use that collector, and
    create nothing, adding a missing row and a missing `Plan record: <ref>` line; when its `issue.summary` is empty, fill one in the same way as an adopted
-   story's (step 3). **A project or record made before the design doc existed** gets the design doc link and the plan
-   branch's name now, in one more resend of its description, re-read first.
+   story's (step 3).
+
+   `<type>`, for an issue that is not plannable work (a follow-up `run` files; a Plan record took it): `chore` when
+   the process has it and it has no `shape`, `plan` or `gate` step; else the first type in `process get` with none of
+   the three (a bug counts on the board as a defect, so `chore` is preferred); else the process's default type, so the
+   record is not plannable work; the record's description says which type it took and why.
+
+   **A project or record made before the design doc existed** gets the design doc link and the plan branch's name
+   now, in one more resend of its description, re-read first.
 
 3. **The stories**, in the project, one issue each. A story that exists is adopted; when its `issue.summary` is
    empty, fill one in with `issue update <story> --summary "<at most 280 characters>"`, naming only that field (an
@@ -1174,6 +1220,10 @@ once more for a departure: a clause a task would not deliver as worded, on the l
 departures"). A story with no `# Departures` comment gets its list now. A line in force that is not settled goes out
 at once as the next round, and the story moves after it is settled.
 
+**The plan's body is brought up to date before any story moves.** For a project served by its plan, write the body
+once more as step 5.2 says: by now the stories, their tasks and blocking relations, the design docs and the plan
+branch exist. This holds on a re-plan too, which comes back to this step without passing step 5.
+
 **A type without a plan gate** goes from plan to ready with no gate: `issue update <story> --status ready` (no
 step), story by story. A round trip still in flight decides when the session stops (step 1).
 
@@ -1209,6 +1259,9 @@ however it returns. Pass:
 - The refs of any stories **held at step 1**, named as held, so it lists them rather than tracing them.
 - The **path to the design doc**, or that there is none.
 - The **shared contract's path**, or `none` for a plan of one story.
+- For a project served by its plan, the line `plan: <KEY> <projectId> (<address>)`. It is passed in every delegation
+  to the reviewer, in every mode (`contract`, `design`, `seams`, `full`, `re-review`), also where a section says to
+  pass only what it lists. A delegation without it is of a project with a Plan record.
 - Where the sweeps are: the design doc's `## Sweeps` section, or the story comment opening `# Sweeps`.
 - Where the compound rules are: the design doc's `## Compound rules` section, or the story comment opening `# Sweeps`.
 - Per story, the `cN` of its `# Departures` comment in force.
@@ -1226,7 +1279,8 @@ however it returns. Pass:
   Paste too each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and
   the answer of each escalation those name, and the story's `thread` entries of kind `step`. In a plan with a shared
   contract, paste too the latest comment on the Plan record opening `# Shared contract review:`, and the description of
-  every task of each story a row's `Written by` names.
+  every task of each story a row's `Written by` names. In a project served by its plan, the plan's updates opening
+  `# Shared contract review:` are pasted as the Plan record's comments would be.
 
 **Never your summary.** Not which task covers which criterion, not why the plan is right, not what you were
 worried about: the critical input is the items as written, and your account of them is the thing being checked.
@@ -1616,8 +1670,9 @@ contract in the *Plans directory* with the latest `# Shared contract review:` on
 fingerprint is the file's, where the plan has more than one story and its plan branch named where `CONFIG.md` asks for
 one, and cut and linked on the project in each repository the plan changes (read back under `project.links`) or named in
 the ending as left to `run`, a hierarchy in dependency order under it, the Plan record with
-its ref in the project description and a row in `.sdlc/leeway.md`, branch names read back, and a first task
-someone could pick up from its description alone.
+its ref in the project description and a row in `.sdlc/leeway.md`, or, for a project served by its plan, the plan's
+body written and its first status update posted, with no issue titled `Plan record` in the project and no row for
+it, branch names read back, and a first task someone could pick up from its description alone.
 Every planned story whose type writes a design doc has a design review that passed, posted before its first task.
 
 Plus: Every plan has its three sweeps recorded: read paths, blast radius and completeness, under `## Sweeps` or in a story comment opening `# Sweeps`. Every plan has its `## Compound rules` section, the table or "none" with what was read, in the design doc or in the story comment opening `# Sweeps`. **Every hazard names an owning task**, or the doc says which one does not and why. Every task's done-when

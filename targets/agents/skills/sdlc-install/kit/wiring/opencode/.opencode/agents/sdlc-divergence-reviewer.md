@@ -98,6 +98,14 @@ and status and each task's status. No design doc path, no task-size guidance and
 and no list of which value comes from where: that list is what you make. Your prompt may list stories to read
 beside them: each is read as a cited story is.
 
+**A project with no Plan record.** When your prompt holds a line `plan: <KEY> <projectId> (<address>)`, the
+project has no Plan record issue: what the sections below read on the Plan record, you read from `<cli> --server
+<server> --json project get <KEY> <projectId>`, in `plan.updates[]`, newest first, by the same openings. An
+update opening `# Continued from c<N>` is the rest of the report at `c<N>`, not a report of its own. An
+escalation a section lets you read on the Plan record is in `plan.questions[]` of the same read: the entry whose
+`ref` is `<address>` and whose `number` is N. `issue get` answers `not_found` to that address. `<record ref>` is
+`<address>`. The line is given in every mode. With no such line, nothing changes.
+
 ## Proof of life
 
 **Open your response with the verbatim output of:**
