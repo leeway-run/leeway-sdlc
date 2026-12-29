@@ -1,7 +1,7 @@
 # The contract for delegated work
 
 **Status at this version.** `0.3.2` holds everything this file names: the hooks (`git-guard`, `leeway-guard`,
-`version-notice`, and the adapters that run the guards in other agents), the three agents, the templates and the
+`version-notice`, and the adapters that run the guards in other agents), the four agents, the templates and the
 skills (`sdlc-install`, `sdlc-tune`, `shape-feature`, `plan-implementation`, `run`, `update`, `sync-repo`).
 
 **This file is the same in every agent; `HARNESS.md` is not.** It sits beside this file and says how the agent
@@ -20,7 +20,7 @@ Then read the process: `leeway process get <KEY> --json`. Everything below that 
 
 ## The cast
 
-Five roles, three of them subagents:
+Six roles, four of them subagents:
 
 | Role | Who | Owns | Never does |
 |---|---|---|---|
@@ -29,6 +29,7 @@ Five roles, three of them subagents:
 | Divergence reviewer | `sdlc-divergence-reviewer` subagent | the coverage report: each acceptance and technical criterion to the task that delivers it and the check that proves it, and a recommended verdict; for a plan of more than one story, the review of its shared contract before any story is designed; and, before a story's tasks exist, the design review of its design doc; and, where a project has more than one story at the plan gate, the seam review | edit anything, write to Leeway, approve its own gate |
 | Implementer | `sdlc-implementer` subagent | code, tests, `git -C <worktree> add <paths>`, the handoff brief | commit, merge, push, write to Leeway |
 | Reviewer | `sdlc-reviewer` subagent | running the lanes, the diff review at the depth the process sets, the verdict | fix code, commit, write to Leeway |
+| Question reader | `sdlc-question-reader` subagent | saying, for each drafted question it is given, what it understands is being decided and what it did not understand | open anything, say which option is right, edit anything, write to Leeway |
 
 The human is not a role the loop plays. The human decides what only a human can, and is reached by an
 escalation.

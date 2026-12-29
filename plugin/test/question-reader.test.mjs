@@ -64,26 +64,26 @@ const BODY = ['# Question reader', GIVEN, UNKNOWN, SHAPE, ['```', ...ANSWER, '``
 
 const paragraph = (sentence) => assert.ok(blocks(agent().body).includes(sentence), `${NAME}.md has no paragraph: ${sentence}`);
 
-test('its frontmatter names it and its model, and holds no other key', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+test('its frontmatter names it and its model, and holds no other key', () => {
   const { keys, front } = agent();
   assert.deepEqual([...keys].sort(), ['description', 'model', 'name', 'omitClaudeMd', 'tools']);
   assert.equal(front.name, NAME);
   assert.equal(front.model, 'haiku');
 });
 
-test('its description asks for the drafts alone and gives no opinion', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+test('its description asks for the drafts alone and gives no opinion', () => {
   assert.equal(agent().front.description, DESCRIPTION);
 });
 
-test('its tools line is Read alone: no Bash, Edit or Write', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+test('its tools line is Read alone: no Bash, Edit or Write', () => {
   assert.equal(agent().front.tools, 'Read');
 });
 
-test("omitClaudeMd: true keeps the project's instructions from it", { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+test("omitClaudeMd: true keeps the project's instructions from it", () => {
   assert.equal(agent().front.omitClaudeMd, 'true');
 });
 
-test('its body is at most 2,500 characters', { skip: 'red-test-AC-3: the agent does not exist yet' }, () => {
+test('its body is at most 2,500 characters', () => {
   const { length } = agent().body;
   assert.ok(length <= 2500, `the body is ${length} characters`);
 });
@@ -91,14 +91,14 @@ test('its body is at most 2,500 characters', { skip: 'red-test-AC-3: the agent d
 // The SubagentStart hook hands a matched agent the repo's required reading.
 const opensNothing = (text) => assert.deepEqual(blocks(parse(text).body), BODY);
 
-test('it is given the drafts and nothing else, and opens nothing', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+test('it is given the drafts and nothing else, and opens nothing', () => {
   opensNothing(agentText());
   const { hooks } = JSON.parse(read('hooks/hooks.json'));
   const matched = hooks.SubagentStart.filter((h) => new RegExp(h.matcher ?? '').test(`leeway-sdlc:${NAME}`));
   assert.deepEqual(matched, []);
 });
 
-test('that check fails on a copy whose text tells it to read an issue', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+test('that check fails on a copy whose text tells it to read an issue', () => {
   const text = agentText();
   assert.doesNotThrow(() => opensNothing(text));
   const tell = 'Read the issue the question names before you answer.';
@@ -110,21 +110,21 @@ test('that check fails on a copy whose text tells it to read an issue', { skip: 
   }
 });
 
-test("the answer is the design's four lines, with one If I pick line for each option", { skip: 'red-test-AC-3: the agent does not exist yet' }, () => {
+test("the answer is the design's four lines, with one If I pick line for each option", () => {
   const fences = [...agent().body.matchAll(/^```\n([\s\S]*?)\n```$/gm)].map((m) => m[1].split('\n'));
   assert.deepEqual(fences, [ANSWER]);
   paragraph(SHAPE);
 });
 
-test('a question is UNCLEAR for any of the three reasons, and CLEAR otherwise', { skip: 'red-test-AC-3: the agent does not exist yet' }, () => {
+test('a question is UNCLEAR for any of the three reasons, and CLEAR otherwise', () => {
   paragraph(UNCLEAR);
 });
 
-test('it gives no opinion on which option is right', { skip: 'red-test-AC-3: the agent does not exist yet' }, () => {
+test('it gives no opinion on which option is right', () => {
   paragraph(NO_OPINION);
 });
 
-test('a term the question does not explain is one it does not know', { skip: 'red-test-AC-3: the agent does not exist yet' }, () => {
+test('a term the question does not explain is one it does not know', () => {
   paragraph(UNKNOWN);
 });
 
@@ -145,7 +145,7 @@ const TERMS = [
   [/\brungs?\b/i, 'the rung it owes'],
 ];
 
-test('its text names no term of the process', { skip: 'red-test-AC-3: the agent does not exist yet' }, () => {
+test('its text names no term of the process', () => {
   const { front, body } = agent();
   for (const [pattern, use] of TERMS) assert.match(use, pattern);
   assert.deepEqual(TERMS.filter(([pattern]) => pattern.test(`${front.description}\n${body}`)).map(([pattern]) => pattern.source), []);
@@ -166,7 +166,7 @@ const generated = (id) => {
   return lf(readFileSync(path, 'utf8'));
 };
 
-test('it is generated for every harness targets/agents wires', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+test('it is generated for every harness targets/agents wires', () => {
   assert.deepEqual(TARGETS.map((t) => t.id).sort(), Object.keys(WIRED).sort());
   for (const { id } of TARGETS) {
     const text = generated(id);
@@ -175,13 +175,13 @@ test('it is generated for every harness targets/agents wires', { skip: 'red-test
   assert.ok(existsSync(join(kit, 'agents', `${NAME}.md`)), `the kit has no agents/${NAME}.md`);
 });
 
-test('where the generator writes a read-only line, the reader has it', { skip: 'red-test-TC-2: the agent does not exist yet' }, () => {
+test('where the generator writes a read-only line, the reader has it', () => {
   for (const [id, [, readOnly]] of Object.entries(WIRED)) {
     if (readOnly) assert.match(generated(id), readOnly, id);
   }
 });
 
-test('HARNESS names it among the agents to delegate to', { skip: 'red-test-TC-2: HARNESS names three agents' }, () => {
+test('HARNESS names it among the agents to delegate to', () => {
   assert.equal(norm(section(read('HARNESS.md'), '## Delegating to a named agent')),
     "## Delegating to a named agent Start a subagent with the Agent tool, `subagent_type` set to the agent's namespaced name: " +
     '`leeway-sdlc:sdlc-implementer`, `leeway-sdlc:sdlc-reviewer`, `leeway-sdlc:sdlc-divergence-reviewer` or ' +
@@ -189,7 +189,7 @@ test('HARNESS names it among the agents to delegate to', { skip: 'red-test-TC-2:
     'Delegations made in one message run side by side, and each comes back on its own.');
 });
 
-test('PROCESS "The cast" counts six roles and has a row for it', { skip: 'red-test-TC-2: the cast has no question reader' }, () => {
+test('PROCESS "The cast" counts six roles and has a row for it', () => {
   const cast = section(read('PROCESS.md'), '## The cast');
   assert.ok(blocks(cast).includes('Six roles, four of them subagents:'), 'the count above the table is not six roles, four subagents');
   const rows = cast.split('\n').filter((l) => l.startsWith('|')).slice(2);
@@ -201,7 +201,7 @@ test('PROCESS "The cast" counts six roles and has a row for it', { skip: 'red-te
     'anything, write to Leeway |');
 });
 
-test('PROCESS says the plugin holds four agents', { skip: 'red-test-TC-2: PROCESS says three agents' }, () => {
+test('PROCESS says the plugin holds four agents', () => {
   const status = blocks(read('PROCESS.md')).find((b) => b.startsWith('**Status at this version.**'));
   assert.ok(status, 'no status paragraph');
   assert.equal(status.replace(/`\d+\.\d+\.\d+`/, '`V`'),
@@ -210,13 +210,13 @@ test('PROCESS says the plugin holds four agents', { skip: 'red-test-TC-2: PROCES
     'skills (`sdlc-install`, `sdlc-tune`, `shape-feature`, `plan-implementation`, `run`, `update`, `sync-repo`).');
 });
 
-test('README counts six roles', { skip: 'red-test-TC-2: README counts five roles' }, () => {
+test('README counts six roles', () => {
   const sentence = 'An agent SDLC for Claude Code, built on [Leeway](https://leeway.run): six roles, a plan gate, an ' +
     'adversarial implement-review loop, a verification gate, and a risk-based evidence ladder.';
   assert.ok(norm(read('../README.md')).includes(` ${sentence} `), `README.md has no sentence: ${sentence}`);
 });
 
-test('sdlc-install looks for an agent of its name among the collisions', { skip: 'red-test-TC-2: detection.md names three agents' }, () => {
+test('sdlc-install looks for an agent of its name among the collisions', () => {
   const text = norm(section(read('skills/sdlc-install/references/detection.md'), '## Collisions'));
   const sentence = 'Existing agent definitions named `sdlc-implementer`, `sdlc-reviewer`, `sdlc-divergence-reviewer` or ' +
     '`sdlc-question-reader` (in `.claude/agents`, `.codex/agents`, `.github/agents`, `.gemini/agents`, `.cursor/agents`, ' +
@@ -236,7 +236,7 @@ const shipped = (dir) =>
     return e.name.endsWith('.test.mjs') ? [] : [path];
   });
 
-test('nothing under plugin/ says there are three agents', { skip: 'red-test-TC-2: PROCESS still counts three' }, () => {
+test('nothing under plugin/ says there are three agents', () => {
   for (const phrase of ['the three agents', 'three of them subagents', '3 subagents']) assert.match(phrase, THREE_AGENTS);
   const files = shipped(plugin);
   assert.ok(files.includes(join(plugin, 'PROCESS.md')), 'PROCESS.md was not scanned');

@@ -64,7 +64,7 @@ test('identity in the payload governs: namespaced and bare agent names', () => {
   assert.equal(decide(shapes.codex('git push', { agent_type: 'some-other-plugin:implementer' })).block, false)
 })
 
-test('the question reader is governed', { skip: 'red-test-TC-2: GOVERNED_NAME does not name it' }, () => {
+test('the question reader is governed', () => {
   for (const name of ['sdlc-question-reader', 'leeway-sdlc:sdlc-question-reader']) {
     for (const [agent, shape] of Object.entries(shapes)) {
       const call = (command) => decide(shape(command, { agent_type: name })).block
