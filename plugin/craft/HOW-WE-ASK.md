@@ -24,6 +24,8 @@ has the types, the limits and the steps before a question is raised.
 - Use short sentences, one idea each. Say "you" to the person who answers.
 - Name a thing by what it does for them. A file or function name belongs in the linked comment.
 - Name each option by what the person gets, so the labels alone tell them apart.
+- A label a skill names is used word for word, since the skill reads the answer back by it. Explain it in the argument.
+- The words a skill says a question begins with stay as they are, since it finds the question by them.
 - When the choice clearly changes what people experience when using the product, each option says what they would see,
   do or wait for. That is what the person can compare. Quote the exact words a screen or a script would show.
 - Leave out these words, or explain each one where you use it: seam review, coverage, gate, held, halted, round, frozen test, `AC-n`, `TC-n`, `cN`, `eN`, rung.
@@ -33,6 +35,8 @@ has the types, the limits and the steps before a question is raised.
 Read your draft once as the person. Could you answer it having read nothing else?
 
 ## Example: LWY-421.3 e1
+
+Asked before this rule of planning changed: "today" below means the day it was asked.
 
 **Before** (shortened):
 
@@ -49,8 +53,8 @@ Read your draft once as the person. Could you answer it having read nothing else
   waiting story, and while that line stays wrong no story can go on. The rule today is to write nothing for a story with
   an open question.
 - Trade-off: The catch: planning changes a story you have not answered on yet, and your answer may change it again.
-- Advice: Allow the fix. A question should stop only the work it touches. Planning already does this for a story paused
-  after building had started.
+- Advice: Allow the fix: a question should stop only the work it touches. Planning already does this for a story it had
+  to pause partway through planning.
 - `Fix the one wrong line` (suggested): Planning fixes that line, and you see the other stories move on while you
   decide. The catch: you may have to see that line changed a second time.
 - `Change nothing until I answer`: The waiting story stays untouched. The catch: you may see the whole plan stand still

@@ -425,6 +425,10 @@ opening the report behind it. **What each text says** is in `craft/HOW-WE-ASK.md
   a rule in the intent doc.
   A spec amendment never comes to the triage. `shape-feature` does not recommend: it puts the likeliest answer first, marks no
   option suggested, gives no Advice and takes the PO's answer as given.
+- **What a skill reads back stays as the skill has it.** A label a skill names is used word for word, because the
+  skill reads the answer back by it, and the argument explains it. So are the words a skill says a question begins with,
+  since it finds the question by them. Any other label may be reworded as the question is made readable: an answer is
+  then compared with the label as it was raised, never with the one in a block or a report.
 - **At most 1,000 characters** each in the question, the context, the trade-off, the advice and each argument; a
   label at most 60 and `"meanwhile"` at most 500. A context that would not fit lists the worst items, then says how
   many more there are and where they are ("and 4 more MINOR findings, in c12").

@@ -588,7 +588,7 @@ a step that fails stops the round.
    never counted and never retried silently, and you do not force a commit to get past it:
 
    ```json
-   {"type":"blocker","question":"Round N produced no new commit on <branch>: how should it go on?","context":"<what the round did, in plain lines>","tradeoff":"<what another round costs against doing it inline or stopping>","advice":"<which option this round's evidence picks and why, or that it picks none and why>","options":[{"label":"Re-run the implementer","argument":"The prompt was at fault; the next round goes out with a sharper prompt, and may produce the change.","suggested":true},{"label":"Take it inline","argument":"The task is smaller than a round; the orchestrator does it itself and says the workflow degraded."},{"label":"Re-scope or cancel","argument":"The task is already satisfied or mis-specified; no more rounds run, and the task is re-scoped or cancelled."}],"meanwhile":"The sub-issue keeps its status and nothing is merged.","reader":"clear"}
+   {"type":"blocker","question":"The last attempt changed nothing on <branch>: how should the work go on?","context":"<what the round did, in plain lines>","tradeoff":"<what another round costs against doing it inline or stopping>","advice":"<which option this round's evidence picks and why, or that it picks none and why>","options":[{"label":"Re-run the implementer","argument":"The instructions were at fault; the next attempt gets clearer ones, and may produce the change. The catch: you wait and pay for another attempt, which may change nothing again.","suggested":true},{"label":"Take it inline","argument":"The task is too small to hand to another agent; the agent running the work makes the change itself and says it left the usual steps. The catch: no separate agent writes it."},{"label":"Re-scope or cancel","argument":"The task is already done or wrongly described; no more attempts are made, and it is re-scoped or cancelled. The catch: the task as written is not delivered."}],"meanwhile":"The sub-issue keeps its status and nothing is merged.","reader":"<clear, unclear: <what> or not read: <why>>"}
    ```
 
    ```sh
@@ -694,7 +694,8 @@ first:
    follow-up's ref and that an answer matching the pick closes it.
 4. **Name the escalation on the follow-up.** Its title becomes `Follow-up: <ref> eN — <question, shortened>` and
    `Escalation: <ref> eN` is added to its description. The title carries it because `issue list` returns titles and no
-   descriptions.
+   descriptions. The pick's label in the description is written as it was raised, not as the block has it: an answer is
+   compared with the raised one.
 5. **Carry on** as the decided path does: a `## Question`'s pick goes into the next round's prompt, the step set back as "A BLOCKED
    brief" says on resume. An `Escalates:` block's pick is a live finding for the next round, carrying its *Test*. The *Test* line is not copied into the fields file, it goes to the live finding with the pick, and a PASS with one runs one more round
    within `roundCap` ("Then"). The sub-issue is not set `blocked`, and no wait starts.
