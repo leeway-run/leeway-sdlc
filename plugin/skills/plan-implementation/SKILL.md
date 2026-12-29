@@ -625,6 +625,21 @@ them in line: every shared name spelled as its row does, and the file cited. The
 "The design review", finds it: with no design review yet, its design is reviewed; with one that passed, its tasks
 follow. Where its type writes no design doc there is none to review, and its tasks follow.
 
+### Reviews due together run together
+
+**When more than one delegation to the divergence reviewer is due at the same time, make them in one turn**,
+each as its own fresh agent, whatever their modes: the design reviews of the stories of one pass, a plan gate
+beside them. This holds where `HARNESS.md`, "Delegating to a named agent", says that delegations made together run
+side by side. Gate each reply and post each report as its own section says, one story after another: you are still
+the single writer to Leeway. Delegate only once all that can be written without a review is written. A review can be
+out alone, or come back while another is still out: until every review that is out is back, write nothing but their
+reports. A wait that exits meanwhile is acted on once those reports are posted, before anything else is written, in
+place of the sooner time "Wait, then read" gives. Where `HARNESS.md` does not say so, or says
+`governed-marker: required`, delegate one after another, in the planning order. Delegating together changes nothing
+else of a delegation: each still passes what its own section lists and meets that section's preconditions. The
+interview already works this way: several stories share one round, and every question that depends on no other answer
+goes out together.
+
 ### On resume
 
 From Leeway alone, after the interview's "Where it stands". Nothing is posted before this section runs, as its first
