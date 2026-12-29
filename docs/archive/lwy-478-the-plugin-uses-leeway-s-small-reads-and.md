@@ -52,18 +52,22 @@ The list is also written in the guard's block message, in `PROCESS.md` and in `r
 name in `unknownParts`, a ref in `rest` or a `next` that is not null means the read is not complete: go on, or stop as for an item that
 cannot be read.
 
-**The places that read most** say their command in full, each with `issue get` as the fallback:
+**The skills' sentences stay.** A part has the same path in both reads, so the rule turns any `issue get <ref>` that a field is read from into
+the small read, and the sentence as it stands is the fallback. It lists which part holds which field. LWY-440 did the same for a project's
+plan. Many of these sentences are held word for word by a test, and none of those tests changes.
 
-| Place | Reads |
+**A sentence is added** only where the small read changes how many calls are made, or where one place matters most:
+
+| Place | Added |
 |---|---|
-| `plan-implementation`, "What is asked": the answers on every other story | one `issue read` of the project, `--parts escalations` |
-| `plan-implementation`, step 0's re-read on an answer | `escalation get` |
-| `run`, "Wait, then carry on" step 5, and the answers a run reads later | `escalation get`, or `issue read --parts escalations` |
+| `plan-implementation`, "What is asked": the answers on every other story | one `issue read` of the project, `--parts escalations`, with a filter of its own |
+| `plan-implementation`, after an answer; `run`, "Wait, then carry on" step 5 | `escalation get` |
 | `run`, the story's children | one `issue read` of the refs, `--parts fields,description,escalations` |
-| `run`, checks of one field (branch, iterations, totals) | `issue read --parts` with that part |
+| `run`, the answers it left open | one `issue read` of the issues the follow-ups name, `--parts escalations` |
 | `sdlc-divergence-reviewer`: every story and task of a plan | `issue read` of the project, `--parts fields,description`; comments and escalations per story |
 | `sdlc-implementer`, `sdlc-reviewer`: their task | `issue read --parts fields,description,comments,escalations,iterations` |
-| `PROCESS.md`, answering a question asked back, "On resume" | `escalation get` |
+
+The agents do not read `PROCESS.md`, so they name their fallback themselves.
 
 **The reviewer's fingerprint** of a description is still the first 12 characters of its own SHA-256, computed from `issue.description`,
 which is the same text in both reads. Its command takes it from the `issue read` already made. Leeway's `fingerprint` is another value and is never put in its table.
@@ -77,12 +81,14 @@ its `agents` and `project.id`.
 2. LWY-478.3 the rule and the skills, after LWY-478.2 and after LWY-473, which edits the same skills.
 3. The release chore LWY-439 comes after, and its notes carry the three lines this story owes them.
 
-The scripts and texts are built against a stand-in CLI. The live check needs LWY-437 on dev and CLI 0.3.0 installed.
+The scripts and texts are built against a stand-in CLI. The live check needs LWY-437 on dev and
+CLI 0.3.0 installed. Where a task is built before that, the check moves to LWY-478's `verify-on-dev` step and is recorded as a comment there.
 
 ## Tradeoffs
 
 - **The help check costs one or two extra calls per wait.** A version number would cost none and be wrong when only one side is new.
-- **Not every `issue get` is replaced.** Many are pinned sentences that read one small issue. The table has the ones that read much.
+- **One rule instead of many edits.** An agent has to apply the rule to a sentence that says `issue get`. Rewriting each would be plainer to
+  read, and would change some thirty sentences that tests hold.
 
 ## Hazard register
 
@@ -99,6 +105,7 @@ The scripts and texts are built against a stand-in CLI. The live check needs LWY
 | a review built on half a project, because a page or a ref was left out | LWY-478.2 | the agent's text says to follow `next` and `rest` and to stop on `notFound` and `unknownParts` | R1 |
 | the reviewer puts Leeway's fingerprint in its table, and every re-review reads all | LWY-478.2 | the agent's text names the difference | R1 |
 | a skill's text names the new read and no fallback | LWY-478.3 | a test over the skills: each `issue read` and `escalation get` is covered by the rule, and the rule names `issue get` | R1 |
+| a sentence that an existing test holds is changed | LWY-478.2, LWY-478.3 | every test file that exists today passes; only the guard's two gain cases | R1 |
 | the other agents' copies of the script and the guard stay old | LWY-439 | the release notes name both with `sync-repo` | R1 |
 
 ## Sweeps
@@ -118,7 +125,7 @@ The story adds no rule on who may read. It adds one on who may not write: the gu
 |---|---|
 | `wait-answer.test.mjs`: every case of today's checks | LWY-478.1: the stand-in answers the help call with exit 2 and does not record it; no assertion changes |
 | `bin-wrappers`, `install-own-scripts`, `run-waits`, `harness-opencode`, `project-plan` tests, which name the script | LWY-478.1, unedited, because its arguments and exits stay |
-| tests that pin sentences with `issue get`: `alias-form`, `answers-behind`, `departures-reviewer`, `developer-interview`, `frozen-test-fix-cumulative`, `plan-ends-at-main` | LWY-478.2 and LWY-478.3: a pin changes only where the design's table changes that sentence, and the brief lists each |
+| tests that hold sentences with `issue get`: `sibling-read`, `skills-wait`, `run-waits`, `project-plan`, `project-plan-run`, `developer-interview`, `answers-behind`, `run-spend`, `run-budget`, `no-allow-rules`, `frozen-test-fix-cumulative`, `plan-ends-at-main`, `alias-form`, `departures-reviewer`, `shared-contract-reviewer` | LWY-478.2 and LWY-478.3, which edit none of them: sentences are added, outside the spans they compare |
 | `sync-repo`'s list of 14 commands | unaffected, because it is what 0.3.0 wrote, kept to clean it up |
 | `targets/agents/`, generated | each task runs `node scripts/build-targets.mjs` and commits the result |
 | the shared contract, "The scripts' plan form" | unaffected, because the arguments stay |
@@ -132,4 +139,4 @@ The story adds no rule on who may read. It adds one on who may not write: the gu
 - **Phone frames:** none.
 - **Rollout:** nothing to order. With either side old, the plugin does what it does today.
 - **The plan branch** is kept current by `run`. "Blocked by" means merged into the plan branch, except LWY-437's tasks, which are in the other
-  repository: for those it means live on dev, with the CLI released.
+  repository: building needs only their design, and the live check needs them on dev with the CLI released.
