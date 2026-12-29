@@ -723,8 +723,9 @@ is made by the orchestrator (the session that builds this story), never by an im
   8. (LWY-422) The reopened line has an escalation on C, raised after the request, and C is not at `ready` while
      it is open.
   9. (LWY-417) The Plan record has a comment opening `# Seam review:`, by the reviewer role, posted before any
-     story's status read `ready` (the issue's history where Leeway gives it, the transcript's order of writes
-     where it does not).
+     story it covers read `ready` (the issue's history where Leeway gives it, the transcript's order of writes
+     where it does not). A story that reached the gate alone passes on its own verdict before it, as the shared
+     contract says; corrected 2026-12-29, after the run (LWY-421.2 c15).
   10. (LWY-417) Each story that review names has a reply opening `# Seam findings of`, under its latest coverage
       report.
   11. (LWY-417) After part 2, the seam review in force has a BLOCKER naming B. B is at the plan gate, and C moved
