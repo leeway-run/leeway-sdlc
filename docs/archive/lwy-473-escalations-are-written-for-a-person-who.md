@@ -20,6 +20,7 @@ moves them, so a task finds each place by its words.
 - **LWY-473 e8:** the fresh reader is a new, small agent. The plugin then has four agents.
 - **LWY-473 e9:** after two rewrites the question goes out, with a line on what was unclear.
 - **LWY-473 e10:** the proof before the release is eight old questions, before and after, judged by the person.
+- **LWY-473 e11:** where the reader cannot run, the question still goes out, with a line saying it was not checked and why.
 
 ## What exists today
 
@@ -105,11 +106,13 @@ flow already ties it to a comment that holds the original (a `# QUESTION`, a bri
 that comment is the original and nothing is posted twice.
 
 **The reader never holds a question back.** Where the harness cannot start it, or it fails once, the question goes out with
-`"reader": "not read: <why>"` and the session says so. Nothing is dropped or answered because it was hard to rewrite.
+`"reader": "not read: <why>"`, its context ends with the line `Not checked by a fresh reader: <why>` (e11), and the session says so.
+Nothing is dropped or answered because it was hard to rewrite.
 
 **The raise script holds the step.** Prose alone has not been enough, so `raise.mjs` requires a key `"reader"`: `"clear"`,
 `"unclear: <what>"` or `"not read: <why>"`. A file without it, or with another value, is refused with exit 2 and nothing is
-raised. With `"unclear: …"` the context must contain `A fresh reader could not tell:`, or it is refused. The key is not sent to
+raised. With `"unclear: …"` the context must contain `A fresh reader could not tell:`, and with `"not read: …"` it must contain
+`Not checked by a fresh reader:`, or it is refused. The context stays within Leeway's 1,000 characters with that line in it. The key is not sent to
 Leeway. It holds in the plan form (LWY-440) too.
 
 **Every sentence that has a question copied as it stands** becomes "its decision, options, order and pick as given, its words made
@@ -197,17 +200,18 @@ answer" is replaced by a pointer to this subsection.
 | the reading step is skipped in a real session | LWY-473.2 | `raise.test.mjs`, "a file with no reader is refused, and the CLI is not run" | R1 |
 | `reader` reaches Leeway, which refuses the raise | LWY-473.2 | `raise.test.mjs`, "reader is never an argument of the CLI", in both forms | R1 |
 | a question goes out unclear and says nothing about it | LWY-473.2 | `raise.test.mjs`, "unclear without its line in the context is refused" | R1 |
+| a question goes out unchecked and only the session knows (e11) | LWY-473.2 | `raise.test.mjs`, "not read without its line in the context is refused" | R1 |
 | the reader is given a ref or a path and looks things up | LWY-473.1 | `question-reader.test.mjs`, "it is given the drafts and nothing else, and opens nothing" | R1 |
 | a sentence somewhere still says "unedited" or "no suggested option" | LWY-473.2, LWY-473.3 | a test that greps `plugin/` for each old sentence and finds none | R1 |
 | an agent's own answer passes as the person's | LWY-473.4 | `answer-in-session.test.mjs`, "an agent's answer without the opening is not a person's" and "a standing instruction is not a pick" | R1 |
-| a harness with no agent wired yet (the first install) cannot raise | LWY-473.2 | `raise.test.mjs`, "not read: <why> is accepted" | R1 |
+| a harness with no agent wired yet (the first install) cannot raise | LWY-473.2 | `raise.test.mjs`, "not read: <why> with its line is accepted" | R1 |
 | a repo on another agent has the new skills and an older copy of `raise.mjs`, which refuses the unknown key `reader`, so no question can be raised | LWY-439 (the release chore) | the printed release notes name `raise.mjs`, `sdlc-question-reader` and `sync-repo` together | R1 |
 
 ## Compound rules
 
 **When the raise script accepts a fields file**, beside today's rules. Each condition has a test in which only it fails:
 `reader` is there; it is one of the three forms; `not read:` and `unclear:` have text after them; with `unclear:` the context
-holds the line.
+holds its line; with `not read:` the context holds its own.
 
 **When an answer is a person's (DR):** no agent on it; or an agent on it and a note that opens with the fixed words. One test
 for each: agent and no note, agent and another note, agent and the opening, no agent.
