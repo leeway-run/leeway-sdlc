@@ -52,15 +52,17 @@ The list is also written in the guard's block message, in `PROCESS.md` and in `r
 name in `unknownParts`, a ref in `rest` or a `next` that is not null means the read is not complete: go on, or stop as for an item that
 cannot be read.
 
-**The skills' sentences stay.** A part has the same path in both reads, so the rule turns any `issue get <ref>` that a field is read from into
-the small read, and the sentence as it stands is the fallback. It lists which part holds which field. LWY-440 did the same for a project's
+**The skills' sentences stay.** A part has the same path in both reads, inside its item (`items[]`) in the small one, so the rule turns any `issue get <ref>` that a field is read from into
+the small read, and the sentence as it stands is the fallback. It lists which part holds which field.
+**A command piped into a filter stays on `issue get`,** `run`'s round count for one, unless the skill prints a small-read form of it: the filter
+reads the top level, where the small read has `items[]`. LWY-440 did the same for a project's
 plan. Many of these sentences are held word for word by a test, and none of those tests changes.
 
 **A sentence is added** only where the small read changes how many calls are made, or where one place matters most:
 
 | Place | Added |
 |---|---|
-| `plan-implementation`, "What is asked": the answers on every other story | one `issue read` of the project, `--parts escalations`, with a filter of its own |
+| `plan-implementation`, "What is asked": the answers on every other story | one `issue read` of the project, `--parts escalations`, with a filter of its own, which also prints `next`, `rest`, `notFound` and `unknownParts` |
 | `plan-implementation`, after an answer; `run`, "Wait, then carry on" step 5 | `escalation get` |
 | `run`, the story's children | one `issue read` of the refs, `--parts fields,description,escalations` |
 | `run`, the answers it left open | one `issue read` of the issues the follow-ups name, `--parts escalations` |
@@ -105,6 +107,8 @@ CLI 0.3.0 installed. Where a task is built before that, the check moves to LWY-4
 | a review built on half a project, because a page or a ref was left out | LWY-478.2 | the agent's text says to follow `next` and `rest` and to stop on `notFound` and `unknownParts` | R1 |
 | the reviewer puts Leeway's fingerprint in its table, and every re-review reads all | LWY-478.2 | the agent's text names the difference | R1 |
 | a skill's text names the new read and no fallback | LWY-478.3 | a test over the skills: each `issue read` and `escalation get` is covered by the rule, and the rule names `issue get` | R1 |
+| the interview's filter hides that there is a next page | LWY-478.3 | the filter on an answer with a `next`, and on one with a `rest`: the output shows them | R1 |
+| a piped command is switched to the small read, whose shape differs | LWY-478.2 | the rule's sentence, held by a test; the piped lines in the skills are unchanged | R1 |
 | a sentence that an existing test holds is changed | LWY-478.2, LWY-478.3 | every test file that exists today passes; only the guard's two gain cases | R1 |
 | the other agents' copies of the script and the guard stay old | LWY-439 | the release notes name both with `sync-repo` | R1 |
 
