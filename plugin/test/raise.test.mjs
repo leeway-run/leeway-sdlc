@@ -279,16 +279,28 @@ const BOTH_WAYS = [
   ['plan', (extra) => onPlan({ ...PLAN_FIELDS, ...extra })],
 ]
 
-const refusedForReader = (extra, ...more) => {
-  for (const [form, send] of BOTH_WAYS) {
-    const why = `${form}: ${JSON.stringify(extra.reader)}`
+// What the refusal names for an absent or invalid value: the key and its three forms. `\bclear\b` is not met by "unclear".
+const THE_KEY = ['"reader"', /\bclear\b/, 'unclear: <what>', 'not read: <why>']
+
+const refusedForReader = (extra, { names = THE_KEY, ways = BOTH_WAYS } = {}) => {
+  for (const [form, send] of ways) {
+    const why = `${form}: ${JSON.stringify(extra)}`
     const r = send(extra)
     assert.equal(r.status, 2, `${why}: ${r.stderr}`)
     assert.equal(r.calls.length, 0, `${why}: the CLI ran`)
     assert.match(r.stderr, /nothing was raised/, why)
     const line = r.stderr.split('\n')[0]
-    for (const words of ['"reader"', 'clear', 'unclear: <what>', 'not read: <why>', ...more]) assert.ok(line.includes(words), `${why}: the refusal does not name ${words}: ${line}`)
+    for (const w of names) assert.ok(typeof w === 'string' ? line.includes(w) : w.test(line), `${why}: the refusal does not name ${w}: ${line}`)
   }
+}
+
+// The line a value needs counts in "context" only. Each case here holds it in one other field, and the context does not.
+const refusedOutsideTheContext = (reader, line) => {
+  const names = ['"reader"', line]
+  const held = `${line} zebra-context`
+  for (const key of ['question', 'tradeoff', 'advice', 'meanwhile']) refusedForReader({ reader, [key]: `${FIELDS[key]}\n${held}` }, { names })
+  refusedForReader({ reader, options: [{ ...FIELDS.options[0], argument: held }, FIELDS.options[1]] }, { names })
+  refusedForReader({ reader, body: held }, { names, ways: BOTH_WAYS.filter(([form]) => form === 'plan') })
 }
 
 test('a file with no reader is refused, and the CLI is not run', { skip: 'red-test-TC-4: the script does not require "reader"' }, () => {
@@ -308,14 +320,16 @@ test('"unclear:" or "not read:" with nothing after it is refused', { skip: 'red-
 
 test('unclear without its line in the context is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
   for (const context of [FIELDS.context, withLine(UNCHECKED_LINE), withLine('A fresh reader could not tell')]) {
-    refusedForReader({ reader: 'unclear: the pick', context }, UNCLEAR_LINE)
+    refusedForReader({ reader: 'unclear: the pick', context }, { names: ['"reader"', UNCLEAR_LINE] })
   }
+  refusedOutsideTheContext('unclear: the pick', UNCLEAR_LINE)
 })
 
 test('not read without its line in the context is refused', { skip: 'red-test-TC-4: the script does not check "reader"' }, () => {
   for (const context of [FIELDS.context, withLine(UNCLEAR_LINE), withLine('Not checked by a fresh reader')]) {
-    refusedForReader({ reader: 'not read: no agent is wired', context }, UNCHECKED_LINE)
+    refusedForReader({ reader: 'not read: no agent is wired', context }, { names: ['"reader"', UNCHECKED_LINE] })
   }
+  refusedOutsideTheContext('not read: no agent is wired', UNCHECKED_LINE)
 })
 
 // One test for each form, so that a form refused by mistake is named.

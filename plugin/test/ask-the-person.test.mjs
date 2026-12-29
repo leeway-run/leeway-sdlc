@@ -77,8 +77,8 @@ const FORM = [
   '| what is there today and what they would notice, then why it is asked; a few lines | `"context"` |',
   '| `The catch: ` and what the suggested answer costs | `"tradeoff"` |',
   "| the suggested answer's reason, one or two sentences | `\"advice\"` |",
-  '| what happens if it is picked, then `The catch: ` | each option\'s `"argument"` |',
-  '| the technical detail, and the first wording where there is one | the linked comment |',
+  '| what happens if it is picked, then `The catch: ` and its cost | each option\'s `"argument"` |',
+  '| the technical detail, and the first wording where it was changed | the linked comment |',
 ];
 
 test("its table gives each part of the short form and the part's field", { skip: 'red-test-AC-2: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
@@ -102,7 +102,7 @@ test('it names every word of the process to leave out or explain', { skip: 'red-
 });
 
 test('a ref follows a sentence and never carries it', { skip: 'red-test-AC-1: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
-  holds(craft(), 'A ref may follow a sentence, never carry it.', 'HOW-WE-ASK');
+  holds(craft(), 'A ref may follow a sentence, never carry it: the sentence reads the same with the ref left out, and such a ref needs no explaining.', 'HOW-WE-ASK');
 });
 
 test('it shows two real questions, each before and after', { skip: 'red-test-AC-2: plugin/craft/HOW-WE-ASK.md is not written yet' }, () => {
@@ -131,37 +131,39 @@ const INTRO = 'Every question any skill raises goes through these steps, a `debt
 const DRAFT = '1. **Draft** every question of the round in the short form of `craft/HOW-WE-ASK.md`.';
 const READ = '2. **Read:** start one `sdlc-question-reader`, fresh, for the whole round, and give it only the drafts, ' +
   'numbered: no ref, no path and no reason. Delegate it as `HARNESS.md` says, with the marker around it where that is required.';
-const COMPARE = '3. **Compare** what it says is being decided with the original. Where it answers `CLEAR` and names the ' +
-  'same decision, raise the question. Otherwise rewrite it, and have one fresh reader read the rewritten questions of the round.';
-const LIMIT = '4. **At most two rewrites** of a question. One that is still not clear after the second is raised all the ' +
-  'same, and its context ends with the line `A fresh reader could not tell: <what>`.';
+const COMPARE = '3. **Compare** what it says is being decided with what the first wording asks. Where it answers `CLEAR` ' +
+  'and names the same decision, the question is ready to raise. Otherwise rewrite it, and have one fresh reader read ' +
+  'the rewritten questions of the round.';
+const LIMIT = '4. **At most two rewrites** of a question. One that still does not pass step 3 after the second is raised ' +
+  'all the same, and its context ends with the line `A fresh reader could not tell: <what>`.';
 const RAISE = '5. **Raise** it with `"reader"` in the fields file: `"clear"`, `"unclear: <what>"` or `"not read: <why>"`. ' +
-  'The script refuses a file without one of these, and one with `unclear:` or `not read:` whose context does not hold ' +
-  'its line. It never sends the key to Leeway.';
+  'The script refuses a file without one of these, and one with `unclear:` or `not read:` whose context lacks the ' +
+  'line that goes with it. It never sends the key to Leeway.';
 const NEVER_HELD = '**The reader never holds a question back.** Where the harness cannot start it, or it fails once, ' +
   'raise the question with `"reader": "not read: <why>"`, end its context with the line `Not checked by a fresh reader: ' +
   '<why>`, and say so in the session. No question is dropped or answered because it was hard to rewrite.';
 const LENGTH = 'The context stays within its 1,000 characters with either line in it.';
-const UNTOUCHED = '**What a rewrite may not touch**, whoever wrote the question: what is being decided, the number of ' +
-  "options, their order, and which one is suggested. A subagent's question and a review's QUESTION are reworded for the " +
-  'person and are otherwise passed on as given.';
-const QUOTED = "**Wording quoted from a story is never reworded.** A departure's clause and its proposed wording, which " +
-  'its option repeats word for word, stay as they are, and the plain words go around them.';
+const UNTOUCHED = '**What a rewrite may not touch**, whoever wrote the question: what is being decided, what each option ' +
+  'does and what it costs, how many options there are, their order, and which one is suggested. A subagent\'s question ' +
+  "and a review's QUESTION are reworded for the person and are otherwise passed on as given.";
+const QUOTED = '**Wording quoted from a story is never reworded.** A departure question quotes a clause and its proposed ' +
+  'wording, and one of its options repeats the proposed wording: quoted wording stays word for word, and the plain ' +
+  'words go around it.';
 const FIRST = '**The first wording stays one click away.** Where what is raised differs from the first wording, the ' +
-  'first wording is whole under `## As first written` in the comment the escalation is tied to: its question, context, ' +
-  'trade-off, advice and every option with its argument and the pick. The one exception is a comment that already holds ' +
-  'all of that: a brief with its `## Question` block, and `# Decided and continued`, which keeps the block as written. ' +
-  'No other comment does.';
+  'first wording is whole under `## As first written` in the comment the escalation is tied to, or in a reply to it. ' +
+  'Whole means its question, context, trade-off, advice and every option with its argument and the pick. The one ' +
+  'exception is a comment that already holds all of that: a brief with its `## Question` block, and `# Decided and ' +
+  'continued`, which keeps the block as written. No other comment holds it all, so every other one gets the section.';
 const POSTED = '- **A comment posted for the question** (a `# QUESTION`, first or reopened, an interview, floor or ' +
-  'departure question, a gap list, a proposal) is posted once the wording is settled, with the section at its end. A ' +
-  "`# QUESTION` holds the report's question, options, pick and advice there.";
+  'departure question, a gap list, a proposal) is posted once the wording is settled, with the section at its end. In a ' +
+  "`# QUESTION`, the section holds the report's question, options, pick and advice.";
 const THERE = '- **A comment that is there already, or that is posted for another reason** (a finding, whose ' +
   '`Escalates:` block is in the verdict): the section goes in a reply to it.';
-const NONE = "- **A raise tied to no comment** (`sdlc-install`'s questions, a verdict's question about the round as a " +
-  'whole) posts one first when its wording changed, holding the section, and is tied to it.';
-const PLAN = '- **The plan form** puts the section in `"body"`.';
+const PLAN = '- **The plan form** (`--plan`) takes no comment: the section goes in its `"body"`.';
+const NONE = "- **Any other raise tied to no comment** (`sdlc-install`'s questions, a verdict's question about the round " +
+  'as a whole), where the wording changed: post a comment holding the section first, and tie the escalation to it.';
 
-const BLOCKS = [`### ${SECTION}`, INTRO, DRAFT, READ, COMPARE, LIMIT, RAISE, NEVER_HELD, LENGTH, UNTOUCHED, QUOTED, FIRST, POSTED, THERE, NONE, PLAN];
+const BLOCKS = [`### ${SECTION}`, INTRO, DRAFT, READ, COMPARE, LIMIT, RAISE, NEVER_HELD, LENGTH, UNTOUCHED, QUOTED, FIRST, POSTED, THERE, PLAN, NONE];
 
 const inSubsection = (...wanted) => {
   const got = blocks(subsection());
@@ -207,7 +209,7 @@ test('the first wording is whole in the linked comment, or in a reply to it', { 
 });
 
 test('a raise with no comment posts one first, and the plan form holds the first wording in "body"', { skip: 'red-test-TC-5: PROCESS has no subsection on written-then-read yet' }, () => {
-  inSubsection(NONE, PLAN);
+  inSubsection(PLAN, NONE);
 });
 
 test('the field list leaves what each text says to HOW-WE-ASK, and requires "reader"', { skip: 'red-test-TC-1: the field list still says what each text holds' }, () => {
@@ -258,6 +260,9 @@ const OLD = [
   'raises it as an escalation, unchanged',
   "the options, the pick and the advice are the report's, as written",
   "the report's options, pick and advice as written",
+  // Not in the design's table: BRIEF and VERDICT told a block's author that the lines are copied as they stand.
+  'copies each line into a file',
+  'arrives as you wrote it',
 ];
 
 test("no sentence of the design's table is left under plugin/", { skip: 'red-test-TC-5: the sentences still copy a question as it stands' }, () => {
@@ -267,10 +272,10 @@ test("no sentence of the design's table is left under plugin/", { skip: 'red-tes
 
 test('PROCESS passes a block on as given and readable, at all three places', { skip: 'red-test-TC-5: PROCESS still passes a block on unedited' }, () => {
   for (const sentence of [
-    'An orchestrator raising an implementer\'s `## Question` or a reviewer\'s `Escalates` block first does the triage (`run`, "Before raising a block: do the criteria decide it?") and, for what it does not decide, raises it with ' +
+    'An orchestrator raising an implementer\'s `## Question` or a reviewer\'s `Escalates` block first does the triage (`run`, "Before raising a block: do the criteria decide it?") and, for what it does not decide, raises the block with ' +
       `${AS_GIVEN} ("${SECTION}").`,
-    `Always raised, ${AS_GIVEN}: the criteria allow more than one answer; a product or scope choice; a new op or whether something is an op; removing or renaming a response field; the schema; auth; an ownership boundary; a rule in the intent doc.`,
-    `The orchestrator raises it with ${AS_GIVEN} ("${SECTION}"): it runs the gate on the brief, posts the brief as a comment, raises the escalation from the block, and waits.`,
+    `A block is always raised, with ${AS_GIVEN} ("${SECTION}"), where one of these holds: the criteria allow more than one answer; a product or scope choice; a new op or whether something is an op; removing or renaming a response field; the schema; auth; an ownership boundary; a rule in the intent doc.`,
+    `Where the orchestrator raises that section, it goes with ${AS_GIVEN} ("${SECTION}").`,
   ]) holds(process_(), sentence, 'PROCESS');
 });
 
@@ -285,31 +290,37 @@ test('run raises a block as given and readable, at each place', { skip: `red-tes
   for (const sentence of [
     "After the triage, an implementer's `## Question` and a reviewer's `Escalates:` block already carry their fields: raise one the criteria do not decide with " +
       `${AS_GIVEN} ${CITE}, each line in its own field, except a reviewer's *Test* line, which is not copied into the fields file.`,
-    `- **Always raised, ${AS_GIVEN}** ${CITE}, however the criteria read:`,
-    `A stop is raised and waited on exactly as today: ${AS_GIVEN} ${CITE}, its own type, and it is hard stop 11.`,
-    `3. **Raise the escalation**, tied to that comment, as the role of the block (implementer or reviewer), ${AS_GIVEN} ${CITE}, except two fields:`,
-    `a stop raises its \`## Question\` block as the implementer, tied to the brief, ${AS_GIVEN} ${CITE}, each line to its field: *Type*, *Question*, *Context*, *Trade-off*, *Advice* and *Meanwhile*, its options in its order with \`"suggested": true\` on the one it marks, and \`"comment"\` the brief's \`cN\`;`,
-    `Each line of the block goes to its field, ${AS_GIVEN} ${CITE}, and \`"suggested": true\` on the option it marks, or on none where its Advice says there is no pick.`,
+    `- **A block is always raised**, with ${AS_GIVEN} ${CITE}, however the criteria read, where one of these holds:`,
+    `A stop is raised, with ${AS_GIVEN} ${CITE} and under its own type, and is waited on; it is hard stop 11.`,
+    `3. **Raise the escalation**, tied to that comment, as the role of the block (implementer or reviewer). The block goes with ${AS_GIVEN} ${CITE}. Two fields are not the block's:`,
+    `a stop raises its \`## Question\` block as the implementer, tied to the brief, with ${AS_GIVEN} ${CITE}. Each line goes to its field (*Type*, *Question*, *Context*, *Trade-off*, *Advice* and *Meanwhile*), \`"suggested": true\` goes on the option the block marks, and \`"comment"\` is the brief's \`cN\``,
+    `Each line of the block goes to its field. The block goes with ${AS_GIVEN} ${CITE}: \`"suggested": true\` is on the option it marks, or on none where its Advice says there is no pick.`,
   ]) says(run(), sentence, 'run');
 });
 
 test("run sends a reviewer's first wording to a reply to the finding", { skip: 'red-test-TC-5: run does not point to the first-wording rule' }, () => {
   const step = section(run(), '### 4. Gate again, record, act');
-  holds(step, `Where the wording raised differs from the block's, the block's own goes under \`## As first written\` in a reply to the finding's comment ${CITE}.`, 'run, "Gate again, record, act"');
+  holds(step, `For a stop tied to a finding's comment, where the wording raised differs from the block's, the block's wording goes under \`## As first written\` in a reply to that comment ${CITE}.`, 'run, "Gate again, record, act"');
 });
 
 test("run no longer leaves a reworded question about the whole round with no comment", { skip: 'red-test-TC-5: run omits the comment whatever the wording' }, () => {
   const step = section(run(), '### 4. Gate again, record, act');
-  holds(step, `A question about the round as a whole omits it, unless its wording changed ${CITE}.`, 'run, "Gate again, record, act"');
+  holds(step, "A stop about the round as a whole omits it where it is raised in the block's own words.", 'run, "Gate again, record, act"');
+  holds(step, `Where the wording raised differs from the block's, post a comment first, holding the block's wording under \`## As first written\`, and tie the escalation to it ${CITE}.`, 'run, "Gate again, record, act"');
   assert.ok(!norm(step).includes('A question about the round as a whole omits it.'));
+  assert.ok(!norm(read('skills/run/templates/VERDICT.md')).includes('a question about the whole round is tied to none.'), 'VERDICT still says such a question is never tied to a comment');
 });
 
 test('the brief, the verdict and the implementer say a block is raised as given and readable', { skip: 'red-test-TC-5: the templates still say a block is raised unedited' }, () => {
   const brief = read('skills/run/templates/BRIEF.md');
-  says(brief, `The orchestrator raises this as a Leeway escalation, ${AS_GIVEN} ${CITE}, so write it as the human will read it:`, 'BRIEF');
-  says(brief, `Each line goes to its own field of the escalation, ${AS_GIVEN} ${CITE}.`, 'BRIEF');
-  says(read('skills/run/templates/VERDICT.md'), `each line of the block goes into a fields file (its *Test* line is not copied into it), ${AS_GIVEN} ${CITE}, its options in its order with the \`(suggested)\` one marked, and \`"comment"\` is \`c6\`:`, 'VERDICT');
-  says(read('agents/sdlc-implementer.md'), `The orchestrator raises it as an escalation, ${AS_GIVEN} ${CITE}.`, 'sdlc-implementer');
+  const verdict = read('skills/run/templates/VERDICT.md');
+  says(brief, `The orchestrator raises this block as a Leeway escalation, with ${AS_GIVEN} ${CITE}. Write it as the human will read it:`, 'BRIEF');
+  says(brief, 'Each line goes to its own field of the escalation.', 'BRIEF');
+  for (const [name, text, word] of [['BRIEF', brief, 'brief'], ['VERDICT', verdict, 'verdict']]) {
+    says(text, `Quote code as you would anywhere in the ${word}: no line passes through a shell, so a backtick, a \`$\` or an apostrophe is safe to quote.`, name);
+  }
+  says(verdict, `each line of the block goes into a fields file (its *Test* line is not copied into it). The block goes with ${AS_GIVEN} ${CITE}, and \`"comment"\` is \`c6\`:`, 'VERDICT');
+  says(read('agents/sdlc-implementer.md'), `The orchestrator raises the block as an escalation, with ${AS_GIVEN} ${CITE}.`, 'sdlc-implementer');
 });
 
 const plan = () => read('skills/plan-implementation/SKILL.md');
@@ -317,12 +328,12 @@ const HELD = "the report's question, options, pick and advice";
 
 test("a QUESTION is raised as given and readable, and its comment holds the report's own words", { skip: 'red-test-TC-5: plan-implementation raises the report as written' }, () => {
   const s = section(plan(), '### The QUESTIONs');
-  says(s, `(the report's QUESTION goes with ${AS_GIVEN} ${CITE}: an independent reviewer asks this about your plan, so you do not choose for it;`, 'the QUESTIONs');
+  says(s, `(the report's QUESTION goes with ${AS_GIVEN} ${CITE}: an independent reviewer asks this about your plan, so you do not choose for it`, 'the QUESTIONs');
   holds(s, `The comment is posted once the wording is settled, and where the wording raised differs from the report's, it ends with \`## As first written\`: ${HELD} ${CITE}.`, 'the QUESTIONs');
 });
 
 test('a reopened QUESTION follows the same', { skip: 'red-test-TC-5: plan-implementation raises a reopened line as written' }, () => {
   const s = section(plan(), '### The QUESTIONs');
-  says(s, `Raise its escalation with \`"comment"\` set to that comment's \`cN\`, the report's QUESTION with ${AS_GIVEN} ${CITE}, and wait on it at once (step 0, "Wait, then read").`, 'reopening');
+  says(s, `Raise its escalation with \`"comment"\` set to that comment's \`cN\`. The report's QUESTION goes with ${AS_GIVEN} ${CITE}.`, 'reopening');
   holds(s, `That comment too is posted once the wording is settled, and where the wording raised differs from the report's, it ends with \`## As first written\`: ${HELD} ${CITE}.`, 'reopening');
 });
