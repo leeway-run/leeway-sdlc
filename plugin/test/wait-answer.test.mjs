@@ -279,7 +279,7 @@ const stillWaiting = (r) => {
   assert.ok(r.calls.length >= 3, `${r.calls.length} calls`)
 }
 
-test('K9b: --plan with no value is a usage error', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K9b: --plan with no value is a usage error', async () => {
   const r = await run([issue(esc(2))], ['e2', '--plan'])
   assert.equal(r.status, 1, r.stderr)
   assert.equal(r.calls.length, 0)
@@ -288,36 +288,36 @@ test('K9b: --plan with no value is a usage error', { skip: 'red-test-TC-4: the w
   assert.match(r.stderr, /usage:/)
 })
 
-test('K11: --plan runs `project get <KEY> <projectId>`, never `issue get`', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K11: --plan runs `project get <KEY> <projectId>`, never `issue get`', async () => {
   const r = await runPlan([onPlan(planQ(2)), onPlan(planQ(2, answered('Yes')))])
   assert.equal(r.status, 0, r.stderr)
   assert.equal(r.calls.length, 2)
   for (const { argv } of r.calls) assert.deepEqual(argv, ['--server', 'https://x.test', '--json', 'project', 'get', 'LWY', 'p1'])
 })
 
-test('K12: an answer on its own entry of plan.questions ends the wait and is printed', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K12: an answer on its own entry of plan.questions ends the wait and is printed', async () => {
   const r = await runPlan([onPlan(planQ(1), planQ(2)), onPlan(planQ(1), planQ(2, answered('Yes', 'go ahead')))])
   assert.equal(r.status, 0, r.stderr)
   assert.deepEqual(JSON.parse(r.stdout), { label: 'Yes', note: 'go ahead', by })
   assert.equal(r.calls.length, 2)
 })
 
-test('K13: an answer on another number of the same plan does not end the wait', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K13: an answer on another number of the same plan does not end the wait', async () => {
   stillWaiting(await runPlan([onPlan(planQ(1, answered('Other')), planQ(2), planQ(3, answered('Other')))]))
 })
 
-test('K14: an answer on the same number under another ref does not end the wait', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K14: an answer on the same number under another ref does not end the wait', async () => {
   stillWaiting(await runPlan([onPlan(planQ(2, answered('Other'), [], 'LWY-L2'), planQ(2))]))
 })
 
-test('K15: "plan": null exits 1, naming the address and eN', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K15: "plan": null exits 1, naming the address and eN', async () => {
   const r = await runPlan([{ stdout: { project: { id: 'p1' }, plan: null } }])
   assert.equal(r.status, 1, r.stderr)
   assert.match(r.stderr, /LWY-L1 has no escalation e2/)
   assert.equal(r.calls.length, 1)
 })
 
-test('K16: a plan with no such entry exits 1', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K16: a plan with no such entry exits 1', async () => {
   for (const read of [onPlan(), onPlan(planQ(1), planQ(2, null, [], 'LWY-L2'))]) {
     const r = await runPlan([read])
     assert.equal(r.status, 1, r.stderr)
@@ -326,7 +326,7 @@ test('K16: a plan with no such entry exits 1', { skip: 'red-test-TC-4: the wait 
   }
 })
 
-test('K17: output with no plan key is a failed check, and four in a row exit 3', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K17: output with no plan key is a failed check, and four in a row exit 3', async () => {
   for (const stdout of ['{"project":{"id":"p1"}}', '{"issue":{},"escalations":[]}', 'null', '{"plan":null}{"plan":null}']) {
     // A long deadline, so four checks always fit: the later --deadline wins.
     const r = await runPlan([{ stdout }], 'e2', { args: ['--deadline', '20'] })
@@ -336,19 +336,19 @@ test('K17: output with no plan key is a failed check, and four in a row exit 3',
   }
 })
 
-test('K18: an open clarification on the entry exits 5', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K18: an open clarification on the entry exits 5', async () => {
   const r = await runPlan([onPlan(planQ(2, null, [asked(1, 'yes'), asked(2)]))])
   assert.equal(r.status, 5, r.stderr)
   assert.deepEqual(JSON.parse(r.stdout), { clarification: 'q2', question: 'question 2', askedAt: 1002 })
 })
 
-test('K18: an answer wins over an open clarification on the entry', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K18: an answer wins over an open clarification on the entry', async () => {
   const r = await runPlan([onPlan(planQ(2, answered('Yes'), [asked(1)]))])
   assert.equal(r.status, 0, r.stderr)
   assert.deepEqual(JSON.parse(r.stdout), { label: 'Yes', note: '', by })
 })
 
-test('K19: the product key is the address up to its first -', { skip: 'red-test-TC-4: the wait has no --plan option' }, async () => {
+test('K19: the product key is the address up to its first -', async () => {
   for (const [ref, key] of [['LWY-L1', 'LWY'], ['GAD-SD-31', 'GAD']]) {
     const r = await runPlan([onPlan(planQ(2, answered('Yes'), [], ref))], 'e2', { ref })
     assert.equal(r.status, 0, r.stderr)

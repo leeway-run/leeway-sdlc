@@ -179,7 +179,7 @@ const refusedOnPlan = (fields, says) => {
   assert.match(r.stderr, says)
 }
 
-test('K1: --plan runs `plan ask <KEY> <projectId>` once, never `escalation raise`, with --as as given', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K1: --plan runs `plan ask <KEY> <projectId>` once, never `escalation raise`, with --as as given', () => {
   const r = onPlan(PLAN_FIELDS)
   assert.equal(r.status, 0, r.stderr)
   assert.equal(r.calls.length, 1)
@@ -187,7 +187,7 @@ test('K1: --plan runs `plan ask <KEY> <projectId>` once, never `escalation raise
   assert.ok(!r.calls[0].includes('escalation'))
 })
 
-test('K2: --body and --covers go before --type, covers as a JSON array, an empty one as []', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K2: --body and --covers go before --type, covers as a JSON array, an empty one as []', () => {
   for (const [covers, sent] of [[['LWY-1', 'LWY-2'], '--covers=["LWY-1","LWY-2"]'], [[], '--covers=[]']]) {
     const r = onPlan({ ...PLAN_FIELDS, covers })
     assert.equal(r.status, 0, r.stderr)
@@ -206,29 +206,29 @@ test('K2: --body and --covers go before --type, covers as a JSON array, an empty
   }
 })
 
-test('K3: --plan and no "body" is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K3: --plan and no "body" is refused', () => {
   const { body, ...fields } = PLAN_FIELDS
   refusedOnPlan(fields, /has no "body"/)
 })
 
-test('K4: --plan and no "covers" is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K4: --plan and no "covers" is refused', () => {
   const { covers, ...fields } = PLAN_FIELDS
   refusedOnPlan(fields, /has no "covers"/)
 })
 
-test('K5: --plan and a "comment" is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K5: --plan and a "comment" is refused', () => {
   refusedOnPlan({ ...PLAN_FIELDS, comment: 'c4' }, /"comment"/)
 })
 
-test('K6: a "covers" that is not an array is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K6: a "covers" that is not an array is refused', () => {
   refusedOnPlan({ ...PLAN_FIELDS, covers: 'LWY-1' }, /"covers" .*must be an array/)
 })
 
-test('K6b: --plan and a "body" that is not a string is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K6b: --plan and a "body" that is not a string is refused', () => {
   refusedOnPlan({ ...PLAN_FIELDS, body: ['Which way?'] }, /"body" .*must be a string/)
 })
 
-test('K6c: --plan and a "covers" entry that is not a string is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K6c: --plan and a "covers" entry that is not a string is refused', () => {
   refusedOnPlan({ ...PLAN_FIELDS, covers: ['LWY-1', 3] }, /"covers" .*must be .*string/)
 })
 
@@ -243,7 +243,7 @@ test('K7: without --plan, a "body" or a "covers" in the file is refused', () => 
   }
 })
 
-test('K8: a body with a backtick, a $, a newline and a leading dash reaches the CLI as written', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K8: a body with a backtick, a $, a newline and a leading dash reaches the CLI as written', () => {
   const body = `- starts with a dash: ${NASTY}`
   const r = onPlan({ ...PLAN_FIELDS, body })
   assert.equal(r.status, 0, r.stderr)
@@ -252,7 +252,7 @@ test('K8: a body with a backtick, a $, a newline and a leading dash reaches the 
   assert.ok(!r.calls[0].includes('--stdin'))
 })
 
-test('K9: --plan with no value is a usage error', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+test('K9: --plan with no value is a usage error', () => {
   const file = join(tmpdir(), 'raise-no-such-fields.json')
   const r = run(FIELDS, { args: ['--server', 'https://x.test', '--as', 'a/agent', 'LWY', file, '--plan', '--', 'leeway'] })
   assert.equal(r.status, 2, r.stderr)
