@@ -183,9 +183,9 @@ already says the line is superseded by the process: no divergence.
 
 An existing contract file (the instructions file `HARNESS.md` names: `CLAUDE.md`, `AGENTS.md` or
 `GEMINI.md`), and whether it already imports anything or already carries a `leeway-sdlc:begin` block. An
-existing `ENGINEERING.md`. Existing agent definitions named `sdlc-implementer`, `sdlc-reviewer` or
-`sdlc-divergence-reviewer` (in `.claude/agents`, `.codex/agents`, `.github/agents`, `.gemini/agents`,
-`.cursor/agents`, `.opencode/agents` or `.grok/agents`), existing hook files the wiring would merge into, or
+existing `ENGINEERING.md`. Existing agent definitions named `sdlc-implementer`, `sdlc-reviewer`,
+`sdlc-divergence-reviewer` or `sdlc-question-reader` (in `.claude/agents`, `.codex/agents`, `.github/agents`,
+`.gemini/agents`, `.cursor/agents`, `.opencode/agents` or `.grok/agents`), existing hook files the wiring would merge into, or
 skills (`.claude/skills`, `.agents/skills`, `.github/skills`, `.gemini/skills`, `.opencode/skills`, `.grok/skills`) named
 `shape-feature`, `plan-implementation`, `run`, `update`, `sync-repo` or `sdlc-tune`: a repo-local
 definition and a plugin-provided one with the same name is a confusion worth naming before it happens.
