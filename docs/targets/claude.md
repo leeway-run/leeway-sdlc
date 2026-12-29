@@ -178,5 +178,48 @@ and, when that wait ended, handed PRB-1 back with the Skill tool: `leeway-sdlc:p
   its other stories while `shape-project` runs (what the probe showed there was only another story's wait being acted on
   during the hand-over, by a stand-in's standing rule).
 
+## Delegations made together
+Whether two delegations made in one message run side by side, and how each result comes back (LWY-421.2, TC-2 of
+LWY-421). Run headless in a scratch directory outside any repo, with a fake `leeway` and a fake `gh` first on `PATH`:
+no Leeway server and no GitHub were called, and nothing was pushed. `$S` below is `/dev/shm/lwy-421.2-probe.n5QjAU`.
+
+The agent was a **throwaway stand-in**, not the plugin's reviewer: a scratch plugin (`$S/plug`) named `leeway-sdlc`
+with one agent, `probe-reviewer`, delegated twice (refs PRB-1 and PRB-2). It made one Bash call, `work.sh <ref>`,
+which wrote a start stamp, slept (10 seconds for PRB-1, 25 for PRB-2), wrote an end stamp and printed a verdict line.
+The session was told to post one `leeway comment add` per verdict, one at a time, once both were in.
+
+- **Claude Code version:** 2.1.358 (the sessions' model was `claude-opus-5-6`)
+- **Date:** 2026-12-26
+- **How it was started:** from `$S/repo` (a `.claude/settings.json` of `{}`), under `env -i` with `HOME`, `TMPDIR=$S/tmp`
+  and `PATH=$S/bin:$HOME/.local/bin:/usr/bin:/bin`:
+  `claude -p --plugin-dir $S/plug --permission-mode auto --setting-sources project --settings '{}' --verbose --output-format stream-json --max-turns 12 "<prompt>"`,
+  with `--strict-mcp-config` added for runs 2 to 4 (`$S/probe.sh`, `$S/prompt1.txt` to `$S/prompt4.txt`). Four sessions,
+  all exit 0. Run 1: both delegations in one message. Run 2: one per message. Runs 3 and 4: the same two with
+  `run_in_background: false` on each Agent call. Every line below was settled from the stream (`$S/run<n>/stream.log`),
+  the session transcripts and the stamps the stand-ins wrote (`$S/run<n>/stamps.log`), not from the model's summary.
+- **Both in one message:** yes. In run 1 the two Agent calls carry one message id.
+- **Both ran before either came back:** yes. Run 1, UTC: PRB-1 ran 13:21:50.289 to 13:22:00.296 and PRB-2 13:21:50.170
+  to 13:22:15.176. PRB-1's report reached the session at 13:22:02.680 and PRB-2's at 13:22:17.619. So both had started,
+  and ran at the same time for 10 seconds, before either report came back. PRB-2 was still running when PRB-1's arrived.
+- **Each came back as its own tool result:** no, not by default. By default the Agent tool's result is "Async agent
+  launched successfully", for both calls, before either agent had run (13:21:47.521 and .523). Each report arrived
+  later and separately: a message from that agent (its `SubagentHandback` call) and a task notification pointing to it,
+  one pair for each. The session was woken for PRB-1's alone, 15 seconds before PRB-2's. The Agent tool's
+  `run_in_background` parameter ("Agents run in the background by default") decides this. With it `false` (run 3), both
+  still ran side by side (PRB-1 13:23:02.783 to 12.789, PRB-2 13:23:02.868 to 27.876) and each call had its own tool
+  result (13:23:15.358 and 13:23:30.273), which held no report: "This agent's report was delivered to you as a message
+  ... it is not repeated here". The session's next call came after both (13:23:31.524).
+- **One per message, the contrast:** by default the two still ran at the same time (run 2: PRB-1 13:23:01.473 to
+  11.480, PRB-2 13:23:03.882 to 28.889), because each call returns at launch. With `run_in_background: false` they ran
+  one after the other (run 4: PRB-1 13:23:02.259 to 12.265, PRB-2 13:23:19.994 to 45.206).
+- **Writes:** in all four runs the fake's log holds the two `comment add` calls, PRB-1 then PRB-2, both after both
+  reports were in, as the prompt asked.
+- **Not shown:** the plugin's own `sdlc-divergence-reviewer` on a real plan; an interactive session (this was headless
+  `-p`); more than two delegations at once; reviews longer than a minute; a session that ends or is stopped with a report
+  still out; what a session does with a report that arrives during a write
+  of its own (in run 1 both reports were in before the first write; PRB-2's task notification was handed to the session
+  after that write's result); a session whose prompt says nothing of
+  when to post; any permission mode but `auto`; any target but Claude Code.
+
 ## Surprises
 None beyond the appended-command one above.

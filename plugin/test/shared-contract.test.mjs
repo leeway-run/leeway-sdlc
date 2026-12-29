@@ -120,7 +120,7 @@ test('S2e: no "done or cancelled" is left in the section', () => {
 
 const WHEN = '**When.**';
 pinSentences('AC-2', 'when the contract is written', WHEN, [
-  ['S3a', 'Once every story this session plans that step 1 does not hold has its `# Interview closed`.'],
+  ['S3a', 'Once every story this session plans that step 1 does not hold has its `# Interview closed`, or has its `# Departures` list posted and every question of its first round asked, but for the ones it holds for a later round.'],
   ['S3b', 'A story this session does not plan is not waited for and is not interviewed here.'],
   ['S3c', 'Until then no design doc is written for any story this session plans.'],
   ['S3d', 'Where the project has a contract already, read each story this session plans against it first and make the changes it needs ("A change is made in the file first").'],

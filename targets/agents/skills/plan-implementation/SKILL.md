@@ -81,6 +81,8 @@ whatever happened.
    story with criteria and a design that has not passed gets no task yet. On a return from the plan gate, the fixes
    its report names in the design doc and the technical criteria come before the design review, and the fixes it
    names in tasks come after the pass.
+   With more than one story to plan, or one story of a project whose Plan record has a `# Planning order` comment,
+   read where the planning order stands as well ("Planning order", "On resume").
    Count its coverage reports (comments opening `# Plan coverage:`, step 8) posted since the latest of four marks:
    - its last move to `ready`: the latest `thread` entry of kind `status` whose `data.to` is `ready`;
    - its last move into the plan step from `shape` or the shaped step. The thread records no step move, so read it
@@ -421,8 +423,8 @@ A departure is an open decision: a story with one is not past the interview unti
 ### Wait, then read
 
 Say once what you wait on and until when. Then wait on the round as `run` does: start one background wait per open escalation of the round, all together (`run`, "Wait, then
-carry on"), each started as `HARNESS.md`, "Waiting for an answer", says, polling nothing and doing no other work of this
-plan. `<ref>` is the entry's own `ref`, the story, the Plan record or a sibling story:
+carry on"), each started as `HARNESS.md`, "Waiting for an answer", says, polling nothing. `<ref>` is the entry's own
+`ref`, the story, the Plan record or a sibling story:
 
 ```sh
 node <plugin-files>/scripts/wait-answer.mjs --server <server> <ref> <eN> -- <cli>
@@ -440,6 +442,8 @@ node <plugin-files>/scripts/wait-answer.mjs --server <server> <ref> <eN> -- <cli
 Where `HARNESS.md` says `wait: stop`, skip the wait and act at once as for exit 2. A person can answer at once or days
 later: the answer is read the same way, and a re-invoke with one still open waits on it again, with no second comment or
 escalation. **A partly answered round is still open:** one answer of two starts nothing. Only the answer is an answer: a comment, a status change or an edited description is not.
+
+**While a question is open, the stories it does not hold are worked on first.** Start every wait of the round before any of that work. That is so for a design review's questions too, in place of the later start "The design review" gives them. An open question holds a story in two cases: its escalation is on that story; or its escalation is on the Plan record or on a sibling and names that story, as a shared question does, or a `Held on` of that story names it. Nothing is written for a story an open question holds: no design doc, no technical criteria and no task. Three things are still done for it. A `TC-n` of it that a review of the shared contract returns is corrected, so the contract can pass. A report of a review already delegated that covers it is still posted when it comes back. And where a person reopened a line of it and has answered, that answer is written and replied to as step 8, "The QUESTIONs", says, unless the story is halted: the question they answered holds nothing any more, and nothing else is written for the story. "The shared contract" leaves a held story out of everything else it reads again and brings in line. Once no open question and no halt holds it, on resume too, its design doc, its technical criteria and its tasks are read against the file as it stands and brought in line, before anything more is written for it. Where step 8 runs for other stories, a held story with no finished task list is named to the reviewer there as held. What must be done before a story may start is done too: the planning order is posted, and the shared contract is written and reviewed. Every other story that may start ("Planning order", "Who may start") is worked on as far as it goes with no answer: to its next question, or to the end of its plan. **What an answer starts is read story by story.** The escalations that went out together are waited on together (`PROCESS.md`, "Escalations go out in rounds"), and each story reads only the ones that hold it: a shared question belongs to the round of each story it names. Once every one that holds a story is answered, that story carries on, whatever is still open for another story. The planning order takes each answer as it comes: the line it settles, or the halt it makes, is posted without waiting for any other answer. Say which stories go on while which question is open. A wait that exits during that work is acted on once the write in hand is done, before the next write for any story. When none of that work is left, do no other work of this plan until a wait exits. Where no wait starts (`wait: stop`), do that work first and then act as for exit 2. This holds in every round, the interview's first one too: a story with no question open, that may start, starts while another story's question is open, and an answer that later shows it to build on another story halts it ("Planning order", "Who may start").
 
 **An answer is acted on under the skill whose role raised its escalation**: `planner` here, so this skill acts on it. An answer to an escalation of the `agent` role is not acted on under plan-implementation: it is shape-feature's. An answer is acted on for that story only: it neither holds nor moves another story of the session. Another story's wait that exits is acted on when it exits, whichever skill the session is in.
 
@@ -467,6 +471,197 @@ closed`: one line per escalation (`<ref> eN`, and which question), and one per q
 restates no answer. Another story of the round gets its own when its own table reaches this. Then carry on at step 3. A
 QUESTION from the divergence review (step 8) is not this interview: it comes after the design doc, on comments of its own, and it reopens nothing here.
 
+## Planning order
+
+**With more than one story to plan, the ones the others build on are planned and reviewed first, and everything else
+together.** A new order is found among the stories this session plans. A `cancelled` issue is not counted, and the
+Plan record is not a story. A story of the project that this session does not plan, planned already or not started,
+is not counted and adds no wait. This section runs once every story of the session has passed step 1 or is held
+there, and each story that passed has its `# Interview closed`, or has its `# Departures` list posted and every
+question of its first round asked, but for the ones it holds for a later round ("The first round"). It does not wait
+for the round's answers. In a session of more than one story, nothing of step 3 is written for a story before a
+`# Planning order` comment names it.
+
+**A wait the `# Planning order` comment in force names binds every session.** A session that plans the waiting
+story, alone or with others, holds it as "Who may start" says, until the story it waits on has passed or has left
+the project. **With one story to plan no planning order is found or posted**: it is planned as before, unless the
+comment in force on its project's Plan record names it. Then that comment is read, and its lines for that story
+are kept up ("On resume").
+
+**The order is never asked.** No escalation and no question in the session asks whether to plan a story first, or
+in which order. You find the order, post it and say it.
+
+### Find what each story builds on
+
+For each story, from its body, the answers its interview has so far and the code step 2 read, list what it
+**defines**: something that does not exist yet and that it brings, such as a field, a table, an op, a file or a
+section of one, a setting, a name another story would use. Then list what it **reads or changes**. Story B **waits
+on** story A only when all four hold:
+
+- A defines a thing, and B reads or changes that thing. Two stories that both change a thing that already exists
+  do not wait on each other for it;
+- the thing can be named in one line. A dependency that cannot be named holds nothing back;
+- A does not build on B as well, directly or through other stories. Stories that define things for each other, two
+  of them or a ring of any length (A for B, B for C, C for A), are planned together: no story of the ring waits on
+  another of it, and the names they share go in the shared contract. A wait or a halt that a new comment repeats
+  ("Post it, and say it") counts here too, as the held story building on the one it waits on or is halted for: no
+  new wait or halt closes a ring with it;
+- A has not passed ("Who may start"), and A is a story this session plans or the comment in force already has a line
+  that names B and A. A story that has passed holds nothing back. Neither does a story this session does not plan,
+  unless the comment in force has that line.
+
+**Size holds no story back**, and neither does a guess that one story is harder than another. With no dependency
+that can be named, every story is planned together: one story at a time is never the default.
+
+**An order that hangs on an open answer.** Questions of the round may still be open when the order is found. Where
+an option of an open question would have a story define a thing that another story reads or changes, and the
+option and the thing can each be named in one line, the order between the two is not known yet: the second story
+waits on that answer. An open question whose options would change no wait holds no other story back.
+
+Once the plan's shared contract is written ("The shared contract"), its `## Names` table must say the same: for a
+name, a story under *Read by* waits on the story under *Written by*, by the four conditions above. Where the table
+and the order disagree, one of them is wrong: correct it before any design doc is written.
+
+### Post it, and say it
+
+Post one comment on the Plan record, as `<alias>/planner`, with a body opening `# Planning order`:
+
+- a first line naming the stories that wait on nothing: each starts now, or as soon as its own interview is closed;
+- one line per wait, `<B> waits on <A>: <the thing A defines that B reads or changes>`;
+- one line per story whose order hangs on an open answer,
+  `<B> waits on the answer to <ref> eN: <A> would define <the thing>`;
+- one line per halted story, `<B> is halted for <A>: <the thing A defines that B reads or changes>`;
+- one line naming the stories held at step 1, or saying there are none;
+- where no story waits, the one line *"No story waits on another: all are planned together."*
+
+Every line names each of its stories by its ref, `<A>` and `<B>` above.
+
+The Plan record is found as "The developer interview" says; with none yet, run step 5.1 and step 5.2 now. Say
+the same lines in the session. **The latest `# Planning order` comment is in force.** Post a new one, never an
+edit, in three cases only: the set of stories changed (one was added, one was `cancelled` or left the project, or
+one came back from shaping); the shared contract's `## Names` table now names a different writer or reader; or an
+answer of the interview added a wait, removed one, or settled a line that waited on it. **A new comment repeats
+every line of the one before it**, whichever session posted that one and whether or not this session plans its
+stories, but for three kinds. A line goes when the story it waits on or is halted for has passed, or a story it
+names has left the project. A line that waited on an answer goes, or becomes a wait, once that answer is in. A wait
+or a halt goes when the answer or the `## Names` change this comment is posted for shows it no longer meets the
+four conditions: where an answer makes two stories define things for each other, the line between them goes and
+neither is halted. The last two are for a session that plans the story the line holds; any other session repeats
+the line.
+
+**The shared contract comes before any story.** Where the plan has one ("The shared contract"), it is written and
+reviewed after this comment is posted, and no story starts step 3 before it has passed.
+
+**It is not the build order.** It adds no blocking relation between stories or between tasks, and `run` reads
+none of it. The order in which stories are built is step 5.6's, as before.
+
+### Who may start
+
+A story **may start** step 3 when all three hold:
+
+- every story it waits on, by the latest `# Planning order` comment, has passed or has left the project. A story
+  has passed when its design has passed, as step 3, "The design review", reads it from that story's comments
+  opening `# Design review:` ("Where it stands, from Leeway alone", there), or when it is past the plan step: at
+  its plan gate or later, or at `ready` or later on a type that has no plan gate. The second is how a story whose type
+  writes no design doc passes, with technical criteria or without, and a story that reached its plan gate before
+  design reviews were made. A story has left the project
+  when it is `cancelled` or is no longer an issue of this project. A story that waits on nothing meets this at
+  once;
+- the latest comment gives it no line that waits on an answer. Such a line goes when its answer is in and a new
+  comment is posted ("Post it, and say it");
+- where the plan has a shared contract, that contract has passed its review, as "The shared contract" reads the
+  review in force from the Plan record's comments opening `# Shared contract review:`.
+
+These three are the order's own conditions. Step 3's guard still holds each story for itself: its interview closed
+and its departures settled ("The departures"). A story a person moved to another project is read against that
+project's Plan record: a line named here no longer holds it.
+
+Then:
+
+- **Every story that may start is worked on in the same pass.** Write the design doc and the technical criteria
+  of each, one after another, and wait for no review of one before writing the next. Their interview questions
+  went out in one round ("The developer interview"), and their design reviews are delegated together ("Reviews due
+  together run together").
+- **When a story passes its design review, the stories whose waits are now all released start together in the
+  next pass.** The next pass begins once the reviews delegated in the current pass have all come back. Say which
+  started, and on whose pass.
+- A story whose latest design review reads RETURN keeps the stories that wait on it waiting, and only those:
+  through its automatic rounds, while its design is out of rounds and the person is asked how to go on (step 3,
+  "Out of rounds"), and after the answer *Stop planning it*, until a person asks to plan it again. After *Review
+  the design once more* its new window decides, as for any story. Say which story waits on which each time you
+  report where the plan is.
+- **A story held at step 1 still holds the stories that wait on it.** What it defines is read from its body as it
+  stands, and it has no design to pass until it is back from shaping. Say so.
+- A story that has passed its design review goes on to its tasks and its plan gate, and so does one whose type
+  writes no design doc: each story that still waits is named to the reviewer there as held. It does not wait for
+  the stories that wait on it.
+- **A question open on one story holds that story, the stories that wait on it and the stories that wait on its
+  answer, and no other.** The rest of the pass goes on first, and the session waits after ("Wait, then read").
+- **The order holds a story only before it starts step 3, or by a halt (below).** A story that already has a
+  design doc or technical criteria is not held again, whatever happens later to the story it waited on: a RETURN
+  at its plan gate, a re-plan.
+
+**A story halted on an answer.** A story may have started step 3 before an answer of the round was in. Where an
+answer of the interview, in any round, shows that a story that has started reads or changes a thing another story
+defines, by the four conditions of "Find what each story builds on", the started story is halted: post a new
+`# Planning order` comment with its line, and say so in the session. A story at its plan gate or past it is not
+halted: for it the new name is a change to the shared contract and nothing more ("The shared contract", "A change
+is made in the file first").
+
+**Nothing more is written for a halted story, and nothing written for it is taken back.** Its design doc, its
+technical criteria, its design reviews and its tasks stay as they are: none is deleted, and none is rewritten while it
+is halted. No design review of it is delegated, no task of it is created or changed, and it is not taken to its plan
+gate. Where step 8 runs for other stories, it is named to the reviewer there as held. It stays halted while the story
+it is halted for has not passed: through that story's returned rounds, a design out of rounds and *Stop planning it*,
+as a waiting story does. Say which story is halted for which each time you report where the plan is. A design review
+of it that was already delegated is posted when it comes back, and nothing of it is sorted, asked, replied to or
+applied until the story goes on. "The shared contract" leaves a halted story out of everything it reads again and
+brings in line until then, on a change, on a PASS and after a correction alike: the row is written, and the story is
+brought in line when it goes on. A line of it that a person reopens is asked and waited on, and its answer is put in
+the plan only once the story goes on: until then step 0's table passes over a reopened line of it that has its answer.
+One thing is still done for it: a `TC-n` of it that a review of the contract returns is corrected as that section
+says, so the contract can pass.
+
+**A halted story goes on when the story it is halted for has passed or has left the project**, or when its line is
+gone from the latest `# Planning order` comment, read from that comment and that story's own comments, on resume too.
+A pass of that story after the latest comment that holds the line ends the halt for good, whatever happens to that
+story later: a new comment does not repeat the line, and only a halt posted after that pass holds the story again.
+Read its design doc, its technical criteria and its tasks again against the shared contract as it stands, and bring
+them in line: every shared name spelled as its row does, and the file cited. Then it carries on from where step 3,
+"The design review", finds it: with no design review yet, its design is reviewed; with one that passed, its tasks
+follow. Where its type writes no design doc there is none to review, and its tasks follow.
+
+### Reviews due together run together
+
+**When more than one delegation to the divergence reviewer is due at the same time, make them in one turn**,
+each as its own fresh agent, whatever their modes: the design reviews of the stories of one pass, a plan gate
+beside them. This holds where `HARNESS.md`, "Delegating to a named agent", says that delegations made together run
+side by side. Gate each reply and post each report as its own section says, one story after another: you are still
+the single writer to Leeway. Delegate only once all that can be written without a review is written. A review can be
+out alone, or come back while another is still out: until every review that is out is back, write nothing but their
+reports. A wait that exits meanwhile is acted on once those reports are posted, before anything else is written, in
+place of the sooner time "Wait, then read" gives. Where `HARNESS.md` does not say so, or says
+`governed-marker: required`, delegate one after another, in the planning order. Delegating together changes nothing
+else of a delegation: each still passes what its own section lists and meets that section's preconditions. The
+interview already works this way: several stories share one round, and every question that depends on no other answer
+goes out together.
+
+### On resume
+
+From Leeway alone, after the interview's "Where it stands". Nothing is posted before this section runs, as its first
+paragraph says. **With one story to plan**, read the latest `# Planning order` comment on its project's Plan record,
+where there is one: a line that names the story as waiting or halted holds it as "Who may start" says, and with no
+such line, or no comment, it is planned as before. **With more than one story** and no `# Planning order` comment on
+the Plan record, a session ended before it was posted: find the order and post it now, before anything more of step 3.
+With one, read the latest and each story's `# Design review:` comments, and the shared contract's review where the
+plan has one, work out again who may start, and say it: nothing is carried from the earlier session. A story of the
+session the latest comment does not name was added since: post a new one. Where an escalation of the interview was
+answered after the latest comment was posted, find the order again with that answer, and post a new one where a wait
+was added, removed or settled. **With one story or several**, whatever the dates of the comment and the answers:
+where a line that holds a story of this session waits on an answer that is in, or an answer of the interview or a
+`## Names` change shows that line no longer meets the four conditions, find that story's lines again and post a new
+comment. It is the one comment a session of one story posts, and there it adds no wait for another story.
+
 ## The shared contract
 
 **A plan of more than one story gets one shared contract, written and reviewed before any of its stories is
@@ -476,10 +671,14 @@ record is not counted. A story of the project that nobody has started to plan is
 the contract when it is planned ("A change is made in the file first"). With one story there is none: this
 section is skipped, and nothing else in this skill changes.
 
-**When.** Once every story this session plans that step 1 does not hold has its `# Interview closed`. A story
-this session does not plan is not waited for and is not interviewed here. Until then no design doc is written
-for any story this session plans. Where the project has a contract already, read each story this session plans
-against it first and make the changes it needs ("A change is made in the file first").
+**When.** Once every story this session plans that step 1 does not hold has its `# Interview closed`, or has its
+`# Departures` list posted and every question of its first round asked, but for the ones it holds for a later round.
+In a session of more than one story the planning order is posted first ("Planning order"). A story this session does
+not plan is not waited for and is not interviewed here. Until then no design doc is written for any story this
+session plans. The file is written from what the stories' bodies, the answers so far and the code fix. A name only
+an open answer would add or change is not waited for: it comes into the file as a change ("A change is made in the
+file first"). Where the project has a contract already, read each story this session plans against it first and make
+the changes it needs ("A change is made in the file first").
 
 **What it is.** A file in the repo, versioned with the code, beside the design docs: `<dir>/<first 8 hex of the
 project id>-shared-contract.md`, `<dir>` being the *Plans directory*, whatever the plan step's `designDoc` says.
@@ -734,8 +933,7 @@ through step 8 as any story does.
 Each question a design review leads to (a QUESTION, the decision a BLOCKER's fix needs, or how to go on once out of
 rounds) is posted and asked as this skill says, and however soon that part says to wait, the wait starts only once
 all that can be done for the plan's other stories is done, on a re-invoke too. Then each answer already in is acted
-on, and every question still open is waited on together: that wait does no other work of the plan (step 0, "Wait,
-then read").
+on, and every question still open is waited on together (step 0, "Wait, then read").
 
 ## 4. Two lists, and never one
 
@@ -1427,7 +1625,12 @@ names at least one thing that must be proven false. Every story passed the produ
 to the PO as one comment tied to a "how do we proceed?" escalation, and on *Hold* it was handed to shape-feature with a `# Shaping started` comment and planned again on the hand-back (nothing is handed over on *Split* or *Accept*). Every planned story, a new one too, has a `# Interview closed`, posted before its
 design doc, and no escalation of its interview open. Every planned
 story has a `# Departures` comment, posted before its design doc, and every line in force of it settled ("The
-departures"). Every planned story has its *Technical criteria* in the body (or, on a story planned before and not re-planned, pointed to from it, in the latest `# Technical criteria` comment), and a
+departures"). Where more than one story was planned together, the Plan record has a `# Planning order` comment,
+posted before the first design doc, and nothing was written for a story while the comment in force named it as
+waiting or halted and that wait was not released, but for a wait named after the story had started step 3 and for
+the two things a halted story still gets: a design review of it already delegated is posted, and a `TC-n` of it that
+a review of the shared contract returns is corrected.
+Every planned story has its *Technical criteria* in the body (or, on a story planned before and not re-planned, pointed to from it, in the latest `# Technical criteria` comment), and a
 *planned by* half on its Status line. Every story and task, and the Plan record, has a summary.
 And, for a type with a plan gate, the report is posted, every QUESTION in it is a comment of its own with an
 escalation on it, or held for the next round as "The QUESTIONs" says, and the story waits at
