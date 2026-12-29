@@ -153,3 +153,103 @@ test('a CLI that cannot be started exits 127 or 126, not 2, so nobody is sent to
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+// The plan form (LWY-440.1): a question raised on a project's plan. `--plan <projectId>`, and <ref> is the product's key.
+
+const { comment: _comment, ...NO_COMMENT } = FIELDS
+const PLAN_FIELDS = { ...NO_COMMENT, body: 'Which way do we go?', covers: ['LWY-1', 'LWY-2'] }
+
+const onPlan = (fields, option = ['--plan', 'p1']) => {
+  const dir = mkdtempSync(join(tmpdir(), 'raise-plan-'))
+  try {
+    const file = join(dir, 'fields.json')
+    writeFileSync(file, JSON.stringify(fields))
+    return run(fields, { args: ['--server', 'https://x.test', '--as', 'quiet-wren/agent', ...option, 'LWY', file, '--', 'leeway'] })
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+const refusedOnPlan = (fields, says) => {
+  const r = onPlan(fields)
+  assert.equal(r.status, 2, r.stderr)
+  assert.equal(r.calls.length, 0, 'the CLI ran')
+  assert.match(r.stderr, /nothing was raised/)
+  assert.doesNotMatch(r.stderr, /unknown option/)
+  assert.match(r.stderr, says)
+}
+
+test('K1: --plan runs `plan ask <KEY> <projectId>` once, never `escalation raise`, with --as as given', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  const r = onPlan(PLAN_FIELDS)
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(r.calls.length, 1)
+  assert.deepEqual(r.calls[0].slice(0, 9), ['--server', 'https://x.test', '--json', 'plan', 'ask', 'LWY', 'p1', '--as', 'quiet-wren/agent'])
+  assert.ok(!r.calls[0].includes('escalation'))
+})
+
+test('K2: --body and --covers go before --type, covers as a JSON array, an empty one as []', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  for (const [covers, sent] of [[['LWY-1', 'LWY-2'], '--covers=["LWY-1","LWY-2"]'], [[], '--covers=[]']]) {
+    const r = onPlan({ ...PLAN_FIELDS, covers })
+    assert.equal(r.status, 0, r.stderr)
+    const flags = r.calls[0].slice(9)
+    assert.deepEqual(flags.map((a) => a.split('=')[0]), ['--body', '--covers', '--type', '--question', '--context', '--tradeoff', '--advice', '--options', '--meanwhile'])
+    assert.equal(flags[0], '--body=Which way do we go?')
+    assert.equal(flags[1], sent)
+  }
+})
+
+test('K3: --plan and no "body" is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  const { body, ...fields } = PLAN_FIELDS
+  refusedOnPlan(fields, /has no "body"/)
+})
+
+test('K4: --plan and no "covers" is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  const { covers, ...fields } = PLAN_FIELDS
+  refusedOnPlan(fields, /has no "covers"/)
+})
+
+test('K5: --plan and a "comment" is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  refusedOnPlan({ ...PLAN_FIELDS, comment: 'c4' }, /"comment"/)
+})
+
+test('K6: a "covers" that is not an array is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  refusedOnPlan({ ...PLAN_FIELDS, covers: 'LWY-1' }, /"covers" .*must be an array/)
+})
+
+test('K6b: --plan and a "body" that is not a string is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  refusedOnPlan({ ...PLAN_FIELDS, body: ['Which way?'] }, /"body" .*must be a string/)
+})
+
+test('K6c: --plan and a "covers" entry that is not a string is refused', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  refusedOnPlan({ ...PLAN_FIELDS, covers: ['LWY-1', 3] }, /"covers" .*must be .*string/)
+})
+
+// Green before the plan form: a guard that the plain form takes on neither key.
+test('K7: without --plan, a "body" or a "covers" in the file is refused', () => {
+  for (const [key, value] of [['body', 'x'], ['covers', []]]) {
+    const r = run({ ...FIELDS, [key]: value })
+    assert.equal(r.status, 2, key)
+    assert.equal(r.calls.length, 0, `${key}: the CLI ran`)
+    assert.match(r.stderr, new RegExp(`does not know: "${key}"`))
+    assert.match(r.stderr, /nothing was raised/)
+  }
+})
+
+test('K8: a body with a backtick, a $, a newline and a leading dash reaches the CLI as written', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  const body = `- starts with a dash: ${NASTY}`
+  const r = onPlan({ ...PLAN_FIELDS, body })
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(r.calls.length, 1)
+  assert.equal(r.calls[0][9], `--body=${body}`)
+  assert.ok(!r.calls[0].includes('--stdin'))
+})
+
+test('K9: --plan with no value is a usage error', { skip: 'red-test-TC-4: the raise has no --plan option' }, () => {
+  const file = join(tmpdir(), 'raise-no-such-fields.json')
+  const r = run(FIELDS, { args: ['--server', 'https://x.test', '--as', 'a/agent', 'LWY', file, '--plan', '--', 'leeway'] })
+  assert.equal(r.status, 2, r.stderr)
+  assert.equal(r.calls.length, 0)
+  assert.doesNotMatch(r.stderr, /unknown option/)
+  assert.match(r.stderr, /raise: .*--plan/)
+  assert.match(r.stderr, /usage:/)
+})
