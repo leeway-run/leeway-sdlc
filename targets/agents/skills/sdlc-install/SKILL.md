@@ -333,7 +333,7 @@ Those three ship as stubs. The others are filled from detection:
 - `.sdlc/CONFIG.md` from `scaffold/CONFIG.md.tmpl`, trimmed to repo facts. No `{{...}}` survives; a row that
   does not apply says `n/a` and why.
 - `.sdlc/leeway.md` from `scaffold/leeway.md.tmpl`: `server:`, `product:`, `cli:`, `friction-project:`
-  (question 12), `filing-work:` (question 11) and an empty nit-collector table that `plan-implementation` appends to. **Never a token, a password or a credential
+  (question 12), `filing-work:` (question 11) and an empty nit-collector table, which holds a row only for a project that has a Plan record issue. **Never a token, a password or a credential
   file path.**
 - `ENGINEERING.md` from `scaffold/ENGINEERING.md.tmpl` (the floor), unless one exists: then map it.
 - The managed block from `scaffold/AGENT-BLOCK.md.tmpl` into the instructions file, between `leeway-sdlc:begin`

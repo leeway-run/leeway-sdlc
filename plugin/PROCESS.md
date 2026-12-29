@@ -515,6 +515,68 @@ An implementer that returns `BLOCKED` carries a `## Question` section. The orche
 paraphrase it: it runs the gate on the brief, posts the brief as a comment, raises the escalation from the
 block, and waits. **An escalation never moves an issue**; a status changes only by `--step` or `--status`.
 
+## A project's plan, or its Plan record
+
+Every project has one place for what belongs to the plan and to no single story: its status lines, its nits, the
+questions several stories share, the planning order and the reviews of the whole plan. That place is the
+project's own plan in Leeway. A project planned before 0.3.3 has an issue titled `Plan record` instead, and keeps
+it. A project is served one way only.
+
+**Which way is read from Leeway at the start of every invocation, before its first write.**
+
+- **By its Plan record**, when the project has that issue. A ref is named for it in one of three places: the last
+  line of the project's description (`Plan record: <ref>`), the project's row in the *Nit collectors* table of
+  `.sdlc/leeway.md`, or an issue titled `Plan record` in the project's `issue list`. The ref counts only when
+  `issue get <ref>` answers an issue whose `project.id` is this project. **One ref that counts is enough**,
+  whatever the other two places say: a stale row beside a good description line is still a project with a Plan
+  record. Where two refs count and differ, the description's wins, then the table's, then the titled issue's.
+  Everything the skills say about the Plan record then holds as written, the collector is that ref, and no plan
+  command is run for the project.
+- **By its plan**, only when none of the three names a ref that counts: a project this session creates, a
+  project nobody gave a Plan record, and a project whose every named ref answers `not_found` or names an issue of
+  another project. No issue titled `Plan record` is created for it, no `Plan record:` line is written, and no row
+  is added to the table.
+
+The way holds for every write of the invocation. A row that names a ref which is no longer an issue is left as it
+is and said once in the session: Leeway turned that Plan record into the project's plan, and the row can be
+deleted. Leeway kept that record's comments and escalations with their numbers, so an old Plan record ref in a
+heading or a `Held on` (`# Seam findings of <old ref> c<N>`, `Held on <old ref> eN`) means the plan's address
+with the same `c<N>` or `eN`, and is read so.
+
+**A project served by its plan needs a server that has one.** Before the first write, run `<cli> --server
+<server> plan ask --help`. Exit 0: go on. A non-zero exit whose error holds `unknown command`: write nothing,
+stop, and say *"This Leeway server (`<server>`) has no project plan, and this project has no Plan record issue.
+Update the server, then run this again. Nothing was created."* Any other failure is a failed Leeway call, not an
+old server. A project served by its Plan record is not checked: it works on any server.
+
+**What each use becomes.** Where a skill names the Plan record, a project served by its plan does this instead.
+The plan's address is `<KEY>-<project key>`: `plan.address`, and the `ref` of each of its questions.
+
+| For a project with a Plan record | For a project served by its plan |
+|---|---|
+| create the issue, write `Plan record: <ref>` into the project's description, append the table row | write the plan's body, and bring it up to date at every planning: `plan edit <KEY> <projectId> --as <alias>/planner --stdin body`, built from the body `project get` reads now, the planner's own lines replaced and every other line kept (`plan-implementation`, step 5.2) |
+| a status line, a status update, the `# Planning order` comment: `comment add <record> --stdin body` | `plan post <KEY> <projectId> --tag status --stdin body`, the same opening |
+| a nit: one line as a comment on the collector | `plan post <KEY> <projectId> --tag nit --stdin body` |
+| a review of the whole plan posted on the Plan record (`# Shared contract review:`, `# Seam review:`), `--as <alias>/reviewer` | `plan post <KEY> <projectId> --tag status --as <alias>/reviewer --stdin body`, the same opening |
+| a report over the 20,000-character cap goes across the comment and a reply | it goes across updates, posted in order. Every part but the last ends with the line `Continues in the next update.`, and every part after the first opens `# Continued from c<N>`, `c<N>` being the first part. A first part with that last line and no later update naming it is a report that was not posted whole: the review is still due |
+| a question several stories share: a comment on the Plan record, then an escalation with `"comment"` set to its `cN` | one call, `<raise> --server <server> --as <alias>/<role> --plan <projectId> <KEY> <fields file> -- <cli>`. The file also holds `"body"`, the text the comment would have had, opening as it would have, and `"covers"`, the refs of the stories it binds, and it holds no `"comment"`. The update and its escalation are written together or not at all |
+| a shared question that is held: a comment on the Plan record holding `Held on <ref> eN`, with no escalation, raised later "on that comment" | a status update with the same opening and the same `Held on <ref> eN` lines: `plan post <KEY> <projectId> --tag status --stdin body`. Once every escalation it holds on is answered and it is still undecided, it is raised by the one call above, its `"body"` the same text with `Held on` replaced by the line `Raised from c<N>`, `c<N>` being the held update. A held update with no later question naming it so is still held |
+| read it: `issue get <record> --json`, `comments` and `escalations[]` | `project get <KEY> <projectId> --json`: `plan.updates[]`, newest first, and `plan.questions[]` |
+| read one escalation of the Plan record with `issue get <ref> --json` (the wait's exit 5 and the role to answer as, the re-read after an answer, "On resume") | `project get <KEY> <projectId> --json`, `plan.questions[]`: the entry whose `ref` is the address and whose `number` is N, its `by.actor.role` included. A question asked about it is answered with `clarification answer <address> eN qN` |
+| "the latest comment on the Plan record opening X" | the first entry of `plan.updates` whose `body` opens X |
+| "after", by `createdAt` | by `at` |
+| wait on an escalation of the Plan record: `wait-answer … <record> <eN>` | `wait-answer … --plan <projectId> <address> <eN>`, the address and `eN` as the raise printed them (`escalation.ref`, `escalation.escalation`) |
+| `<record ref>` in a heading or a `Held on <ref> eN` | the plan's address: `# Seam findings of LWY-L1 c12`, `Held on LWY-L1 e2` |
+| the collector's status: `in_review` at the plan's end, `done` once the plan has merged into `main` | no status is set. The plan's end posts a status update opening `# Plan status: in review`, and the merge one opening `# Plan status: merged into main`; the latest of the two says where the plan stands |
+| "the Plan record aside", "never run the Plan record", "the Plan record is not a story" | nothing to set aside: the plan is not an issue and is in no list |
+
+**A refused plan write is never written somewhere else.** `comment_limit` (500 updates), `escalation_limit` (50
+questions), `project_archived` or any other refusal is a failed Leeway call: say the code and handle it as the
+skill handles any failed write. Never fall back to a comment on an issue, and never create a Plan record for it.
+
+**Three things the plugin never does on a plan:** post an update tagged `question` without its escalation, drop or
+reword a line of the body that is not the planner's own, and write to the plan of a project that has a Plan record.
+
 ## Records
 
 Every artifact of the loop is a Leeway record. The orchestrator writes each one.

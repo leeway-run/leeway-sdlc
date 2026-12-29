@@ -33,7 +33,7 @@ const commands = files(plugin).flatMap((path) =>
 );
 
 test('every issue create the plugin runs passes --summary', () => {
-  assert.ok(commands.length >= 7, `found only ${commands.length} issue create commands`);
+  assert.ok(commands.length >= 6, `found only ${commands.length} issue create commands`);
   const bare = commands.filter(({ command }) => !/\s--summary\s/.test(command));
   assert.deepEqual(bare, []);
 });
