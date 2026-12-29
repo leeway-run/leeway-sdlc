@@ -164,7 +164,7 @@ not an account of coverage.
 Seven stories edit PI and six edit DR, and each edit regenerates `targets/agents/`. So the stories are built one
 after another, each story blocked by the one before it:
 
-LWY-265 → LWY-418 → LWY-416 → LWY-420 → LWY-417 → LWY-422 → LWY-421 → LWY-440 → the release chore.
+LWY-265 → LWY-418 → LWY-416 → LWY-420 → LWY-417 → LWY-422 → LWY-421 → LWY-440 → LWY-473 → the release chore.
 
 LWY-419 edits only GC and its generated copies and is blocked by nothing; the release chore waits on it too.
 
@@ -203,6 +203,7 @@ The names above, in the table form LWY-416 requires of every shared contract.
 | `# Planning order` | comment opening | LWY-421 | none in this release |
 | the word `mode` in the delegation and DR's "What you receive" | input name | LWY-416 | LWY-420, LWY-417 |
 | PROCESS `## A project's plan, or its Plan record`; `# Plan status: in review`, `# Plan status: merged into `main``, `# Continued from c<N>`; the delegation line `plan: …`; the scripts' `--plan` form; the four headings and four line openings of a plan's body | section, comment openings, input line, script option, body form | LWY-440 | none in this release |
+| agent `sdlc-question-reader`; `plugin/craft/HOW-WE-ASK.md`; PROCESS `### Written for the person, then read by a fresh reader`, `### The overview in the session`, `### An answer given in the session`; the raise file's key `reader` (`clear`, `unclear: <what>`, `not read: <why>`); `## As first written`; the context line `A fresh reader could not tell: <what>`; the note opening `In the person's words, in the session on <date>: "<words>"` | agent, file, sections, key, heading, line, note form | LWY-473 | the release chore |
 
 ## Changes
 
@@ -233,3 +234,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-26, after LWY-421's third plan-gate review (c13): the halt stands aside from every re-read of LWY-416's section but for a returned `TC-n`; every line of the planning order names its stories by ref; one resume rule for a stale line. Read by LWY-416, LWY-421, LWY-440.
 - 2026-12-26, while LWY-417.1 was built: in the seam report, a value one story of this project shares only with another project's stories needs no contract row. Read by LWY-417.
 - 2026-12-26, after LWY-422.3's first round-0 review (c7): a line marked `# Reopened answer applied` is taken by step 0's resume row again once no raised QUESTION of its report is open and no newer `# QUESTIONs applied` reply is there, a held one or not. Read by LWY-422.
+- 2026-12-29: LWY-473 was added to the release after LWY-440, with its names. Read by LWY-439.
