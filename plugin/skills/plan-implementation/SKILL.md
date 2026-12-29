@@ -1079,6 +1079,7 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
    Adopting a project that already has a Plan record (a row there, or the interview made it): use that collector, and
    create nothing, adding a missing row and a missing `Plan record: <ref>` line; when its `issue.summary` is empty, fill one in the same way as an adopted
    story's (step 3).
+   A row it adds to `.sdlc/leeway.md` holds an id and a ref and nothing else: stage it for the orchestrator's commit.
 
    `<type>`, for an issue that is not plannable work (a follow-up `run` files; a Plan record took it): `chore` when
    the process has it and it has no `shape`, `plan` or `gate` step; else the first type in `process get` with none of
