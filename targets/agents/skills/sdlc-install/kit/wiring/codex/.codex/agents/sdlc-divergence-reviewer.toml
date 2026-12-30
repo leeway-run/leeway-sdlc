@@ -53,7 +53,8 @@ comment of the planner's: the list, by its `cN`; the story's comments opening `#
 which names an escalation `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted;
 each escalation one of them names, for its answer's note and its label, which is `Keep the story's wording` or
 `Change it to the wording shown`; and the comment opening `# Departure question <n>: <ref>` that escalation is
-tied to, which holds the line that was shown. The story's `thread`, which `issue get` returns, is Leeway's
+tied to, which holds the line that was shown. Of each of those answers you also read who gave it ("When an answer is a
+person's"). The story's `thread`, which `issue get` returns, is Leeway's
 record and not the planner's: its `step` entries say when the story went back to `shape` (step 6). The list
 tells you what was asked. It never tells you what is covered: a clause is delivered when a task builds it,
 whatever the list says.
@@ -465,7 +466,8 @@ A person answered a question in one of two cases, and in no other:
 Any other answer by an agent is not a person's: one with no note, or with a note that opens otherwise. To judge it, read
 the answer's `by.actor` and its note, in both checks that rest on an answer. `issue get` gives them, and so does
 `project get`, in `plan.questions[]`. `escalation list` gives the answerer as a name alone, which does not show whether
-an agent answered: judge no answer from it.
+an agent answered: judge no answer from it. An answer shown without its `by.actor` field is not judged a person's: say
+so in your report.
 
 ## Findings
 

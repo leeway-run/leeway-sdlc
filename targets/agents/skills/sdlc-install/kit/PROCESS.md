@@ -576,12 +576,13 @@ every shared question that names it, though that one is filed on the plan or the
 `covers` (`project get`), and one on a Plan record has them in its comment.
 
 The table has four columns: the ref and `eN`, the question, the suggested answer and the catch. Where a question has no
-suggested answer, its row says so. First come the questions that hold up work, marked so, then the ones that matter
+suggested answer, its row says so. Where no catch is written for it, the row says that too: never make one up. First come the questions that hold up work, marked so, then the ones that matter
 most, marked so too. Under the table, say that the person can answer in Leeway or right there in the session.
 
 ### An answer given in the session
 
-A person's reply in the session that clearly picks an option of an open question is their answer to it. The orchestrator
+A person's reply in the session that clearly picks an option of an open question is their answer to it. It is recorded
+also where a rule says to write nothing while the question is open, or before its answer. The orchestrator
 records it, never a subagent, as `<alias>/agent`, with the note in a file:
 
 ```sh
@@ -597,6 +598,12 @@ does not fit beside them, quote the part that picks the option and every conditi
 reply** is never quoted: quote the words around it and put `[left out]` where it stood. A yes to several questions at
 once is recorded on each one it clearly picks an option of, with the same quote. **A write the CLI refuses records
 nothing:** tell the person so, with what the CLI printed.
+
+**Once it is recorded, do what the skill that raised the question does when a wait for it exits 0**, without waiting for
+a wait to report it. That holds whether a wait for the question is still running, has ended or never started, and
+whatever a running one exits with later needs nothing more. Another question of the round that is still open, with no
+wait running for it, is treated as a re-invoke of that skill would treat it. A question raised without a wait, a debt
+proposal for one, is not acted on now: it is read where the skill says.
 
 **Not clear which option:** ask in the session what they meant, and record nothing until a reply picks one. This is the
 one exception to "No agent asks the human a question in the terminal": the question is already in Leeway.

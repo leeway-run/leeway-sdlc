@@ -74,7 +74,8 @@ say so.
 **Wait, then carry on.** Raise each with `<raise>` (`escalation.escalation` in what it prints is the `eN`), then wait on the round
 as `run` does: start one background wait per open escalation of the round, all together (`run`, "Wait, then carry on", with this skill in place of `run`):
 say once what you wait on and until when, start the wait as `HARNESS.md`, "Waiting for an answer", says, answer a
-question the PO asks of you and wait again (exit 5), and write nothing while one is open. On any exit but 0 and 5,
+question the PO asks of you and wait again (exit 5), and write nothing while one is open but a reply recorded as its
+answer. On any exit but 0 and 5,
 or where `HARNESS.md` says `wait: stop`, stop the turn as run's table says, naming the story and its open
 escalations: re-invoking `shape-feature` resumes from step 1, reading the answers that came. **On every answer of the round, carry on as a re-invoke would**,
 writing nothing twice: step 1 reads the answers, a follow-up goes out as step 3 says and is waited on the same way,

@@ -45,7 +45,7 @@ asked against its read-back, step 6's plan once every one is). On any exit but 0
 `wait: stop`, stop the turn, naming the issue, the escalations and why (exit 2: no answer by the deadline; 3: Leeway
 did not answer; 4: run `leeway login --server <server>`; 1 or any other: a bug in this run), and say what a re-invoke
 does. **A re-invoke does not resume yet**: this skill has no resume path. Re-invoked while an escalation of its
-interview on that issue is open (`<cli> issue get <ref> --json`, `escalations[]`), it asks nothing again, in the terminal or by escalation, and writes nothing: it names
+interview on that issue is open (`<cli> issue get <ref> --json`, `escalations[]`), it asks nothing again, in the terminal or by escalation, and writes nothing but a reply recorded as its answer: it names
 the open escalations, says they can be answered in Leeway or right there in the session, and stops. Once none is open, a re-invoke starts the
 interview over from step 1, and the answers already on the issue are not read back.
 Each escalation carries the fields of

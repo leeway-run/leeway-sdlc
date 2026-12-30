@@ -455,8 +455,8 @@ escalation. **A partly answered round is still open:** one answer of two starts 
 **An answer is acted on under the skill whose role raised its escalation**: `planner` here, so this skill acts on it. An answer to an escalation of the `agent` role is not acted on under plan-implementation: it is shape-feature's. An answer is acted on for that story only: it neither holds nor moves another story of the session. Another story's wait that exits is acted on when it exits, whichever skill the session is in.
 
 **An answer that settles a question still open** does not close it: nothing can withdraw an escalation, and you do not
-answer one yourself. A reply the person gives to it in the session that clearly picks an option is recorded, and recording it is not answering it yourself (`PROCESS.md`, "An answer given in the session"). Say in the session that eN is settled by eM and only needs its answer, raise nothing about it, and
-keep waiting. An answer that ends the work is followed: stop there and say so, and that any other stays open.
+answer one yourself. Say in the session that eN is settled by eM and only needs its answer, raise nothing about it, and
+keep waiting. An answer that ends the work is followed: stop there and say so, and that any other stays open. A reply the person gives to it in the session that clearly picks an option is recorded, and recording it is not answering it yourself (`PROCESS.md`, "An answer given in the session").
 
 ### The next round
 
@@ -866,7 +866,8 @@ precondition are not part of this delegation: those are written in step 4, after
 **Where it cannot read Leeway**, step 8's list of what to paste is not used. Paste instead the story's title and
 body, its latest `# Technical criteria` comment where the body points to one, its `# Departures` comment, each
 escalation the design doc links (its question, options, answer and who answered) and, on a later round, the
-previous design review. No task is pasted.
+previous design review. No task is pasted. Paste each of those answers as read, with its `by.actor` and its note, never
+a name alone.
 
 Gate the reply by the first three checks of step 8, "Gate the reply", with this read log: the story, with its
 title as Leeway holds it, the `# Technical criteria` comment where the body points to one, and the design doc's
@@ -1275,7 +1276,8 @@ however it returns. Pass:
   paste the verbatim description of every project, story and task, and the latest `# Technical criteria` comment
   of every story whose body points to one.**
   Paste too each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and
-  the answer of each escalation those name, and the story's `thread` entries of kind `step`. In a plan with a shared
+  the answer of each escalation those name, and the story's `thread` entries of kind `step`. Each such answer is pasted
+  as read, with its `by.actor` and its note, never a name alone. In a plan with a shared
   contract, paste too the latest comment on the Plan record opening `# Shared contract review:`, and the description of
   every task of each story a row's `Written by` names. In a project served by its plan, the plan's updates opening
   `# Shared contract review:` are pasted as the Plan record's comments would be.
