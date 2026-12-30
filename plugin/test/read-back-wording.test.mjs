@@ -42,7 +42,22 @@ test("run's follow-up names the pick by the label that was raised", () => {
 });
 
 test('the first example says it was asked before the rule changed', () => {
-  says(read('craft/HOW-WE-ASK.md'), 'Asked before this rule of planning changed: "today" below means the day it was asked.', 'HOW-WE-ASK');
+  says(read('craft/HOW-WE-ASK.md'), 'Asked before planning changed how it treats a waiting story: "today" below means the day it was asked.', 'HOW-WE-ASK');
+});
+
+test('the question line says what is being decided and does not lean towards the pick', () => {
+  const craft = read('craft/HOW-WE-ASK.md');
+  says(craft, '- The question says what is being decided, so the person knows what they would be agreeing to.', 'HOW-WE-ASK');
+  says(craft, '- Every option answers the question, and the question does not lean towards the suggested one: a "how" does not become a "should we" about that option.', 'HOW-WE-ASK');
+});
+
+test('the asker compares a reworded question with its first wording, whatever the reader answers', () => {
+  const craft = read('craft/HOW-WE-ASK.md');
+  says(craft, 'Put the text of a reworded question beside its first wording before the reader gets it: the same decision, the same choices, nothing lost that the person needs to choose.', 'HOW-WE-ASK');
+  says(craft, 'The reader never sees the first wording, so its `CLEAR` does not settle this.', 'HOW-WE-ASK');
+  const list = fieldList();
+  says(list, '**The asker compares a reworded question with its first wording**, the text itself and before the reader gets it: the same decision, the same choices, nothing lost that the person needs to choose.', 'PROCESS');
+  says(list, 'The reader never sees the first wording, so its `CLEAR` does not settle this.', 'PROCESS');
 });
 
 test('a fields file with a blank to fill in has one for "reader" too', () => {

@@ -24,6 +24,9 @@ has the types, the limits and the steps before a question is raised.
 - Use short sentences, one idea each. Say "you" to the person who answers.
 - Name a thing by what it does for them. A file or function name belongs in the linked comment.
 - Name each option by what the person gets, so the labels alone tell them apart.
+- The question says what is being decided, so the person knows what they would be agreeing to.
+- Every option answers the question, and the question does not lean towards the suggested one: a "how" does not become
+  a "should we" about that option.
 - A label a skill names is used word for word, since the skill reads the answer back by it. Explain it in the argument.
 - The words a skill says a question begins with stay as they are, since it finds the question by them.
 - When the choice clearly changes what people experience when using the product, each option says what they would see,
@@ -34,9 +37,13 @@ has the types, the limits and the steps before a question is raised.
 
 Read your draft once as the person. Could you answer it having read nothing else?
 
+Put the text of a reworded question beside its first wording before the reader gets it: the same decision, the same
+choices, nothing lost that the person needs to choose. The reader never sees the first wording, so its `CLEAR` does not
+settle this.
+
 ## Example: LWY-421.3 e1
 
-Asked before this rule of planning changed: "today" below means the day it was asked.
+Asked before planning changed how it treats a waiting story: "today" below means the day it was asked.
 
 **Before** (shortened):
 

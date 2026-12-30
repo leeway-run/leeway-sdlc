@@ -429,6 +429,9 @@ opening the report behind it. **What each text says** is in `craft/HOW-WE-ASK.md
   skill reads the answer back by it, and the argument explains it. So are the words a skill says a question begins with,
   since it finds the question by them. Any other label may be reworded as the question is made readable: an answer is
   then compared with the label as it was raised, never with the one in a block or a report.
+- **The asker compares a reworded question with its first wording**, the text itself and before the reader gets it: the
+  same decision, the same choices, nothing lost that the person needs to choose. The reader never sees the first
+  wording, so its `CLEAR` does not settle this.
 - **At most 1,000 characters** each in the question, the context, the trade-off, the advice and each argument; a
   label at most 60 and `"meanwhile"` at most 500. A context that would not fit lists the worst items, then says how
   many more there are and where they are ("and 4 more MINOR findings, in c12").
