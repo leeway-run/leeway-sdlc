@@ -43,7 +43,7 @@ const stepTwo = () => {
 test('shape-feature puts its pick first, marked suggested, with why in advice and its catch in the trade-off', { skip: 'red-test-AC-4: shaping gives no suggestion yet' }, () => {
   holds(shape(), '**Your pick comes first and is marked `"suggested": true`**, `"advice"` says why and `"tradeoff"` carries its catch.', 'shape-feature');
   // The older order, beside "your pick comes first", would give two first places.
-  assert.ok(!norm(shape()).includes('the likeliest answer first'), 'shape-feature still puts the likeliest answer first');
+  assert.doesNotMatch(norm(shape()), /likeliest[^.]*first/i, 'shape-feature still puts the likeliest answer first');
 });
 
 test("shape-feature's example of a fields file shows the suggested option, its advice and its catch", { skip: 'red-test-AC-4: the example shows no suggestion yet' }, () => {
@@ -57,7 +57,7 @@ test("shape-feature's example of a fields file shows the suggested option, its a
 });
 
 test('the question about a rule of the intent doc gets a suggestion too', { skip: 'red-test-AC-4: step 2 still says no advice and no suggested option' }, () => {
-  holds(stepTwo(), 'This question gets a suggestion too, as every question here does.', 'shape-feature step 2');
+  holds(stepTwo(), 'The rule for your pick holds for this question too.', 'shape-feature step 2');
   assert.doesNotMatch(norm(stepTwo()), /no advice|no suggested option/i);
 });
 
@@ -98,7 +98,8 @@ const NOTHING = [
   /\bno suggest(ed|ion)/i,
   /\bmarks? no option\b/i,
   /\bno option (is )?(marked )?`?"?suggested/i,
-  /\b(does not|do not|doesn't|don't|never) (recommends?|suggests?|advises?)\b/i,
+  // The lookahead lets through "never suggest *Leave it OPEN*", a rule about that one option.
+  /\b(does not|do not|doesn't|don't|never) (recommends?|suggests?|advises?)\b(?![^.]{0,10}Leave it OPEN)/i,
   /\b(recommends?|suggests?|advises?) (nothing|neither|no )/i,
   /\b(gives?|offers?|raises?) no (advice|suggestion|recommendation|pick)\b/i,
   /\bwithout (a |any )?(suggestion|advice|recommendation)\b/i,
