@@ -45,9 +45,9 @@ test('the first example says it was asked before the rule changed', () => {
   says(read('craft/HOW-WE-ASK.md'), 'Asked before planning changed how it treats a waiting story: "today" below means the day it was asked.', 'HOW-WE-ASK');
 });
 
-test('the question line says what is being decided and does not lean towards the pick', () => {
+test('the question line says what would change or be chosen and does not lean towards the pick', () => {
   const craft = read('craft/HOW-WE-ASK.md');
-  says(craft, '- The question says what is being decided, so the person knows what they would be agreeing to.', 'HOW-WE-ASK');
+  says(craft, '- The question says what would change or be chosen, so the person knows what they would be agreeing to.', 'HOW-WE-ASK');
   says(craft, '- Every option answers the question, and the question does not lean towards the suggested one: a "how" does not become a "should we" about that option.', 'HOW-WE-ASK');
 });
 

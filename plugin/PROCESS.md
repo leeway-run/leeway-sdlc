@@ -423,8 +423,8 @@ opening the report behind it. **What each text says** is in `craft/HOW-WE-ASK.md
   the criteria allow more than one answer; a product or scope choice;
   a new op or whether something is an op; removing or renaming a response field; the schema; auth; an ownership boundary;
   a rule in the intent doc.
-  A spec amendment never comes to the triage. `shape-feature` does not recommend: it puts the likeliest answer first, marks no
-  option suggested, gives no Advice and takes the PO's answer as given.
+  A spec amendment never comes to the triage. `shape-feature` suggests an answer like every other skill, and never
+  takes its suggestion as the PO's answer.
 - **What a skill reads back stays as the skill has it.** A label a skill names is used word for word, because the
   skill reads the answer back by it, and the argument explains it. So are the words a skill says a question begins with,
   since it finds the question by them. Any other label may be reworded as the question is made readable: an answer is

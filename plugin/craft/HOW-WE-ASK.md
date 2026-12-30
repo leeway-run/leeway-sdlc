@@ -24,7 +24,7 @@ has the types, the limits and the steps before a question is raised.
 - Use short sentences, one idea each. Say "you" to the person who answers.
 - Name a thing by what it does for them. A file or function name belongs in the linked comment.
 - Name each option by what the person gets, so the labels alone tell them apart.
-- The question says what is being decided, so the person knows what they would be agreeing to.
+- The question says what would change or be chosen, so the person knows what they would be agreeing to.
 - Every option answers the question, and the question does not lean towards the suggested one: a "how" does not become
   a "should we" about that option.
 - A label a skill names is used word for word, since the skill reads the answer back by it. Explain it in the argument.
@@ -54,7 +54,7 @@ Asked before planning changed how it treats a waiting story: "today" below means
 
 **After:**
 
-- Question: While a story waits for your answer, may planning still fix one wrong line in it so other stories can go on?
+- Question: While a story waits for your answer, may planning still fix one wrong line in it?
 - Context: Today one open question can stop every story in the plan.
   Why: the stories use some of the same names, and a check compares them all. It can find a wrong technical line in the
   waiting story, and while that line stays wrong no story can go on. The rule today is to write nothing for a story with

@@ -72,12 +72,11 @@ test('TC-1: the CLI\'s own raise, with the fields as flags, is not said to sit o
 
 const TYPES = ['blocker', 'clarification', 'debt', 'nit'];
 
-test('TC-4: every fields file has a type, a question, a context, a trade-off, options and meanwhile; advice but in shape-feature', () => {
+test('TC-4: every fields file has a type, a question, a context, a trade-off, options, meanwhile and advice', () => {
   for (const [path, f] of fieldFiles) {
     for (const k of ['type', 'question', 'context', 'tradeoff', 'options', 'meanwhile']) assert.ok(k in f, `${path}: no "${k}"`);
     assert.ok(TYPES.includes(f.type) || /^<[Tt]ype>$/.test(f.type), `${path}: type ${f.type}`);
-    if (path === 'skills/shape-feature/SKILL.md') assert.ok(!('advice' in f) && !f.options.some((o) => o.suggested), `${path}: shape-feature advises`);
-    else assert.ok('advice' in f, `${path}: no "advice"`);
+    assert.ok('advice' in f, `${path}: no "advice"`);
   }
 });
 
@@ -178,12 +177,11 @@ test('TC-4: plan-implementation and shape-feature name their types', () => {
   assert.equal(fieldFiles.find(([p]) => p === 'skills/shape-feature/SKILL.md')[1].type, 'clarification');
 });
 
-test('TC-5: shape-feature keeps the likeliest answer first, takes the PO\'s answer as given and marks no pick', () => {
-  assert.match(shape, /2 to 5 options, the likeliest answer first/);
-  assert.match(shape, /\*\*No pick:\*\* no `"advice"`, and no option is marked `"suggested"`, since the answer is the PO's to give\./);
+test('TC-5: shape-feature puts its pick first and takes the PO\'s answer as given', () => {
+  assert.match(shape, /2 to 5 options, your pick first/);
+  assert.match(shape, /\*\*Your pick comes first and is marked `"suggested": true`\*\*, `"advice"` says why and `"tradeoff"` carries its catch\./);
   assert.match(shape, /Take the PO's answer as given; where they are unsure, it is an `OPEN:` line, not a nudge toward an answer/);
-  assert.doesNotMatch(shape, /recommend/i);
-  assert.match(process_, /`shape-feature` does not recommend: it puts the likeliest answer first, marks no option suggested, gives no Advice and takes the PO's answer as given\./);
+  assert.match(process_, /`shape-feature` suggests an answer like every other skill, and never takes its suggestion as the PO's answer\./);
 });
 
 test('TC-5: the implementer\'s ## Question and the reviewer\'s Escalates carry the fields, in the agents and templates', () => {
