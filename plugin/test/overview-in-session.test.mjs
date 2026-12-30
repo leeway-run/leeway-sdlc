@@ -66,6 +66,18 @@ const NONE = 'With no question open, show no table.';
 const FROM = 'Read the questions from Leeway each time, with `<cli> --server <server> escalation list <KEY> --projectId ' +
   '<project.id> --json`, so that one from an earlier run is in it, and keep those of the issue, story or project the ' +
   'session works on.';
+const SHARED = "Those of a story include its tasks' questions, every shared question that names it, though that one is " +
+  'filed on the plan or the Plan record, and every question a `Held on` of it names.';
+const FIND = "The list does not say which stories a shared question names: a plan's question has them in `covers` " +
+  '(`project get`), and one on a Plan record has them in its comment.';
+
+// The answer rules answer-in-session.test.mjs pins that a skill could copy.
+const ANSWER_RULES = [
+  "A person's reply in the session that clearly picks an option of an open question is their answer to it.",
+  '**Not clear which option:** ask in the session what they meant, and record nothing until a reply picks one.',
+  '**A secret in the reply** is never quoted: quote the words around it and put `[left out]` where it stood.',
+  'A standing instruction, such as "do what you think best", is never recorded as a pick.',
+];
 
 test('PROCESS has the two subsections after the steps before a raise, inside the escalations section', { skip: 'red-test-TC-1: the two subsections are not written' }, () => {
   const lines = escalations().split('\n');
@@ -103,6 +115,11 @@ test('it is read from Leeway, so a question of an earlier run is in it', { skip:
   says(FROM);
 });
 
+test("a story's overview holds its tasks' questions and every shared question that names it", { skip: 'red-test-AC-5: a shared question can drop out' }, () => {
+  says(SHARED);
+  says(FIND);
+});
+
 // The skills that raise (skills-wait.test.mjs holds this list against the folder).
 
 const SKILLS = ['run', 'plan-implementation', 'shape-feature', 'sync-repo', 'sdlc-install', 'sdlc-tune'];
@@ -123,8 +140,8 @@ for (const name of SKILLS) {
     cites(name, WRITTEN, RAISE);
     cites(name, OVERVIEW, HALT);
     cites(name, ANSWER, HALT);
-    for (const sentence of [WHEN, UNCHANGED, COLUMNS, ORDER, NONE]) {
-      assert.ok(!norm(skill(name)).includes(sentence), `${name} restates the overview: ${sentence}`);
+    for (const sentence of [WHEN, UNCHANGED, COLUMNS, ORDER, NONE, ...ANSWER_RULES]) {
+      assert.ok(!norm(skill(name)).includes(sentence), `${name} restates a rule of PROCESS: ${sentence}`);
     }
   });
 }
@@ -144,6 +161,7 @@ const GENERAL = [
   /what exists today in that area and what is unclear/i,
   /argument(,)? (at most 1,000 and )?saying what is written if it is picked/i,
   /argument \(what is set up if it is picked/i,
+  /`"meanwhile"` saying what stays blocked and what does not/i,
 ];
 
 // What one particular raise must hold stays (the design's section 5).
@@ -153,6 +171,10 @@ const KEPT = {
     'The context says what the round did',
     'its context the finding and what leaving it costs',
     'the lines (each with its task and round) in the question\'s context comment and in `"context"`',
+    // The round-0 cap, the round cap and the issue run's stop.
+    'what it says and its `cN`, and names the owner',
+    'what it says and its `cN`, and whose options',
+    "context the status comment's *Stopped on* in plain lines",
   ],
   'plan-implementation': [
     'the clause and the proposed wording quoted in full in `"context"`',
@@ -179,9 +201,11 @@ for (const name of SKILLS) {
 
 // A fields file a skill writes out with placeholders or a sample, its pick marked. run's copy of a block, whose values
 // are the block's own lines, has "<Trade-off>" and is left out.
+// A json fence with no "options" is not a fields file.
 const examples = () =>
   SKILLS.flatMap((name) =>
     [...skill(name).matchAll(/^( *)```json\n([\s\S]*?)\n\1```$/gm)]
+      .filter((m) => m[2].includes('"options"'))
       .map((m) => [name, JSON.parse(m[2])])
       .filter(([, f]) => f.tradeoff !== '<Trade-off>'),
   );

@@ -55,13 +55,18 @@ const says = (sentence) => holds(answer(), sentence, `"${ANSWER}"`);
 
 const IS_ANSWER = "A person's reply in the session that clearly picks an option of an open question is their answer to it.";
 const RECORDS = 'The orchestrator records it, never a subagent, as `<alias>/agent`, with the note in a file:';
-const COMMAND = '<cli> --server <server> escalation answer <ref> <eN> --as <alias>/agent --option "<label>" --stdin note < <file>';
+const COMMAND = "<cli> --server <server> escalation answer <ref> <eN> --as <alias>/agent --option '<label>' --stdin note < <file>";
+const QUOTED = "Keep the label inside those single quotes and write each apostrophe in it as `'\\''`: the shell then passes it " +
+  'on as it is and runs nothing in it.';
+const REFUSED = '**A write the CLI refuses records nothing:** tell the person so, with what the CLI printed.';
 const NOTE = 'The note opens `In the person\'s words, in the session on <YYYY-MM-DD>: "<their words>"` and ends ' +
   '`Recorded by the agent.`';
-const LIMIT = 'A note holds at most 1,000 characters: of a longer reply, quote the part that picks the option, as written.';
+const LIMIT = 'A note holds at most 1,000 characters: of a longer reply, quote the part that picks the option and every ' +
+  'condition on it, as written.';
 const SEVERAL = 'A yes to several questions at once is recorded on each, with the same quote.';
 const UNCLEAR = '**Not clear which option:** ask in the session what they meant, and record nothing until a reply picks one.';
-const ONE_THING = 'It is the one thing asked there, since the question is already in Leeway.';
+const ONE_THING = 'This is the one exception to "No agent asks the human a question in the terminal": the question is already ' +
+  'in Leeway.';
 const SECRET = '**A secret in the reply** is never quoted: quote the words around it and put `[left out]` where it stood.';
 const NEVER = '**Never record** an answer the person did not give or a guess, and never put your own words in the quote.';
 const STANDING = 'A standing instruction, such as "do what you think best", is never recorded as a pick.';
@@ -77,11 +82,20 @@ test('the record is the CLI\'s answer, its note read from a file and never a com
   assert.deepEqual(fenced, [COMMAND]);
 });
 
+// A label can hold quotes, a backtick or `$(...)`, since it may come from a block drawn from code.
+test('a label reaches the CLI as it is, whatever it holds', { skip: 'red-test-AC-6: nothing says how the label is quoted' }, () => {
+  says(QUOTED);
+});
+
+test('a write the CLI refuses is told to the person', { skip: 'red-test-AC-6: a refused write records nothing unseen' }, () => {
+  says(REFUSED);
+});
+
 test("the note opens with the fixed words and the person's quote, and ends with who recorded it", { skip: 'red-test-TC-6: the note has no fixed form' }, () => {
   says(NOTE);
 });
 
-test("a reply too long for a note is quoted in the part that picks the option", { skip: 'red-test-TC-6: the note has no fixed form' }, () => {
+test('a reply too long for a note is quoted in the part that picks the option, with its conditions',{ skip: 'red-test-TC-6: the note has no fixed form' }, () => {
   says(LIMIT);
 });
 
@@ -106,6 +120,37 @@ test('a standing instruction is not a pick', { skip: 'red-test-AC-6: nothing for
   says(STANDING);
 });
 
+// The skills' own "never answer" and "never ask" rules: each exception follows its rule, in the same paragraph.
+
+const OWN = 'Recording the reply a person gave in the session is not answering your own escalation (`PROCESS.md`, ' +
+  `"${ANSWER}").`;
+const ASK_MEANT = `The one exception is to ask what an unclear reply meant (\`PROCESS.md\`, "${ANSWER}").`;
+const SETTLED = 'A reply the person gives to it in the session is recorded, and recording it is not answering it yourself ' +
+  `(\`PROCESS.md\`, "${ANSWER}").`;
+
+const follows = (path, rule, sentence) => {
+  const block = blocks(read(path)).find((b) => b.includes(rule));
+  assert.ok(block, `${path} no longer says: ${rule}`);
+  holds(block.slice(block.indexOf(rule)), sentence, `${path}, after "${rule}"`);
+};
+
+test("recording a person's reply is not answering, and asking what it meant is not forbidden", { skip: 'red-test-AC-6: the rules against answering and asking have no exception' }, () => {
+  follows('skills/run/SKILL.md', 'You never answer your own escalation', OWN);
+  follows('skills/run/SKILL.md', 'Nowhere in this skill do you ask the user.', ASK_MEANT);
+  follows('skills/plan-implementation/SKILL.md', 'you do not answer one yourself.', SETTLED);
+});
+
+// Install, invoked again with its interview still open.
+
+test('sdlc-install, invoked again, names both places a person can answer', { skip: 'red-test-AC-6: it still sends the person to the issue' }, () => {
+  const block = blocks(read('skills/sdlc-install/SKILL.md')).find((b) => b.includes('**A re-invoke does not resume yet**'));
+  assert.ok(block, 'sdlc-install no longer says what a re-invoke does');
+  assert.ok(
+    block.includes('the open escalations, says they can be answered in Leeway or right there in the session, and stops.'),
+    'the sentence does not name both places',
+  );
+});
+
 // Whose answer it is, in the divergence reviewer.
 
 const reviewer = () => read('agents/sdlc-divergence-reviewer.md');
@@ -117,6 +162,9 @@ const NO_AGENT = '- Its answer has no agent on it: `answer.by.actor` is null.';
 const OPENING = "- Its answer has an agent on it, and its note opens `In the person's words, in the session on `.";
 const OTHER = "Any other answer by an agent is not a person's: one with no note, or with a note that opens otherwise.";
 const BOTH = "To judge it, read the answer's `by.actor` and its note, in both checks that rest on an answer.";
+const SOURCE = '`issue get` gives them, and so does `project get`, in `plan.questions[]`.';
+const NAME_ONLY = '`escalation list` gives the answerer as a name alone, which does not show whether an agent answered: ' +
+  'judge no answer from it.';
 
 // The four cases of the design's "When an answer is a person's".
 
@@ -145,6 +193,12 @@ test('the list of who counts holds those two cases and no third', { skip: 'red-t
   rules(BOTH);
 });
 
+// `escalation list` has `by` as one name, so an agent's answer read there would show no agent.
+test('an answer is judged only where the read shows whether an agent gave it', { skip: 'red-test-TC-6: the reviewer has no rule for where it reads who answered' }, () => {
+  rules(SOURCE);
+  rules(NAME_ONLY);
+});
+
 const design = () => section(reviewer(), "## Mode design: one story's design, before its tasks");
 
 test('the design review cites that rule and states none of its own', { skip: 'red-test-TC-6: the design review does not cite the rule' }, () => {
@@ -152,14 +206,14 @@ test('the design review cites that rule and states none of its own', { skip: 're
   assert.ok(paragraph, 'the design review no longer asks that a person answered');
   holds(paragraph, `Who counts as a person is in "${PERSONS}".`, "the design review's check 3");
   const outside = norm(reviewer().replace(persons(), ''));
-  for (const own of [/no agent on it/i, /\bby\.actor\b/, /In the person's words/, /answer(ed)? by an agent(?! without the person's words)/i]) {
+  for (const own of [/no agent on it/i, /\bby\.actor\b/, /In the person's words/, /answer(ed)? by an agent/i, /\ban agent answered\b/i]) {
     assert.doesNotMatch(outside, own, 'the rule is stated outside its section');
   }
 });
 
-test('a `# Departure written` whose escalation an agent answered without the opening is a BLOCKER', { skip: 'red-test-AC-6: the departures check does not judge who answered' }, () => {
+test('a `# Departure written` whose escalation no person answered is a BLOCKER, in force or not', { skip: 'red-test-AC-6: the departures check does not judge who answered' }, () => {
   const bullet = blocks(reviewer()).find((b) => b.startsWith('- **Departures.**'));
-  holds(bullet, `A \`# Departure written\` whose escalation an agent answered without the person's words is a BLOCKER ("${PERSONS}").`, 'the "Departures" bullet');
+  holds(bullet, `A \`# Departure written\` whose escalation no person answered is a BLOCKER, in force or not ("${PERSONS}").`, 'the "Departures" bullet');
 });
 
 // One place for the opening: PROCESS writes it and the reviewer reads it.
