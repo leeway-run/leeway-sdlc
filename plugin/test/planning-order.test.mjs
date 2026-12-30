@@ -890,7 +890,7 @@ test('T10: the subsection is these paragraphs and no other', () => {
 });
 test('T7: the Claude harness says delegations made in one message run side by side', () => {
   assert.equal(norm(delegating()), '## Delegating to a named agent Start a subagent with the Agent tool, `subagent_type` set to the agent\'s namespaced name: ' +
-    '`leeway-sdlc:sdlc-implementer`, `leeway-sdlc:sdlc-reviewer` or `leeway-sdlc:sdlc-divergence-reviewer`. Every delegation starts a **fresh** agent. ' +
+    '`leeway-sdlc:sdlc-implementer`, `leeway-sdlc:sdlc-reviewer`, `leeway-sdlc:sdlc-divergence-reviewer` or `leeway-sdlc:sdlc-question-reader`. Every delegation starts a **fresh** agent. ' +
     `Its final message comes back to you. ${SIDE_BY_SIDE}, and each comes back on its own.`);
 });
 // A guard, not a red test: no other harness was measured.

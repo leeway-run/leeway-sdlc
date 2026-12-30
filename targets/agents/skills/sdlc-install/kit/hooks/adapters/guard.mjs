@@ -38,7 +38,7 @@ import { judge as judgeLeeway } from '../leeway-guard.mjs'
 
 export const AGENTS = new Set(['codex', 'copilot', 'gemini', 'cursor', 'grok', 'opencode'])
 
-const GOVERNED_NAME = /^(?:leeway-sdlc:)?sdlc-(?:implementer|reviewer|divergence-reviewer)$/
+const GOVERNED_NAME = /^(?:leeway-sdlc:)?sdlc-(?:implementer|reviewer|divergence-reviewer|question-reader)$/
 // Fields an agent might use to say which agent made the call. Narrowed per agent after the spikes.
 const IDENTITY_FIELDS = ['agent_type', 'agentType', 'agent_name', 'agentName', 'subagent_type', 'subagentType', 'agent']
 

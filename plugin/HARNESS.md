@@ -21,9 +21,9 @@ with a top-level `bin/`, so this plugin installs in Claude Code only. Other agen
 ## Delegating to a named agent
 
 Start a subagent with the Agent tool, `subagent_type` set to the agent's namespaced name:
-`leeway-sdlc:sdlc-implementer`, `leeway-sdlc:sdlc-reviewer` or `leeway-sdlc:sdlc-divergence-reviewer`. Every
-delegation starts a **fresh** agent. Its final message comes back to you. Delegations made in one message run side by
-side, and each comes back on its own.
+`leeway-sdlc:sdlc-implementer`, `leeway-sdlc:sdlc-reviewer`, `leeway-sdlc:sdlc-divergence-reviewer` or
+`leeway-sdlc:sdlc-question-reader`. Every delegation starts a **fresh** agent. Its final message comes back to you.
+Delegations made in one message run side by side, and each comes back on its own.
 
 ## Handing over to a skill
 

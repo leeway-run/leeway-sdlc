@@ -53,7 +53,7 @@ generator; it has no `Bash`, so it cannot reach Leeway or the repo's history. Fo
 
 ```
 Question <n>: CLEAR | UNCLEAR
-Being decided: <one sentence, in its own words>
+Being decided: <one sentence, in your own words>
 If I pick <label>: <one sentence per option>
 I did not understand: <words or sentences, or "nothing">
 ```

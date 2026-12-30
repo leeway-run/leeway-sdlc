@@ -31,17 +31,16 @@ The test is whether `.sdlc/leeway.md` exists in the repo you run in.
 - **With it** (the Leeway repo, and any repo set up by `sdlc-install`), questions go to the human as Leeway
   escalations, not the terminal. Each confirmation below is: the before and after posted first as a comment
   (`comment add <ref> --stdin body`) on the issue the human named when invoking this skill (no ref given:
-  stop and say an issue is needed), then one escalation on it with `"comment"` that comment's `cN`, 2 to 5 options
-  `{label, argument}` (label at most 60 characters, argument at most 1,000 and saying what is written if it is
-  picked, question at most 1,000), the pre-filled option first, marked `"suggested": true`. It carries the fields of
+  stop and say an issue is needed), then one escalation on it with `"comment"` that comment's `cN`, the pre-filled
+  option first, marked `"suggested": true`. It carries the fields of
   `PROCESS.md`, "Questions to the human are escalations", written as JSON to a file outside the repo, by absolute
-  path, never on a command line: `"type": "clarification"`; the context with the before and after in plain lines, as
-  many as fit, never only the comment's `cN`; `"tradeoff"`; and `"advice"` saying why the pre-filled option. Raise it
+  path, never on a command line: `"type": "clarification"`, and in the context the before and after, as
+  many as fit. Before it is raised, it goes through `PROCESS.md`, "Written for the person, then read by a fresh reader". Raise it
   with `<raise> --server <server> --as <alias>/agent <ref> <fields file> -- <cli>` (`<raise>` as `HARNESS.md`,
   "Running the plugin's scripts", names it) and **note the id it returns** (`escalation.escalation`:
   `e1`, `e2`, ...); an issue can hold several, and an earlier yes is not this one. Then **wait on it**, as `run`
   does: start one background wait per open escalation of the round, all together (`run`, "Wait, then carry on", with this
-  skill in place of `run`), answering a question asked of you and waiting again on that escalation only (exit 5); wait even with the person at the terminal, since only the escalation's answer is one. On
+  skill in place of `run`), answering a question asked of you and waiting again on that escalation only (exit 5); wait even with the person at the terminal, and record a reply they give in the session (`PROCESS.md`, "An answer given in the session"). After a round is raised, and where you wait, stop or finish, show the overview (`PROCESS.md`, "The overview in the session"). On
   its answer, or on resume, read `<cli> issue get <ref> --json`, find the entry of `escalations[]` whose `number`
   is the noted id without its `e` (`e3`: `number` 3), and read **that entry's** `answer.label`. Write only when it
   is the yes option, and go on from the step that asked. No answer there, or an answer only on another escalation,

@@ -128,17 +128,18 @@ whatever happened.
    (`PROCESS.md`, "Questions to the human are escalations"):
 
    ```json
-   {"type":"<type>","question":"<at most 1,000 characters>","context":"<the specific thing behind the question, in plain lines>","tradeoff":"<what each way costs>","advice":"<your pick and why, or no pick and why>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>","suggested":true},{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"}],"meanwhile":"<what continues, or nothing>","comment":"cN"}
+   {"type":"<type>","question":"<at most 1,000 characters>","context":"<the context>","tradeoff":"The catch: <what your pick costs>","advice":"<the advice>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked. The catch: <its cost>>","suggested":true},{"label":"<at most 60>","argument":"<what happens if it is picked. The catch: <its cost>>"}],"meanwhile":"<what continues, or nothing>","comment":"cN","reader":"<clear, unclear: <what> or not read: <why>>"}
    ```
 
-   2 to 5 options, each with its argument, one open escalation per comment. **Each raise carries its fields** (`PROCESS.md`, "Questions to
-   the human are escalations"). The type is `clarification` for every question this skill asks (the product gaps,
+   A comment holds one open escalation. **Each raise carries its fields** (`PROCESS.md`, "Questions to
+   the human are escalations"), and goes through `PROCESS.md`, "Written for the person, then read by a fresh reader",
+   before it is raised. The type is `clarification` for every question this skill asks (the product gaps,
    the interview, the floor and repository questions, the plan gate's QUESTIONs) and `blocker` for "Three RETURNs" and
-   for a design out of rounds, where planning the story has stopped. The context is the specific thing behind the question, in plain lines from
-   the comment it is tied to: for a QUESTION, the QUESTION itself and the findings it rests on; for the product gaps,
-   each gap in a line of its own; never only "see cN". **Your pick comes first and is marked `"suggested": true`**,
-   and Advice says why (a QUESTION's pick is the report's: step 8). The options a step below names are the choices, not their order. Where you truly have no
-   pick, invent none: no option is suggested, and Advice says there is no pick and why. **Every escalation this skill raises is waited on**, as "Wait,
+   for a design out of rounds, where planning the story has stopped. The context of the product gaps holds
+   each gap in a line of its own. The options a step below names are the choices, not their order (a QUESTION's pick is the report's: step 8).
+   After a round is raised, and where this skill waits, stops or finishes, show the overview (`PROCESS.md`, "The
+   overview in the session"), and handle a reply the person gives in the session as `PROCESS.md`, "An answer given in
+   the session", says. **Every escalation this skill raises is waited on**, as "Wait,
    then read" (under "The developer interview") says, with its exits and the answer to a question asked of you. The
    interview's questions and step 5's floor and repository questions are waited on where they are raised, since the
    work after them depends on them, and so are step 8's QUESTIONs and its "Three RETURNs" escalation, and step 1's
@@ -426,7 +427,9 @@ A departure is an open decision: a story with one is not past the interview unti
 
 ### Wait, then read
 
-Say once what you wait on and until when. Then wait on the round as `run` does: start one background wait per open escalation of the round, all together (`run`, "Wait, then
+Say once what you wait on and until when, and show the overview (`PROCESS.md`, "The overview in the session"). A reply
+the person gives in the session while you wait is handled as `PROCESS.md`, "An answer given in the session", says. Then
+wait on the round as `run` does: start one background wait per open escalation of the round, all together (`run`, "Wait, then
 carry on"), each started as `HARNESS.md`, "Waiting for an answer", says, polling nothing. `<ref>` is the entry's own
 `ref`, the story, the Plan record or a sibling story:
 
@@ -453,7 +456,7 @@ escalation. **A partly answered round is still open:** one answer of two starts 
 
 **An answer that settles a question still open** does not close it: nothing can withdraw an escalation, and you do not
 answer one yourself. Say in the session that eN is settled by eM and only needs its answer, raise nothing about it, and
-keep waiting. An answer that ends the work is followed: stop there and say so, and that any other stays open.
+keep waiting. A reply the person gives to it in the session that clearly picks an option is recorded, and recording it is not answering it yourself (`PROCESS.md`, "An answer given in the session"). An answer that ends the work is followed: stop there and say so, and that any other stays open.
 
 ### The next round
 
@@ -863,7 +866,8 @@ precondition are not part of this delegation: those are written in step 4, after
 **Where it cannot read Leeway**, step 8's list of what to paste is not used. Paste instead the story's title and
 body, its latest `# Technical criteria` comment where the body points to one, its `# Departures` comment, each
 escalation the design doc links (its question, options, answer and who answered) and, on a later round, the
-previous design review. No task is pasted.
+previous design review. No task is pasted. Paste each of those answers as read, with its `by.actor` and its note, never
+a name alone.
 
 Gate the reply by the first three checks of step 8, "Gate the reply", with this read log: the story, with its
 title as Leeway holds it, the `# Technical criteria` comment where the body points to one, and the design doc's
@@ -1272,7 +1276,8 @@ however it returns. Pass:
   paste the verbatim description of every project, story and task, and the latest `# Technical criteria` comment
   of every story whose body points to one.**
   Paste too each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and
-  the answer of each escalation those name, and the story's `thread` entries of kind `step`. In a plan with a shared
+  the answer of each escalation those name, and the story's `thread` entries of kind `step`. Each such answer is pasted
+  as read, with its `by.actor` and its note, never a name alone. In a plan with a shared
   contract, paste too the latest comment on the Plan record opening `# Shared contract review:`, and the description of
   every task of each story a row's `Written by` names. In a project served by its plan, the plan's updates opening
   `# Shared contract review:` are pasted as the Plan record's comments would be.
@@ -1518,10 +1523,10 @@ A verdict of PASS WITH DECISIONS has QUESTIONs. Some are decided at the gate (ab
 and waited on, unless a person reopens a line. The verdict is the story's own row of
 `## Verdict per story`, and a QUESTION is posted on the story it names and on no other. Post each QUESTION as **its own top-level
 comment** on the story, as `<alias>/planner` (`comment add <story> --stdin body`), with a body opening
-`# QUESTION <n> of c<report>`, where `c<report>` is the report's first comment. Then raise its escalation with
-`"comment"` set to that QUESTION comment's `cN` (the options, the pick and the advice are the report's, as written: an independent
-reviewer asks this about your plan, so you do not choose for it; the context
-the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone). You may add your own view at the end of
+`# QUESTION <n> of c<report>`, where `c<report>` is the report's first comment. The comment is posted once the wording is settled, and where the wording raised differs from the report's, it ends with `## As first written`: the report's question, options, pick and advice (`PROCESS.md`, "Written for the person, then read by a fresh reader").
+Then raise its escalation with
+`"comment"` set to that QUESTION comment's `cN` (the report's QUESTION goes with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"): an independent
+reviewer asks this about your plan, so you do not choose for it). You may add your own view at the end of
 the context, named as the planner's. A report that gives no options for a QUESTION: write 2 to 5 yourself, mark none, and say in Advice that the
 reviewer gave none. A comment holds one open
 escalation, and a reply has no `cN`, so each QUESTION needs a top-level comment of its own. They are questions about
@@ -1586,8 +1591,8 @@ link.
 `# Decided at the gate, of c<report>` comment, and the story is at the plan step, at the plan gate or at `ready`
 with no step, post that QUESTION as a top-level comment on the story, as `<alias>/planner`, with a body opening
 `# QUESTION <n> of c<report>`, the number and the report of its line: the question, that it was decided at the
-gate with which pick, and who asked to reopen it. Raise its escalation with `"comment"` set to that comment's `cN`
-and the report's options, pick and advice as written, and wait on it at once (step 0, "Wait, then read"). Where the
+gate with which pick, and who asked to reopen it. That comment too is posted once the wording is settled, and where the wording raised differs from the report's, it ends with `## As first written`: the report's question, options, pick and advice (`PROCESS.md`, "Written for the person, then read by a fresh reader"). Raise its escalation with `"comment"` set to that comment's `cN`.
+The report's QUESTION goes with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"). Then wait on it at once (step 0, "Wait, then read"). Where the
 person asks for several lines, each one's comment is posted and its escalation raised before any is waited on, and
 they are waited on together. A line already reopened whose answer is not yet in the plan is not posted a second time:
 carry it on as on resume, below. On its answer, change what it changes: an answer that keeps the pick still puts it

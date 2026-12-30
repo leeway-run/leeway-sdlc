@@ -64,6 +64,20 @@ test('identity in the payload governs: namespaced and bare agent names', () => {
   assert.equal(decide(shapes.codex('git push', { agent_type: 'some-other-plugin:implementer' })).block, false)
 })
 
+test('the question reader is governed', () => {
+  for (const name of ['sdlc-question-reader', 'leeway-sdlc:sdlc-question-reader']) {
+    for (const [agent, shape] of Object.entries(shapes)) {
+      const call = (command) => decide(shape(command, { agent_type: name })).block
+      assert.equal(call('git commit -m x'), true, `${agent}, ${name}: a git write`)
+      assert.equal(call('leeway comment add LW-1'), true, `${agent}, ${name}: a Leeway write`)
+      assert.equal(call('leeway issue get LW-1'), false, `${agent}, ${name}: a read`)
+    }
+  }
+  for (const other of ['other-plugin:sdlc-question-reader', 'sdlc-question-reader-helper', 'question-reader']) {
+    assert.equal(decide(shapes.codex('git commit -m x', { agent_type: other })).block, false, other)
+  }
+})
+
 test('a live marker governs every call; an expired one does not', () => {
   const dir = tempRepo()
   try {

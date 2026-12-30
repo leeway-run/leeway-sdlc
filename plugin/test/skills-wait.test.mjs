@@ -222,8 +222,8 @@ test('sdlc-install says a re-invoke does not resume yet, and asks nothing again 
 });
 
 test('a person at the terminal does not stop install or tune from waiting', () => {
-  assert.match(skill('sdlc-install'), /Wait even when the person is at the terminal: they answer on the escalation, and a reply typed in the terminal is not an answer\./);
-  assert.match(skill('sdlc-tune'), /wait even with the person at the terminal, since only the escalation's answer is one/);
+  assert.match(skill('sdlc-install'), /Wait even when the person is at the terminal, and record a reply they give in the session on the escalation \(`PROCESS\.md`, "An answer given in the session"\)\./);
+  assert.match(skill('sdlc-tune'), /wait even with the person at the terminal, and record a reply they give in the session \(`PROCESS\.md`, "An answer given in the session"\)\./);
 });
 
 test('no answer moves a story out of the shaped step or the plan gate', () => {

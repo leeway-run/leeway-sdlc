@@ -1,6 +1,6 @@
 # leeway-sdlc
 
-An agent SDLC for Claude Code, built on [Leeway](https://leeway.run): five roles, a plan gate, an
+An agent SDLC for Claude Code, built on [Leeway](https://leeway.run): six roles, a plan gate, an
 adversarial implement-review loop, a verification gate, and a risk-based evidence ladder. The process
 itself (issue types, their steps, the round cap, the review depth) is not fixed in this plugin: it is
 read from Leeway at runtime with `leeway process get`. The plugin reaches Leeway through the `leeway`
