@@ -79,43 +79,43 @@ const ANSWER_RULES = [
   'A standing instruction, such as "do what you think best", is never recorded as a pick.',
 ];
 
-test('PROCESS has the two subsections after the steps before a raise, inside the escalations section', { skip: 'red-test-TC-1: the two subsections are not written' }, () => {
+test('PROCESS has the two subsections after the steps before a raise, inside the escalations section', () => {
   const lines = escalations().split('\n');
   const at = [WRITTEN, OVERVIEW, ANSWER].map((title) => lines.indexOf(`### ${title}`));
   assert.ok(at.every((i) => i >= 0), `headings missing: ${at}`);
   assert.deepEqual(at, [...at].sort((a, b) => a - b));
 });
 
-test('the overview is shown after a round, and at every stop, wait and finish with a question open', { skip: 'red-test-AC-5: no overview yet' }, () => {
+test('the overview is shown after a round, and at every stop, wait and finish with a question open', () => {
   says(WHEN);
 });
 
-test('it is shown again when nothing changed', { skip: 'red-test-AC-5: no overview yet' }, () => {
+test('it is shown again when nothing changed', () => {
   says(UNCHANGED);
 });
 
-test('it has four columns, and says where a question has no suggested answer', { skip: 'red-test-AC-5: no overview yet' }, () => {
+test('it has four columns, and says where a question has no suggested answer', () => {
   says(COLUMNS);
   says(NO_PICK);
 });
 
-test('what holds up work comes first, then what matters most', { skip: 'red-test-AC-5: no overview yet' }, () => {
+test('what holds up work comes first, then what matters most', () => {
   says(ORDER);
 });
 
-test('it says the person can answer in Leeway or right there', { skip: 'red-test-AC-6: no overview yet' }, () => {
+test('it says the person can answer in Leeway or right there', () => {
   says(WHERE);
 });
 
-test('with no question open, no table is shown', { skip: 'red-test-AC-5: no overview yet' }, () => {
+test('with no question open, no table is shown', () => {
   says(NONE);
 });
 
-test('it is read from Leeway, so a question of an earlier run is in it', { skip: 'red-test-AC-5: no overview yet' }, () => {
+test('it is read from Leeway, so a question of an earlier run is in it', () => {
   says(FROM);
 });
 
-test("a story's overview holds its tasks' questions and every shared question that names it", { skip: 'red-test-AC-5: a shared question can drop out' }, () => {
+test("a story's overview holds its tasks' questions and every shared question that names it", () => {
   says(SHARED);
   says(FIND);
 });
@@ -136,7 +136,7 @@ const RAISE = /\brais(e|es|ed|ing)\b/i;
 const HALT = /\b(wait|waits|waiting|stop|stops)\b/i;
 
 for (const name of SKILLS) {
-  test(`${name} cites the steps before a raise, the overview and answers in the session`, { skip: 'red-test-TC-1: the skill does not cite all three' }, () => {
+  test(`${name} cites the steps before a raise, the overview and answers in the session`, () => {
     cites(name, WRITTEN, RAISE);
     cites(name, OVERVIEW, HALT);
     cites(name, ANSWER, HALT);
@@ -192,7 +192,7 @@ const KEPT = {
 };
 
 for (const name of SKILLS) {
-  test(`${name} describes no field in general, and keeps what its own raises must hold`, { skip: 'red-test-TC-1: the skill still describes fields' }, () => {
+  test(`${name} describes no field in general, and keeps what its own raises must hold`, () => {
     const text = norm(skill(name));
     assert.deepEqual(GENERAL.filter((re) => re.test(text)).map(String), []);
     assert.deepEqual(KEPT[name].filter((words) => !text.includes(words)), []);
@@ -210,7 +210,7 @@ const examples = () =>
       .filter(([, f]) => f.tradeoff !== '<Trade-off>'),
   );
 
-test("every example of a fields file in a skill is in the short form: the catch in the trade-off and in each option", { skip: 'red-test-TC-1: the examples are in the old form' }, () => {
+test("every example of a fields file in a skill is in the short form: the catch in the trade-off and in each option", () => {
   const found = examples();
   assert.deepEqual(found.map(([name]) => name).sort(), ['plan-implementation', 'run', 'shape-feature']);
   for (const [name, f] of found) {

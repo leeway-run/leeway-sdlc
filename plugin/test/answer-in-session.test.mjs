@@ -72,52 +72,52 @@ const SECRET = '**A secret in the reply** is never quoted: quote the words aroun
 const NEVER = '**Never record** an answer the person did not give or a guess, and never put your own words in the quote.';
 const STANDING = 'A standing instruction, such as "do what you think best", is never recorded as a pick.';
 
-test('a reply that clearly picks an option is the answer, recorded by the orchestrator on the question', { skip: 'red-test-AC-6: a reply in the session is not recorded' }, () => {
+test('a reply that clearly picks an option is the answer, recorded by the orchestrator on the question', () => {
   says(IS_ANSWER);
   says(RECORDS);
 });
 
 // The person's words are not the agent's to put through a shell.
-test('the record is the CLI\'s answer, its note read from a file and never a command line', { skip: 'red-test-TC-6: no command records it' }, () => {
+test('the record is the CLI\'s answer, its note read from a file and never a command line', () => {
   const fenced = [...answer().matchAll(/^ *```sh\n([\s\S]*?)\n *```$/gm)].map((m) => m[1].trim());
   assert.deepEqual(fenced, [COMMAND]);
 });
 
 // A label can hold quotes, a backtick or `$(...)`, since it may come from a block drawn from code.
-test('a label reaches the CLI as it is, whatever it holds', { skip: 'red-test-AC-6: nothing says how the label is quoted' }, () => {
+test('a label reaches the CLI as it is, whatever it holds', () => {
   says(QUOTED);
 });
 
-test('a write the CLI refuses is told to the person', { skip: 'red-test-AC-6: a refused write records nothing unseen' }, () => {
+test('a write the CLI refuses is told to the person', () => {
   says(REFUSED);
 });
 
-test("the note opens with the fixed words and the person's quote, and ends with who recorded it", { skip: 'red-test-TC-6: the note has no fixed form' }, () => {
+test("the note opens with the fixed words and the person's quote, and ends with who recorded it", () => {
   says(NOTE);
 });
 
-test('a reply too long for a note is quoted in the part that picks the option, with its conditions',{ skip: 'red-test-TC-6: the note has no fixed form' }, () => {
+test('a reply too long for a note is quoted in the part that picks the option, with its conditions',() => {
   says(LIMIT);
 });
 
-test('a yes to several questions is recorded on each', { skip: 'red-test-AC-6: a reply in the session is not recorded' }, () => {
+test('a yes to several questions is recorded on each', () => {
   says(SEVERAL);
 });
 
-test('an unclear reply records nothing, and the person is asked what they meant', { skip: 'red-test-AC-6: nothing says what an unclear reply does' }, () => {
+test('an unclear reply records nothing, and the person is asked what they meant', () => {
   says(UNCLEAR);
   says(ONE_THING);
 });
 
-test('a secret in the reply is left out of the quote', { skip: 'red-test-AC-6: nothing keeps a secret out of the quote' }, () => {
+test('a secret in the reply is left out of the quote', () => {
   says(SECRET);
 });
 
-test("an answer the person did not give is never recorded, nor the agent's words in the quote", { skip: 'red-test-AC-6: nothing forbids it' }, () => {
+test("an answer the person did not give is never recorded, nor the agent's words in the quote", () => {
   says(NEVER);
 });
 
-test('a standing instruction is not a pick', { skip: 'red-test-AC-6: nothing forbids recording one' }, () => {
+test('a standing instruction is not a pick', () => {
   says(STANDING);
 });
 
@@ -136,7 +136,7 @@ const follows = (path, rule, sentence) => {
   holds(block.slice(block.indexOf(rule)), sentence, `${path}, after "${rule}"`);
 };
 
-test("recording a person's reply is not answering, and asking what it meant is not forbidden", { skip: 'red-test-AC-6: the rules against answering and asking have no exception' }, () => {
+test("recording a person's reply is not answering, and asking what it meant is not forbidden", () => {
   follows('skills/run/SKILL.md', 'You never answer your own escalation', OWN);
   follows('skills/run/SKILL.md', 'Nowhere in this skill do you ask the user.', ASK_MEANT);
   follows('skills/plan-implementation/SKILL.md', 'you do not answer one yourself.', SETTLED);
@@ -144,7 +144,7 @@ test("recording a person's reply is not answering, and asking what it meant is n
 
 // Install, invoked again with its interview still open.
 
-test('sdlc-install, invoked again, names both places a person can answer', { skip: 'red-test-AC-6: it still sends the person to the issue' }, () => {
+test('sdlc-install, invoked again, names both places a person can answer', () => {
   const block = blocks(read('skills/sdlc-install/SKILL.md')).find((b) => b.includes('**A re-invoke does not resume yet**'));
   assert.ok(block, 'sdlc-install no longer says what a re-invoke does');
   assert.ok(
@@ -170,40 +170,40 @@ const NAME_ONLY = '`escalation list` gives the answerer as a name alone, which d
 
 // The four cases of the design's "When an answer is a person's".
 
-test("an answer with no agent on it is a person's", { skip: 'red-test-TC-6: the reviewer has no rule for who answered' }, () => {
+test("an answer with no agent on it is a person's", () => {
   rules(TWO);
   rules(NO_AGENT);
 });
 
-test("an agent's answer with the opening is a person's", { skip: 'red-test-AC-6: the reviewer has no rule for who answered' }, () => {
+test("an agent's answer with the opening is a person's", () => {
   rules(TWO);
   rules(OPENING);
 });
 
-test("an agent's answer without the opening is not a person's, with another note", { skip: 'red-test-AC-6: the reviewer has no rule for who answered' }, () => {
+test("an agent's answer without the opening is not a person's, with another note", () => {
   rules(TWO);
   rules(OTHER);
 });
 
-test("an agent's answer without the opening is not a person's, with no note", { skip: 'red-test-TC-6: the reviewer has no rule for who answered' }, () => {
+test("an agent's answer without the opening is not a person's, with no note", () => {
   assert.match(OTHER, /one with no note/);
   rules(OTHER);
 });
 
-test('the list of who counts holds those two cases and no third', { skip: 'red-test-TC-6: the reviewer has no rule for who answered' }, () => {
+test('the list of who counts holds those two cases and no third', () => {
   assert.deepEqual(blocks(persons()).filter((b) => b.startsWith('- ')), [NO_AGENT, OPENING]);
   rules(BOTH);
 });
 
 // `escalation list` has `by` as one name, so an agent's answer read there would show no agent.
-test('an answer is judged only where the read shows whether an agent gave it', { skip: 'red-test-TC-6: the reviewer has no rule for where it reads who answered' }, () => {
+test('an answer is judged only where the read shows whether an agent gave it', () => {
   rules(SOURCE);
   rules(NAME_ONLY);
 });
 
 const design = () => section(reviewer(), "## Mode design: one story's design, before its tasks");
 
-test('the design review cites that rule and states none of its own', { skip: 'red-test-TC-6: the design review does not cite the rule' }, () => {
+test('the design review cites that rule and states none of its own', () => {
   const paragraph = blocks(design()).find((b) => b.includes('and a person answered it.'));
   assert.ok(paragraph, 'the design review no longer asks that a person answered');
   holds(paragraph, `Who counts as a person is in "${PERSONS}".`, "the design review's check 3");
@@ -213,14 +213,14 @@ test('the design review cites that rule and states none of its own', { skip: 're
   }
 });
 
-test('a `# Departure written` whose escalation no person answered is a BLOCKER, in force or not', { skip: 'red-test-AC-6: the departures check does not judge who answered' }, () => {
+test('a `# Departure written` whose escalation no person answered is a BLOCKER, in force or not', () => {
   const bullet = blocks(reviewer()).find((b) => b.startsWith('- **Departures.**'));
   holds(bullet, `A \`# Departure written\` whose escalation no person answered is a BLOCKER, in force or not ("${PERSONS}").`, 'the "Departures" bullet');
 });
 
 // One place for the opening: PROCESS writes it and the reviewer reads it.
 
-test("the note's opening stands in PROCESS and in the reviewer's rule, and nowhere else", { skip: 'red-test-TC-1: the opening is nowhere yet' }, () => {
+test("the note's opening stands in PROCESS and in the reviewer's rule, and nowhere else", () => {
   const found = docs().filter(([, text]) => norm(text).includes("In the person's words, in the session on")).map(([path]) => path);
   assert.deepEqual(found.sort(), ['PROCESS.md', 'agents/sdlc-divergence-reviewer.md']);
 });
@@ -228,7 +228,7 @@ test("the note's opening stands in PROCESS and in the reviewer's rule, and nowhe
 // Install and tune still wait on the escalation at the terminal, and record a reply there.
 
 for (const name of ['sdlc-install', 'sdlc-tune']) {
-  test(`${name} waits with the person at the terminal, and points to the rule for their reply`, { skip: 'red-test-AC-6: it says a reply at the terminal is not an answer' }, () => {
+  test(`${name} waits with the person at the terminal, and points to the rule for their reply`, () => {
     assert.match(norm(read(`skills/${name}/SKILL.md`)), /wait even (when|with) the person (is )?at the terminal[\s\S]{0,200}?`PROCESS\.md`, "An answer given in the session"/i);
   });
 }
@@ -241,7 +241,7 @@ const NOT_AN_ANSWER = [
   /\b(terminal|session)\b[^.]*\bdoes not count\b/i,
 ];
 
-test('no text under plugin/ still says a reply in the session is not an answer', { skip: 'red-test-AC-6: install and tune still say so' }, () => {
+test('no text under plugin/ still says a reply in the session is not an answer', () => {
   const found = docs().flatMap(([path, text]) =>
     blocks(text)
       .flatMap((b) => b.split(/(?<=[.?!](?:\*\*)?) /))

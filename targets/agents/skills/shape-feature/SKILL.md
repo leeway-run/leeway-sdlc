@@ -57,16 +57,16 @@ question: it is a Leeway escalation on the story, and then you wait for its answ
 human are escalations"). Post the context first as a comment (`comment add <ref> --stdin body`), then write the
 escalation's fields as JSON to a file outside the repo, by absolute path, and raise it with `<raise> --server <server>
 --as <alias>/agent <ref> <fields file> -- <cli>`, `<raise>` being the command `HARNESS.md`, "Running the plugin's
-scripts", names. No field goes on a command line:
+scripts", names. Before you raise it, it goes through `PROCESS.md`, "Written for the person, then read by a fresh
+reader". No field goes on a command line:
 
 ```json
-{"type":"clarification","question":"<at most 1,000 characters>","context":"<what exists today in that area and what is unclear, in plain lines>","tradeoff":"The catch: <what your pick costs>","advice":"<why your pick>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>","suggested":true},{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"}],"meanwhile":"<what continues, or nothing>","comment":"cN","reader":"<clear, unclear: <what> or not read: <why>>"}
+{"type":"clarification","question":"<at most 1,000 characters>","context":"<the context>","tradeoff":"The catch: <what your pick costs>","advice":"<why your pick>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked. The catch: <its cost>>","suggested":true},{"label":"<at most 60>","argument":"<what happens if it is picked. The catch: <its cost>>"}],"meanwhile":"<what continues, or nothing>","comment":"cN","reader":"<clear, unclear: <what> or not read: <why>>"}
 ```
 
 2 to 5 options, your pick first, and one of them is always *Leave it OPEN* where the question is a
 gap. *Leave it OPEN* stays an option and is never the suggested one. It is the answer "not decided yet", so the
-question line is not bent to fit it. Every question here, the approval round's too, is a `clarification`. The context is the specific thing behind the question in plain lines, at most 1,000 characters: what exists
-today in that area and what is unclear, never only "see cN".
+question line is not bent to fit it. Every question here, the approval round's too, is a `clarification`.
 
 **Your pick comes first and is marked `"suggested": true`**, `"advice"` says why and `"tradeoff"` carries its catch.
 The options a step below names are the choices, not their order. Where you truly have no pick, write what
@@ -87,6 +87,10 @@ writing nothing twice: step 1 reads the answers, a follow-up goes out as step 3 
 and with none, steps 4 and 5 propose and write the body and set the shaped step; an answer to the approval
 escalation is acted on as "When the approval round stays" says. No answer moves the story out of the shaped step:
 running `plan-implementation` on it does, and is the approval of the body. A held story waits on the escalation its `Held on` names, beside the round's own waits, and `<ref>` is that escalation's issue.
+
+After a round is raised, and where you wait, stop or finish, show the overview (`PROCESS.md`, "The overview in the
+session"). A reply the PO gives in the session is handled as `PROCESS.md`, "An answer given in the session", says,
+while you wait too.
 
 ## The line you do not cross
 

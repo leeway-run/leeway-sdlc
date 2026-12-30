@@ -243,10 +243,10 @@ Four checks, each on every clause:
    what the user sees or gets (a cap, a default, a hidden state, a dropped behaviour, who may do it) is the product
    owner's, unless an `AC-n` states it or an answered escalation the doc links decided it. One that nobody decided
    is a QUESTION. So is a design that settles a line the story marks `OPEN:`. **An escalation decides a point on
-   three conditions:** the doc links it as `<ref> eN`, it asked that point, and a person answered it. You may read
-   that one escalation on the issue it names (the story, its Plan record or another story): its question, its
-   options and its answer, and nothing else of that issue. An open one decides nothing. For a `TC-n`, this check
-   stands in place of step 2's QUESTION on it.
+   three conditions:** the doc links it as `<ref> eN`, it asked that point, and a person answered it. Who
+   counts as a person is in "When an answer is a person's". You may read that one escalation on the issue it names
+   (the story, its Plan record or another story): its question, its options and its answer, and nothing else of that
+   issue. An open one decides nothing. For a `TC-n`, this check stands in place of step 2's QUESTION on it.
 4. **Nothing in the design is left open.** A choice the doc names and does not make ("to be decided", two
    alternatives with no pick) is a BLOCKER: every task cut from it would make the choice again. A line the story
    marks `OPEN:` that the design leaves unbuilt and says so is not such a choice, and its place under check 1 is
@@ -431,8 +431,9 @@ BLOCKER, as a missing sweep is.
   that names no escalation of the story answered `Change it to the wording shown` without a note giving
   other wording than the one shown is a BLOCKER. One whose new wording is not the wording that question
   showed is a BLOCKER. One in force whose new wording is not in the body is a BLOCKER.
-  In each of the last three a clause changed and nobody said yes to it. A `# Departure written` comment is in
-  force until a hand that may change the clause changes it again. A later `# Departure written` comment whose
+  In each of the last three a clause changed and nobody said yes to it. A `# Departure written` whose escalation no
+  person answered is a BLOCKER, in force or not ("When an answer is a person's"). A `# Departure written` comment is
+  in force until a hand that may change the clause changes it again. A later `# Departure written` comment whose
   old clause is its new clause, a part of it, or a stretch that holds it or a part of it, ends it. A `step`
   entry into `shape` in the story's `thread`, later than the comment, ends it too: the product owner has had
   the body since. One no longer in force is still held to the two checks before, and never to the body. A
@@ -455,6 +456,18 @@ BLOCKER, as a missing sweep is.
   first case, read the tasks of the writing story in Leeway even when it is not a story you were asked to
   trace, and log them in the read log; where the items were pasted, they come pasted, and a writing story
   whose tasks you were not given is an item you cannot read.
+
+## When an answer is a person's
+
+A person answered a question in one of two cases, and in no other:
+
+- Its answer has no agent on it: `answer.by.actor` is null.
+- Its answer has an agent on it, and its note opens `In the person's words, in the session on `.
+
+Any other answer by an agent is not a person's: one with no note, or with a note that opens otherwise. To judge it, read
+the answer's `by.actor` and its note, in both checks that rest on an answer. `issue get` gives them, and so does
+`project get`, in `plan.questions[]`. `escalation list` gives the answerer as a name alone, which does not show whether
+an agent answered: judge no answer from it.
 
 ## Findings
 

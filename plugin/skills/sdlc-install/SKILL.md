@@ -38,8 +38,7 @@ does), do not prompt in the terminal: raise each interview question as an escala
 pre-filled answer as the first option and 2 to 5 options in all, and wait until the round is answered. Each is
 raised with `<raise>` (`escalation.escalation` in what it prints is the `eN`); wait on them as `run` does: start one background wait per open escalation of the round, all together (`run`, "Wait, then
 carry on", for the waits and their exits; `PROCESS.md`, "Questions to the human are escalations"), answering a
-question asked of you and waiting again (exit 5). Wait even when the person is at the terminal: they answer on the
-escalation, and a reply typed in the terminal is not an answer. **On every answer, carry on as the interview's order
+question asked of you and waiting again (exit 5). Wait even when the person is at the terminal, and record a reply they give in the session on the escalation (`PROCESS.md`, "An answer given in the session"). After a round is raised, and where you wait, stop or finish, show the overview (`PROCESS.md`, "The overview in the session"). **On every answer, carry on as the interview's order
 says**: raise the next round, the questions that waited on the answers now in ("Rounds", below), and once the
 answers a step needs are all in, take that step (step 5 writes the process once 2 to 5 are answered, question 16 is
 asked against its read-back, step 6's plan once every one is). On any exit but 0 and 5, or where `HARNESS.md` says
@@ -47,17 +46,14 @@ asked against its read-back, step 6's plan once every one is). On any exit but 0
 did not answer; 4: run `leeway login --server <server>`; 1 or any other: a bug in this run), and say what a re-invoke
 does. **A re-invoke does not resume yet**: this skill has no resume path. Re-invoked while an escalation of its
 interview on that issue is open (`<cli> issue get <ref> --json`, `escalations[]`), it asks nothing again, in the terminal or by escalation, and writes nothing: it names
-the open escalations, says they need answering on the issue, and stops. Once none is open, a re-invoke starts the
+the open escalations, says they can be answered in Leeway or right there in the session, and stops. Once none is open, a re-invoke starts the
 interview over from step 1, and the answers already on the issue are not read back.
-Every option is `{label, argument}`: the label at most 60 characters, the argument (what is set up if it is picked,
-in a sentence or two) at most 1,000, and the question at most 1,000. Each escalation carries the fields of
+Each escalation carries the fields of
 `PROCESS.md`, "Questions to the human are escalations", written as JSON to a file outside the repo, by absolute path,
 and raised with `<raise> --server <server> --as <alias>/agent <ref> <fields file> -- <cli>` (`<raise>` as `HARNESS.md`,
-"Running the plugin's scripts", names it), never on a command line: `"type": "clarification"`; the context saying in
-plain lines what you found that the pre-filled answer comes from (the file, the remote, the product it matched), never
-only a ref; `"tradeoff"` where the options cost something different; and `"advice"` saying why the pre-filled answer,
-which is your pick, marked `"suggested": true`. With no pre-filled
-answer, no option is marked, and Advice says there is no pick and why.
+"Running the plugin's scripts", names it), never on a command line, once it is through `PROCESS.md`, "Written for the
+person, then read by a fresh reader": `"type": "clarification"`, and in the context what you found that the pre-filled answer comes from (the file, the remote, the product it matched). The pre-filled answer
+is your pick, marked `"suggested": true`; with no pre-filled answer, no option is marked.
 
 - **Yes/no questions** (6, 7, 8, 10, 11, 13, 14, 15, 16 and any "Right?"): two options, the pre-filled one
   first.

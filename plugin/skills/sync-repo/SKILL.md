@@ -27,21 +27,22 @@ round drops what an answer settled.
 
 1. Per differing copy, `comment add <issue> --stdin body` with the diff and your guess at who changed it,
    then raise an escalation on `<issue>`, `"type": "clarification"` and `"comment"` that comment's `cN`, with a
-   question that **begins with the copy's name** (for example `Sync .sdlc/templates/TASK.md to 0.1.0:`), 2 to 5
-   options (take, keep, merge, each with its argument saying what is written if it is picked), and `"meanwhile"`
+   question that **begins with the copy's name** (for example `Sync .sdlc/templates/TASK.md to 0.1.0:`), the options
+   (take, keep, merge), and `"meanwhile"`
    saying nothing is written. Its fields are those of `PROCESS.md`, "Questions to the human are escalations", written
    as JSON to a file outside the repo, by absolute path, and raised with
    `<raise> --server <server> --as <alias>/agent <issue> <fields file> -- <cli>` (`<raise>` as `HARNESS.md`, "Running
-   the plugin's scripts", names it), never on a command line: the context says in plain lines what differs, each
-   change with the lines it touches and your guess at who made it, never only the comment's `cN`; `"tradeoff"` what
-   taking or keeping loses; `"advice"` your pick and why, that option first and marked `"suggested": true`, or no
-   pick and why, with none marked. The other questions this skill asks are raised the same way.
+   the plugin's scripts", names it), never on a command line, once it is through `PROCESS.md`, "Written for the person,
+   then read by a fresh reader". The context says what differs, each
+   change with the lines it touches, and your guess at who made it. The other questions this skill asks are raised the same way.
 2. Raise every one of them in the same turn (`escalation.escalation` in what `<raise>` prints is the `eN`), then wait on
    them as `run` does: start one background wait per open escalation of the round, all together (`run`, "Wait, then carry on", with this skill in place of `run`;
    `PROCESS.md`, "Questions to the human are escalations"), answering a question asked of you and waiting again
    (exit 5). On every answer, carry on as "On resume" says, writing nothing twice. On any exit but 0 and 5, or where
    `HARNESS.md` says `wait: stop`, stop the turn as run's table says, naming the issue and the escalations:
-   re-invoking `sync-repo` resumes.
+   re-invoking `sync-repo` resumes. After a round is raised, and where you wait, stop or finish, show the overview
+   (`PROCESS.md`, "The overview in the session"), and handle a reply the person gives in the session as `PROCESS.md`,
+   "An answer given in the session", says.
 
 **On resume**, run steps 0 to 2 again, then `issue get <issue> --json` and match each escalation's
 `question` to its copy by the full prefix `Sync <copy> to <this version>:`, version included. An escalation whose prefix names another version is from an earlier release: ignore it, even if answered. An answered one is acted on in step 3, once no question remains open. The latest answered one for a copy is its answer. An open one with no
