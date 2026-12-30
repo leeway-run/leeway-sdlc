@@ -113,7 +113,9 @@ test('AC-4: a context is the specific thing, never only a reference', () => {
   assert.match(process_, /\*\*What each text says\*\* is in `craft\/HOW-WE-ASK\.md`\./);
   assert.match(process_, /\*\*Never only a reference\*\*: "See c12", a URL or a ref alone is no context, and the server refuses it \(`invalid_context`\)/);
   for (const [name, text] of Object.entries({ run, plan, shape, sync, install, tune })) {
-    assert.match(text, /never only/, `${name} does not say its context is never only a reference`);
+    for (const title of ['Written for the person, then read by a fresh reader', 'The overview in the session', 'An answer given in the session']) {
+      assert.ok(text.includes(`\`PROCESS.md\`, "${title}"`), `${name} does not cite "${title}"`);
+    }
   }
 });
 
@@ -173,7 +175,7 @@ for (const [name, text, anchor, type, window = 260] of PROSE_RAISES) {
 
 test('TC-4: plan-implementation and shape-feature name their types', () => {
   assert.match(plan, /The type is `clarification` for every question this skill asks \(the product gaps, the interview, the floor and repository questions, the plan gate's QUESTIONs\) and `blocker` for "Three RETURNs"/);
-  assert.match(plan, /the context the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone/);
+  assert.match(plan, /an independent reviewer asks this about your plan, so you do not choose for it\)\./);
   assert.equal(fieldFiles.find(([p]) => p === 'skills/shape-feature/SKILL.md')[1].type, 'clarification');
 });
 

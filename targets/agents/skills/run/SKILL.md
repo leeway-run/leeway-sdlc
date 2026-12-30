@@ -106,7 +106,7 @@ while the whole command stays short (Claude Code prompts for any command over 10
 Nothing cleans the directory, and it is safe to delete between runs.
 
 **A question for the human is never a terminal question.** It is a Leeway escalation on the sub-issue in hand, and
-then you wait for its answer ("Wait, then carry on"), a continued block's escalation excepted ("Stop, or decide and continue"). Nowhere in this skill do you ask the user.
+then you wait for its answer ("Wait, then carry on"), a continued block's escalation excepted ("Stop, or decide and continue"). Nowhere in this skill do you ask the user. The one exception is to ask what an unclear reply meant (`PROCESS.md`, "An answer given in the session").
 
 **Every escalation this skill raises carries its fields, from a file** (`PROCESS.md`, "Questions to the human are
 escalations"). Write them as JSON where run's other bodies go, then raise it with the raise script, by the command
@@ -118,11 +118,10 @@ escalations"). Write them as JSON where run's other bodies go, then raise it wit
 
 No field goes on a command line: a field drawn from a brief, a verdict or the code holds backticks, `$` and
 apostrophes, and the file carries them as written. The fields are `"type"`, `"question"`, `"context"`,
-`"tradeoff"`, `"advice"`, the options with your pick first, marked `"suggested": true`, `"meanwhile"`, `"reader"`, and
+`"tradeoff"`, `"advice"`, `"options"`, `"meanwhile"`, `"reader"`, and
 `"comment"` where the path ties it to one. How they are worded, read by a fresh reader and marked in `"reader"` is in
 `PROCESS.md`, "Written for the person, then read by a fresh reader". The options a path below names are the choices, not their order.
-Where you truly have no pick, invent none: no option is suggested, and Advice says there is no pick and why. The context
-names the specific thing: each outstanding finding, blocker or line in one plain line, never only its `cN`. The type
+The context holds each outstanding finding, blocker or line in one plain line. The type
 of each raise:
 
 | Raise | `"type"` |
@@ -169,7 +168,9 @@ the steps below. Where a path below says to raise an escalation and wait, do thi
    `# Run status` comment. `<raise>` prints the escalation as JSON: `escalation.escalation` in it (`e1`) is the `eN` you
    wait on.
 2. **Say once in the session** what you wait on and until when: "Waiting for the answer to e2 on DRY-2.1, until
-   <the time 16 hours from now>." Once, not per check.
+   <the time 16 hours from now>." Once, not per check. Show the overview before you wait (`PROCESS.md`, "The overview
+   in the session"). A reply the person gives in the session while you wait is handled as `PROCESS.md`, "An answer
+   given in the session", says.
 3. **Wait on `wait-answer.mjs`**, by the command `HARNESS.md`, "Running the plugin's scripts", names (`<wait-answer>`
    below): start one background wait per open escalation of the round, all together, each started as `HARNESS.md`,
    "Waiting for an answer", says:
@@ -213,6 +214,9 @@ the steps below. Where a path below says to raise an escalation and wait, do thi
 
 A later escalation in the same run waits the same way, with a deadline of its own: each wait starts its 16 hours
 fresh.
+
+Once a round is raised, a continued block's and a debt proposal's escalation included, and wherever the run stops or
+finishes, show the overview (`PROCESS.md`, "The overview in the session").
 
 **Check the round before raising more than one** (`PROCESS.md`, "Questions to the human are escalations"): where one answer would settle or change
 another question, merge them into one, or hold the dependent one for the next round. Independent ones are raised
@@ -588,7 +592,7 @@ a step that fails stops the round.
    never counted and never retried silently, and you do not force a commit to get past it:
 
    ```json
-   {"type":"blocker","question":"The last attempt changed nothing on <branch>: how should the work go on?","context":"<what the round did, in plain lines>","tradeoff":"<what another round costs against doing it inline or stopping>","advice":"<which option this round's evidence picks and why, or that it picks none and why>","options":[{"label":"Re-run the implementer","argument":"The instructions were at fault; the next attempt gets clearer ones, and may produce the change. The catch: you wait and pay for another attempt, which may change nothing again.","suggested":true},{"label":"Take it inline","argument":"The task is too small to hand to another agent; the agent running the work makes the change itself and says it left the usual steps. The catch: no separate agent writes it."},{"label":"Re-scope or cancel","argument":"The task is already done or wrongly described; no more attempts are made, and it is re-scoped or cancelled. The catch: if that is wrong, work you asked for is dropped or changed."}],"meanwhile":"The sub-issue keeps its status and nothing is merged.","reader":"<clear, unclear: <what> or not read: <why>>"}
+   {"type":"blocker","question":"The last attempt changed nothing on <branch>: how should the work go on?","context":"<what the round did, in plain lines>","tradeoff":"The catch: <what the suggested option costs>","advice":"<which option this round's evidence picks and why, or that it picks none and why>","options":[{"label":"Re-run the implementer","argument":"The instructions were at fault; the next attempt gets clearer ones, and may produce the change. The catch: you wait and pay for another attempt, which may change nothing again.","suggested":true},{"label":"Take it inline","argument":"The task is too small to hand to another agent; the agent running the work makes the change itself and says it left the usual steps. The catch: no separate agent writes it."},{"label":"Re-scope or cancel","argument":"The task is already done or wrongly described; no more attempts are made, and it is re-scoped or cancelled. The catch: if that is wrong, work you asked for is dropped or changed."}],"meanwhile":"The sub-issue keeps its status and nothing is merged.","reader":"<clear, unclear: <what> or not read: <why>>"}
    ```
 
    ```sh
@@ -1301,9 +1305,10 @@ Do these, in this order, and nothing else:
 5. **Raise the stop's escalation** (the last column of "Hard stop conditions"). One the issue run raises is on the story, as
    `<alias>/agent`, `"type": "blocker"`, tied to the status comment (`"comment"`, its `comment.number` as `cN`), its
    context the status comment's *Stopped on* in plain lines (what fired, on which task, and why), with the human's
-   real choices as options (2 to 5, each with its argument) and `"meanwhile"` saying what stays blocked and what does not.
+   real choices as its options.
    Where the sub-issue run raised it or them, add each id to the status comment, and raise no other.
-6. **Tell the user the same thing** in the session, with the comment's `cN` and each escalation id.
+6. **Tell the user the same thing** in the session, with the comment's `cN` and each escalation id. Then show the
+   overview (`PROCESS.md`, "The overview in the session").
 7. **Wait on each of the stop's escalations** ("Wait, then carry on"), all together; a continued block's escalation is not one of them. Once every one is answered the run carries on from where step 1
    left it, the condition overridden by those answers, and writes none of steps 4 and 5 again. Only when a wait ends
    without an answer, or an answer ends the work, stop the turn. Stop 10 has no escalation to wait on: stop the
@@ -1327,7 +1332,8 @@ story's new step or status, the *Spend* line and the friction proposal, so the n
 continuation run reads it from Leeway ("Start the budget"), never from that line. No escalation, except the
 friction proposal below and, where `gh` is not installed or fails, the ask for the plan's pull request ("The plan's end"). When the story was the plan's last, the comment and the session's last words say what "The plan's end" left the
 Plan record reading, as its ending does: "in review" and the pull request that waits on the person's test, or the
-plan merged into `main` once it reads `done`.
+plan merged into `main` once it reads `done`. After the friction proposal, show the overview (`PROCESS.md`, "The
+overview in the session").
 
 #### The friction harvest
 
@@ -1360,7 +1366,7 @@ A run is only unattended if nothing in it waits for a keypress. That needs four 
   says who starts it. Without it a person approves each prompt, and the run is attended. The plugin writes no allow rule
   and no permission setting, and the mode is no boundary: `node -e` and the lane commands can run anything, including
   `leeway escalation answer`, and `leeway-guard` does not govern the orchestrator. **You never answer your own escalation:**
-  an answer is the person's ("Only the answer is an answer"). What holds you to that is this rule, not a list.
+  an answer is the person's ("Only the answer is an answer"). What holds you to that is this rule, not a list. Recording the reply a person gave in the session is not answering your own escalation (`PROCESS.md`, "An answer given in the session").
   `gh pr merge` runs only on the person's word ("When the plan merges into `main`"): it merges into `main` through
   GitHub, not by a push, so the pre-push guard does not cover it.
 - **A pre-push guard that refuses the integration branch and a force push.** It lives in the target repo, not in this
@@ -1454,6 +1460,7 @@ relaxes it.
    status` comment's `cN` and each escalation id), every issue it skipped and why (the precondition that refused it,
    or the blockers not cleared), and the issues not started, in the order they would have run. When an issue's story
    gate, or "Nothing left", ran "The plan's end", say last what it left the Plan record reading, as its ending does.
+   With it, show the overview (`PROCESS.md`, "The overview in the session").
 
 **Bounds.** The per-story budget (the `budget` of each issue's build step, "Start the budget") applies to each issue
 as it does to an issue run on its own. **There is no project-level budget**, and the project run writes nothing of its own to Leeway

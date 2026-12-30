@@ -519,8 +519,7 @@ const FIRST_PARAGRAPH = [DECIDES, OTHERS, VERDICT_ROW, POST_EACH,
     'then read by a fresh reader").',
   'Then raise its escalation with `"comment"` set to that QUESTION comment\'s `cN` (the report\'s QUESTION goes with its ' +
     'decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then ' +
-    'read by a fresh reader"): an independent reviewer asks this about your plan, so you do not choose for it; the ' +
-    'context the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone).',
+    'read by a fresh reader"): an independent reviewer asks this about your plan, so you do not choose for it).',
   'You may add your own view at the end of the context, named as the planner\'s.',
   'A report that gives no options for a QUESTION: write 2 to 5 yourself, mark none, and say in Advice that the reviewer ' +
     'gave none.',

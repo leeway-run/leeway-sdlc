@@ -562,6 +562,57 @@ block as written. No other comment holds it all, so every other one gets the sec
 - **Any other raise tied to no comment** (`sdlc-install`'s questions, a verdict's question about the round as a whole),
   where the wording changed: post a comment holding the section first, and tie the escalation to it.
 
+### The overview in the session
+
+After a round of questions is raised, and whenever the session stops, waits or finishes with a question open, show one
+table of the open questions, without being asked. Show it at every such moment, also when nothing changed since the
+last one. With no question open, show no table.
+
+Read the questions from Leeway each time, with
+`<cli> --server <server> escalation list <KEY> --projectId <project.id> --json`, so that one from an earlier run is in
+it, and keep those of the issue, story or project the session works on. Those of a story include its tasks' questions,
+every shared question that names it, though that one is filed on the plan or the Plan record, and every question a
+`Held on` of it names. The list does not say which stories a shared question names: a plan's question has them in
+`covers` (`project get`), and one on a Plan record has them in its comment.
+
+The table has four columns: the ref and `eN`, the question, the suggested answer and the catch. Where a question has no
+suggested answer, its row says so. Where no catch is written for it, the row says that too: never make one up. First come the questions that hold up work, marked so, then the ones that matter
+most, marked so too. Under the table, say that the person can answer in Leeway or right there in the session.
+
+### An answer given in the session
+
+A person's reply in the session that clearly picks an option of an open question is their answer to it. It is recorded
+also where a rule says to write nothing while the question is open, or before its answer. The orchestrator
+records it, never a subagent, as `<alias>/agent`, with the note in a file:
+
+```sh
+<cli> --server <server> escalation answer <ref> <eN> --as <alias>/agent --option '<label>' --stdin note < <file>
+```
+
+Keep the label inside those single quotes and write each apostrophe in it as `'\''`: the shell then passes it on as it
+is and runs nothing in it.
+
+The note opens `In the person's words, in the session on <YYYY-MM-DD>: "<their words>"` and ends
+`Recorded by the agent.` A note holds at most 1,000 characters, its fixed opening and end included: of a reply that
+does not fit beside them, quote the part that picks the option and every condition on it, as written. **A secret in the
+reply** is never quoted: quote the words around it and put `[left out]` where it stood. A yes to several questions at
+once is recorded on each one it clearly picks an option of, with the same quote. **A write the CLI refuses records
+nothing:** tell the person so, with what the CLI printed.
+
+**Once it is recorded, only a session that raised the question or waited on it carries on.** Any other session does
+nothing more about it: it says which skill, run on which ref, takes it from there. One that carries on does what the
+skill that raised the question does when a wait for it exits 0, without waiting for a wait to report it. That holds
+whether a wait for the question is still running, has ended or never started, and whatever a running one exits with
+later needs nothing more. Another question of the round that is still open, with no wait running for it, is treated as
+a re-invoke of that skill would treat it. A question raised without a wait, a debt proposal for one, is not acted on
+now: it is read where the skill says.
+
+**Not clear which option:** ask in the session what they meant, and record nothing until a reply picks one. This is the
+one exception to "No agent asks the human a question in the terminal": the question is already in Leeway.
+
+**Never record** an answer the person did not give or a guess, and never put your own words in the quote. A standing
+instruction, such as "do what you think best", is never recorded as a pick.
+
 ## A project's plan, or its Plan record
 
 Every project has one place for what belongs to the plan and to no single story: its status lines, its nits, the
