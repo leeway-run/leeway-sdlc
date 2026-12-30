@@ -61,9 +61,10 @@ const QUOTED = "Keep the label inside those single quotes and write each apostro
 const REFUSED = '**A write the CLI refuses records nothing:** tell the person so, with what the CLI printed.';
 const NOTE = 'The note opens `In the person\'s words, in the session on <YYYY-MM-DD>: "<their words>"` and ends ' +
   '`Recorded by the agent.`';
-const LIMIT = 'A note holds at most 1,000 characters: of a longer reply, quote the part that picks the option and every ' +
-  'condition on it, as written.';
-const SEVERAL = 'A yes to several questions at once is recorded on each, with the same quote.';
+const LIMIT = 'A note holds at most 1,000 characters, its fixed opening and end included: of a reply that does not fit beside ' +
+  'them, quote the part that picks the option and every condition on it, as written.';
+const SEVERAL = 'A yes to several questions at once is recorded on each one it clearly picks an option of, with the same ' +
+  'quote.';
 const UNCLEAR = '**Not clear which option:** ask in the session what they meant, and record nothing until a reply picks one.';
 const ONE_THING = 'This is the one exception to "No agent asks the human a question in the terminal": the question is already ' +
   'in Leeway.';
@@ -125,7 +126,8 @@ test('a standing instruction is not a pick', { skip: 'red-test-AC-6: nothing for
 const OWN = 'Recording the reply a person gave in the session is not answering your own escalation (`PROCESS.md`, ' +
   `"${ANSWER}").`;
 const ASK_MEANT = `The one exception is to ask what an unclear reply meant (\`PROCESS.md\`, "${ANSWER}").`;
-const SETTLED = 'A reply the person gives to it in the session is recorded, and recording it is not answering it yourself ' +
+const SETTLED = 'A reply the person gives to it in the session that clearly picks an option is recorded, and recording it ' +
+  'is not answering it yourself ' +
   `(\`PROCESS.md\`, "${ANSWER}").`;
 
 const follows = (path, rule, sentence) => {
