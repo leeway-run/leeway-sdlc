@@ -129,8 +129,8 @@ silent about a rule the code enforces either breaks it or inherits it without an
 **Look for the intent-doc rules the story could cut against.** For each, search the code for its id (`R1`) and
 its words. The question names the rule, quotes it, and says where the code cites it. Its options are *The rule
 holds, the story changes*, *The rule changes, and the story says so* and *Leave it OPEN*. On *The rule changes*,
-the body gets a criterion that the intent doc is updated with the story's work. Which of the three you suggest is
-yours to judge: standing first in this list does not make one your pick. The rule for your pick holds for this
+the body gets a criterion that the intent doc is updated with the story's work. Which of the first two you suggest
+is yours to judge: standing first in this list does not make one your pick. The rule for your pick holds for this
 question too.
 
 You change nothing in the repo. This session writes only to Leeway.

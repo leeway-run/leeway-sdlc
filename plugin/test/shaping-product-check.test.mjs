@@ -78,6 +78,7 @@ test('shape-feature step 2 puts a criterion into the body that updates the inten
 test('shape-feature step 2 gives the rule question a pick like any other', () => {
   const step = stepTwo().replace(/\s+/g, ' ');
   assert.match(step, /The rule for your pick holds for this question too\./);
+  assert.match(step, /Which of the first two you suggest is yours to judge/);
   assert.doesNotMatch(step, /no advice|no suggested option/i);
 });
 
