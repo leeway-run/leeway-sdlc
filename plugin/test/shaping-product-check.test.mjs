@@ -74,11 +74,11 @@ test('shape-feature step 2 puts a criterion into the body that updates the inten
   assert.match(stepTwo(), /criterion that the intent doc is updated with the story's work/);
 });
 
-// TC-5: the rule question carries no pick.
-test('shape-feature step 2 gives the rule question no advice and no suggested option', () => {
-  const step = stepTwo();
-  assert.match(step, /[Nn]o advice and no suggested option/);
-  assert.doesNotMatch(step.replace(/[Nn]o advice and no suggested option/g, ''), /advice|suggested/i);
+// LWY-473.3: the rule question carries a pick like every other.
+test('shape-feature step 2 gives the rule question a pick like any other', () => {
+  const step = stepTwo().replace(/\s+/g, ' ');
+  assert.match(step, /The rule for your pick holds for this question too\./);
+  assert.doesNotMatch(step, /no advice|no suggested option/i);
 });
 
 // Step 3 points to the product check and repeats none of its rows (the rows' absence is product-check.test.mjs).

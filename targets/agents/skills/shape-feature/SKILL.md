@@ -60,13 +60,20 @@ escalation's fields as JSON to a file outside the repo, by absolute path, and ra
 scripts", names. No field goes on a command line:
 
 ```json
-{"type":"clarification","question":"<at most 1,000 characters>","context":"<what exists today in that area and what is unclear, in plain lines>","tradeoff":"<what each answer costs, where you can say it>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"},{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"}],"meanwhile":"<what continues, or nothing>","comment":"cN","reader":"<clear, unclear: <what> or not read: <why>>"}
+{"type":"clarification","question":"<at most 1,000 characters>","context":"<what exists today in that area and what is unclear, in plain lines>","tradeoff":"The catch: <what your pick costs>","advice":"<why your pick>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>","suggested":true},{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"}],"meanwhile":"<what continues, or nothing>","comment":"cN","reader":"<clear, unclear: <what> or not read: <why>>"}
 ```
 
-2 to 5 options, the likeliest answer first, and one of them is always *Leave it OPEN* where the question is a
-gap. Every question here, the approval round's too, is a `clarification`. The context is the specific thing behind the question in plain lines, at most 1,000 characters: what exists
-today in that area and what is unclear, never only "see cN". **No pick:** no `"advice"`, and no option is marked
-`"suggested"`, since the answer is the PO's to give. The PO's answer and note are in `escalations[].answer` on the next `issue get`; an open escalation with no
+2 to 5 options, your pick first, and one of them is always *Leave it OPEN* where the question is a
+gap. *Leave it OPEN* stays an option and is never the suggested one. It is the answer "not decided yet", so the
+question line is not bent to fit it. Every question here, the approval round's too, is a `clarification`. The context is the specific thing behind the question in plain lines, at most 1,000 characters: what exists
+today in that area and what is unclear, never only "see cN".
+
+**Your pick comes first and is marked `"suggested": true`**, `"advice"` says why and `"tradeoff"` carries its catch.
+The options a step below names are the choices, not their order. Where you truly have no pick, write what
+`craft/HOW-WE-ASK.md` says for that. A suggestion is never taken as the PO's answer. No answer is written into a
+body because you suggested it. An unanswered gap stays `OPEN:`, whatever you suggested.
+
+The PO's answer and note are in `escalations[].answer` on the next `issue get`; an open escalation with no
 answer means do not proceed. With no `.sdlc/leeway.md` there is no binding and this skill cannot run: stop and
 say so.
 
@@ -128,7 +135,9 @@ silent about a rule the code enforces either breaks it or inherits it without an
 **Look for the intent-doc rules the story could cut against.** For each, search the code for its id (`R1`) and
 its words. The question names the rule, quotes it, and says where the code cites it. Its options are *The rule
 holds, the story changes*, *The rule changes, and the story says so* and *Leave it OPEN*. On *The rule changes*,
-the body gets a criterion that the intent doc is updated with the story's work. No advice and no suggested option.
+the body gets a criterion that the intent doc is updated with the story's work. Which of the three you suggest is
+yours to judge: standing first in this list does not make one your pick. The rule for your pick holds for this
+question too.
 
 You change nothing in the repo. This session writes only to Leeway.
 

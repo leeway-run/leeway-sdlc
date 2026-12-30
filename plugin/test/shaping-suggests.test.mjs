@@ -40,13 +40,13 @@ const stepTwo = () => {
   return found;
 };
 
-test('shape-feature puts its pick first, marked suggested, with why in advice and its catch in the trade-off', { skip: 'red-test-AC-4: shaping gives no suggestion yet' }, () => {
+test('shape-feature puts its pick first, marked suggested, with why in advice and its catch in the trade-off', () => {
   holds(shape(), '**Your pick comes first and is marked `"suggested": true`**, `"advice"` says why and `"tradeoff"` carries its catch.', 'shape-feature');
   // The older order, beside "your pick comes first", would give two first places.
   assert.doesNotMatch(norm(shape()), /likeliest[^.]*first/i, 'shape-feature still puts the likeliest answer first');
 });
 
-test("shape-feature's example of a fields file shows the suggested option, its advice and its catch", { skip: 'red-test-AC-4: the example shows no suggestion yet' }, () => {
+test("shape-feature's example of a fields file shows the suggested option, its advice and its catch", () => {
   const found = examples(shape());
   assert.equal(found.length, 1, 'shape-feature has not exactly one example that parses');
   const [f] = found;
@@ -56,24 +56,24 @@ test("shape-feature's example of a fields file shows the suggested option, its a
   assert.match(f.tradeoff, /^The catch: \S/);
 });
 
-test('the question about a rule of the intent doc gets a suggestion too', { skip: 'red-test-AC-4: step 2 still says no advice and no suggested option' }, () => {
+test('the question about a rule of the intent doc gets a suggestion too', () => {
   holds(stepTwo(), 'The rule for your pick holds for this question too.', 'shape-feature step 2');
   assert.doesNotMatch(norm(stepTwo()), /no advice|no suggested option/i);
 });
 
-test("a suggestion is never taken as the PO's answer", { skip: 'red-test-AC-4: shaping does not say a suggestion is not an answer' }, () => {
+test("a suggestion is never taken as the PO's answer", () => {
   holds(shape(), "A suggestion is never taken as the PO's answer.", 'shape-feature');
 });
 
-test('no answer is written into a body because the agent suggested it', { skip: 'red-test-AC-4: shaping does not keep a suggestion out of the body' }, () => {
+test('no answer is written into a body because the agent suggested it', () => {
   holds(shape(), 'No answer is written into a body because you suggested it.', 'shape-feature');
 });
 
-test('a gap the PO has not answered stays OPEN, whatever was suggested', { skip: 'red-test-AC-4: shaping does not say a suggestion leaves a gap open' }, () => {
+test('a gap the PO has not answered stays OPEN, whatever was suggested', () => {
   holds(shape(), 'An unanswered gap stays `OPEN:`, whatever you suggested.', 'shape-feature');
 });
 
-test('Leave it OPEN stays an option and is never the suggested one, in the text and in every example', { skip: 'red-test-AC-4: shaping does not say Leave it OPEN is never suggested' }, () => {
+test('Leave it OPEN stays an option and is never the suggested one, in the text and in every example', () => {
   holds(shape(), '*Leave it OPEN* stays an option and is never the suggested one.', 'shape-feature');
   for (const [path, text] of docs()) {
     for (const f of examples(text)) {
@@ -83,7 +83,7 @@ test('Leave it OPEN stays an option and is never the suggested one, in the text 
   }
 });
 
-test('with no pick, shaping points at HOW-WE-ASK and does not restate it', { skip: 'red-test-AC-4: shaping does not point at HOW-WE-ASK for no pick yet' }, () => {
+test('with no pick, shaping points at HOW-WE-ASK and does not restate it', () => {
   holds(shape(), 'Where you truly have no pick, write what `craft/HOW-WE-ASK.md` says for that.', 'shape-feature');
   for (const words of ['invent none', 'says there is none and why', 'what the choice costs either way']) {
     assert.ok(!norm(shape()).includes(words), `shape-feature restates HOW-WE-ASK: ${words}`);
@@ -105,7 +105,7 @@ const NOTHING = [
   /\bwithout (a |any )?(suggestion|advice|recommendation)\b/i,
 ];
 
-test('no text under plugin/ still says shaping recommends nothing', { skip: 'red-test-AC-4: shape-feature and PROCESS still say shaping gives no suggestion' }, () => {
+test('no text under plugin/ still says shaping recommends nothing', () => {
   const found = docs().flatMap(([path, text]) =>
     blocks(text)
       .flatMap((b) => b.split(/(?<=[.?!](?:\*\*)?) /))
