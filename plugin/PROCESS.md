@@ -599,11 +599,13 @@ reply** is never quoted: quote the words around it and put `[left out]` where it
 once is recorded on each one it clearly picks an option of, with the same quote. **A write the CLI refuses records
 nothing:** tell the person so, with what the CLI printed.
 
-**Once it is recorded, do what the skill that raised the question does when a wait for it exits 0**, without waiting for
-a wait to report it. That holds whether a wait for the question is still running, has ended or never started, and
-whatever a running one exits with later needs nothing more. Another question of the round that is still open, with no
-wait running for it, is treated as a re-invoke of that skill would treat it. A question raised without a wait, a debt
-proposal for one, is not acted on now: it is read where the skill says.
+**Once it is recorded, only a session that raised the question or waited on it carries on.** Any other session does
+nothing more about it: it says which skill, run on which ref, takes it from there. One that carries on does what the
+skill that raised the question does when a wait for it exits 0, without waiting for a wait to report it. That holds
+whether a wait for the question is still running, has ended or never started, and whatever a running one exits with
+later needs nothing more. Another question of the round that is still open, with no wait running for it, is treated as
+a re-invoke of that skill would treat it. A question raised without a wait, a debt proposal for one, is not acted on
+now: it is read where the skill says.
 
 **Not clear which option:** ask in the session what they meant, and record nothing until a reply picks one. This is the
 one exception to "No agent asks the human a question in the terminal": the question is already in Leeway.

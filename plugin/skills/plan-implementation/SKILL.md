@@ -456,7 +456,7 @@ escalation. **A partly answered round is still open:** one answer of two starts 
 
 **An answer that settles a question still open** does not close it: nothing can withdraw an escalation, and you do not
 answer one yourself. Say in the session that eN is settled by eM and only needs its answer, raise nothing about it, and
-keep waiting. An answer that ends the work is followed: stop there and say so, and that any other stays open. A reply the person gives to it in the session that clearly picks an option is recorded, and recording it is not answering it yourself (`PROCESS.md`, "An answer given in the session").
+keep waiting. A reply the person gives to it in the session that clearly picks an option is recorded, and recording it is not answering it yourself (`PROCESS.md`, "An answer given in the session"). An answer that ends the work is followed: stop there and say so, and that any other stays open.
 
 ### The next round
 

@@ -35,8 +35,16 @@ const part = (path, heading) => {
 const answer = () => part('PROCESS.md', '### An answer given in the session');
 const says = (sentence) => holds(answer(), sentence, '"An answer given in the session"');
 
-test('once an answer is recorded, the session does what a wait\'s exit 0 leads to, without waiting for one', () => {
-  says('**Once it is recorded, do what the skill that raised the question does when a wait for it exits 0**, without ' +
+test('once an answer is recorded, only a session that raised or waited on the question carries on', () => {
+  says('**Once it is recorded, only a session that raised the question or waited on it carries on.**');
+});
+
+test('any other session records the answer only, and says where it is taken from there', () => {
+  says('Any other session does nothing more about it: it says which skill, run on which ref, takes it from there.');
+});
+
+test('the one that carries on does what a wait\'s exit 0 leads to, without waiting for one', () => {
+  says('One that carries on does what the skill that raised the question does when a wait for it exits 0, without ' +
     'waiting for a wait to report it.');
 });
 
@@ -86,8 +94,8 @@ test('both paste lists of plan-implementation ask for the answer with its `by.ac
 
 test('a settled question\'s paragraph says what to tell the person before how a reply is recorded', () => {
   const block = blocks(read('skills/plan-implementation/SKILL.md')).find((b) => b.includes('you do not answer one yourself.'));
-  assert.ok(block.indexOf('keep waiting.') < block.indexOf('A reply the person gives to it in the session'));
-  assert.ok(block.endsWith('(`PROCESS.md`, "An answer given in the session").'));
+  assert.ok(block.includes('and keep waiting. A reply the person gives to it in the session'));
+  assert.ok(block.endsWith('and that any other stays open.'));
 });
 
 test('sdlc-tune\'s context holds the before and after', () => {
