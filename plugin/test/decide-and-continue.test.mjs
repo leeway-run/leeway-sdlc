@@ -144,10 +144,10 @@ red('TC-2', 'the triage runs first and unchanged: the subsection cites it, and a
   assert.match(row(8), /\| "The freeze" \| the sub-issue run's, on the sub-issue \|/);
 });
 
-red('TC-1', 'a stop is raised and waited on as today: fields unedited, the block\'s own type', () => {
+red('TC-1', 'a stop is raised and waited on: its decision, options, order and pick as given, the block\'s own type', () => {
   const stop = sub().slice(sub().indexOf('**The stop list'), sub().indexOf('**Decide and continue'));
-  assert.match(stop, /raised and waited on/i);
-  assert.match(stop, /fields unedited/i);
+  assert.match(stop, /A stop is raised, .*and is waited on/);
+  assert.match(stop, /with its decision, options, order and pick as given/);
   assert.match(stop, /its own type|the block's own type/i);
 });
 
@@ -192,11 +192,11 @@ red('TC-3', 'the comment is posted on the sub-issue as the agent, with the pick 
   assert.match(part, /follow-up's ref/);
 });
 
-red('TC-3', 'the escalation is tied to the comment, its fields unedited except type clarification and a meanwhile naming the pick and the follow-up', () => {
+red('TC-3', 'the escalation is tied to the comment, the block as given except type clarification and a meanwhile naming the pick and the follow-up', () => {
   const s = steps();
   const part = s.slice(s.search(STEPS[2][1]), s.search(STEPS[3][1]));
   assert.match(part, /tied to (that|the|this) (decided-and-continued )?comment|tied to the `# Decided and continued/i);
-  assert.match(part, /unedited except/);
+  assert.match(part, /The block goes with its decision, options, order and pick as given, its words made readable.*Two fields are not the block's:/);
   assert.match(part, /"type": "clarification"/);
   assert.match(part, /"meanwhile"/);
   assert.match(part, /(run|orchestrator)[^.]*(carried on|carries on|carrying on|continued)[^.]*pick/i);

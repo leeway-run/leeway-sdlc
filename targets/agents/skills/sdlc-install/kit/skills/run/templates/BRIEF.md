@@ -119,12 +119,10 @@ Each question off the stop list that you decided and built with your pick: the `
 
 ## Question
 
-Only when `Status: BLOCKED`, which is for a decision on the stop list, and never for a gap the criteria decide. The orchestrator raises this, unedited, as a Leeway
-escalation, so write it as the human will read it:
+Only when `Status: BLOCKED`, which is for a decision on the stop list, and never for a gap the criteria decide. The orchestrator raises this block as a Leeway escalation, with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"). Write it as the human will read it:
 
-Each line goes to its own field of the escalation, unchanged. Every text is at most 1,000 characters. Quote code as
-you would anywhere in the brief: the orchestrator copies each line into a file of the escalation's fields, never onto
-a command line, so a backtick, a `$` or an apostrophe arrives as you wrote it.
+Each line goes to its own field of the escalation. Every text is at most 1,000 characters. Quote code as
+you would anywhere in the brief: no line passes through a shell, so a backtick, a `$` or an apostrophe is safe to quote.
 
 - **Type:** `blocker`, the usual one for a BLOCKED round (the work has stopped on it), or `clarification` where the
   round could go on and only a later part waits.

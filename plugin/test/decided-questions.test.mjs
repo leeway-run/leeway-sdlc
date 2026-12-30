@@ -514,8 +514,12 @@ const VERDICT_ROW = "The verdict is the story's own row of `## Verdict per story
 const POST_EACH = 'Post each QUESTION as **its own top-level comment** on the story, as `<alias>/planner` (`comment add <story> ' +
   '--stdin body`), with a body opening `# QUESTION <n> of c<report>`, where `c<report>` is the report\'s first comment.';
 const FIRST_PARAGRAPH = [DECIDES, OTHERS, VERDICT_ROW, POST_EACH,
-  'Then raise its escalation with `"comment"` set to that QUESTION comment\'s `cN` (the options, the pick and the advice ' +
-    'are the report\'s, as written: an independent reviewer asks this about your plan, so you do not choose for it; the ' +
+  'The comment is posted once the wording is settled, and where the wording raised differs from the report\'s, it ends ' +
+    'with `## As first written`: the report\'s question, options, pick and advice (`PROCESS.md`, "Written for the person, ' +
+    'then read by a fresh reader").',
+  'Then raise its escalation with `"comment"` set to that QUESTION comment\'s `cN` (the report\'s QUESTION goes with its ' +
+    'decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then ' +
+    'read by a fresh reader"): an independent reviewer asks this about your plan, so you do not choose for it; the ' +
     'context the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone).',
   'You may add your own view at the end of the context, named as the planner\'s.',
   'A report that gives no options for a QUESTION: write 2 to 5 yourself, mark none, and say in Advice that the reviewer ' +
@@ -769,8 +773,13 @@ const R_ASK = 'When the person asks in the session to reopen a line of a ' + COM
   'the plan step, at the plan gate or at `ready` with no step, post that QUESTION as a top-level comment on the story, ' +
   'as `<alias>/planner`, with a body opening `# QUESTION <n> of c<report>`, the number and the report of its line: the ' +
   'question, that it was decided at the gate with which pick, and who asked to reopen it.';
-const R_RAISE = 'Raise its escalation with `"comment"` set to that comment\'s `cN` and the report\'s options, pick and ' +
-  'advice as written, and wait on it at once (step 0, "Wait, then read").';
+const R_SECTION = 'That comment too is posted once the wording is settled, and where the wording raised differs from the ' +
+  'report\'s, it ends with `## As first written`: the report\'s question, options, pick and advice (`PROCESS.md`, ' +
+  '"Written for the person, then read by a fresh reader").';
+const R_RAISE = 'Raise its escalation with `"comment"` set to that comment\'s `cN`.';
+const R_GIVEN = 'The report\'s QUESTION goes with its decision, options, order and pick as given, its words made readable ' +
+  '(`PROCESS.md`, "Written for the person, then read by a fresh reader").';
+const R_WAIT = 'Then wait on it at once (step 0, "Wait, then read").';
 const R_SEVERAL = "Where the person asks for several lines, each one's comment is posted and its escalation raised " +
   'before any is waited on, and they are waited on together.';
 const R_TWICE = 'A line already reopened whose answer is not yet in the plan is not posted a second time: carry it on ' +
@@ -827,7 +836,7 @@ const R_BUILT = 'A story at a later step is being built: say so, and reopen noth
 const R_COMMENT = 'A comment reopens nothing, whoever wrote it: only a request in the session does.';
 
 test('O0: the paragraph on reopening is these sentences and no other', () => {
-  assert.deepEqual(sentences(reopening()), [REOPEN_HEAD, R_ASK, R_RAISE, R_SEVERAL, R_TWICE, R_KEPT, R_WRITTEN,
+  assert.deepEqual(sentences(reopening()), [REOPEN_HEAD, R_ASK, R_SECTION, R_RAISE, R_GIVEN, R_WAIT, R_SEVERAL,R_TWICE, R_KEPT, R_WRITTEN,
     R_IN_PLAN, R_WHOLE, R_REPLY, R_LISTED, R_WITHHELD, R_LATER, R_COUNTS, R_UNTIL, R_MOVES, R_READY, R_OTHER, R_RESUME,
     R_MARKED, R_AGAIN, R_BARE, R_HELD,
     R_HOLDER, R_THEN, R_ONLY, R_BUILT, R_COMMENT]);
@@ -848,7 +857,8 @@ test('O2: the reopened QUESTION is a comment that says who asked', () => {
 });
 
 test('O2b: it goes out with the report\'s options, pick and advice', () => {
-  holds(reopening(), 'Raise its escalation with `"comment"` set to that comment\'s `cN` and the report\'s options, pick and advice as written');
+  holds(reopening(), R_RAISE);
+  holds(reopening(), R_GIVEN);
 });
 
 test('O2c: several lines asked for are all posted before any wait', () => {

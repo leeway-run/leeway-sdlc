@@ -33,6 +33,7 @@ const FIELDS = {
   options: [{ label: "Fix `it`", argument: NASTY, suggested: true }, { label: 'Stop', argument: "it's $x" }],
   meanwhile: NASTY,
   comment: 'c4',
+  reader: 'clear',
 }
 
 const run = (fields, { plan = { stdout: '{"escalation":{"escalation":"e3"}}\n' }, args, bin = false } = {}) => {
@@ -260,4 +261,106 @@ test('K9: --plan with no value is a usage error', () => {
   assert.doesNotMatch(r.stderr, /unknown option/)
   assert.match(r.stderr, /raise: .*--plan/)
   assert.match(r.stderr, /usage:/)
+})
+
+// "reader" (LWY-473.2): what a fresh reader made of the question. Each refusal case differs from a file that is taken in
+// one condition only, in the plain form and in the plan form.
+
+const UNCLEAR_LINE = 'A fresh reader could not tell:'
+const UNCHECKED_LINE = 'Not checked by a fresh reader:'
+const withLine = (line) => `${FIELDS.context}\n${line} zebra-context`
+const BOTH_LINES = `${withLine(UNCLEAR_LINE)}\n${UNCHECKED_LINE} zebra-context`
+const FORMS = [
+  ['clear', FIELDS.context],
+  ['unclear: zebra-unclear', withLine(UNCLEAR_LINE)],
+  ['not read: zebra-unread', withLine(UNCHECKED_LINE)],
+]
+const BOTH_WAYS = [
+  ['plain', (extra) => run({ ...FIELDS, ...extra })],
+  ['plan', (extra) => onPlan({ ...PLAN_FIELDS, ...extra })],
+]
+
+// What the refusal names for an absent or invalid value: the key and its three forms. `\bclear\b` is not met by "unclear".
+const THE_KEY = ['"reader"', /\bclear\b/, 'unclear: <what>', 'not read: <why>']
+
+const refusedForReader = (extra, { names = THE_KEY, ways = BOTH_WAYS } = {}) => {
+  for (const [form, send] of ways) {
+    const why = `${form}: ${JSON.stringify(extra)}`
+    const r = send(extra)
+    assert.equal(r.status, 2, `${why}: ${r.stderr}`)
+    assert.equal(r.calls.length, 0, `${why}: the CLI ran`)
+    assert.match(r.stderr, /nothing was raised/, why)
+    const line = r.stderr.split('\n')[0]
+    for (const w of names) assert.ok(typeof w === 'string' ? line.includes(w) : w.test(line), `${why}: the refusal does not name ${w}: ${line}`)
+  }
+}
+
+// The line a value needs counts in "context" only. Each case here holds it in one other field, and the context does not.
+const refusedOutsideTheContext = (reader, line) => {
+  const names = ['"reader"', line]
+  const held = `${line} zebra-context`
+  for (const key of ['question', 'tradeoff', 'advice', 'meanwhile']) refusedForReader({ reader, [key]: `${FIELDS[key]}\n${held}` }, { names })
+  refusedForReader({ reader, options: [{ ...FIELDS.options[0], argument: held }, FIELDS.options[1]] }, { names })
+  refusedForReader({ reader, body: held }, { names, ways: BOTH_WAYS.filter(([form]) => form === 'plan') })
+}
+
+test('a file with no reader is refused, and the CLI is not run', () => {
+  // An undefined value leaves the key out of the file.
+  refusedForReader({ reader: undefined, context: BOTH_LINES })
+})
+
+test('a "reader" that is none of the three forms is refused', () => {
+  for (const reader of ['', 'yes', 'Clear', 'clear enough', 'clear: it was', 'unclear', 'not read', 'read: x', 'it was unclear: x', 'it was not read: x', 'Unclear: x', true]) {
+    refusedForReader({ reader, context: BOTH_LINES })
+  }
+})
+
+test('"unclear:" or "not read:" with nothing after it is refused', () => {
+  for (const reader of ['unclear:', 'unclear:  ', 'not read:', 'not read:  ']) refusedForReader({ reader, context: BOTH_LINES })
+})
+
+test('unclear without its line in the context is refused', () => {
+  for (const context of [FIELDS.context, withLine(UNCHECKED_LINE), withLine('A fresh reader could not tell')]) {
+    refusedForReader({ reader: 'unclear: the pick', context }, { names: ['"reader"', UNCLEAR_LINE] })
+  }
+  refusedOutsideTheContext('unclear: the pick', UNCLEAR_LINE)
+})
+
+test('not read without its line in the context is refused', () => {
+  for (const context of [FIELDS.context, withLine(UNCLEAR_LINE), withLine('Not checked by a fresh reader')]) {
+    refusedForReader({ reader: 'not read: no agent is wired', context }, { names: ['"reader"', UNCHECKED_LINE] })
+  }
+  refusedOutsideTheContext('not read: no agent is wired', UNCHECKED_LINE)
+})
+
+// One test for each form, so that a form refused by mistake is named.
+for (const [name, [reader, context], criterion] of [
+  ['"clear" is accepted', FORMS[0], {}],
+  ['"unclear: <what>" with its line is accepted', FORMS[1], {}],
+  ['not read: <why> with its line is accepted', FORMS[2], {}],
+]) {
+  test(name, criterion, () => {
+    for (const [form, send] of BOTH_WAYS) {
+      // The line need not be the context's last.
+      for (const extra of [{ reader, context }, { reader, context: `${context}\nand 2 more findings` }]) {
+        const r = send(extra)
+        assert.equal(r.status, 0, `${form}: ${r.stderr}`)
+        assert.equal(r.calls.length, 1, form)
+      }
+    }
+  })
+}
+
+test('reader is never an argument of the CLI', () => {
+  for (const [form, send] of BOTH_WAYS) {
+    for (const [reader, context] of FORMS) {
+      const r = send({ reader, context })
+      assert.equal(r.status, 0, `${form}: ${r.stderr}`)
+      const [argv] = r.calls
+      for (const a of argv) {
+        assert.ok(!a.startsWith('--reader'), `${form}: ${a}`)
+        assert.ok(a !== reader && !a.includes('zebra-unclear') && !a.includes('zebra-unread'), `${form}: ${a}`)
+      }
+    }
+  }
 })

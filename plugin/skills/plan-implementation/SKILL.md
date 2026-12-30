@@ -128,7 +128,7 @@ whatever happened.
    (`PROCESS.md`, "Questions to the human are escalations"):
 
    ```json
-   {"type":"<type>","question":"<at most 1,000 characters>","context":"<the specific thing behind the question, in plain lines>","tradeoff":"<what each way costs>","advice":"<your pick and why, or no pick and why>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>","suggested":true},{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"}],"meanwhile":"<what continues, or nothing>","comment":"cN"}
+   {"type":"<type>","question":"<at most 1,000 characters>","context":"<the specific thing behind the question, in plain lines>","tradeoff":"<what each way costs>","advice":"<your pick and why, or no pick and why>","options":[{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>","suggested":true},{"label":"<at most 60>","argument":"<what happens if it is picked, at most 1,000>"}],"meanwhile":"<what continues, or nothing>","comment":"cN","reader":"<clear, unclear: <what> or not read: <why>>"}
    ```
 
    2 to 5 options, each with its argument, one open escalation per comment. **Each raise carries its fields** (`PROCESS.md`, "Questions to
@@ -1518,8 +1518,9 @@ A verdict of PASS WITH DECISIONS has QUESTIONs. Some are decided at the gate (ab
 and waited on, unless a person reopens a line. The verdict is the story's own row of
 `## Verdict per story`, and a QUESTION is posted on the story it names and on no other. Post each QUESTION as **its own top-level
 comment** on the story, as `<alias>/planner` (`comment add <story> --stdin body`), with a body opening
-`# QUESTION <n> of c<report>`, where `c<report>` is the report's first comment. Then raise its escalation with
-`"comment"` set to that QUESTION comment's `cN` (the options, the pick and the advice are the report's, as written: an independent
+`# QUESTION <n> of c<report>`, where `c<report>` is the report's first comment. The comment is posted once the wording is settled, and where the wording raised differs from the report's, it ends with `## As first written`: the report's question, options, pick and advice (`PROCESS.md`, "Written for the person, then read by a fresh reader").
+Then raise its escalation with
+`"comment"` set to that QUESTION comment's `cN` (the report's QUESTION goes with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"): an independent
 reviewer asks this about your plan, so you do not choose for it; the context
 the QUESTION and the findings it rests on, in plain lines, so a person decides it from the escalation alone). You may add your own view at the end of
 the context, named as the planner's. A report that gives no options for a QUESTION: write 2 to 5 yourself, mark none, and say in Advice that the
@@ -1586,8 +1587,8 @@ link.
 `# Decided at the gate, of c<report>` comment, and the story is at the plan step, at the plan gate or at `ready`
 with no step, post that QUESTION as a top-level comment on the story, as `<alias>/planner`, with a body opening
 `# QUESTION <n> of c<report>`, the number and the report of its line: the question, that it was decided at the
-gate with which pick, and who asked to reopen it. Raise its escalation with `"comment"` set to that comment's `cN`
-and the report's options, pick and advice as written, and wait on it at once (step 0, "Wait, then read"). Where the
+gate with which pick, and who asked to reopen it. That comment too is posted once the wording is settled, and where the wording raised differs from the report's, it ends with `## As first written`: the report's question, options, pick and advice (`PROCESS.md`, "Written for the person, then read by a fresh reader"). Raise its escalation with `"comment"` set to that comment's `cN`.
+The report's QUESTION goes with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader"). Then wait on it at once (step 0, "Wait, then read"). Where the
 person asks for several lines, each one's comment is posted and its escalation raised before any is waited on, and
 they are waited on together. A line already reopened whose answer is not yet in the plan is not posted a second time:
 carry it on as on resume, below. On its answer, change what it changes: an answer that keeps the pick still puts it

@@ -4,9 +4,14 @@
 //   node raise.mjs --server <url> --as <alias>/<role> <ref> <fields file> -- <cli command...>
 //
 //   <ref>                  the issue the escalation goes on
-//   <fields file>          one JSON object: "type", "question", "context", "options" and "meanwhile", and where the asker
-//                          has them "tradeoff", "advice" and "comment" (the cN it is tied to). Every value is a string but
-//                          "options", an array of {"label","argument"[,"suggested":true]}. Any other key is refused.
+//   <fields file>          one JSON object: "type", "question", "context", "options", "meanwhile" and "reader", and where
+//                          the asker has them "tradeoff", "advice" and "comment" (the cN it is tied to). Every value is a
+//                          string but "options", an array of {"label","argument"[,"suggested":true]}. Any other key is
+//                          refused.
+//                          "reader" is what a fresh reader made of the question: "clear", "unclear: <what>" or
+//                          "not read: <why>". With "unclear: <what>" the context must hold the line
+//                          `A fresh reader could not tell:`, and with "not read: <why>" the line
+//                          `Not checked by a fresh reader:`. It is checked here and never sent to Leeway.
 //   <cli command...>       how to run the CLI, for example `leeway` or `node /path/leeway.js`
 //
 // It runs `<cli> --server <url> --json escalation raise <ref> --as <alias>/<role> --type=… --question=… …` once, each
@@ -43,6 +48,8 @@ const ORDER = ['body', 'covers', 'type', 'question', 'context', 'tradeoff', 'adv
 // What only one of the two forms takes.
 const PLAN_ONLY = ['body', 'covers']
 const PLAIN_ONLY = ['comment']
+// "reader" is in neither list above nor in ORDER, so it is never a flag. The context line each of its forms needs:
+const READER_LINE = { unclear: 'A fresh reader could not tell:', 'not read': 'Not checked by a fresh reader:' }
 
 const refuse = (msg) => {
   process.stderr.write(`raise: ${msg}\nusage: node raise.mjs --server <url> --as <alias>/<role> <ref> <fields file> -- <cli...>\nnothing was raised\n`)
@@ -85,7 +92,7 @@ export const fields = (text, file = 'the fields file', plan) => {
   if (!f || typeof f !== 'object' || Array.isArray(f)) refuse(`${file} is not one JSON object`)
   const otherForm = plan ? PLAIN_ONLY : PLAN_ONLY
   const required = plan ? [...REQUIRED, ...PLAN_ONLY] : REQUIRED
-  for (const k of Object.keys(f)) if (!ORDER.includes(k) || otherForm.includes(k)) refuse(`${file} has a field raise does not know: "${k}"`)
+  for (const k of Object.keys(f)) if ((!ORDER.includes(k) && k !== 'reader') || otherForm.includes(k)) refuse(`${file} has a field raise does not know: "${k}"`)
   for (const k of required) if (!(k in f)) refuse(`${file} has no "${k}"`)
   for (const k of [...required, ...OPTIONAL]) {
     if (!(k in f)) continue
@@ -95,6 +102,10 @@ export const fields = (text, file = 'the fields file', plan) => {
       if (!Array.isArray(f[k]) || !f[k].every((ref) => typeof ref === 'string')) refuse(`"${k}" in ${file} must be an array of strings`)
     } else if (typeof f[k] !== 'string') refuse(`"${k}" in ${file} must be a string`)
   }
+  const read = typeof f.reader === 'string' && /^(?:clear$|(unclear|not read):\s*\S)/.exec(f.reader)
+  if (!read) refuse(`"reader" in ${file} must be "clear", "unclear: <what>" or "not read: <why>"`)
+  const line = READER_LINE[read[1]]
+  if (line && !f.context.includes(line)) refuse(`"reader" in ${file} is "${read[1]}: …", so "context" must hold the line "${line}"`)
   return f
 }
 

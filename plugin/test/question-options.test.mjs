@@ -26,7 +26,7 @@ test('the divergence reviewer writes the options and its pick on each QUESTION',
 
 test('the planner raises them as given, and its own view never replaces the pick', () => {
   const s = slice('skills/plan-implementation/SKILL.md', '### The QUESTIONs', '**Check the round before raising it.**');
-  assert.match(s, /the options, the pick and the advice are the report's, as written/);
+  assert.match(s, /the report's QUESTION goes with its decision, options, order and pick as given, its words made readable/);
   assert.match(s, /You may add your own view at the end of the context, named as the planner's/);
   assert.match(s, /A report that gives no options/);
   assert.doesNotMatch(s, /your pick first/);

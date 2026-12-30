@@ -78,7 +78,7 @@ A question off the stop list: build it with your pick and report it in the brief
 the stop list, and never build a pick for it. A `## Question` block is one sentence; its Type, the Context behind it in plain
 lines, the Trade-off and your Advice; 2 to 5 options, each with its argument saying what happens if it is picked, your pick
 first and marked `(suggested)`, or none marked and Advice saying why where you truly have no pick; what you did meanwhile. The
-orchestrator raises it as an escalation, unchanged.
+orchestrator raises the block as an escalation, with its decision, options, order and pick as given, its words made readable (`PROCESS.md`, "Written for the person, then read by a fresh reader").
 
 ## Proof of life
 
