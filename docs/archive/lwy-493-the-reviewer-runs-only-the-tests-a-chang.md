@@ -51,7 +51,7 @@ The orchestrator makes it in "Gate, commit, push, record", after the commit, wit
 5. its blocks are exactly the lanes of the set, in order, each with an `# exit`, and the gate command's is not `not run` (in a project that names
    no gate command, no lane's is). The orchestrator works out the set from the task's whole diff at this sha, not from this round's commit or the brief;
 6. each exit of a lane that ran is 0, or its only failures are named in *Known-red*;
-7. its totals are the ones in the brief's lane line, and no lane that has tests ran none.
+7. over the lanes that ran, its totals are the ones in the brief's lane line, and no lane that has tests ran none. A lane that was not run is judged by 5 alone.
 
 The command settles 1 to 5, and names each lane whose exit is not 0 or that was not run. 6 and 7 are read by the orchestrator in the log, and **when either
 fails, the result is `not checked: <why>` whatever the command printed.** **Not checked is not a stop:** the round is committed,
@@ -111,7 +111,8 @@ LWY-478 comes first, because it edits the same agents and the same skill. LWY-49
 | no gate command is named, and a lane that was not run still counts (5) | LWY-493.1 | `# exit not run: <why>` on one lane, no gate command given: `not checked` | R1 |
 | another lane that cannot run here makes every review slow (e4) | LWY-493.1 | `# exit not run: <why>` on a lane that is not the gate command, all else good: `checked`, naming the lane and why | R1 |
 | a red lane is taken for a good run (6) | LWY-493.1 | one exit 1 alone: the command names the lane; the text: a failure outside *Known-red* makes it `not checked` | R1 |
-| the totals are not the brief's, or a lane ran nothing (7) | LWY-493.1 | the text, one test for each: `not checked` | R1 |
+| the totals of the lanes that ran are not the brief's, or a lane that ran has tests and ran none (7) | LWY-493.1 | the text, one test for each: `not checked` | R1 |
+| condition 7 fails a log for a lane that could not run here (e4) | LWY-493.1 | a test of the text: both halves of 7 speak only of lanes that ran; the wrong text, a 7 that fails a log for a lane marked not run that is not the gate command, makes it fail | R1 |
 | the first line is missing or malformed | LWY-493.1 | that alone: `not checked` | R1 |
 | "the full run" is taken for the lane that owns the test | LWY-493.1 | the text: the set is named, and a log with that lane alone is `not checked` | R1 |
 | a lane's own output holds lines that look like the log's | LWY-493.1 | a `# end` line inside a lane of a log that is cut short; a `# lane:` and `# exit 0` pair for a lane that never ran, inside another's output: both `not checked` | R1 |
