@@ -772,6 +772,9 @@ the lane commands and the known-red list, and:
 - **The freeze, or its absence**: the frozen list and round-0 commit, or "no red tests ran" (see "The freeze"); when a frozen test
   was changed beyond its skip marker and named, that a frozen test was changed, that the prompt lists the files, and that the reviewer
   judges each against the three conditions; and "this is round 0" when it is.
+- **The full run**, in every review, the first, a repeat and round 0: one line from the check in "The builder's log",
+  `Full run: checked, <log path>` (with `; not run here: <lane>, <why>` where that holds) or
+  `Full run: not checked, <why>`, and nothing else about the full run.
 - **The round's commit.** Nothing is staged: the reviewer's definition speaks of the working state, and this prompt
   names the sha. The round's diff is `git -C <task worktree> diff <base>..<sha>`, where `<base>` is the previous iteration's sha or,
   for the first, `git -C <task worktree> merge-base <story branch> <sha>`.
@@ -1257,7 +1260,7 @@ round-0 attempts, its gate failures and where it landed (the story-branch commit
 spend. Every line can be rebuilt from Leeway, which is what makes it safe to lose.
 
 **After each task lands**, in the story worktree, run the gate command and every baseline-green lane whose *Owns which
-changes* row the task's diff touched. The reviewer ran the lanes on the task branch; the squash on the story branch
+changes* row the task's diff touched. The lanes ran on the task branch; the squash on the story branch
 is normally the same tree, and this run is what makes "normally" a fact.
 
 Where the sub-issue run asks a person for something (a spec amendment, a cap), there is no one in the
