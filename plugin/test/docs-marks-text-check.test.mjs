@@ -92,7 +92,7 @@ const NEGATED = /\b(not|never|no|neither|nor|none|without)\b/i;
 
 // Catches: a skill, an agent's definition, a prompt or a template (or code, a comment, a test, a configuration) taken
 // for a document, and a doubtful file taken for one.
-test('the reviewer says what a document is and what is not, and that in doubt it is not one', { skip: 'red-test-TC-1' }, () => {
+test('the reviewer says what a document is and what is not, and that in doubt it is not one', () => {
   has(sentences(REVIEWER), 'no sentence says what a document is', (s) =>
     /\bdoc(ument)?s?\b/i.test(s) && /\bREADME\b|\brelease notes\b|\bpeople\b[^.]{0,30}\bread|\bread by (people|a person|humans)\b/i.test(s));
   has(stated(REVIEWER, /document/i), 'no one statement says which files are not documents', (p) =>
@@ -108,7 +108,7 @@ test('the reviewer says what a document is and what is not, and that in doubt it
 });
 
 // Catches: the marks on a MAJOR only, left to choice, or put anywhere but after the severity in the cell and heading.
-test('every BLOCKER and MAJOR about a document carries a mark, after the severity, in the table and the heading', { skip: 'red-test-TC-2' }, () => {
+test('every BLOCKER and MAJOR about a document carries a mark, after the severity, in the table and the heading', () => {
   has(stated(REVIEWER, /BLOCKER|MAJOR|serious/), 'no one statement gives every serious docs finding one of the two marks', (p) =>
     all(p, /\bBLOCKERs? (and|or) (a |every |each )?MAJORs?\b|\bMAJORs? (and|or) (a |every |each )?BLOCKERs?\b|\bserious findings?\b/i, /\bdoc(ument)?s?\b/i,
       PLAIN, SAFETY, /\b(mark|carr|get|take|bear|tag|label)\w*/i) &&
@@ -120,7 +120,7 @@ test('every BLOCKER and MAJOR about a document carries a mark, after the severit
 });
 
 // Catches: a rule on access or data safety marked plain, and doubt resolved to plain.
-test('a sentence on who may see or change data, or on data safety, is docs: safety, and so is a doubtful one', { skip: 'red-test-AC-3' }, () => {
+test('a sentence on who may see or change data, or on data safety, is docs: safety, and so is a doubtful one', () => {
   has(bare(REVIEWER), 'no one statement gives docs: safety by what the sentence is about, both halves, without exception', (s) =>
     all(s, SAFETY, /\b(sentence|statement|finding)s?\b[^.;]{0,30}\b(is about|are about|about|concerns?|speaks? of|covers?)\b|\b(about|concerning) who\b/i,
       /\bwho\b[^.;]{0,30}\b(see|read|change|access)|\baccess\b/i,
@@ -138,7 +138,7 @@ test('a sentence on who may see or change data, or on data safety, is docs: safe
 });
 
 // Catches: a finding that also needs a change in code or a test marked plain, so that the quick way drops that change.
-test('a finding that also needs a change outside the documents gets no mark', { skip: 'red-test-TC-2' }, () => {
+test('a finding that also needs a change outside the documents gets no mark', () => {
   has(paired(sentences(REVIEWER)), 'no statement leaves such a finding unmarked', (s) =>
     /\boutside (of )?(the |a )?(docs|documents?)\b|\b(beyond|more than|other than|further than) (the |a )?(docs|documents?)\b|\b(code|tests?|configuration)\b[^.;]{0,30}\b(too|as well)\b|\balso\b[^.;]{0,30}\b(code|tests?)\b|\bnot a document\b/i.test(s) &&
     /\bno (such )?mark\b|\bneither mark\b|\bunmarked\b|\bnot (a docs finding|docs findings|marked)\b|\b(never|not)\b[^.;]{0,20}\b(mark|carr|get|take|bear|tag|label)\w*|\bwithout (a |either )?mark\b|\b(gets?|carr\w+) none\b/i.test(s) &&
@@ -146,7 +146,7 @@ test('a finding that also needs a change outside the documents gets no mark', { 
 });
 
 // Catches: no line, a line that reads yes on a PASS, a red test or one unmarked serious finding, or yes on any one of them.
-test('the verdict line Only the docs is yes only on a FAIL with green tests and every serious finding plain', { skip: 'red-test-TC-2' }, () => {
+test('the verdict line Only the docs is yes only on a FAIL with green tests and every serious finding plain', () => {
   assert.ok(norm(REVIEWER).includes('Only the docs: yes | no'), 'the line is not given as "Only the docs: yes | no"');
   has(stated(REVIEWER, /\byes\b|only the docs/i), 'no one statement says yes only on a FAIL, green tests, and every BLOCKER and MAJOR of any kind docs: plain', (p) =>
     all(p, /\byes\b/i, /\bFAIL/, PLAIN,
@@ -159,7 +159,7 @@ test('the verdict line Only the docs is yes only on a FAIL with green tests and 
 // --- the reviewer: the text check ----------------------------------------------------------------------------------
 
 // Catches: no section of its own, a check that expects a brief, or one that reads the sentences without the code.
-test('the text check has its own section: what it receives, and that it reads the corrected sentences and their code', { skip: 'red-test-AC-2' }, () => {
+test('the text check has its own section: what it receives, and that it reads the corrected sentences and their code', () => {
   const text = textCheck();
   assert.ok(norm(text).includes('review: text check'), 'the section does not name the prompt line review: text check');
   has(stated(text, /receiv|\bgiven\b|\bgets?\b|\bhands?\b/i), 'no one statement says all that it receives', (p) =>
@@ -174,7 +174,7 @@ test('the text check has its own section: what it receives, and that it reads th
 });
 
 // Catches: a correction judged by reading alone, and the same wrong statement left in another document.
-test('the text check runs what a sentence says the code does, and looks for the same statement elsewhere', { skip: 'red-test-AC-2' }, () => {
+test('the text check runs what a sentence says the code does, and looks for the same statement elsewhere', () => {
   const text = textCheck();
   has(sentences(text), 'no sentence runs what a sentence says the code does, without a condition', (s) =>
     /\b(what|how)\b[^.;]{0,25}\bcode\b[^.;]{0,25}\b(does|do|behaves|returns)\b|\bbehaviou?r\b|\bclaims? (about|on) the code\b/i.test(s) &&
@@ -188,7 +188,7 @@ test('the text check runs what a sentence says the code does, and looks for the 
 });
 
 // Catches: a text check that runs every lane, breaks tests or applies the personas, or reads as if it had.
-test('the text check runs no lane, breaks no test, applies no persona, and names these under Not examined', { skip: 'red-test-AC-2' }, () => {
+test('the text check runs no lane, breaks no test, applies no persona, and names these under Not examined', () => {
   const text = textCheck();
   const said = sentences(text).map((s) => s.replace(/\bnot examined\b/gi, 'NE'));
   const parts = said.flatMap(clauses).flatMap((s) => s.split(/,? and (?=(?:it )?(?:applies|breaks|runs)\b)/i));
@@ -209,7 +209,7 @@ test('the text check runs no lane, breaks no test, applies no persona, and names
 });
 
 // Catches: the check stopping for want of a brief, or running every test first; or the old rules dropped everywhere.
-test('the text check names the three rules it replaces, for this review only', { skip: 'red-test-AC-2' }, () => {
+test('the text check names the three rules it replaces, for this review only', () => {
   has(stated(textCheck(), /replac|not apply|set aside|instead|suspend/i), 'no one statement replaces the three rules for this review', (p) =>
     all(p, /\breplac\w*|\b(do|does) not (apply|hold|bind)\b|\bset(s)? aside\b|\boverrid\w*|\binstead of\b|\bsuspend\w*|\bnot (in force|followed)\b|\bgives? way\b/i,
       /\bthis review\b|\btext check\b|\bhere\b/i, /\bbrief\b/i,
@@ -218,7 +218,7 @@ test('the text check names the three rules it replaces, for this review only', {
 });
 
 // Catches: code, a comment in code or a test passed as part of a text correction.
-test('the text check makes anything but documents in the diff a BLOCKER', { skip: 'red-test-AC-2' }, () => {
+test('the text check makes anything but documents in the diff a BLOCKER', () => {
   const said = sentences(textCheck());
   // "Anything else is a BLOCKER" needs the sentence before it, which says what else is meant.
   has(said.map((s, i) => [s, `${said[i - 1] ?? ''} ${s}`]), 'no statement makes a diff with anything but documents a BLOCKER', ([s, both]) =>
@@ -229,7 +229,7 @@ test('the text check makes anything but documents in the diff a BLOCKER', { skip
 });
 
 // Catches: a serious bug seen in the code let through because only the text is under check.
-test('a serious bug the text check meets in the code fails it', { skip: 'red-test-AC-2' }, () => {
+test('a serious bug the text check meets in the code fails it', () => {
   has(paired(sentences(textCheck())), 'no statement fails the check on a serious bug without a condition', (s) =>
     all(s, /\b(bug|defect)s?\b/i, /\bfail(s|ed)?\b/i) &&
     !/\b(only|unless|except|provided)\b|\bfollow-?ups?\b|\b(not|never)\b[^.;]{0,25}\b(fail|a finding)/i.test(s) &&
@@ -237,14 +237,14 @@ test('a serious bug the text check meets in the code fails it', { skip: 'red-tes
 });
 
 // Catches: the check's own runs leaving files in the worktree, which spoils the full run made beside it.
-test('the text check runs code outside the worktree or read-only, and leaves nothing in it', { skip: 'red-test-AC-2' }, () => {
+test('the text check runs code outside the worktree or read-only, and leaves nothing in it', () => {
   has(sentences(textCheck()), 'no sentence keeps the worktree as it was', (s) =>
     all(s, /\boutside (of )?the worktree\b|\bread[- ]only\b/i, /\bworktree\b/i,
       /\bnothing\b|\bno (new )?files?\b|\b(clean|unchanged|untouched)\b|\bas (it )?(was|found it)\b/i));
 });
 
 // Catches: a check whose verdict cannot be recorded, or is recorded so that it reads as a full review.
-test('the text check gives a usual verdict, with Review depth reading text check', { skip: 'red-test-AC-2' }, () => {
+test('the text check gives a usual verdict, with Review depth reading text check', () => {
   const text = textCheck();
   has(sentences(text), 'no sentence says that the verdict opens and closes as any other', (s) =>
     /\bverdict\b/i.test(s) && /\bledger\b|\bas (any|every) other\b|\blike (any|every) other\b|\bopens?\b.*\bclos\w+/i.test(s) &&
@@ -256,7 +256,7 @@ test('the text check gives a usual verdict, with Review depth reading text check
 // --- the verdict template ------------------------------------------------------------------------------------------
 
 // Catches: a reviewer told to mark and a template with no place for the mark in a table or in the heading.
-test('the verdict template has the marks in both Severity cells and in the body heading', { skip: 'red-test-TC-2' }, () => {
+test('the verdict template has the marks in both Severity cells and in the body heading', () => {
   for (const head of [/^### Test quality findings/, /^### Code review findings/]) {
     const rows = section(template(), head).split('\n').filter((l) => l.startsWith('|')).map((l) => l.split(/(?<!\\)\|/).map(norm));
     const at = rows[0].indexOf('Severity');
@@ -269,21 +269,21 @@ test('the verdict template has the marks in both Severity cells and in the body 
 });
 
 // Catches: the line missing, in another place, or in another form, so that the run cannot read it.
-test('the verdict template has the line Only the docs under Review depth', { skip: 'red-test-TC-2' }, () => {
+test('the verdict template has the line Only the docs under Review depth', () => {
   const line = /^ {0,4}(- )?\*\*Only the docs:\*\* `?yes \| no\b/m.exec(template());
   assert.ok(line, 'no line "**Only the docs:** yes | no"');
   assert.ok(line.index > bullet(template(), 'Review depth').at && line.index < bullet(template(), 'Lanes run').at, 'the line is not under Review depth');
 });
 
 // Catches: a text check that has to name one of the three depths, and so reads as a full review.
-test('the verdict template takes text check as a value of Review depth', { skip: 'red-test-AC-2' }, () => {
+test('the verdict template takes text check as a value of Review depth', () => {
   const depth = bullet(template(), 'Review depth').text;
   assert.match(depth, /\btext check\b/);
   assert.doesNotMatch(depth, /\b(not|never)\b[^.;]{0,15}\btext check\b/i);
 });
 
 // Catches: the template changed and the worked example left without the line, or saying yes beside a code finding.
-test('the worked example says Only the docs: no', { skip: 'red-test-TC-2' }, () => {
+test('the worked example says Only the docs: no', () => {
   const line = /^ {0,4}(- )?\*\*Only the docs:\*\* `?no\b/m.exec(example());
   assert.ok(line, 'no line "**Only the docs:** no" in the worked example');
   assert.ok(line.index > bullet(example(), 'Review depth').at && line.index < bullet(example(), 'Lanes run').at, 'the line is not under Review depth');

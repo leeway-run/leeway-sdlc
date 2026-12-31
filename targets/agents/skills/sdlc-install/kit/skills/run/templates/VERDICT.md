@@ -6,7 +6,8 @@
 
 - **Task:** <ref> — <title>
 - **Iteration:** it.<N> · <the pushed head sha, 40 hex> (your prompt names it; anchors are lines of the files at this sha)
-- **Review depth:** light | standard | adversarial, as your prompt names it.
+- **Review depth:** light | standard | adversarial, as your prompt names it, or text check where it says `review: text check`.
+- **Only the docs:** yes | no
 - **Lanes run:** per lane, whether all of it ran or which tests, what was left out, and why. Name any lane you did not run and why not.
 - **Full run:** your prompt's `Full run:` line, or that it had none, and why where you ran all the tests.
 - **Red tests:** in round 0, each passing run against the stand-in checked against the test it names and each "why none" judged; after it, the freeze checked (`git -C <worktree> diff <round-0 commit> -- <frozen paths>` shows removed skip markers
@@ -58,7 +59,7 @@ names the file and place it concerns** (`scripts/lint-docs.mjs, readCache`), or 
 
 | # | Severity | Issue | Anchor | Suggested fix | Source |
 |---|---|---|---|---|---|
-| F1 | BLOCKER/MAJOR/MINOR | | `it.N · file.ts:12-18` | | the testing doc, under "<heading>" |
+| F1 | BLOCKER/MAJOR/MINOR · `docs: plain`/`docs: safety` on a BLOCKER or MAJOR about a document | | `it.N · file.ts:12-18` | | the testing doc, under "<heading>" |
 
 Cover: is every new behaviour tested, at the right layer; does it assert something meaningful; were
 tests skipped, disabled or deleted; **is a new test registered to actually run**; edge cases;
@@ -68,7 +69,7 @@ determinism.
 
 | # | Severity | Persona | Issue | Anchor | Suggested fix | Source |
 |---|---|---|---|---|---|---|
-| F2 | BLOCKER/MAJOR/MINOR | Security/Correctness/Performance/Maintainability | | `it.N · file.ts:40-52` | | the invariants doc, under "<heading>" |
+| F2 | BLOCKER/MAJOR/MINOR · `docs: plain`/`docs: safety` on a BLOCKER or MAJOR about a document | Security/Correctness/Performance/Maintainability | | `it.N · file.ts:40-52` | | the invariants doc, under "<heading>" |
 
 Every persona is applied and every result stated, **including "nothing found"** — do not invent a
 finding to fill a row. An earlier version of this template demanded one finding per persona and
@@ -89,7 +90,7 @@ stand alone for a reader who sees only that comment beside the lines it is ancho
 wrong, why it matters, the fix, the source. Keep each under 20,000 characters (a comment's cap).
 
 ```
-### F1 — <severity> · <short issue>
+### F1 — <severity> · <docs: plain|safety, where it takes a mark> · <short issue>
 <the comment body>
 ```
 
@@ -202,6 +203,7 @@ commands are filled from:
 - **Task:** LWY-12.3 — Skip unchanged files in the doc linter
 - **Iteration:** it.2 · ce84f32a32c79f634395275e24549a2a035b7255
 - **Review depth:** adversarial
+- **Only the docs:** no
 - **Lanes run:** typecheck: all of it. unit: `lint-docs.test.mjs` only; left out the other unit test files, which read nothing the diff changes. Not the integration lane: nothing under `src/server` changed.
 - **Full run:** checked, /home/dev/app/.worktrees/.run/LWY-12.3-r2-full-run.log
 - **Red tests:** no round 0 for this task
