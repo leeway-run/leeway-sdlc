@@ -12,14 +12,49 @@ const holds = (path, sentence) => assert.ok(load(path).includes(sentence), `${pa
 const REVIEWER = 'agents/sdlc-reviewer.md';
 const RUN = 'skills/run/SKILL.md';
 
-// Catches: the reviewer not told where the list is, or where its wrong versions are.
+// Catches: a yes line read from the brief and not the prompt, or the list or its wrong versions looked for elsewhere.
 test('reviewer: the list is in the brief and its wrong versions are in the copy', () => {
-  holds(REVIEWER, "start from the builder's list, the brief's Checked for gaps. Its wrong versions are in the copy, at the path your prompt gives.");
+  holds(REVIEWER, "With Checked for gaps: yes in your prompt, start from the builder's list, the brief's Checked for gaps. Its wrong versions are in the copy, at the path your prompt gives.");
 });
 
-// Catches: a missing copy read as a missing patch per row, or as nothing left to do.
+// Catches: a patch in the copy taken for an edit of the code, or some of the worktree let change.
+test('reviewer: the copy edits no code and the worktree stays', () => {
+  holds(REVIEWER, 'The copy is not the work, so a change there edits no code. Change no file of the worktree for the list.');
+});
+
+// Catches: a missing copy passed over, raised once per row, or a folder with no .git, where git acts on the main checkout.
+test('reviewer: with no copy the rows with a wrong version are one finding', () => {
+  holds(REVIEWER, 'Where there is no copy at that path (no <copy>/.git), no row that names a wrong version has its patch: that is one finding for all of them.');
+});
+
+// Catches: the review ending at a missing copy, or a row or a wrong version tried without one.
 test('reviewer: with no copy it reruns nothing and still looks beyond the list', () => {
-  holds(REVIEWER, 'Where there is no copy at that path, say so under Not examined, rerun no row, report no row as missing its patch, and still look for what the list misses, with no wrong version of your own.');
+  holds(REVIEWER, 'Say so under Not examined too, rerun no row, and still look for what the list misses, with no wrong version of your own.');
+});
+
+// Catches: the checks of the list made with no copy too.
+test('reviewer: the rows are checked only with the copy there', () => {
+  holds(REVIEWER, 'with no wrong version of your own. With the copy there:');
+});
+
+// Catches: a crash counted as holding, or one bad row with no other row rerun.
+test('reviewer: a crash does not hold', () => {
+  holds(REVIEWER, 'A row that does not hold (no test fails, or it fails for another reason than its condition, such as a crash) is a finding, and then you rerun every row.');
+});
+
+// Catches: a patch left on read as a row that does not hold, or taken back in a way that loses the stand-in.
+test('reviewer: a patch left on is saved and taken back before the first one', () => {
+  holds(REVIEWER, 'Before the first patch, git -C <copy> diff must print nothing. Where it prints something, one patch or more was left on: save it all with git -C <copy> diff --output=<copy>/.git/left.patch, and take it back with git -C <copy> apply -R <copy>/.git/left.patch.');
+});
+
+// Catches: the missing patch raised as a finding that counts for nothing.
+test('reviewer: a missing patch is a finding', () => {
+  holds(REVIEWER, 'A row that names a wrong version and has no patch is a finding.');
+});
+
+// Catches: a reason judged and nothing raised when a wrong version could be made.
+test('reviewer: a reason that does not stand is a finding', () => {
+  holds(REVIEWER, 'Judge the reason, as you judge a "why none" in Red tests: a finding when one could be made.');
 });
 
 // Catches: a difference in the tests left to "may differ", with nothing to raise.
@@ -72,7 +107,7 @@ test('run: no line outside round 0 with review: adversarial', () => {
   holds(RUN, 'A round 0 at another depth, and a code round, send neither the line nor a path.');
 });
 
-// Catches: the rows asked of a review that had no list.
+// Catches: the rows asked of a review that had no list, or a result or the search beyond the list turned round.
 test('VERDICT: the rows are asked only with yes', () => {
-  holds('skills/run/templates/VERDICT.md', 'each "why none" judged; with Checked for gaps: yes, which rows you reran');
+  holds('skills/run/templates/VERDICT.md', 'each "why none" judged; with Checked for gaps: yes, which rows you reran, with each one\'s result, and what you looked for beyond the list;');
 });

@@ -175,11 +175,15 @@ With `no`, or no line, review as today. With `Checked for gaps: yes` in your pro
 brief's *Checked for gaps*. Its wrong versions are in the copy, at the path your prompt gives. The copy is not the work,
 so a change there edits no code. Change no file of the worktree for the list.
 
-Where there is no copy at that path, say so under *Not examined*, rerun no row, report no row as missing its patch, and
-still look for what the list misses, with no wrong version of your own. With the copy there:
+Where there is no copy at that path (no `<copy>/.git`), no row that names a wrong version has its patch: that is one
+finding for all of them. Say so under *Not examined* too, rerun no row, and still look for what the list misses, with no
+wrong version of your own. With the copy there:
 
 - Compare the tests in the copy with those of the commit: only skip markers may differ. A test that differs in more
   than that is a finding.
+- Before the first patch, `git -C <copy> diff` must print nothing. Where it prints something, one patch or more was left
+  on: save it all with `git -C <copy> diff --output=<copy>/.git/left.patch`, and take it back with
+  `git -C <copy> apply -R <copy>/.git/left.patch`.
 - Rerun two or three rows of your own choice, the ones you doubt most, by applying the row's patch in the copy, and
   take it back after. Pick among the rows that have a wrong version. A row marked `carried` has its patch there too,
   and may be picked.
