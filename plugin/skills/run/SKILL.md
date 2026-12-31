@@ -520,10 +520,12 @@ the marker on if it is required. Pass, in the prompt:
   part of the template.
 - The **lane commands** to run, and the failures already known to be red here (CONFIG's *Known-red*).
 - The **full run** the implementer logs, in every round, round 0 included: the **gate command**, named as such, then every
-  lane of CONFIG's *Lanes* table whose *Owns which changes* row the change touches and the gate does not cover, in the
-  table's order. Paste the table's rows. With no such table, it is every lane the prompt lists, in that order. A lane that
-  cannot run on this machine still has its block in the log, marked `# exit not run: <why>`; the log stays good unless that
-  lane is the gate command, or the project names no gate command.
+  lane of CONFIG's *Lanes* table whose *Owns which changes* row the task's whole diff (earlier rounds' commits and this
+  round's staged work together) touches and the gate does not cover, in the table's order. Paste the table's rows and the
+  base sha, `git -C <task worktree> merge-base <story branch> HEAD`; after staging, the builder lists that diff's files with
+  `git -C <worktree> diff --cached --name-only --no-renames <base sha>`. With no such table, it is every lane the prompt
+  lists, in that order. A lane that cannot run on this machine still has its block in the log, marked
+  `# exit not run: <why>`; the log stays good unless that lane is the gate command, or the project names no gate command.
 - The **log's absolute path**: `<ref>-r<N>-full-run.log`, `<N>` being this round's iteration number, in the folder of
   "Where `run`'s own files go". That folder exists before the builder starts: where it does not, write the log there, empty,
   with the `Write` tool.
@@ -650,11 +652,11 @@ the iteration number, and the verdict is not a reply to the brief (the server re
 #### The builder's log
 
 Check it after the commit, with the command below, at the path the implementer's prompt gave. Work out the set of lanes from the task's whole diff
-at this sha (`git -C <task worktree> diff --name-only <story branch>...<sha>`), not from this round's commit or the brief:
+at this sha (`git -C <task worktree> diff --name-only --no-renames <story branch>...<sha>`), not from this round's commit or the brief:
 the full run of "Delegate to the implementer", in its order.
 
 ```sh
-node -e 'const fs=require("fs"),[log,wt,sha,gate,...set]=process.argv.slice(1),check=()=>{const no=w=>["not checked: "+w];if(!fs.existsSync(log))return no("there is no log");const tree=require("child_process").execFileSync("git",["-C",wt,"rev-parse",sha+"^{tree}"],{encoding:"utf8"}).trim(),edge=k=>"# "+k+" · tree "+tree+" · unstaged 0",lines=fs.readFileSync(log,"utf8").replace(/\n+$/,"").split("\n");if(lines[0]!==edge("full run"))return no("the first line does not name this commit with nothing unstaged");if(lines.at(-1)!==edge("end"))return no("the last line does not name this commit with nothing unstaged");if(gate&&!set.includes(gate))return no("the gate command is not among the lanes given");const body=lines.slice(1,-1),out=["checked"];let i=0;for(const lane of set){if(body[i]!=="# lane: "+lane)return no("no block in its place for "+lane);let exit;while(!exit&&++i<body.length)exit=/^# exit (\d+|not run: .*)$/.exec(body[i])?.[1];if(!exit)return no("no exit for "+lane);i++;if(exit.startsWith("not run")){const unrun="not run: "+lane+", "+exit.slice(9);if(!gate||lane===gate)return no(unrun);out.push(unrun)}else if(exit!=="0")out.push("exit "+exit+": "+lane)}return i===body.length?out:no("the log holds more than the lanes given")};console.log(check().join("\n"))' '<log>' '<task worktree>' '<sha>' '<gate command>' '<lane>'
+node -e 'const fs=require("fs"),[log,wt,sha,gate,...set]=process.argv.slice(1),check=()=>{const no=w=>["not checked: "+w];if(!fs.existsSync(log))return no("there is no log");const tree=require("child_process").execFileSync("git",["-C",wt,"rev-parse",sha+"^{tree}"],{encoding:"utf8"}).trim(),edge=k=>"# "+k+" · tree "+tree+" · unstaged 0",lines=fs.readFileSync(log,"utf8").replace(/\n+$/,"").split("\n");if(lines[0]!==edge("full run"))return no("the first line does not name this commit with nothing unstaged");if(lines.at(-1)!==edge("end"))return no("the last line does not name this commit with nothing unstaged");if(gate&&!set.includes(gate))return no("the gate command is not among the lanes given");const body=lines.slice(1,-1),out=["checked"];let i=0;for(const lane of set){if(body[i]!=="# lane: "+lane)return no("no block in its place for "+lane);let exit;while(!exit&&++i<body.length&&!body[i].startsWith("# lane: "))exit=/^# exit (\d+|not run: .*)$/.exec(body[i])?.[1];if(!exit)return no("no exit for "+lane);i++;if(exit.startsWith("not run")){const unrun="not run: "+lane+", "+exit.slice(9);if(!gate||lane===gate)return no(unrun);out.push(unrun)}else if(exit!=="0")out.push("exit "+exit+": "+lane)}return i===body.length?out:no("the log holds more than the lanes given")};console.log(check().join("\n"))' '<log>' '<task worktree>' '<sha>' '<gate command>' '<lane>'
 ```
 
 In place of `'<lane>'` write every lane of the set, in order, the gate command among them, each in single quotes of its own.

@@ -218,6 +218,11 @@ The full run comes last, in every round, round 0 included: stage everything, run
 names, in its order, with the commands below, and only then write the brief. If you change a file after that, stage it and
 make the full run again, from the first command.
 
+Where your prompt pastes a *Lanes* table, the rows that count are those the task's whole diff touches, earlier rounds'
+commits and this round's staged work together, not this round's change alone. After staging,
+`git -C <worktree> diff --cached --name-only --no-renames <base sha>` lists its files, `<base sha>` as your prompt gives
+it.
+
 Your prompt gives the log's absolute path, `<log>` below. It is the one file you write outside your worktree. The log is
 never staged, and it is never posted.
 
