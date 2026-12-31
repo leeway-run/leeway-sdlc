@@ -82,16 +82,18 @@ const FILES = {
   'lanes/bare.js': "process.stdout.write('no final newline')\n",
   'lanes/dirty.js': "require('fs').writeFileSync('left-behind.txt', 'x'); console.log('ran')\n",
   'lanes/stages.js': "const fs = require('fs'); fs.writeFileSync('late.txt', 'x'); require('child_process').execFileSync('git', ['add', 'late.txt']); console.log('ran')\n",
+  'lanes/colour.js': "process.stdout.write(Buffer.from([27, 91, 51, 49, 109, 0, 255, 13, 10]))\n",
+  'lanes/touches.js': "require('fs').appendFileSync('src.txt', 'by a lane'); console.log('ran')\n",
   'src.txt': 'one\n',
 };
 
 // A repository with a staged change, a folder for run's files beside it, and a PATH that holds no Leeway CLI.
-function withRepo(body) {
+function withRepo(body, { tree = 'wt', runFolder = '.run' } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'full-run-log-'));
   try {
-    const wt = join(dir, 'wt');
+    const wt = join(dir, tree);
     mkdirSync(join(dir, 'bin'));
-    mkdirSync(join(dir, '.run'));
+    mkdirSync(join(dir, runFolder));
     mkdirSync(join(wt, 'lanes'), { recursive: true });
     symlinkSync(process.execPath, join(dir, 'bin', 'node'));
     const env = {
@@ -106,7 +108,7 @@ function withRepo(body) {
     git('commit', '-qm', 'base');
     write('src.txt', 'two\n');
     git('add', 'src.txt');
-    const log = join(dir, '.run', 'X-1-r1-full-run.log');
+    const log = join(dir, runFolder, 'X-1-r1-full-run.log');
     const bash = (command) => spawnSync('/usr/bin/env', ['bash', '-c', command], { env, cwd: dir, encoding: 'utf8', timeout: 20_000 });
     const printed = (command, more = {}) => {
       let filled = command;
@@ -145,7 +147,14 @@ function withRepo(body) {
       const save = (...lines) => writeFileSync(log, `${lines.flat().join('\n')}\n`);
       return { tree, head, end, block, save };
     };
-    body({ dir, wt, log, git, write, printed, fullRun, commit, check, made });
+    // The unstaged count the first command writes for the worktree as it is now.
+    const unstaged = () => {
+      printed(writers().start);
+      const line = firstLine(readFileSync(log, 'utf8'));
+      assert.equal(line?.[1], git('write-tree'), readFileSync(log, 'utf8'));
+      return Number(line[2]);
+    };
+    body({ dir, wt, log, git, write, printed, fullRun, commit, check, made, unstaged });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -197,15 +206,63 @@ test('a lane whose output ends without a newline still has its exit on a line of
   });
 });
 
+// Catches: a redirect that binds to the last command of the lane only, so that what the first one printed, and its
+// failure, are not in the block.
+test('a lane made of two commands has both outputs, and the first one\'s failure, in its block', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+  withRepo(({ fullRun, commit, check }) => {
+    const stops = `${RED} && node lanes/unit.js never`;
+    const failed = fullRun(GATE, stops);
+    assert.ok(failed.includes('1 failing\n') && /^# exit 1$/m.test(failed) && !failed.includes('unit ran'), failed);
+    const goesOn = `${RED}; node lanes/unit.js after`;
+    const masked = fullRun(GATE, goesOn);
+    assert.ok(masked.includes('1 failing\n') && masked.includes('unit ran: after'), masked);
+    const both = `${GATE} && node lanes/unit.js second`;
+    const inside = 'cd lanes && node unit.js inside';
+    const text = fullRun(both, inside);
+    for (const part of ['# pass 3', 'gate-on-stderr', 'unit ran: second', 'unit ran: inside']) assert.ok(text.includes(part), `${part}\n${text}`);
+    commit();
+    checked(check([both, inside], both));
+  });
+});
+
+// Catches: a lane or a reason put inside other quoted text, where its own quote ends the text.
+test('single quotes in a lane and an apostrophe in a reason are written as they are', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+  withRepo(({ fullRun, commit, check }) => {
+    const lane = "node lanes/unit.js 'two words'";
+    const why = "the browser isn't installed";
+    const text = fullRun(GATE, lane, [PARSER, why]);
+    for (const part of [`# lane: ${lane}\n`, 'unit ran: two words\n', `# exit not run: ${why}\n`]) assert.ok(text.includes(part), `${part}\n${text}`);
+    commit();
+    const result = check([GATE, lane, PARSER]);
+    checked(result);
+    assert.ok(result.out.includes(why), result.out);
+  });
+});
+
+// Catches: a path written into a command without quotes.
+test('a worktree and a run folder with a space in their paths are written and checked', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+  withRepo(({ git, fullRun, commit, check }) => {
+    const tree = git('write-tree');
+    const text = fullRun(GATE, PARSER);
+    assert.deepEqual(firstLine(text)?.slice(1), [tree, '0'], text);
+    assert.deepEqual(lastLine(text)?.slice(1), [tree, '0'], text);
+    commit();
+    assert.equal(check([GATE, PARSER]).out, 'checked');
+  }, { tree: 'work tree', runFolder: 'run files' });
+});
+
+// Catches: a writer or a check that takes a lane's output for text only.
+test('colour codes and bytes that are no text in a lane\'s output leave the log checked', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+  withRepo(({ fullRun, commit, check }) => {
+    fullRun(GATE, 'node lanes/colour.js');
+    commit();
+    checked(check([GATE, 'node lanes/colour.js']));
+  });
+});
+
 // Catches: unstaged counted as every entry of the status, or with untracked or changed-after-staging files left out.
 test('the first line counts untracked files and changes beyond the staged ones, and not staged ones', { skip: 'red-test-TC-1: no printed command writes the log' }, () => {
-  withRepo(({ log, git, write, printed }) => {
-    const count = () => {
-      printed(writers().start);
-      const line = firstLine(readFileSync(log, 'utf8'));
-      assert.equal(line?.[1], git('write-tree'), readFileSync(log, 'utf8'));
-      return Number(line[2]);
-    };
+  withRepo(({ wt, write, unstaged: count }) => {
     assert.equal(count(), 0, 'a staged change');
     write('new.txt', 'x');
     assert.equal(count(), 1, 'an untracked file');
@@ -213,6 +270,32 @@ test('the first line counts untracked files and changes beyond the staged ones, 
     assert.equal(count(), 2, 'and a file changed after it was staged');
     write('lanes/bare.js', '// changed\n');
     assert.equal(count(), 3, 'and a changed file that was never staged');
+    rmSync(join(wt, 'lanes/red.js'));
+    assert.equal(count(), 4, 'and a file deleted without staging it');
+  });
+});
+
+// Catches: a staged kind counted, a kind changed after staging left out, and a status whose leading space is trimmed
+// away, which hides the change that stands first.
+test('staged additions, deletions and renames are not counted, and a change is counted where it is the only one', { skip: 'red-test-TC-1: no printed command writes the log' }, () => {
+  withRepo(({ wt, git, write, commit, unstaged }) => {
+    commit();
+    write('src.txt', 'changed, not staged\n');
+    assert.equal(unstaged(), 1, 'one unstaged change and nothing else');
+    git('checkout', '--', 'src.txt');
+    rmSync(join(wt, 'src.txt'));
+    assert.equal(unstaged(), 1, 'one unstaged deletion and nothing else');
+    git('checkout', '--', 'src.txt');
+    git('rm', '-q', 'src.txt');
+    git('mv', 'lanes/bare.js', 'lanes/moved.js');
+    write('added.txt', 'x\n');
+    write('second.txt', 'y\n');
+    git('add', 'added.txt', 'second.txt');
+    assert.equal(unstaged(), 0, 'a staged deletion, rename and additions');
+    write('lanes/moved.js', '// changed\n');
+    write('added.txt', 'changed\n');
+    rmSync(join(wt, 'second.txt'));
+    assert.equal(unstaged(), 3, 'each of the rename and the additions changed or deleted after staging');
   });
 });
 
@@ -226,6 +309,10 @@ test('the last line is taken after the last lane: what a lane leaves or stages s
   withRepo(({ fullRun }) => {
     const text = fullRun(GATE, STAGES);
     assert.notEqual(lastLine(text)?.[1], firstLine(text)?.[1], text);
+  });
+  withRepo(({ fullRun }) => {
+    const text = fullRun(GATE, 'node lanes/touches.js');
+    assert.equal(lastLine(text)?.[2], '1', text);
   });
 });
 
@@ -408,6 +495,33 @@ test('a block of a lane that is not in the set is not checked', { skip: 'red-tes
     checked(check([GATE]));
     save(head(), block(GATE), block(PARSER), end());
     notChecked(check([GATE]));
+  });
+});
+
+// Catches: a lane matched by how its name starts or by what it holds.
+test('a block of a lane whose name only begins like the set\'s is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+  withRepo(({ check, made }) => {
+    const { head, end, block, save } = made();
+    save(head(), block(GATE), end());
+    checked(check([GATE]));
+    for (const other of [`${GATE} --quick`, GATE.slice(0, -3)]) {
+      save(head(), block(other), end());
+      notChecked(check([GATE]));
+    }
+  });
+});
+
+// Catches: the first line like an exit taken for the lane's exit, so that a red lane is called checked and not named.
+test('a red lane whose output holds a line like a good exit is not passed over', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+  withRepo(({ check, made }) => {
+    const { head, end, block, save } = made();
+    save(head(), block(RED, 'ok'), end());
+    checked(check([RED], ''));
+    for (const output of ['# exit 0', '# exit 0\nmore']) {
+      save(head(), block(RED, output, '1'), end());
+      const result = check([RED], '');
+      assert.ok(result.verdict !== 'checked' || result.out.includes(RED), result.out);
+    }
   });
 });
 
