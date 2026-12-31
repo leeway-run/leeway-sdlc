@@ -24,11 +24,11 @@ Six roles, four of them subagents:
 
 | Role | Who | Owns | Never does |
 |---|---|---|---|
-| Orchestrator | the main session | Leeway writes, branches and worktrees, commits, merges and pushes, delegation, the verification gate | writes feature code inline; skips the review; writes without `--as` |
+| Orchestrator | the main session | Leeway writes, branches and worktrees, commits, merges and pushes, delegation, the verification gate; after a review that fails only on the docs, correcting a document, only this way (`run`, "A text correction") | writes feature code inline; skips the review; writes without `--as` |
 | Planner | the orchestrator, before work starts | the design doc and the task breakdown | starts coding before the breakdown exists and the plan gate (if the type has one) has passed |
 | Divergence reviewer | `sdlc-divergence-reviewer` subagent | the coverage report: each acceptance and technical criterion to the task that delivers it and the check that proves it, and a recommended verdict; for a plan of more than one story, the review of its shared contract before any story is designed; and, before a story's tasks exist, the design review of its design doc; and, where a project has more than one story at the plan gate, the seam review | edit anything, write to Leeway, approve its own gate |
 | Implementer | `sdlc-implementer` subagent | code, tests, `git -C <worktree> add <paths>`, the handoff brief | commit, merge, push, write to Leeway |
-| Reviewer | `sdlc-reviewer` subagent | running the tests the change can affect (all of them where the full run was not checked), the diff review at the depth the process sets, the verdict | fix code, commit, write to Leeway |
+| Reviewer | `sdlc-reviewer` subagent | running the tests the change can affect (all of them where the full run was not checked), the diff review at the depth the process sets, the verdict; in a text check, the corrected sentences alone, with no lanes | fix code, commit, write to Leeway |
 | Question reader | `sdlc-question-reader` subagent | saying, for each drafted question it is given, what it understands is being decided and what it did not understand | open anything, say which option is right, edit anything, write to Leeway |
 
 The human is not a role the loop plays. The human decides what only a human can, and is reached by an
@@ -308,7 +308,9 @@ task whose type says `redTests: false` goes straight to implementing.
 4. Delegate to the reviewer, at the `review` depth the process sets (`light`, `standard` or
    `adversarial`). It runs the tests the change can affect first, all of them where the full run was not checked,
    and stops at a red one without reviewing code.
-5. Gate again, record the full verdict, then act on PASS or FAIL.
+5. Gate again, record the full verdict, then act on PASS or FAIL. A code round that fails only on plain sentences in
+   documents may be corrected by the orchestrator and checked by a fresh reviewer, with no new implementer, where the
+   conditions of `run`, "Then", all hold.
 
 **The round, and counting it.** A round is one **iteration** (the commit, the lane line and whether it
 passed), one **brief** (the implementer's handoff), the **findings** (the reviewer's anchored comments)
@@ -316,7 +318,8 @@ and one **verdict**. They are joined by the iteration number `N`: the brief open
 verdict `# Review verdict: PASS | FAIL — <ref> · round <N>` (`round <N>` is the iteration number: the round and
 the iteration are the same count), and each finding carries the anchor `iteration N`. **The round
 count is the number of iterations on the sub-issue**, read from Leeway, never from text. Round-0
-attempts are the iterations recorded before the `step_set` entry whose `to` is `implementing`.
+attempts are the iterations recorded before the `step_set` entry whose `to` is `implementing`. A text correction
+(item 5) is a round too: it has no implementer, and its `# Text correction` comment takes the brief's place.
 
 **The round cap.** The `build` step's `roundCap` is the most adversarial rounds a task gets. If the cap is
 reached without convergence the task is mis-specified, not mis-implemented. That is a human decision,
@@ -707,6 +710,7 @@ saying what the issue is and why, in plain words. An issue a skill adopts with a
 | plan / story / task | project / issue (its type from the process) / sub-issue |
 | branch | `issue update <ref> --branch <prefix>/<ref lower>-<slug40> --repository owner/repo`, read back |
 | round | commit and push the task branch, then `iteration record <ref> <sha> --tests "<lane line>" [--passed] --addresses '["c1","c2"]' [--tokens N] [--minutes N] [--testMinutes N] --note "…" --as <impl>/implementer` (`--passed` is a valueless flag: a lane that failed omits it and starts `--tests` with `FAILED:`; `--tokens` is new tokens, input + cache writes + output summed over the agent's model calls and never cache reads, counted by `scripts/session-tokens.mjs` as `HARNESS.md`, "Counting tokens", says, and left out when they cannot be counted, never `0`); the round count is the iterations; round-0 attempts are those before the `step_set {to: implementing}` entry |
+| text correction, a round with no implementer | commit and push, then `iteration record <ref> <sha> --tests "<lane line>" … --note "text correction: <paths>" --as <alias>/agent`, and in the brief's place a comment by `<alias>/agent` opening `# Text correction — <ref> · round <N>`; the text check's findings and verdict are recorded as any review's |
 | spend outside a round | `spend record <ref> <minutes> [--tokens N] --note "…"`: a round's review, its orchestration, or a round that records no iteration, on its sub-issue, and the run's own time (the baseline, landing a task, the story gate) on the story; totals are read back from `issue get <ref>` (`totals`), never from a comment |
 | brief / finding / verdict | `comment add --stdin body --as <impl>/implementer` (opens `# Handoff brief — <ref> · round <N>`) / `comment add --anchor '{"iteration":N,"path":…,"start":s,"end":e}' --as <rev>/reviewer` / `comment add --kind review --iteration N --settles … --disputes … --raises … --as <rev>/reviewer` (opens `# Review verdict: PASS — <ref> · round <N>` or `# Review verdict: FAIL — <ref> · round <N>`) |
 | dispute needing a human; a hard stop of `run` on an issue | an escalation, raised by `<raise>` from a file of its fields: `type`, `question`, `context`, `tradeoff`, `advice`, `options`, `meanwhile` (Needs you is the one interrupt) |
@@ -742,7 +746,7 @@ On top of what your repo's floor says every change owes:
 
 - Evidence per the ladder, in the task's round record, and committed durably for a change at or above the
   rung `.sdlc/CONFIG.md` names.
-- The round records carry the **full** brief and the **full** verdict, not a summary, within the size
+- The round records carry the **full** brief (in a text correction, its comment) and the **full** verdict, not a summary, within the size
   limits in "How the plugin reaches Leeway": over the comment cap, the brief spans a comment and a reply and
   the verdict names findings posted as their own comments. Both reach the
   orchestrator as the subagent's final message and are written to no file by the subagent, so the record
