@@ -443,7 +443,8 @@ Round 0 runs "Delegate to the implementer" to "Gate again, record, act" below, w
 - **The depth and the copy.** Every round-0 prompt carries `review: <depth>`, exactly as the process sets it. With
   `adversarial` it also gives the copy's path, `<ref>-r<N>-wrong` in the run's own folder ("Where `run`'s own files go"),
   `<N>` being this round's iteration number: the builder's "Checked for gaps" makes the copy there, and its stand-in
-  stays in it. After a rejected round 0 the prompt gives the last copy's path too, to read.
+  stays in it. After a rejected round 0 the prompt gives the last copy's path too, to read, and beside it the
+  `## Checked for gaps` of that round's brief, whole, where the brief has one.
 - **The gate on the list.** In round 0 only, and only with `review: adversarial`, check the brief's `## Checked for gaps`
   before the commit: the section is there, each row has a failing test or a reason why no wrong version could be made,
   the six answers are there, and, after a rejection, the lines on it are there. What is missing sends the brief back once.
@@ -551,8 +552,8 @@ the marker on if it is required. Pass, in the prompt:
 - The **Required reading** rows from `.sdlc/CONFIG.md` whose paths the task touches, verbatim, with: "open each
   listed file before you change anything under its paths, and name each under *Rules read* in your brief". Paste
   them even where a hook injects them too: not every harness has that hook.
-- **Round 0 / the freeze**: "this is round 0", with its depth line and any copy paths ("Round 0"), or the frozen list
-  (above).
+- **Round 0 / the freeze**: "this is round 0", with its depth line, any copy paths and, after a rejected round 0, the
+  last list ("Round 0"), or the frozen list (above).
 - On a round after a FAIL: the **full verdict**, and the `cN` of every **live finding** it must answer, so its
   `Addresses:` line can name them. A finding is live while its `fate` is `open` or `addressed`; a `disputed` or
   `settled` one is terminal (`--addresses` on it is refused, `fate_conflict`), so it is not listed. Pick them with

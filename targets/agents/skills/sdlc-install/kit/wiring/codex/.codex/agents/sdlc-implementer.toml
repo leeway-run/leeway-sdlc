@@ -163,12 +163,13 @@ no copy, no wrong version, and `none` in the brief's *Checked for gaps*.
 The order: write the tests in the worktree, skipped; make the copy, with the tests un-skipped and the stand-in; do the
 check; then stage.
 
-**The copy.** Make the copy at the path your prompt gives, and make no other copy. These are its commands. `<patch>` is
-`<copy>/.git/row-<n>.patch`, `<n>` being the row in your brief's table, so `add -A` never takes a patch in. Quote a path
-that has a space.
+**The copy.** Make the copy at the path your prompt gives, and make no other copy. Where that path is there already,
+from a try of this round that broke off, do every step again over it, and remove no folder. These are its commands.
+`<patch>` is `<copy>/.git/row-<n>.patch`, `<n>` being the row in your brief's table, so `add -A` never takes a patch in.
+Quote a path that has a space.
 
 ```sh
-node -e 'const fs=require("fs"),path=require("path"),[wt,to,...only]=process.argv.slice(1),list=()=>require("child_process").execFileSync("git",["-C",wt,"ls-files","-z","--cached","--others","--exclude-standard"],{encoding:"utf8",maxBuffer:1e9}).split("\0").filter(Boolean);for(const f of only.length?only:list()){const from=path.join(wt,f);if(fs.lstatSync(from,{throwIfNoEntry:false}))fs.cpSync(from,path.join(to,f),{recursive:true,verbatimSymlinks:true,filter:s=>path.basename(s)!==".git"})}' '<worktree>' '<copy>'
+node -e 'const fs=require("fs"),path=require("path"),[wt,to,...only]=process.argv.slice(1),list=()=>require("child_process").execFileSync("git",["-C",wt,"ls-files","-z","--cached","--others","--exclude-standard"],{encoding:"utf8",maxBuffer:1e9}).split("\0").filter(Boolean);for(const f of only.length?only:list()){const from=path.join(wt,f),dest=path.join(to,f),st=fs.lstatSync(from,{throwIfNoEntry:false});if(st&&st.isSymbolicLink()){fs.rmSync(dest,{force:true});fs.mkdirSync(path.dirname(dest),{recursive:true});fs.symlinkSync(fs.readlinkSync(from),dest)}else if(st)fs.cpSync(from,dest,{recursive:true,verbatimSymlinks:true,filter:s=>path.basename(s)!==".git"});else if(only.length)throw Error("no such file: "+from)}' '<worktree>' '<copy>'
 git -C <copy> init
 git -C <copy> add -A
 git -C <copy> diff --output=<patch>
@@ -219,8 +220,13 @@ git -C <copy> apply <patch>
 - For each finding, look for other gaps of the same kind in all your tests, close them, and say what you looked for and
   what you found.
 - Make the rows of the tests you changed again.
-- Carry the other rows over, each with its number, marked `carried`: take the stand-in and their patches from the last
-  copy, whose path your prompt gives, and only read there. Apply each patch in the new copy and take it back.
+- Carry the other rows over from the last brief's *Checked for gaps*, which your prompt gives, marked `carried`. A row
+  keeps its number, and so its patch's name; a new row takes a number the last list does not have. Where your prompt
+  gives no last list, because the last brief had none, make every row.
+- For the carried rows, take the stand-in and their patches from the last copy, whose path your prompt gives, and only
+  read there. After the failing runs, copy them across with the first command, the last copy in the worktree's place and
+  their paths after `'<copy>'`: the stand-in's files, new ones too, and `.git/row-<n>.patch` for each carried row. Apply
+  each patch in the new copy and take it back.
 - A patch that no longer applies, or a last copy that is gone, means the row is made again.
 - So every row that has a wrong version has its patch in the new copy.
 - A row that says why none could be made has no patch, and is carried with its reason.
