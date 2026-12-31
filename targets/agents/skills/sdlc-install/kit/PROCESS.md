@@ -130,8 +130,9 @@ the one failure that corrupts everything downstream.**
 - **What stays on `issue get`.** A skill's first read of the issue it works on stays `issue get`. So does a command that
   a skill pipes into a filter, such as `run`'s round count, unless the skill prints a small-read form of it.
 - **An incomplete read.** An item in `notFound`, a name in `unknownParts`, a ref in `rest` or a `next` that is not null
-  means the read is not complete: read on (`--after` takes `next`), or stop as for an item that cannot be read. A
-  project comes in pages of 50 and is read to the last one.
+  means the read is not complete: read on (`--after` takes `next`), or stop as for an item that cannot be read. An
+  answer your harness cut short, or saved to a file, is not a complete read either: ask for less at once. A project
+  comes in pages of 50 and is read to the last one.
 
 ## The process, read at runtime
 

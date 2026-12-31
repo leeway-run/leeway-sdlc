@@ -24,7 +24,8 @@ task and story, the sibling tasks, and the earlier rounds of this task:
 `<cli> --server <server> issue read <ref> --parts fields,description,comments,escalations,iterations --json`: each part is
 under the same key as in `issue get`, inside `items[]`. If `notFound`, `unknownParts` or `rest` is not empty, the read
 is not complete: read the task with `issue get`. Once, ask `<cli> --server <server> issue read --help`: where it does
-not exit 0, use `issue get`.
+not exit 0, use `issue get`. An answer your harness cut short, or saved to a file, is not complete either: ask for fewer
+parts at a time, or take it in pieces with `head -c` and `tail -c`, to its end.
 
 Your prompt names the real `<cli>` (`leeway`, or `node <path>/leeway.js` as `.sdlc/leeway.md` says) and the `<server>`.
 Write a read as printed here, verb first and with the server, and git as `git -C <the worktree's absolute path>`: one call per verb, which is the form the call is printed in. A harness that asks about calls prompts on another form,

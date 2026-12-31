@@ -73,13 +73,18 @@ were not told you can read, the orchestrator pastes the **verbatim bodies** of e
 your prompt instead; that is the fallback, not a summary, and your read log says which way each item
 reached you.
 
-**Read by part.** `<cli> --server <server> issue read --productKey <KEY> --projectId <id> --parts fields,description --json`
-gives a project's stories and tasks, with their `blockedBy`, in pages of 50: follow `next` with `--after <next>` until
-`next` is null, the last page. For a story's comments and escalations, run
-`<cli> --server <server> issue read <ref> --parts comments,escalations --json`, adding `thread` to the parts where a step
-needs it. Each part is under the same key as in `issue get`, inside its item in `items[]`. With a `next` you did not
-follow, a ref in `rest` you did not read, or anything in `unknownParts` or `notFound`, give no verdict.
-Once, ask `<cli> --server <server> issue read --help`: where it does not exit 0, read with `issue get` and `project get`,
+**Read by part.** A project read is one long line, far more than a harness shows, and **an answer your harness cut
+short, or saved to a file, is not a complete read.** So list the project first: pipe
+`<cli> --server <server> issue read --productKey <KEY> --projectId <id> --parts fields,description --json` into the
+listing command under "Fingerprint command" below. It comes in pages of 50: follow `next` with `--after <next>` until
+`next` is null, the last page. Then read the items you review, with their `blockedBy`, a few refs at a time, so that each
+answer is shown whole: `<cli> --server <server> issue read <ref>,<ref> --parts fields,description --json`. For a story's
+comments and escalations, run `<cli> --server <server> issue read <ref> --parts comments,escalations --json`, adding
+`thread` to the parts where a step needs it. Where one item alone is still too long, take it in pieces to its end: the
+same read with `| head -c 24000`, then `| tail -c +24001 | head -c 24000`, and so on. Each part is under the same key as
+in `issue get`, inside its item in `items[]`. With a `next` you did not follow, a ref in `rest` you did not read, or
+anything in `unknownParts` or `notFound`, give no verdict; in mode `seams` a cited ref you cannot read stays that mode's
+NOTE. Once, ask `<cli> --server <server> issue read --help`: where it does not exit 0, read with `issue get` and `project get`,
 as above.
 
 **If you cannot read an item, stop.** Name it and return no verdict. A coverage table built over an
@@ -148,12 +153,13 @@ that can add a trailing newline or lose characters, and the hash then differs. R
 by piping `leeway --server <server> issue get <ref> --json` through a `node -e` that reads `.issue.description` and
 hashes it, with the same `createHash` call as above.
 
-`items[].issue.description` of the `issue read` you made is that same text, so read no whole issue for a hash: pipe
-that same read into this, which prints each item's ref and hash. `issue read` gives each item a `fingerprint` too:
-Leeway's is another value, never put in your table.
+`items[].issue.description` of an `issue read` is that same text, so read no whole issue for a hash. This is the listing
+command, and the same read gives it the hashes. It prints a line for each item (ref, parent or else type, hash, title),
+then `next`, `rest`, `notFound` and `unknownParts`. `issue read` gives each item a `fingerprint` too: Leeway's is another
+value, never put in your table.
 
 ```sh
-node -e 'for(const i of JSON.parse(require("fs").readFileSync(0,"utf8")).items)console.log(i.ref,require("crypto").createHash("sha256").update(i.issue.description).digest("hex").slice(0,12))'
+node -e 'const a=JSON.parse(require("fs").readFileSync(0,"utf8"));for(const i of a.items)console.log(i.ref,i.issue.parentRef||i.issue.type,require("crypto").createHash("sha256").update(i.issue.description).digest("hex").slice(0,12),i.issue.title);console.log(JSON.stringify({notFound:a.notFound,unknownParts:a.unknownParts,rest:a.rest,next:a.next}))'
 ```
 
 ## Re-review
