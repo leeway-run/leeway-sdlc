@@ -2,15 +2,15 @@
 // `node --test plugin/test/wait-answer-fast.test.mjs`.
 // The fake CLI answers three kinds of call (the help, the waiting `escalation get --wait`, today's reads), each from its own list,
 // the last entry repeating. It sits behind a shell script that starts it as a child and does not `exec` it, as a wrapper would.
-// One test waits over a minute.
+// Where a test needs a minute to pass, the script's process alone gets a clock that runs faster.
 
-import { test } from 'node:test'
+import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SCRIPT = fileURLToPath(new URL('../scripts/wait-answer.mjs', import.meta.url))
 const WRITE_VERBS = /\b(create|update|add|remove|record|raise|answer|link|unlink|login|logout|delete)\b/
@@ -40,6 +40,18 @@ if (!r.hang) {
     if (r.linger) setTimeout(() => {}, r.linger)
   }, r.delay ?? 0)
 }
+`
+
+// Loaded into the script's process only: time passes 20 times as fast there, for its clock and for its timers.
+const SPEED = 20
+const FAST_CLOCK = `
+for (const clock of [Date, performance]) {
+  const real = clock.now.bind(clock)
+  const start = real()
+  clock.now = () => Math.floor(start + (real() - start) * ${SPEED})
+}
+const timeout = globalThis.setTimeout
+globalThis.setTimeout = (f, ms, ...args) => timeout(f, ms / ${SPEED}, ...args)
 `
 
 const by = { userId: 'u1', userName: 'Nick', actor: null }
@@ -73,6 +85,7 @@ const failure = (error) => ({ stdout: { error }, stderr: `error: ${error} (${err
 const UNREACHABLE = { stderr: `cannot reach ${SERVER}: fetch failed\n`, code: 1 }
 const SIGNED_OUT = { stderr: `${SERVER} did not accept the saved token. Run: leeway login --server ${SERVER}\n`, code: 1 }
 const HANG = { hang: true }
+const SIGNALS = ['SIGTERM', 'SIGINT', 'SIGHUP']
 
 const alive = (pid) => {
   try {
@@ -81,15 +94,23 @@ const alive = (pid) => {
     return false
   }
   try {
-    return !/\) Z /.test(readFileSync(`/proc/${pid}/stat`, 'utf8'))
+    // Z and X: ended, and not yet gone from /proc.
+    return !/\) [ZX] /.test(readFileSync(`/proc/${pid}/stat`, 'utf8'))
   } catch {
     return process.platform !== 'linux'
   }
 }
+const kill = (pid) => {
+  try {
+    process.kill(pid, 'SIGKILL')
+  } catch {
+    // It ended in the meantime.
+  }
+}
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
 
-// Runs the script to its end. `signal` is sent to the script once the waiting CLI has started.
-const run = async (f, { help = FAST_HELP, wait = [HANG], read, n = 'e2', args = [], first = '0.05', cap = '0.2', deadline = '10', callTimeout = '5', signal, limit = 30000 } = {}) => {
+// Runs the script to its end. `signal` is sent to the script `settle` ms after the fake CLI has logged a `when` entry.
+const run = async (f, { help = FAST_HELP, wait = [HANG], read, n = 'e2', args = [], first = '0.05', cap = '0.2', deadline = '10', callTimeout = '5', fastClock = false, signal, when = 'wait', settle = 0, limit = 30000 } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), 'wait-answer-fast-'))
   const log = join(dir, 'calls.jsonl')
   const entries = () => readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
@@ -98,12 +119,14 @@ const run = async (f, { help = FAST_HELP, wait = [HANG], read, n = 'e2', args = 
     writeFileSync(log, '')
     writeFileSync(join(dir, 'plan.json'), JSON.stringify({ help: [help], wait, read: read ?? [f.doc(f.esc())] }))
     writeFileSync(join(dir, 'fake.mjs'), FAKE)
+    writeFileSync(join(dir, 'clock.mjs'), FAST_CLOCK)
     writeFileSync(join(dir, 'leeway'), `#!/bin/sh\nFAKE_WRAPPER=$$ "${process.execPath}" "${join(dir, 'fake.mjs')}" "$@"\nexit $?\n`)
     chmodSync(join(dir, 'leeway'), 0o755)
     const env = { ...process.env, PATH: `${dir}${delimiter}${process.env.PATH}`, FAKE_LOG: log, FAKE_PLAN: join(dir, 'plan.json') }
+    const preload = fastClock ? ['--import', pathToFileURL(join(dir, 'clock.mjs')).href] : []
     const timings = ['--first', first, '--cap', cap, '--deadline', deadline, '--call-timeout', callTimeout]
     const started = Date.now()
-    child = spawn(process.execPath, [SCRIPT, '--server', SERVER, ...f.args, n, ...timings, ...args, '--', 'leeway'], { env })
+    child = spawn(process.execPath, [...preload, SCRIPT, '--server', SERVER, ...f.args, n, ...timings, ...args, '--', 'leeway'], { env })
     let stdout = ''
     let stderr = ''
     child.stdout.on('data', (d) => (stdout += d))
@@ -113,8 +136,10 @@ const run = async (f, { help = FAST_HELP, wait = [HANG], read, n = 'e2', args = 
     const watchdog = setTimeout(() => child.kill('SIGKILL'), limit)
     let signalled
     if (signal) {
-      while (!ended && !entries().some((c) => c.kind === 'wait') && Date.now() - started < 5000) await pause(20)
-      assert.ok(!ended && entries().some((c) => c.kind === 'wait'), `no waiting CLI was started; calls ${counted(entries().filter((c) => c.kind !== 'wrote').map((c) => c.kind))}`)
+      const there = () => entries().some((c) => c.kind === when)
+      while (!ended && !there() && Date.now() - started < 5000) await pause(20)
+      if (there()) await pause(settle)
+      assert.ok(!ended && there(), `the script never got to where the signal is sent (${when}); calls ${counted(entries().filter((c) => c.kind !== 'wrote').map((c) => c.kind))}`)
       signalled = Date.now()
       child.kill(signal)
     }
@@ -130,7 +155,7 @@ const run = async (f, { help = FAST_HELP, wait = [HANG], read, n = 'e2', args = 
     if (child && child.exitCode === null && child.signalCode === null) child.kill('SIGKILL')
     for (const c of entries()) {
       for (const pid of [c.pid, c.wrapper]) {
-        if (pid !== child?.pid && alive(pid)) process.kill(pid, 'SIGKILL')
+        if (pid !== child?.pid && alive(pid)) kill(pid)
       }
     }
     rmSync(dir, { recursive: true, force: true })
@@ -163,16 +188,12 @@ const exitsAnswered = async (f) => {
   assert.ok(r.ended - answeredAt < 1300, `ended ${r.ended - answeredAt} ms after the answer, which lingered 300 ms`)
   none(r)
 }
-test('issue form: the fast wait is started at once and its answer ends the script within a second', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => exitsAnswered(FORMS.issue))
-test('plan form: the fast wait is started at once with the address and its answer ends the script within a second', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => exitsAnswered(FORMS.plan))
 
 const numberWithoutE = async (f) => {
   const r = await run(f, { n: '3', wait: [got(f.esc({ number: 3, answer: answered('No') }))], read: [f.doc(f.esc({ number: 3 }))] })
   assert.equal(r.status, 0, shown(r))
   fastOnly(f, r, 'e3')
 }
-test('issue form: a number given without the e reaches the fast wait as eN', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => numberWithoutE(FORMS.issue))
-test('plan form: a number given without the e reaches the fast wait as eN', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => numberWithoutE(FORMS.plan))
 
 const askedBack = async (f) => {
   const r = await run(f, { wait: [got(f.esc({ clarifications: [asked(1, 'yes'), asked(2), asked(3)] }))] })
@@ -182,8 +203,6 @@ const askedBack = async (f) => {
   fastOnly(f, r)
   none(r)
 }
-test('issue form: a question asked back ends the fast wait with exit 5', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => askedBack(FORMS.issue))
-test('plan form: a question asked back ends the fast wait with exit 5', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => askedBack(FORMS.plan))
 
 const both = async (f) => {
   const r = await run(f, { wait: [got(f.esc({ answer: answered('Yes'), clarifications: [asked(1)] }))] })
@@ -191,8 +210,6 @@ const both = async (f) => {
   assert.deepEqual(JSON.parse(r.stdout), { label: 'Yes', note: '', by })
   fastOnly(f, r)
 }
-test('issue form: an answer and an unanswered question together exit 0', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => both(FORMS.issue))
-test('plan form: an answer and an unanswered question together exit 0', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => both(FORMS.plan))
 
 const discarded = async (f) => {
   const r = await run(f, { wait: [got(f.esc({ status: 'discarded', clarifications: [asked(1, 'yes')] }))], deadline: '1.5' })
@@ -203,8 +220,6 @@ const discarded = async (f) => {
   assert.deepEqual(argvs(r), [helpArgv, waitArgv(f), ...Array(r.calls.length - 2).fill(readArgv(f))])
   none(r)
 }
-test('issue form: a discarded question never exits 0, and today\'s checks go on to the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => discarded(FORMS.issue))
-test('plan form: a discarded question never exits 0, and today\'s checks go on to the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => discarded(FORMS.plan))
 
 const unknownEscalation = async (f) => {
   const r = await run(f, { wait: [failure('unknown_escalation')], deadline: '3' })
@@ -214,8 +229,6 @@ const unknownEscalation = async (f) => {
   fastOnly(f, r)
   none(r)
 }
-test('issue form: unknown_escalation from the fast wait is exit 1', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unknownEscalation(FORMS.issue))
-test('plan form: unknown_escalation from the fast wait is exit 1', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unknownEscalation(FORMS.plan))
 
 // `not_found` is no failed check (--max-failures 1 would end it): today's checks go on, and their exits stand.
 const notFound = async (f, read, status) => {
@@ -230,12 +243,6 @@ const notFoundThenChecks = async (f) => {
   const missing = await notFound(f, f.doc(f.esc({ number: 1 })), 1)
   assert.ok(missing.stderr.includes(`${f.ref} has no escalation e2`), shown(missing))
 }
-test('issue form: not_found from the fast wait goes on with today\'s checks and their exits', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => notFoundThenChecks(FORMS.issue))
-test('plan form: not_found from the fast wait goes on with today\'s checks, and a project with no plan exits 1', { skip: 'red-test-TC-1: the script does not use the fast wait' }, async () => {
-  await notFoundThenChecks(FORMS.plan)
-  const noPlan = await notFound(FORMS.plan, { stdout: { project: { id: 'p1' }, plan: null } }, 1)
-  assert.ok(noPlan.stderr.includes('LWY-L1 has no escalation e2'), shown(noPlan))
-})
 
 const fourFailures = async (f, fail, status) => {
   const r = await run(f, { wait: [fail], first: '0.2', cap: '0.6' })
@@ -259,49 +266,140 @@ const signedOut = async (f) => {
   const r = await fourFailures(f, SIGNED_OUT, 4)
   assert.match(r.stderr, /leeway login --server https:\/\/x\.test/)
 }
-test('issue form: 4 failures of the fast wait in a row, after today\'s gaps, exit 3', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreachable(FORMS.issue))
-test('plan form: 4 failures of the fast wait in a row, after today\'s gaps, exit 3', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreachable(FORMS.plan))
-test('issue form: 4 failures of the fast wait that ask for leeway login exit 4', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => signedOut(FORMS.issue))
-test('plan form: 4 failures of the fast wait that ask for leeway login exit 4', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => signedOut(FORMS.plan))
 
-// Three failures, one more after 61 s of waiting, two more, then the answer: without a new count the fourth would end it.
+// A wait that says nothing readable is a failed check, not a discarded question.
+const unreadable = async (f) => {
+  for (const stdout of ['', {}]) {
+    const r = await run(f, { wait: [{ stdout }] })
+    assert.equal(r.status, 3, shown(r))
+    assert.equal(r.stdout, '')
+    assert.deepEqual(argvs(r), [helpArgv, ...Array(4).fill(waitArgv(f))], shown(r))
+    none(r)
+  }
+}
+
+// --deadline and --call-timeout are in the script's seconds: here 10 and 5 real ones.
+const onFastClock = { fastClock: true, deadline: '200', callTimeout: '100' }
+
+// Three failures, one more after 62 s of waiting, two more, then the answer: without a new count the fourth would end it.
 const longWaitResets = async (f) => {
-  const wait = [UNREACHABLE, UNREACHABLE, UNREACHABLE, { ...UNREACHABLE, delay: 61000 }, UNREACHABLE, UNREACHABLE, got(f.esc({ answer: answered('Yes') }))]
-  const r = await run(f, { wait, cap: '0.1', deadline: '120', callTimeout: '5', limit: 90000 })
+  const wait = [UNREACHABLE, UNREACHABLE, UNREACHABLE, { ...UNREACHABLE, delay: 3100 }, UNREACHABLE, UNREACHABLE, got(f.esc({ answer: answered('Yes') }))]
+  const r = await run(f, { ...onFastClock, wait })
   assert.equal(r.status, 0, shown(r))
   assert.deepEqual(argvs(r), [helpArgv, ...Array(7).fill(waitArgv(f))], shown(r))
   none(r)
 }
-test('both forms: a failure after a wait of over a minute starts the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, async () => {
-  await Promise.all([longWaitResets(FORMS.issue), longWaitResets(FORMS.plan)])
-})
 
-const atDeadline = async (f) => {
-  const r = await run(f, { wait: [HANG], deadline: '3.5', callTimeout: '2' })
+// The fourth failure comes after 30 s of waiting, under a minute: it is the fourth in a row.
+const shortWaitDoesNotReset = async (f) => {
+  const wait = [UNREACHABLE, UNREACHABLE, UNREACHABLE, { ...UNREACHABLE, delay: 1500 }, got(f.esc({ answer: answered('Yes') }))]
+  const r = await run(f, { ...onFastClock, wait })
+  assert.equal(r.status, 3, shown(r))
+  assert.deepEqual(argvs(r), [helpArgv, ...Array(4).fill(waitArgv(f))], shown(r))
+  none(r)
+}
+
+const gaveUpBetween = (f, r, from, to) => {
   assert.equal(r.status, 2, shown(r))
   assert.equal(r.stdout, '')
   assert.ok(r.stderr.includes(`no answer to ${f.ref} e2 by `), shown(r))
+  assert.ok(r.ended - r.started >= from && r.ended - r.started < to, `exited at ${r.ended - r.started} ms`)
+}
+
+const atDeadline = async (f) => {
+  const r = await run(f, { wait: [HANG], deadline: '3.5', callTimeout: '2' })
+  gaveUpBetween(f, r, 3500, 5500)
   // --call-timeout 2 does not end the waiting CLI, so there is one of it.
   fastOnly(f, r)
-  assert.ok(r.ended - r.started >= 3500 && r.ended - r.started < 5500, `exited at ${r.ended - r.started} ms`)
   none(r)
 }
-test('issue form: the deadline exits 2 and leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => atDeadline(FORMS.issue))
-test('plan form: the deadline exits 2 and leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => atDeadline(FORMS.plan))
+
+const deadlineInRetryGap = async (f) => {
+  const r = await run(f, { wait: [UNREACHABLE], first: '8', cap: '8', deadline: '1.5' })
+  gaveUpBetween(f, r, 1500, 4000)
+  assert.deepEqual(argvs(r).slice(0, 2), [helpArgv, waitArgv(f)], shown(r))
+  none(r)
+}
+
+const deadlineInSecondWait = async (f) => {
+  const r = await run(f, { wait: [{ ...UNREACHABLE, delay: 1500 }, HANG], deadline: '3' })
+  gaveUpBetween(f, r, 3000, 4200)
+  assert.deepEqual(argvs(r), [helpArgv, waitArgv(f), waitArgv(f)], shown(r))
+  none(r)
+}
+
+const deadlineAfterDiscarded = async (f) => {
+  const r = await run(f, { wait: [{ ...got(f.esc({ status: 'discarded' })), delay: 1500 }], deadline: '2.5' })
+  gaveUpBetween(f, r, 2500, 3700)
+  assert.deepEqual(argvs(r).slice(0, 3), [helpArgv, waitArgv(f), readArgv(f)], shown(r))
+  none(r)
+}
+
+// As today: the script ends by the signal itself, and prints no answer.
+const endedBy = (r, signal) => {
+  assert.equal(r.killedBy, signal, `${signal}: ${shown(r)}`)
+  assert.equal(r.stdout, '')
+  assert.ok(r.ended - r.signalled < 2000, `${signal}: ended ${r.ended - r.signalled} ms after it`)
+}
 
 const stopped = async (f) => {
-  for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
+  for (const signal of SIGNALS) {
     const r = await run(f, { wait: [HANG], signal })
-    // As today: the script ends by the signal itself, and prints no answer.
-    assert.equal(r.killedBy, signal, `${signal}: ${shown(r)}`)
-    assert.equal(r.stdout, '')
-    assert.ok(r.ended - r.signalled < 2000, `${signal}: ended ${r.ended - r.signalled} ms after it`)
+    endedBy(r, signal)
     fastOnly(f, r)
     none(r)
   }
 }
-test('issue form: SIGTERM, SIGINT and SIGHUP end the script and leave no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stopped(FORMS.issue))
-test('plan form: SIGTERM, SIGINT and SIGHUP end the script and leave no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stopped(FORMS.plan))
+
+// The wait has failed and the next one is 8 s away.
+const stoppedInRetryGap = (f) =>
+  Promise.all(
+    SIGNALS.map(async (signal) => {
+      const r = await run(f, { wait: [UNREACHABLE], first: '8', cap: '8', signal, when: 'wrote', settle: 600 })
+      endedBy(r, signal)
+      fastOnly(f, r)
+      none(r)
+    }),
+  )
+
+// The wait has ended on a discarded question and the first of today's checks is 8 s away.
+const stoppedBetweenChecks = (f) =>
+  Promise.all(
+    SIGNALS.map(async (signal) => {
+      const r = await run(f, { wait: [got(f.esc({ status: 'discarded' }))], first: '8', cap: '8', signal, when: 'wrote', settle: 600 })
+      endedBy(r, signal)
+      fastOnly(f, r)
+      none(r)
+    }),
+  )
+
+// An older CLI, so that these are today's checks and nothing else.
+const stoppedDuringRead = (f) =>
+  Promise.all(
+    SIGNALS.map(async (signal) => {
+      const r = await run(f, { help: UNKNOWN_COMMAND, read: [HANG], signal, when: 'read' })
+      endedBy(r, signal)
+      none(r)
+      assert.deepEqual(argvs(r), [helpArgv, readArgv(f)], shown(r))
+    }),
+  )
+
+const cutRead = async (f) => {
+  const r = await run(f, { help: UNKNOWN_COMMAND, read: [HANG], callTimeout: '2', args: ['--max-failures', '1'] })
+  assert.equal(r.status, 3, shown(r))
+  none(r)
+  assert.deepEqual(argvs(r), [helpArgv, readArgv(f)], shown(r))
+}
+
+const stoppedDuringHelp = (f) =>
+  Promise.all(
+    SIGNALS.map(async (signal) => {
+      const r = await run(f, { help: HANG, signal, when: 'help' })
+      endedBy(r, signal)
+      none(r)
+      assert.deepEqual(argvs(r), [helpArgv], shown(r))
+    }),
+  )
 
 const noWrites = async (f) => {
   const r = await run(f, { wait: [got(f.esc({ status: 'discarded' }))], read: [f.doc(f.esc({ answer: answered('Yes') }))] })
@@ -311,19 +409,15 @@ const noWrites = async (f) => {
     assert.doesNotMatch(argv.join(' '), WRITE_VERBS)
   }
 }
-test('issue form: the help, the fast wait and the checks hold no --as and no write verb', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => noWrites(FORMS.issue))
-test('plan form: the help, the fast wait and the checks hold no --as and no write verb', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => noWrites(FORMS.plan))
 
 const asksOnce = async (f) => {
   const r = await run(f, { help: UNKNOWN_COMMAND, read: [f.doc(f.esc()), f.doc(f.esc()), f.doc(f.esc({ answer: answered('Yes') }))] })
   assert.equal(r.status, 0, shown(r))
   assert.deepEqual(argvs(r), [helpArgv, readArgv(f), readArgv(f), readArgv(f)], shown(r))
 }
-test('issue form: the help is asked once, before the first check', { skip: 'red-test-AC-3: the script does not ask for the help' }, () => asksOnce(FORMS.issue))
-test('plan form: the help is asked once, before the first check', { skip: 'red-test-AC-3: the script does not ask for the help' }, () => asksOnce(FORMS.plan))
 
-// Guards from here on: they hold today and must go on holding. A CLI or a Leeway without the fast wait changes no check, exit or
-// time. Each would answer at once if the script started a wait with it, so a wrong look at the help shows.
+// Guards: a CLI or a Leeway without the fast wait changes no check, exit or time. Each would answer at once if the script started
+// a wait with it, so a wrong look at the help shows.
 const WITHOUT_FAST_WAIT = {
   'an older CLI (the help exits 2)': UNKNOWN_COMMAND,
   'a help with no --wait option': helpText('Read one escalation.'),
@@ -337,8 +431,7 @@ const todays = async (f, help, options) => {
   const r = await run(f, { help, wait: [got(f.esc({ answer: answered('Fast') }))], callTimeout: '1', ...options })
   const checks = r.calls.filter((c) => c.kind !== 'help')
   assert.deepEqual(checks.map((c) => c.argv), checks.map(() => readArgv(f)), shown(r))
-  // A help that hangs is cut like a check is, which ends the wrapper only, so what stays behind it is not bound.
-  if (!help.hang) none(r)
+  none(r)
   return { ...r, checks }
 }
 
@@ -365,9 +458,79 @@ const keepsTodaysExits = async (f) => {
   }
 }
 
-for (const f of Object.values(FORMS)) {
-  for (const [name, help] of Object.entries(WITHOUT_FAST_WAIT)) {
-    test(`guard, ${f.name} form: ${name}: today's calls, answer and gaps`, { skip: 'red-test-AC-3: guard, holds today' }, () => keepsToday(f, help))
+// The runs mostly wait, so several go side by side.
+describe('wait-answer with the fast wait', { concurrency: 8 }, () => {
+  test('issue form: the fast wait is started at once and its answer ends the script within a second', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => exitsAnswered(FORMS.issue))
+  test('plan form: the fast wait is started at once with the address and its answer ends the script within a second', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => exitsAnswered(FORMS.plan))
+
+  test('issue form: a number given without the e reaches the fast wait as eN', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => numberWithoutE(FORMS.issue))
+  test('plan form: a number given without the e reaches the fast wait as eN', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => numberWithoutE(FORMS.plan))
+
+  test('issue form: a question asked back ends the fast wait with exit 5', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => askedBack(FORMS.issue))
+  test('plan form: a question asked back ends the fast wait with exit 5', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => askedBack(FORMS.plan))
+
+  test('issue form: an answer and an unanswered question together exit 0', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => both(FORMS.issue))
+  test('plan form: an answer and an unanswered question together exit 0', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => both(FORMS.plan))
+
+  test('issue form: a discarded question never exits 0, and today\'s checks go on to the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => discarded(FORMS.issue))
+  test('plan form: a discarded question never exits 0, and today\'s checks go on to the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => discarded(FORMS.plan))
+
+  test('issue form: unknown_escalation from the fast wait is exit 1', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unknownEscalation(FORMS.issue))
+  test('plan form: unknown_escalation from the fast wait is exit 1', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unknownEscalation(FORMS.plan))
+
+  test('issue form: not_found from the fast wait goes on with today\'s checks and their exits', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => notFoundThenChecks(FORMS.issue))
+  test('plan form: not_found from the fast wait goes on with today\'s checks, and a project with no plan exits 1', { skip: 'red-test-TC-1: the script does not use the fast wait' }, async () => {
+    await notFoundThenChecks(FORMS.plan)
+    const noPlan = await notFound(FORMS.plan, { stdout: { project: { id: 'p1' }, plan: null } }, 1)
+    assert.ok(noPlan.stderr.includes('LWY-L1 has no escalation e2'), shown(noPlan))
+  })
+
+  test('issue form: 4 failures of the fast wait in a row, after today\'s gaps, exit 3', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreachable(FORMS.issue))
+  test('plan form: 4 failures of the fast wait in a row, after today\'s gaps, exit 3', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreachable(FORMS.plan))
+  test('issue form: 4 failures of the fast wait that ask for leeway login exit 4', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => signedOut(FORMS.issue))
+  test('plan form: 4 failures of the fast wait that ask for leeway login exit 4', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => signedOut(FORMS.plan))
+
+  test('issue form: a wait that exits 0 with no readable escalation is a failed check', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreadable(FORMS.issue))
+  test('plan form: a wait that exits 0 with no readable escalation is a failed check', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreadable(FORMS.plan))
+
+  test('issue form: a failure after a wait of over a minute starts the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => longWaitResets(FORMS.issue))
+  test('plan form: a failure after a wait of over a minute starts the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => longWaitResets(FORMS.plan))
+  test('issue form: a failure after a wait of under a minute does not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => shortWaitDoesNotReset(FORMS.issue))
+  test('plan form: a failure after a wait of under a minute does not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => shortWaitDoesNotReset(FORMS.plan))
+
+  test('issue form: the deadline exits 2 and leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => atDeadline(FORMS.issue))
+  test('plan form: the deadline exits 2 and leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => atDeadline(FORMS.plan))
+  test('issue form: the deadline cuts the gap before the next fast wait', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineInRetryGap(FORMS.issue))
+  test('plan form: the deadline cuts the gap before the next fast wait', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineInRetryGap(FORMS.plan))
+  test('issue form: a second fast wait has only what is left of the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineInSecondWait(FORMS.issue))
+  test('plan form: a second fast wait has only what is left of the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineInSecondWait(FORMS.plan))
+  test('issue form: the checks after a discarded question keep the same deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineAfterDiscarded(FORMS.issue))
+  test('plan form: the checks after a discarded question keep the same deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineAfterDiscarded(FORMS.plan))
+
+  test('issue form: SIGTERM, SIGINT and SIGHUP end the script and leave no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stopped(FORMS.issue))
+  test('plan form: SIGTERM, SIGINT and SIGHUP end the script and leave no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stopped(FORMS.plan))
+  test('issue form: SIGTERM, SIGINT and SIGHUP end the script in the gap before the next fast wait', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stoppedInRetryGap(FORMS.issue))
+  test('plan form: SIGTERM, SIGINT and SIGHUP end the script in the gap before the next fast wait', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stoppedInRetryGap(FORMS.plan))
+  test('issue form: SIGTERM, SIGINT and SIGHUP end the script between the checks after a discarded question', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stoppedBetweenChecks(FORMS.issue))
+  test('plan form: SIGTERM, SIGINT and SIGHUP end the script between the checks after a discarded question', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stoppedBetweenChecks(FORMS.plan))
+
+  test('issue form: a signal while a check runs leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: a signal leaves the CLI behind its wrapper running' }, () => stoppedDuringRead(FORMS.issue))
+  test('plan form: a signal while a check runs leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: a signal leaves the CLI behind its wrapper running' }, () => stoppedDuringRead(FORMS.plan))
+  test('issue form: a check cut at --call-timeout leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: a cut check leaves the CLI behind its wrapper running' }, () => cutRead(FORMS.issue))
+  test('plan form: a check cut at --call-timeout leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: a cut check leaves the CLI behind its wrapper running' }, () => cutRead(FORMS.plan))
+  // One form: the help call is the same in both.
+  test('a signal while the help runs leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not ask for the help' }, () => stoppedDuringHelp(FORMS.issue))
+
+  test('issue form: the help, the fast wait and the checks hold no --as and no write verb', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => noWrites(FORMS.issue))
+  test('plan form: the help, the fast wait and the checks hold no --as and no write verb', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => noWrites(FORMS.plan))
+
+  test('issue form: the help is asked once, before the first check', { skip: 'red-test-AC-3: the script does not ask for the help' }, () => asksOnce(FORMS.issue))
+  test('plan form: the help is asked once, before the first check', { skip: 'red-test-AC-3: the script does not ask for the help' }, () => asksOnce(FORMS.plan))
+
+  for (const f of Object.values(FORMS)) {
+    for (const [name, help] of Object.entries(WITHOUT_FAST_WAIT)) {
+      test(`guard, ${f.name} form: ${name}: today's calls, answer and gaps`, { skip: 'red-test-AC-3: guard, holds today' }, () => keepsToday(f, help))
+    }
+    test(`guard, ${f.name} form: an older CLI keeps today's exits 5, 2, 3 and 4`, { skip: 'red-test-AC-3: guard, holds today' }, () => keepsTodaysExits(f))
   }
-  test(`guard, ${f.name} form: an older CLI keeps today's exits 5, 2, 3 and 4`, { skip: 'red-test-AC-3: guard, holds today' }, () => keepsTodaysExits(f))
-}
+})
