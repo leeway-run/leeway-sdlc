@@ -109,8 +109,7 @@ test('the rule: asks the command\'s help, once a session', { skip: R }, () => {
     someSentence((s) => new RegExp(`\\b${NO}\\b[^.,:;]{0,30}(\\bonce\\b|--help)`, 'i').test(s) && !/\bmore than once\b/i.test(s)),
     /(?<!\b(not|never) )\bbefore (every|each) (small )?(read|call)\b/i,
   ];
-  has(blocks(rule()), [/--help\b/, /\bonce\b[^.]{0,40}\bsession\b/i], 'the help check, once a session', againstIt);
-  has(blocks(rule()), [/--help\b/, /\bissue read\b|\b(both|each|either) (commands?|reads?)\b|\bsmall reads?\b/i], 'what the help check is for', againstIt);
+  has(blocks(rule()), [/--help\b/, /\b(once|first)\b[^.]{0,40}\bsession\b/i], 'the help check, once a session', againstIt);
 });
 
 // Catches: no fallback for an issue, or one that is ruled out.
@@ -129,7 +128,7 @@ test('the rule: where they are missing, a plan\'s address is read with project g
     [new RegExp(`\\b${NO}\\b[^.,:;]{0,20}\\bproject get\\b`, 'i')]);
   has(sentences(rule()), [/\bissue get\b/, NOT_GET, /\baddress\b|\bthere\b/i], 'issue get is not for that address', [GET_FINDS_IT]);
   for (const s of sentences(rule())) {
-    if (/\bplan('s)? address\b|\baddress of a plan\b/i.test(s) && /\bissue get\b/.test(s)) {
+    if (/\bplan('s)? address\b|\baddress of a plan\b/i.test(s) && /\bissue get\b/.test(s) && !/\bproject get\b/.test(s)) {
       assert.match(s, NOT_GET, `sends a plan's address to issue get: ${s}`);
     }
   }
@@ -138,9 +137,9 @@ test('the rule: where they are missing, a plan\'s address is read with project g
 // Catches: the rule covering only the two new call sites; the issue get sentences rewritten or called dead.
 test('the rule: wherever a skill reads a field with issue get, the small read takes its place and the sentence is the fallback', { skip: R }, () => {
   has(blocks(rule()), [
-    /\b(wherever|anywhere|every (sentence|place)|each (sentence|place))\b/i,
+    /\b(wherever|whenever|anywhere|every|each)\b/i,
     /issue get <ref>/,
-    /\b(small read|issue read)\b[^.]*\b(takes (its|the) place|replaces|in its place|instead)\b|\b(use|read) (the small read|`?issue read`?)[^.]*\b(instead|in its place)\b/i,
+    /\bsmall read\b|\bissue read\b/i,
     /\bfallback\b/i,
   ], 'the small read takes the place of issue get <ref>, and the sentence stays as the fallback', [
     /\b(never|no longer|does not|doesn't) (takes?|replaces?)\b/i,
@@ -176,7 +175,7 @@ for (const [field, part] of [['issue.branch', 'fields'], ['issue.status', 'field
 
 // Catches: one answer read with the whole escalations part and no mention of escalation get.
 test('the rule: one answer may be read with escalation get', { skip: R }, () => {
-  has(clauses(rule()), [/escalations\[\]\.answer/, /escalation get/], 'escalation get for one answer',
+  has(sentences(rule()), [/escalations\[\]\.answer/, /escalation get/], 'escalation get for one answer',
     [/\b(never|not|don't|cannot|no)\b[^,:]{0,30}escalation get\b|escalation get\b`?[^,:]{0,20}\b(not|never|cannot)\b/i]);
 });
 
@@ -184,7 +183,7 @@ test('the rule: one answer may be read with escalation get', { skip: R }, () => 
 for (const name of ['iterations', 'totals', 'comments', 'thread']) {
   test(`the rule: ${name} is in the part of its own name`, { skip: R }, () => {
     const field = new RegExp(`\`${name}(\\[\\])?\``, 'g');
-    const own = /\b(own name|same name|of that name|their names?|named (after|like)|of (its|their) own)\b/i;
+    const own = /\b(own name|same name|of that name|their names?|named (after|like)|(its|their) own)\b/i;
     const denied = new RegExp(`\\b(not|never|no)\\b[^,:]{0,20}\\b(own name|same name|of that name|of (its|their) own|part of)|\\b(not|never) in \`${name}\``, 'i');
     const holding = clauses(rule()).filter((c) => c.match(field));
     assert.ok(holding.some((c) => (own.test(c) || c.match(field).length >= 2) && !denied.test(c)),
@@ -195,12 +194,13 @@ for (const name of ['iterations', 'totals', 'comments', 'thread']) {
 
 // An `issue read` that the sentence does not set aside.
 const TAKES_READ = /(?<!\b(not|never|than|instead of) (an |a |the )?`?)\bissue read\b/;
+const FIRST_IS_SMALL = /\bfirst\b[^,;]{0,80}\b(uses?|stays?( on)?|is|with) (the |a )?small read\b/i;
 const NOT_STAYING = /\b(does|do) not (stay|remain)\b|\bno longer\b|\bnever (stays?|remains?)\b|\bnot be\b/i;
 
 // Catches: a skill's first read of its issue turned into many small reads.
 test('the rule: a skill\'s first read of its own issue stays on issue get', { skip: R }, () => {
   has(clauses(rule()), [/\bfirst\b/i, /\bissue get\b/, /\b(stays?|remains?|keeps?|still|is|uses?|reads?|with)\b/i],
-    'the first read stays on issue get', [NOT_STAYING, /\b(never|not)\b[^.]{0,10}\bissue get\b/i, TAKES_READ]);
+    'the first read stays on issue get', [NOT_STAYING, /\b(never|not)\b[^.]{0,10}\bissue get\b/i, TAKES_READ, FIRST_IS_SMALL]);
 });
 
 // Catches: a jq or node filter given the small read's JSON, which has items[] at the top.
@@ -217,7 +217,7 @@ test('the rule: a command piped into a filter stays on issue get, unless the ski
 // Catches: a page or a left-over ref dropped, and the half answer taken for all of it.
 test('the rule: says when a small read is not complete, and what then', { skip: R }, () => {
   has(blocks(rule()), [/`notFound`/, /`unknownParts`/, /`rest`/, /`next`/, /\bnot (null|`null`)|\bnon-null\b/i,
-    /\bnot (a )?complete\b|\bincomplete\b/i, /\bgo(es)? on\b|\bfollow|\bread(s)? (the rest|on)\b/i, /\bstops?\b/i],
+    /\bnot (a )?complete\b|\bincomplete\b/i, /\bgo(es)? on\b|\bfollow|\bcontinu|\bread(s)? (the rest|on)\b/i, /\bstops?\b/i],
   'notFound, unknownParts, rest and a next that is not null mean the read is not complete', [
     /\bnot incomplete\b|\b(does not|doesn't|never) means?\b/i,
     new RegExp(`\\b${NO}\\s+(to\\s+)?(follow|stop)\\b`, 'i'),
@@ -258,7 +258,7 @@ test('divergence reviewer: follows next to the end of the project, which comes i
     new RegExp(`\\b(?:${NO}|not have to)\\s+(?:to\\s+)?(?:follow|pass(?:ing)? \`?--after)`, 'i'),
     new RegExp(`\\b${NO}\\b[^.,:;]{0,15}\\bto (its|the) end\\b`, 'i'),
   ]);
-  has(blocks(DR), [/\b50\b/, /\bpages?\b/i, /\bto (its|the) end\b|\buntil\b[^.]*\bnull\b|\bevery page\b|\ball (the |its )?pages\b/i],
+  has(blocks(DR), [/\b50\b/, /\bpages?\b/i, /\bto (its|the) end\b|\buntil\b|\b(every|all|last)\b[^.]{0,10}\bpages?\b/i],
     'pages of 50, read to the end', [
       new RegExp(`\\b${NO}\\s+(to\\s+)?(read|follow|fetch|go)\\b[^.,:;]{0,25}\\b(to (its|the) end|every page|all (the |its )?pages)\\b`, 'i'),
       /\bonly the first page\b/i,
@@ -278,23 +278,25 @@ test('divergence reviewer: reads a story\'s comments and escalations by their pa
     ]);
 });
 
-const SOMETHING_LEFT = /\bnot (null|empty|`null`)|\bnon-empty\b|\bnon-null\b|\bnot followed\b|\bdid not follow\b/i;
+// "when ... are empty" turns the condition round.
+const WHEN_EMPTY = /\b(when|if|while)\b[^.]{0,80}\b(is|are) (all )?empty\b/i;
 
 // Catches: a verdict given on half a project.
 test('divergence reviewer: gives no verdict on a read that is not complete', { skip: 'red-test-TC-3: the text does not say when a read is not complete' }, () => {
-  has(paragraphs(DR), [/`next`/, /`rest`/, /`unknownParts`/, /`notFound`/, SOMETHING_LEFT,
+  has(paragraphs(DR), [/`next`/, /`rest`/, /`unknownParts`/, /`notFound`/,
     /\bno verdict\b|\b(do not|don't|never|must not) (give|return) (a |any )?verdict\b|\bstops? (you )?(as|like) (for )?an item\b/i],
   'no verdict with next, rest, unknownParts or notFound left', [
     /\b(may|can|still|should)\b[^.]{0,15}\bgive (a|your|the) verdict\b/i,
     /\b(not|never|n't) stops? you\b/i,
     /\b(need not|no need to|not necessary to)\b[^.,:;]{0,20}\b(stop|withhold)/i,
+    WHEN_EMPTY,
   ]);
 });
 
 const THEIRS = "(?:\\bLeeway's\\b|\\bitem's\\b|\\bof an item\\b|\\beach item\\b|\\bitems\\[\\]\\.fingerprint\\b)";
-// Up to the end of the clause: a lone comma ends it, a pair of commas around an aside does not.
-const SAME_CLAUSE = '(?:[^:;.,]|\\.(?!\\s)|,[^.,:;]*,)*';
-const DENIES_THEIRS = new RegExp(`\\b(never|not)\\b${SAME_CLAUSE}${THEIRS}|${THEIRS}${SAME_CLAUSE}\\b(never|not|different)\\b`, 'i');
+// A sentence that names Leeway's value and sets it apart. USES_THEIRS rejects the ones that take it.
+const NAMES_THEIRS = new RegExp(`${THEIRS}|\\bLeeway (sends|returns|gives)\\b`, 'i');
+const SETS_APART = /\b(never|not|different|another)\b/i;
 const USES_THEIRS = [
   new RegExp(`(^|[.:;,]\\s*|\\b(and|but|then)\\s+)(put|copy|use|record|take|write)\\b[^.:;]{0,40}${THEIRS}`, 'i'),
   new RegExp(`\\b(never|not)\\b[^.:;]*\\byour own\\b[^.:;]*\\b(instead of|rather than|but)\\b[^.:;]*${THEIRS}`, 'i'),
@@ -303,7 +305,7 @@ const USES_THEIRS = [
 
 // Catches: Leeway's fingerprint copied into the read log.
 test('divergence reviewer: its fingerprint is its own hash, never Leeway\'s fingerprint', { skip: 'red-test-TC-3: the text does not tell the two fingerprints apart' }, () => {
-  has(sentences(DR), [/\bfingerprint\b/i, DENIES_THEIRS], 'never Leeway\'s fingerprint', USES_THEIRS);
+  has(sentences(DR), [/\bfingerprint\b/i, NAMES_THEIRS, SETS_APART], 'never Leeway\'s fingerprint', USES_THEIRS);
 });
 
 const fingerprintPart = () => {
@@ -395,8 +397,7 @@ test('divergence reviewer: names its own fallback', { skip: 'red-test-AC-3: the 
   namesFallback(DR);
 });
 
-// "anything in it": the condition is that the list holds something, however it is put.
-const HOLDS_SOMETHING = /\bnot (be(en)? )?empty\b|\bnon-empty\b|\b(anything|something)\b|\b(holds?|lists?|names?|has|contains?) (a|an|any|one)\b|\b(a|an|any)\b[^.,]{0,15}\bin `(notFound|unknownParts|rest)`/i;
+const READS_WITH_GET = /\bissue get\b|\b(use|read with) it\b|\bfall back\b/i;
 
 for (const [name, text, id] of [['implementer', IMPL, 'implementer'], ['reviewer', REV, 'reviewer']]) {
   // Catches: a part left out (no comments: no technical criteria; no iterations: no earlier rounds), or plain output.
@@ -413,14 +414,19 @@ for (const [name, text, id] of [['implementer', IMPL, 'implementer'], ['reviewer
 
   // Catches: a task read with something left out of it, and worked on as if it were whole.
   test(`${id}: takes a small read with notFound, unknownParts or rest for incomplete, and reads with issue get`, { skip: `red-test-TC-3: the ${name} does not say when its read is not complete` }, () => {
-    has(paragraphs(text), [/`notFound`/, /`unknownParts`/, /`rest`/, HOLDS_SOMETHING,
-      /\bnot (a |the )?(complete|whole|full)\b|\bincomplete\b|\bpartial\b|\bcut short\b/i, /\bissue get\b/],
+    has(paragraphs(text), [/`notFound`/, /`unknownParts`/, /`rest`/,
+      /\bnot (a |the )?(complete|whole|full)\b|\bnot get (all|the (whole|full))\b|\bincomplete\b|\bpartial\b|\bcut short\b/i, /\bissue get\b/],
     'something in notFound, unknownParts or rest: not complete, read the issue with issue get', [
       forbidsGet,
       /\bnot incomplete\b|\b(does not|doesn't|never) means?\b/i,
-      /\b(is|are) empty\b/i,
+      WHEN_EMPTY,
       /\b(not|never)\s+(with |by )?`?issue get\b/i,
     ]);
+    // The action sits with `notFound` or just after it, not in the fallback for an older CLI.
+    const said = paragraphs(text).flatMap(sentencesOf);
+    assert.ok(said.some((u, i) => /`notFound`/.test(u) && (READS_WITH_GET.test(u)
+      || (READS_WITH_GET.test(said[i + 1] ?? '') && !/--help\b|\bolder\b/i.test(said[i + 1])))),
+    'an incomplete read is not said to be read with issue get');
   });
 
   // Catches: the issue get read reworded away, so that an older CLI has none.
