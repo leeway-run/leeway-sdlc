@@ -99,7 +99,8 @@ is (the story, or the project's plan). It is posted before the first task.
 
 A story past its plan step is not asked again. The three states take the place of "a type whose plan step writes a design doc" where PI, DR and PROCESS decide on it: the design
 review, who may start, a story halted or returned, the sweeps' place and "Done when". A design written later for a story that has the comment takes over: the comment holds only
-while there is no design.
+while there is no design. It stops holding too when a later coverage report of the story has a BLOCKER *"needs a written design"* (section 5): the story is then "not decided yet", and the decision is
+made: its design is written and reviewed before its tasks are touched.
 
 **Every write of a plan goes one way** (TC-3): a story's plan with `plan write <story> --stdin body`, the first text included, and the project's plan, the shared contract in it, with `plan edit`.
 It is the same for a design review's BLOCKERs, an answer, the hazard table, the compound rules and the sweeps after the pass, and a re-plan.
@@ -146,6 +147,8 @@ one way, writes nothing else of that plan, and posts the review on the Plan reco
 
   It was run on eight bodies: an edit of another section, the section last in the body and Windows line ends keep the value; a changed name
   and a new line under `### Changes` change it; no section and no plan print `none`.
+- **DR reads that shape.** Its check "The section is there" and its read of the table in `seams` take `### Names` and `### Changes` inside the section, as they take `## Names` and `## Changes` in a file. PI's
+  planning order, which compares itself with the `## Names` table, reads it there too.
 - **Its review** is posted on the plan as LWY-440 has it, and carries `**Contract:** <address>, "## Shared contract" · **Fingerprint:** <12 hex>`.
 - `- Shared contract:` under `## Design docs` reads `in this plan`, `<path>` or `none`.
 - **How it is cited** (it has no file name): `the shared contract in the plan of <address>, "## Shared contract"`, the same in a design, in a task and from another repository. A contract that is a file
@@ -165,7 +168,7 @@ one way, writes nothing else of that plan, and posts the review on the Plan reco
 | `design: none` | the story has no written design |
 | `contract: <path>`, `contract: the plan of <address>`, `contract: none` | the file, the section of that plan, or none |
 
-- **DR** reads it in modes `design`, `full`, `re-review` and `seams`. The version it read goes in the report where the path goes now. The text is read to its end, in
+- **DR** reads the design in modes `design`, `full` and `re-review`, and the shared contract in every mode. In `seams` it gets no design, as today. The version it read goes in the report where the path goes now. The text is read to its end, in
   pieces where the harness cuts it, by the way DR already reads a long item. On a re-review it is read whole again, as
   a file is.
 - **DR** with `design: none` traces the story as it does today for a type with no design doc, from the tasks and the `# Sweeps` comment, `## Hazards` included. It gains one rule, in `full` and `re-review`, for a
@@ -181,7 +184,9 @@ one way, writes nothing else of that plan, and posts the review on the Plan reco
   both prompts.
 - **Read in part is not read** (TC-5). A reader that could not read the design or the contract to its end says so and stops there: DR and the reviewer of code give no verdict, and the implementer
   returns BLOCKED. RUN and PI treat a missing verdict as they treat a truncated report.
-- **An agent that cannot reach Leeway** gets the text pasted whole and word for word, as the descriptions are. It is the text itself and never an account of it.
+- **An agent that cannot reach Leeway** gets the text pasted whole and word for word, as the descriptions are. It is the text itself and never an account of it. PI's lists of what to paste gain it: the
+  design for the design review and the plan gate, and the contract's section for those two, the contract's own review and the seam review.
+- **PI passes the lines**: `design:` with the version to the design review and the plan gate, and `contract:` to every delegation of DR. The check of a design review's read log takes the version where it takes the path today.
 - **RUN** breaks a tie by the breakdown "in the story's design", else by `position`, as now. It never writes a plan.
 - `leeway-guard` lets a subagent run `plan get` and refuses `plan write`, since it goes by the verb (`plugin/hooks/leeway-guard.mjs:40`). A test pins it.
 
@@ -267,6 +272,8 @@ The pins are text pins in four new files of `plugin/test/`: `design-place.test.m
 | a story is reviewed before `ready` with no plan gate | built here, PI | its type asks for a design | S8a (a type that asks for none keeps today's checks) | LWY-506.3 |
 | | | the type has no plan gate | S8b | LWY-506.3 |
 | | | it has a `# No written plan` comment | S8c | LWY-506.3 |
+| the comment `# No written plan` holds | built here, PI | there is no design | S5a | LWY-506.3 |
+| | | no later coverage report has the BLOCKER "needs a written design" | S16a | LWY-506.3 |
 | what the fingerprint covers | built here, PI and DR | from the heading `## Shared contract` | C4a: no section prints `none` | LWY-506.4 |
 | | | to the next line opening `# ` or `## `, or the end | C4b: another section's edit keeps it; C4c: last in the body | LWY-506.4 |
 | | | Windows line ends and white space at the end do not count | C4d; C4e | LWY-506.4 |
@@ -281,7 +288,7 @@ The pins are text pins in four new files of `plugin/test/`: `design-place.test.m
 
 | Reader | Criterion or hazard | Test |
 |---|---|---|
-| the plan reviewer, in `design`, `full`, `re-review`, `contract` and `seams` | TC-5, H5 | R1a to R1e, R7a; C3 for `contract` |
+| the plan reviewer: the design in `design`, `full` and `re-review`, the contract in every mode | TC-5, H5 | R1a to R1d, R7a, S13, S14; C11 to C13 |
 | the implementer | TC-5, H4, H5 | R3a, R4a, R7c |
 | the reviewer of code | TC-5, H4, H5 | R3b, R4b, R7b |
 | `run`, for the prompts and to break a tie in the task order | TC-5 | R2, R6 |

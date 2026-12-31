@@ -202,11 +202,11 @@ The names above, in the table form LWY-416 requires of every shared contract.
 | the shared contract file's path and its `## Names` and `## Changes` sections | file shape | LWY-416 | LWY-417, LWY-421, LWY-506 |
 | mode `design`, `# Design review: …`, `# Design BLOCKERs fixed` | reviewer mode, comment openings | LWY-420 | LWY-421, LWY-422, LWY-506 |
 | a design out of rounds; the two option labels of its question, as LWY-420's text words them | state, option labels | LWY-420 | LWY-421, LWY-422 |
-| mode `seams`, `# Seam review: …`, `# Seam findings of …` | reviewer mode, comment openings | LWY-417 | LWY-422 |
+| mode `seams`, `# Seam review: …`, `# Seam findings of …` | reviewer mode, comment openings | LWY-417 | LWY-422, LWY-506 |
 | `# Departures` and its line form, `# Departure question <n>: <ref>`, the two option labels, `# Departure written`, `## Departures read` | comment openings, labels, report part | LWY-418 | LWY-416, LWY-417, LWY-420, LWY-507 |
 | `**Changes what the user gets:** yes \| no`, `# Decided at the gate, of c<report>`, `# Reopened answer applied` | report line, comment opening | LWY-422 | none in this release |
 | `# Planning order` | comment opening | LWY-421 | none in this release |
-| the word `mode` in the delegation and DR's "What you receive" | input name | LWY-416 | LWY-420, LWY-417 |
+| the word `mode` in the delegation and DR's "What you receive" | input name | LWY-416 | LWY-420, LWY-417, LWY-506 |
 | `## Compound rules` | section of a design doc or of a `# Sweeps` comment | LWY-265 | LWY-417, LWY-506 |
 | PI's section `## The shared contract` | section | LWY-416 | LWY-421, LWY-506 |
 | ops `escalation.get` and `issue.read`, on the CLI `escalation get` and `issue read`, with the parts, `notFound`, `unknownParts`, `rest`, `next` and the fingerprint of `issue.read` | ops, fields | LWY-437 | LWY-478, LWY-508 |
@@ -264,3 +264,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-31: the contract's place in Leeway, its fingerprint there and the two prompt lines were added from LWY-506's draft, and LWY-506 is a reader of the mode `contract` row. The file form is unchanged. Read by LWY-417, LWY-420, LWY-506.
 - 2026-12-31, after the review LWY-424 c155: LWY-507's decided line and `# Departure decided` were added to the departure rules; what the planner does with a design out of rounds, what it may change in a plan's body and which stories get a contract are pointed to and no longer said here; `"reader"`, the fingerprint of `issue.read`, six stories and the build order were brought up to date. Nothing built changes. Read by LWY-416, LWY-417, LWY-420, LWY-421, LWY-422, LWY-440, LWY-478, LWY-506, LWY-507, LWY-508.
 - 2026-12-31, after the review LWY-424 c156: a row for the `version` that `plan.edit` and `project.get` gain; which projects keep the contract as a file is no longer said here; LWY-416 and LWY-421 read the section `## Shared contract`; LWY-473 is in the list of stories. Read by LWY-416, LWY-417, LWY-421, LWY-440, LWY-506.
+- 2026-12-31, after LWY-506's plan-gate review (c24): LWY-506 reads the mode `seams` and the word `mode` in the delegation. No name changes and nothing built changes. Read by LWY-417, LWY-420, LWY-422, LWY-506.
