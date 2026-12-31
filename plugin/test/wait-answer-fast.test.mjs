@@ -468,79 +468,79 @@ const keepsTodaysExits = async (f) => {
 
 // The runs mostly wait, so several go side by side.
 describe('wait-answer with the fast wait', { concurrency: 8 }, () => {
-  test('issue form: the fast wait is started at once and its answer ends the script within a second', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => exitsAnswered(FORMS.issue))
-  test('plan form: the fast wait is started at once with the address and its answer ends the script within a second', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => exitsAnswered(FORMS.plan))
+  test('issue form: the fast wait is started at once and its answer ends the script within a second', () => exitsAnswered(FORMS.issue))
+  test('plan form: the fast wait is started at once with the address and its answer ends the script within a second', () => exitsAnswered(FORMS.plan))
 
-  test('issue form: a number given without the e reaches the fast wait as eN', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => numberWithoutE(FORMS.issue))
-  test('plan form: a number given without the e reaches the fast wait as eN', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => numberWithoutE(FORMS.plan))
+  test('issue form: a number given without the e reaches the fast wait as eN', () => numberWithoutE(FORMS.issue))
+  test('plan form: a number given without the e reaches the fast wait as eN', () => numberWithoutE(FORMS.plan))
 
-  test('issue form: a question asked back ends the fast wait with exit 5', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => askedBack(FORMS.issue))
-  test('plan form: a question asked back ends the fast wait with exit 5', { skip: 'red-test-AC-1: the script does not use the fast wait' }, () => askedBack(FORMS.plan))
+  test('issue form: a question asked back ends the fast wait with exit 5', () => askedBack(FORMS.issue))
+  test('plan form: a question asked back ends the fast wait with exit 5', () => askedBack(FORMS.plan))
 
-  test('issue form: an answer and an unanswered question together exit 0', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => both(FORMS.issue))
-  test('plan form: an answer and an unanswered question together exit 0', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => both(FORMS.plan))
+  test('issue form: an answer and an unanswered question together exit 0', () => both(FORMS.issue))
+  test('plan form: an answer and an unanswered question together exit 0', () => both(FORMS.plan))
 
-  test('issue form: a discarded question never exits 0, and today\'s checks go on to the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => discarded(FORMS.issue))
-  test('plan form: a discarded question never exits 0, and today\'s checks go on to the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => discarded(FORMS.plan))
+  test('issue form: a discarded question never exits 0, and today\'s checks go on to the deadline', () => discarded(FORMS.issue))
+  test('plan form: a discarded question never exits 0, and today\'s checks go on to the deadline', () => discarded(FORMS.plan))
 
-  test('issue form: unknown_escalation from the fast wait is exit 1', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unknownEscalation(FORMS.issue))
-  test('plan form: unknown_escalation from the fast wait is exit 1', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unknownEscalation(FORMS.plan))
+  test('issue form: unknown_escalation from the fast wait is exit 1', () => unknownEscalation(FORMS.issue))
+  test('plan form: unknown_escalation from the fast wait is exit 1', () => unknownEscalation(FORMS.plan))
 
-  test('issue form: not_found from the fast wait goes on with today\'s checks and their exits', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => notFoundThenChecks(FORMS.issue))
-  test('plan form: not_found from the fast wait goes on with today\'s checks, and a project with no plan exits 1', { skip: 'red-test-TC-1: the script does not use the fast wait' }, async () => {
+  test('issue form: not_found from the fast wait goes on with today\'s checks and their exits', () => notFoundThenChecks(FORMS.issue))
+  test('plan form: not_found from the fast wait goes on with today\'s checks, and a project with no plan exits 1', async () => {
     await notFoundThenChecks(FORMS.plan)
     const noPlan = await notFound(FORMS.plan, { stdout: { project: { id: 'p1' }, plan: null } }, 1)
     assert.ok(noPlan.stderr.includes('LWY-L1 has no escalation e2'), shown(noPlan))
   })
 
-  test('issue form: 4 failures of the fast wait in a row, after today\'s gaps, exit 3', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreachable(FORMS.issue))
-  test('plan form: 4 failures of the fast wait in a row, after today\'s gaps, exit 3', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreachable(FORMS.plan))
-  test('issue form: 4 failures of the fast wait that ask for leeway login exit 4', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => signedOut(FORMS.issue))
-  test('plan form: 4 failures of the fast wait that ask for leeway login exit 4', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => signedOut(FORMS.plan))
+  test('issue form: 4 failures of the fast wait in a row, after today\'s gaps, exit 3', () => unreachable(FORMS.issue))
+  test('plan form: 4 failures of the fast wait in a row, after today\'s gaps, exit 3', () => unreachable(FORMS.plan))
+  test('issue form: 4 failures of the fast wait that ask for leeway login exit 4', () => signedOut(FORMS.issue))
+  test('plan form: 4 failures of the fast wait that ask for leeway login exit 4', () => signedOut(FORMS.plan))
 
-  test('issue form: a wait that exits 0 with no readable escalation is a failed check', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreadable(FORMS.issue))
-  test('plan form: a wait that exits 0 with no readable escalation is a failed check', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => unreadable(FORMS.plan))
+  test('issue form: a wait that exits 0 with no readable escalation is a failed check', () => unreadable(FORMS.issue))
+  test('plan form: a wait that exits 0 with no readable escalation is a failed check', () => unreadable(FORMS.plan))
 
-  test('issue form: a failure after a wait of over a minute starts the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => longWaitResets(FORMS.issue))
-  test('plan form: a failure after a wait of over a minute starts the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => longWaitResets(FORMS.plan))
-  test('issue form: a failure after a wait of under a minute does not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => shortWaitDoesNotReset(FORMS.issue))
-  test('plan form: a failure after a wait of under a minute does not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => shortWaitDoesNotReset(FORMS.plan))
-  test('issue form: gaps of over a minute between waits do not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => longGapsDoNotReset(FORMS.issue))
-  test('plan form: gaps of over a minute between waits do not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => longGapsDoNotReset(FORMS.plan))
+  test('issue form: a failure after a wait of over a minute starts the count again', () => longWaitResets(FORMS.issue))
+  test('plan form: a failure after a wait of over a minute starts the count again', () => longWaitResets(FORMS.plan))
+  test('issue form: a failure after a wait of under a minute does not start the count again', () => shortWaitDoesNotReset(FORMS.issue))
+  test('plan form: a failure after a wait of under a minute does not start the count again', () => shortWaitDoesNotReset(FORMS.plan))
+  test('issue form: gaps of over a minute between waits do not start the count again', () => longGapsDoNotReset(FORMS.issue))
+  test('plan form: gaps of over a minute between waits do not start the count again', () => longGapsDoNotReset(FORMS.plan))
 
-  test('issue form: the deadline exits 2 and leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => atDeadline(FORMS.issue))
-  test('plan form: the deadline exits 2 and leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => atDeadline(FORMS.plan))
-  test('issue form: the deadline cuts the gap before the next fast wait', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineInRetryGap(FORMS.issue))
-  test('plan form: the deadline cuts the gap before the next fast wait', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineInRetryGap(FORMS.plan))
-  test('issue form: a second fast wait has only what is left of the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineInSecondWait(FORMS.issue))
-  test('plan form: a second fast wait has only what is left of the deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineInSecondWait(FORMS.plan))
-  test('issue form: the checks after a discarded question keep the same deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineAfterDiscarded(FORMS.issue))
-  test('plan form: the checks after a discarded question keep the same deadline', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => deadlineAfterDiscarded(FORMS.plan))
+  test('issue form: the deadline exits 2 and leaves no CLI behind its wrapper', () => atDeadline(FORMS.issue))
+  test('plan form: the deadline exits 2 and leaves no CLI behind its wrapper', () => atDeadline(FORMS.plan))
+  test('issue form: the deadline cuts the gap before the next fast wait', () => deadlineInRetryGap(FORMS.issue))
+  test('plan form: the deadline cuts the gap before the next fast wait', () => deadlineInRetryGap(FORMS.plan))
+  test('issue form: a second fast wait has only what is left of the deadline', () => deadlineInSecondWait(FORMS.issue))
+  test('plan form: a second fast wait has only what is left of the deadline', () => deadlineInSecondWait(FORMS.plan))
+  test('issue form: the checks after a discarded question keep the same deadline', () => deadlineAfterDiscarded(FORMS.issue))
+  test('plan form: the checks after a discarded question keep the same deadline', () => deadlineAfterDiscarded(FORMS.plan))
 
-  test('issue form: SIGTERM, SIGINT and SIGHUP end the script and leave no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stopped(FORMS.issue))
-  test('plan form: SIGTERM, SIGINT and SIGHUP end the script and leave no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stopped(FORMS.plan))
-  test('issue form: SIGTERM, SIGINT and SIGHUP end the script in the gap before the next fast wait', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stoppedInRetryGap(FORMS.issue))
-  test('plan form: SIGTERM, SIGINT and SIGHUP end the script in the gap before the next fast wait', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stoppedInRetryGap(FORMS.plan))
-  test('issue form: SIGTERM, SIGINT and SIGHUP end the script between the checks after a discarded question', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stoppedBetweenChecks(FORMS.issue))
-  test('plan form: SIGTERM, SIGINT and SIGHUP end the script between the checks after a discarded question', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => stoppedBetweenChecks(FORMS.plan))
+  test('issue form: SIGTERM, SIGINT and SIGHUP end the script and leave no CLI behind its wrapper', () => stopped(FORMS.issue))
+  test('plan form: SIGTERM, SIGINT and SIGHUP end the script and leave no CLI behind its wrapper', () => stopped(FORMS.plan))
+  test('issue form: SIGTERM, SIGINT and SIGHUP end the script in the gap before the next fast wait', () => stoppedInRetryGap(FORMS.issue))
+  test('plan form: SIGTERM, SIGINT and SIGHUP end the script in the gap before the next fast wait', () => stoppedInRetryGap(FORMS.plan))
+  test('issue form: SIGTERM, SIGINT and SIGHUP end the script between the checks after a discarded question', () => stoppedBetweenChecks(FORMS.issue))
+  test('plan form: SIGTERM, SIGINT and SIGHUP end the script between the checks after a discarded question', () => stoppedBetweenChecks(FORMS.plan))
 
-  test('issue form: a signal while a check runs leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: a signal leaves the CLI behind its wrapper running' }, () => stoppedDuringRead(FORMS.issue))
-  test('plan form: a signal while a check runs leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: a signal leaves the CLI behind its wrapper running' }, () => stoppedDuringRead(FORMS.plan))
-  test('issue form: a check cut at --call-timeout leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: a cut check leaves the CLI behind its wrapper running' }, () => cutRead(FORMS.issue))
-  test('plan form: a check cut at --call-timeout leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: a cut check leaves the CLI behind its wrapper running' }, () => cutRead(FORMS.plan))
+  test('issue form: a signal while a check runs leaves no CLI behind its wrapper', () => stoppedDuringRead(FORMS.issue))
+  test('plan form: a signal while a check runs leaves no CLI behind its wrapper', () => stoppedDuringRead(FORMS.plan))
+  test('issue form: a check cut at --call-timeout leaves no CLI behind its wrapper', () => cutRead(FORMS.issue))
+  test('plan form: a check cut at --call-timeout leaves no CLI behind its wrapper', () => cutRead(FORMS.plan))
   // One form: the help call is the same in both.
-  test('a signal while the help runs leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not ask for the help' }, () => stoppedDuringHelp(FORMS.issue))
+  test('a signal while the help runs leaves no CLI behind its wrapper', () => stoppedDuringHelp(FORMS.issue))
 
-  test('issue form: the help, the fast wait and the checks hold no --as and no write verb', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => noWrites(FORMS.issue))
-  test('plan form: the help, the fast wait and the checks hold no --as and no write verb', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => noWrites(FORMS.plan))
+  test('issue form: the help, the fast wait and the checks hold no --as and no write verb', () => noWrites(FORMS.issue))
+  test('plan form: the help, the fast wait and the checks hold no --as and no write verb', () => noWrites(FORMS.plan))
 
-  test('issue form: the help is asked once, before the first check', { skip: 'red-test-AC-3: the script does not ask for the help' }, () => asksOnce(FORMS.issue))
-  test('plan form: the help is asked once, before the first check', { skip: 'red-test-AC-3: the script does not ask for the help' }, () => asksOnce(FORMS.plan))
+  test('issue form: the help is asked once, before the first check', () => asksOnce(FORMS.issue))
+  test('plan form: the help is asked once, before the first check', () => asksOnce(FORMS.plan))
 
   for (const f of Object.values(FORMS)) {
     for (const [name, help] of Object.entries(WITHOUT_FAST_WAIT)) {
-      test(`guard, ${f.name} form: ${name}: today's calls, answer and gaps`, { skip: 'red-test-AC-3: guard, holds today' }, () => keepsToday(f, help))
+      test(`guard, ${f.name} form: ${name}: today's calls, answer and gaps`, () => keepsToday(f, help))
     }
-    test(`guard, ${f.name} form: an older CLI keeps today's exits 5, 2, 3 and 4`, { skip: 'red-test-AC-3: guard, holds today' }, () => keepsTodaysExits(f))
+    test(`guard, ${f.name} form: an older CLI keeps today's exits 5, 2, 3 and 4`, () => keepsTodaysExits(f))
   }
 })

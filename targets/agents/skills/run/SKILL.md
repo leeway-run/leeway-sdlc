@@ -180,8 +180,9 @@ the steps below. Where a path below says to raise an escalation and wait, do thi
    ```
 
    `<ref>` is the issue the escalation is on, and `<server>` and `<cli>` are those of `.sdlc/leeway.md`. Each only
-   reads: it checks about a minute after it starts, then less and less often, never more than 15 minutes apart, and
-   gives up after 16 hours. Do not poll the issue yourself, and do no other work of this run while it waits.
+   reads: where the CLI has `escalation get --wait`, it starts that at once and ends within seconds of an answer or of a
+   question asked back; without it, it checks about a minute after it starts, then less and less often, never more than
+   15 minutes apart. It gives up after 16 hours. Do not poll the issue yourself, and do no other work of this run while it waits.
 4. **Act on how it exits, as the table says.**
    With several waits running, each exit is handled for its own escalation, not for the round. Exit 0 carries on only
    when every escalation of the round is answered: read the issue, and where another is still open, its wait keeps
