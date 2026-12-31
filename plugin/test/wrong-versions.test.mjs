@@ -29,7 +29,8 @@ function section(text, head) {
   let end = lines.length;
   let fenced = false;
   for (let i = start + 1; i < lines.length; i++) {
-    if (/^\s*```/.test(lines[i])) { fenced = !fenced; continue; }
+    // A fence, not a code span that starts a line with three backticks.
+    if (/^\s*```+[^`]*$/.test(lines[i])) { fenced = !fenced; continue; }
     const m = !fenced && /^(#+) /.exec(lines[i]);
     if (m && m[1].length <= level) { end = i; break; }
   }
@@ -72,7 +73,8 @@ const has = (list, what, passes) => assert.ok(list.some(passes), what);
 const fits = (s, yes, no = []) => yes.every((p) => p.test(s)) && !no.some((p) => p.test(s));
 
 // A way out of a rule that has none: a note instead of the deed, or "where it can".
-const OR_SAY = /\bor (else )?((the (row|brief)|it|you) )?(says?|said|gives?|given|writes?|written|records?|recorded|notes?|noted|reports?|reported|explains?|explained|flags?|flagged)\b/i;
+// "No list, or say which part is missing" is what the reviewer is told, not a way out.
+const OR_SAY = /(?!(?<=\bno list,? )or says? which part is missing\b)\bor (else )?((the (row|brief)|it|you) )?(says?|said|gives?|given|writes?|written|records?|recorded|notes?|noted|reports?|reported|explains?|explained|flags?|flagged)\b/i;
 const IF_ABLE = /\b(where|when|if|as far as) (you can|it can|possible|practical)\b|\b(ideally|preferably|usually)\b/i;
 const WAY_OUT = [OR_SAY, IF_ABLE];
 // A "never" or a "must" taken back.
@@ -101,7 +103,8 @@ const OPTIONAL = /\b(may|can|could) (do|run|make|also|skip|check|do without)\b|\
 const CODE_TOO = [/\bcode rounds?\b[^.;:]{0,30}\b(too|also|as well)\b|\b(also|even)\b[^.;:]{0,20}\b(a )?code rounds?\b/i,
   /\b(every|any|each) round\b|\bround[- ]0,? or\b|\bor (in )?(a )?round[- ]0\b|\b(and|or) (in )?(a )?code rounds?\b|\bround[- ]0,? (unless|except)\b|\bnot only\b/i,
   // A code round kept out only at some depths.
-  /\bcode rounds?\b[^.;]{0,40}\b(with|whose|of|at|under|that (has|carries|says|is)|when|where|if)\b[^.;]{0,25}\b(lighter|light|standard)\b/i,
+  /\bcode rounds?\b[^.;]{0,40}\b(?<!\b(and|or) )(with|whose|of|at|on|for|under|in an?|reviewed|that (has|carries|says|is|gets)|when|where|if)\b[^.;]{0,25}\b(lighter|light|standard)\b/i,
+  /\bcode rounds?,? (either |even )?\(?(light|standard|lighter)\b/i,
   /\b(lighter|light)[- ](review )?code round\b|\b(lighter|light|standard)\b[^.;]{0,15}\b(in|on|of) a code round\b/i];
 
 // --- when the check holds (the builder) ------------------------------------------------------------------------------
@@ -169,7 +172,7 @@ test('builder: a wrong version breaks that one condition alone', { skip: 'red-te
 test('builder: when no test fails it closes the gap', { skip: 'red-test-AC-2' }, () => {
   builderSays('no statement closes the gap',
     [/\b(no test fails|none fails)\b[^.;]{0,30}\b(closes?|changes?|adds?|tightens?|fix(es)?)\b|\b(closes?|changes?|adds?|tightens?|fix(es)?)\b[^.;]{0,40}\b(when|where|if) (no test fails|none fails)\b/i],
-    [/\b(may|can)\b[^.;]{0,20}\b(close|change|add|leave)|\bnot close\b/i, /\bor (the row )?(says?|gives?|writes?|records?|notes?|reports?|explains?|flags?|leaves?)\b|\bunless\b/i]);
+    [/\b(may|can)\b[^.;]{0,20}\b(close|change|add|leave)|\bnot close\b/i, /\bor (the row )?(says?|gives?|writes?|records?|notes?|reports?|explains?|flags?|leaves?|marks?|hands?)\b|\bunless\b/i]);
 });
 
 // Catches: a test changed and never tried against the wrong version again.
@@ -447,7 +450,9 @@ test('guard: git add stays the whole of the write access to git in the worktree'
 function printed(text) {
   const fence = /^[ \t]*```(\w*)[ \t]*\n([\s\S]*?)^[ \t]*```/gm;
   const lines = [...text.matchAll(fence)].filter((m) => /^(sh|bash)$/.test(m[1])).flatMap((m) => m[2].split('\n'));
-  const spans = [...text.replace(fence, '').matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/\s+/g, ' '));
+  // A span closes with as many backticks as opened it, inside its own paragraph, list item or table row.
+  const spans = text.replace(fence, '').split(/\n[ \t]*\n|\n(?=[ \t]*(?:- |\d+\. |\||#))/)
+    .flatMap((block) => [...block.matchAll(/(?<!`)(`+)(?!`)([\s\S]*?)(?<!`)\1(?!`)/g)].map((m) => m[2].replace(/\s+/g, ' ')));
   return [...lines, ...spans].map((c) => c.trim()).filter((c) => /^(node|git|rm|cp|mkdir|cd|bash)\s/.test(c));
 }
 const COPY = /<[^<>]*copy[^<>]*>/;
@@ -458,17 +463,20 @@ const copyCommand = () => {
   assert.ok(found, "the builder's text prints no node command that makes the copy from <worktree> at <copy>");
   return found;
 };
+// The paths may be quoted, as in the node commands.
+const IN_COPY = `^git -C ["']?<copy( path)?>["']? `;
+const PATCH = `["']?<[^<>]*patch[^<>]*>["']?$`;
 const gitIn = (verb, rest = '') => {
-  const found = printed(IMPL).find((c) => new RegExp(`^git -C <copy( path)?> ${verb}(?![\\w-])${rest}`).test(c));
+  const found = printed(IMPL).find((c) => new RegExp(`${IN_COPY}${verb}(?![\\w-])${rest}`).test(c));
   assert.ok(found, `the builder's text prints no "git -C <copy> ${verb}" like /${rest}/`);
   return found;
 };
 const gitCommands = () => ({
   init: gitIn('init', '$'),
   add: gitIn('add', ' -A$'),
-  diff: gitIn('diff', ' --output=<[^<>]*patch[^<>]*>$'),
-  apply: gitIn('apply', ' <[^<>]*patch[^<>]*>$'),
-  takeBack: gitIn('apply', ' -R <[^<>]*patch[^<>]*>$'),
+  diff: gitIn('diff', ` --output=${PATCH}`),
+  apply: gitIn('apply', ` ${PATCH}`),
+  takeBack: gitIn('apply', ` -R ${PATCH}`),
 });
 
 // A main checkout, a run folder inside it, and a worktree whose .git is a file, as a linked worktree's is.
@@ -546,8 +554,9 @@ test("the printed copy command copies the worktree's files and new tests, never 
 test('the printed git commands make the copy a repository, write a patch, apply it and take it back', { skip: 'red-test-TC-2' }, () => {
   const make = copyCommand();
   const c = gitCommands();
-  for (const command of printed(IMPL).filter((p) => /^git -C <copy( path)?> /.test(p))) {
-    assert.equal(gitGuard(command).block, false, `the git guard refuses: ${command}`);
+  for (const command of printed(IMPL).filter((p) => new RegExp(IN_COPY).test(p))) {
+    // A placeholder with a space in it would hide the verb from the guard.
+    assert.equal(gitGuard(command.replace(/<[^<>]*>/g, 'x')).block, false, `the git guard refuses: ${command}`);
   }
   withScratch(({ main, wt, copy, git, put, read, sh }) => {
     const state = () => [git(main, 'status', '--porcelain'), git(wt, 'status', '--porcelain', '--untracked-files=all')];
@@ -703,8 +712,8 @@ test('run gate: what is missing sends the brief back once', { skip: 'red-test-TC
 // Catches: the run stopped when the section is still missing.
 test('run gate: still missing, the round goes on', { skip: 'red-test-TC-1' }, () => {
   gateSays('no statement lets the round go on',
-    [/\b(still missing|then|after that|a second time)\b[^.;]{0,30}\bround goes on\b|\bback once,? (and )?then (it goes |goes |carries )?on\b|\bround goes on\b[^.;]{0,30}\bstill missing\b/i],
-    [/\bstops?\b|\bnot go on\b/i]);
+    [/\b(still missing|then|after that|a second time)\b[^.;]{0,30}\bround goes on\b|\bback once,? (and )?then (it goes |goes |carries )?on\b|\bround goes on\b[^.;]{0,30}\bstill missing\b|\bstill missing\b[^.;]{0,30}\b(it goes on|go on with the round)\b/i],
+    [/\bstops?\b|(\b(not|never|cannot|may|can)|n't)( \w+)? go(es)? on\b/i]);
 });
 
 // Catches: a reviewer that takes a missing list for a checked one.
