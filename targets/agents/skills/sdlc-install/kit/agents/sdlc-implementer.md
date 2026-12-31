@@ -231,8 +231,8 @@ stands inside single quotes: a `"` or a `$` goes in as it is, and a `'` is writt
 
 ```sh
 node -e 'const [log,wt]=process.argv.slice(1),git=(...a)=>require("child_process").execFileSync("git",["-C",wt,...a],{encoding:"utf8"}),n=git("status","--porcelain","--untracked-files=normal").split("\n").filter(l=>l&&l[1]!==" ").length;require("fs").writeFileSync(log,"# full run · tree "+git("write-tree").trim()+" · unstaged "+n+"\n")' '<log>' '<worktree>'
-node -e 'const fs=require("fs"),[log,wt,lane]=process.argv.slice(1);fs.appendFileSync(log,"# lane: "+lane+"\n");const fd=fs.openSync(log,"a"),r=require("child_process").spawnSync("bash",["-c",lane],{cwd:wt,stdio:["ignore",fd,fd]}),end="# exit "+(r.status??1);fs.appendFileSync(log,(fs.readFileSync(log).at(-1)===10?"":"\n")+end+"\n");console.log(end)' '<log>' '<worktree>' '<lane>'
-node -e 'const [log,lane,why]=process.argv.slice(1);require("fs").appendFileSync(log,"# lane: "+lane+"\n# exit not run: "+why+"\n")' '<log>' '<lane>' '<why>'
+node -e 'const fs=require("fs"),[log,wt,lane]=process.argv.slice(1);fs.appendFileSync(log,(fs.readFileSync(log).at(-1)===10?"":"\n")+"# lane: "+lane+"\n");const fd=fs.openSync(log,"a"),r=require("child_process").spawnSync("bash",["-c",lane],{cwd:wt,stdio:["ignore",fd,fd]}),end="# exit "+(r.status??1);fs.appendFileSync(log,(fs.readFileSync(log).at(-1)===10?"":"\n")+end+"\n");console.log(end)' '<log>' '<worktree>' '<lane>'
+node -e 'const fs=require("fs"),[log,lane,why]=process.argv.slice(1);fs.appendFileSync(log,(fs.readFileSync(log).at(-1)===10?"":"\n")+"# lane: "+lane+"\n# exit not run: "+why+"\n")' '<log>' '<lane>' '<why>'
 node -e 'const [log,wt]=process.argv.slice(1),git=(...a)=>require("child_process").execFileSync("git",["-C",wt,...a],{encoding:"utf8"}),n=git("status","--porcelain","--untracked-files=normal").split("\n").filter(l=>l&&l[1]!==" ").length;require("fs").appendFileSync(log,"# end · tree "+git("write-tree").trim()+" · unstaged "+n+"\n")' '<log>' '<worktree>'
 ```
 

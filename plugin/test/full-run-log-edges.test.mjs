@@ -53,7 +53,7 @@ function withRepo(body) {
     write('b.txt', 'two\n');
     git('add', '-A');
     git('commit', '-qm', 'base');
-    body({ dir, wt, git, write, bash });
+    body({ dir, wt, env, git, write, bash });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -64,21 +64,88 @@ const UNIT = 'echo unit';
 const block = (lane, exit = '0') => [`# lane: ${lane}`, 'ok', `# exit ${exit}`];
 const cut = (lane) => [`# lane: ${lane}`, 'half of the output, then killed'];
 
+const printedCheck = ({ wt, git, bash }, log, set, gate) => {
+  const line = command(RUN, 'not checked')
+    .replace(`'<gate command>'`, () => quoted(gate))
+    .replace(`'<lane>'`, () => set.map(quoted).join(' '));
+  return bash(fill(line, { log, 'task worktree': wt, sha: git('rev-parse', 'HEAD') }));
+};
+
 // The printed check on a log written by hand, between a good first and last line for the commit.
 function withCheck(body) {
-  withRepo(({ dir, wt, git, bash }) => {
-    const log = join(dir, 'full-run.log');
-    const tree = git('rev-parse', 'HEAD^{tree}');
+  withRepo((repo) => {
+    const log = join(repo.dir, 'full-run.log');
+    const tree = repo.git('rev-parse', 'HEAD^{tree}');
     const check = (set, gate, ...blocks) => {
       writeFileSync(log, `${[`# full run · tree ${tree} · unstaged 0`, ...blocks.flat(), `# end · tree ${tree} · unstaged 0`].join('\n')}\n`);
-      const line = command(RUN, 'not checked')
-        .replace(`'<gate command>'`, () => quoted(gate))
-        .replace(`'<lane>'`, () => set.map(quoted).join(' '));
-      return bash(fill(line, { log, 'task worktree': wt, sha: git('rev-parse', 'HEAD') }));
+      return printedCheck(repo, log, set, gate);
     };
     body(check);
   });
 }
+
+// A lane that writes half a line and then kills the printed command that runs it, its parent, before the exit is written.
+const KILLED = 'printf "half of the line"; kill -9 $PPID';
+
+// The builder's printed commands, run for real, and the printed check on the log they leave.
+function withWriters(body) {
+  withRepo((repo) => {
+    const { dir, wt, env, bash } = repo;
+    const log = join(dir, 'full-run.log');
+    const filled = (marks, more = {}) => Object.entries(more).reduce(
+      (line, [name, value]) => line.replace(`'<${name}>'`, () => quoted(value)),
+      fill(command(IMPL, ...marks), { log, worktree: wt }));
+    const laneLine = (lane) => filled(['# lane:', 'spawnSync'], { lane });
+    body({
+      start: () => bash(filled(['# full run', '<log>'])),
+      ran: (lane) => bash(laneLine(lane)),
+      notRun: (lane) => bash(filled(['# lane:', '<why>'], { lane, why: 'too slow' })),
+      killed: () => {
+        const r = spawnSync('/usr/bin/env', ['bash', '-c', laneLine(KILLED)], { env, cwd: dir, encoding: 'utf8', timeout: 20_000 });
+        assert.ok(r.signal === 'SIGKILL' || r.status === 137, `${r.status} ${r.signal}\n${r.stderr}`);
+        assert.ok(readFileSync(log, 'utf8').endsWith('\nhalf of the line'), readFileSync(log, 'utf8'));
+      },
+      check: (set, gate) => {
+        bash(filled(['# end', '<log>']));
+        return printedCheck(repo, log, set, gate);
+      },
+    });
+  });
+}
+
+// What follows the killed lane: the set, and the lanes written after it. The first of them is written by the command
+// under test.
+function assertKilledIsNotChecked(write) {
+  withWriters((w) => {
+    for (const [set, [next, ...rest]] of [
+      [[KILLED, UNIT], ['echo other', UNIT]],
+      [[KILLED], ['echo other']],
+      [[KILLED, UNIT], [UNIT, UNIT]],
+    ]) {
+      w.start();
+      w.killed();
+      w[write](next);
+      rest.forEach(w.ran);
+      assert.equal(w.check(set, KILLED), `not checked: no exit for ${KILLED}`);
+    }
+    w.start();
+    w.ran(GATE);
+    w.killed();
+    w[write]('echo other');
+    assert.equal(w.check([GATE, KILLED], GATE), `not checked: no exit for ${KILLED}`);
+  });
+}
+
+// Catches: a lane command that writes `# lane:` without first ending the line before it, so that a lane killed mid-line
+// takes the exit of the next lane.
+test('a lane killed in the middle of a line does not take the exit of the lane run next', () => {
+  assertKilledIsNotChecked('ran');
+});
+
+// Catches: the same in the command for a lane that was not run.
+test('a lane killed in the middle of a line does not take the exit of a lane marked not run next', () => {
+  assertKilledIsNotChecked('notRun');
+});
 
 // Catches: a scan for a lane's exit that reads on into the next block, so that a lane that never finished takes
 // another's exit.
@@ -149,6 +216,12 @@ test('the builder and the session list the same files: round 0, a first round, a
     round(() => write('a.test.txt', 'round 0\n'), ['a.test.txt']);
     round(() => write('a.txt', 'first\n'), ['a.test.txt', 'a.txt']);
     round(() => write('new.txt', 'repeat\n'), ['a.test.txt', 'a.txt', 'new.txt']);
+    // Another task lands on the story branch, which the task branch does not merge.
+    git('checkout', '-q', 'story');
+    write('other.txt', 'landed\n');
+    git('add', '-A');
+    git('commit', '-qm', 'landed');
+    git('checkout', '-q', 'task');
     round(() => write('a.txt', 'one\n'), ['a.test.txt', 'new.txt']);
     round(() => git('mv', 'b.txt', 'moved.txt'), ['a.test.txt', 'b.txt', 'moved.txt', 'new.txt']);
   });
