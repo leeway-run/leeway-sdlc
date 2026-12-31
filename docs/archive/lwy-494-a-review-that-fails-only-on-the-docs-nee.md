@@ -48,9 +48,13 @@ raised as today. In every other case the full way runs, unchanged.
 
 1. `--step implementing`, as on any FAIL, with the round's start stamped.
 2. **The session corrects the documents** the findings name, and any other document that repeats the same wrong statement. Nothing else. Each corrected
-   statement about what the code does is run first. It may correct a MINOR about a document too; the other MINORs are kept as with a PASS.
+   statement about what the code does is run first. It may correct a MINOR about a document too, never one about access or data safety; the other MINORs
+   are kept as with a PASS. The failed verdict's *Proposed follow-ups* go through "What a deferred finding becomes" now, as with a PASS: a security one is filed at once and is
+   the hard stop it is today, debt is asked, a nit is filed. The text check does not look at code, so nothing would raise them again.
 3. **The gate:** every staged path is a document (section 1), and nothing is unstaged. Anything else is taken out, or the full way runs.
-4. Commit and push, as a round. Then, at the same time: the full run (LWY-493's form, with its log), and the text check (section 5).
+4. Commit and push, as a round. Then, at the same time: the full run (LWY-493's set and form, with its log and its check), and the text check (section 5). Where
+   `HARNESS.md` says `governed-marker: required`, one after the other: the full run and its records first, then the text check, because with the marker on the session's own
+   runs and writes count as the reviewer's. The reviewer runs code outside the worktree or read-only, so it leaves nothing there for the full run to trip on.
 5. When the full run has ended: the iteration, as `<alias>/agent`, with its lane line, `--addresses` the corrected findings and `--note "text
    correction: <paths>"`; then a comment as `<alias>/agent` that opens `# Text correction — <ref> · round <N>`: that the quick way was taken, per finding its
    `cN`, the old and the new sentence, and how it was settled; the full run's result; and which small remarks are kept. It takes the place of
@@ -62,9 +66,10 @@ It is a round: it is an iteration, so the count under "Counting rounds" holds it
 
 A fresh `sdlc-reviewer`, whose prompt says `review: text check`. It is not a fourth depth of the process: `run` alone sets it, and only here.
 
-- **It receives** the findings with their `cN`, the sha and the round's diff, the doc map, the verdict template, and that the session wrote the text. Not the session's view of why it is right.
+- **It receives** the findings with their `cN`, the sha and the round's diff, the doc map, the verdict template, and that the session wrote the text and there is no brief. Not the session's view of why it is right.
 - **It reads** the corrected sentences and the code they speak of. Where one says what the code does, it runs it. It looks for the same wrong statement elsewhere in the documents.
 - **It does not** run the lanes, break tests or apply the personas; it names these under *Not examined*.
+- **It replaces, for this review only,** the rules that would contradict it: stop without a brief, run the tests first, and run all without a *Full run* line.
 - **It checks** that the diff holds documents only. Anything else is a BLOCKER.
 - **Its verdict** has the usual opening and ledger, so it is recorded as any other. A serious bug it meets in the code is a finding, and fails it.
 
@@ -72,9 +77,15 @@ A fresh `sdlc-reviewer`, whose prompt says `review: text check`. It is not a fou
 
 | The text check | The full run | So |
 |---|---|---|
-| PASS | green, or red only by *Known-red* | as after a PASS: small remarks filed, "Land the task" |
+| PASS | `checked` | as after a PASS: small remarks filed, "Land the task" |
+| PASS | not checked | the full run is made again, once, on the same commit; not checked again: the full way |
 | FAIL | either | the full way at once: a new builder, then a full review. This task takes no quick way again |
-| PASS | red | the full way, with the failing test in the builder's prompt |
+| PASS | a failure outside *Known-red* | the full way, with the failing test in the builder's prompt |
+
+**The full way after a correction is counted like any round:** with no code round left, the cap's stop is raised first.
+
+**Cut off on the way.** The commit's subject starts `Text correction:`. A session that finds that commit and no `# Text correction` comment makes the full run again and
+records from there; with the comment and no verdict, it goes on at the text check.
 
 ## Sequencing
 
@@ -107,7 +118,12 @@ The rule for the quick way has seven conditions. Each has a row, and its check c
 | the session changes a mark to `docs: plain` | LWY-494.2 | the text: only stricter | R1 |
 | the session changes code under the quick way | LWY-494.1, LWY-494.2 | the gate on staged paths; the text check's BLOCKER | R1 |
 | the session approves its own text | LWY-494.2 | the text: no landing without the check's PASS | R1 |
-| a test that reads the documents breaks unseen | LWY-494.2 | the table's third row | R1 |
+| a test that reads the documents breaks unseen | LWY-494.2 | the table's row on a failure | R1 |
+| the task lands on a full run nobody could check | LWY-494.2 | the table's row `not checked` | R1 |
+| what the failed review listed beside its findings is lost, a security remark among it | LWY-494.2 | the text: "What a deferred finding becomes", before the correction | R1 |
+| the session writes while the reviewer's marker is on | LWY-494.2 | the text: one after the other where it is required | R1 |
+| the reviewer's own runs leave files, and the full run's log is spoiled | LWY-494.1, LWY-494.2 | the text: it runs outside the worktree or read-only; the `not checked` row | R1 |
+| the text check stops for want of a brief, or runs every test | LWY-494.1 | the section names what it replaces; the live run | R1, R3 |
 | the text check is recorded so that it reads as a full review | LWY-494.1, LWY-494.2 | *Review depth* says `text check`, and *Not examined* names what it left out | R1 |
 | a repo on another agent keeps an old reviewer, which marks nothing | LWY-439 | it always takes the full way. The notes name `sync-repo` | R1 |
 
@@ -126,7 +142,7 @@ verdict, in Leeway's page, `issue get`, `issue read` and `review get` alike, sin
 | tests that hold sentences of `run`, `PROCESS.md`, the reviewer and `VERDICT.md` | both tasks, which edit none of them: text is added outside the spans they compare |
 | the cast: the orchestrator "writes feature code inline" never | LWY-494.2 adds the one thing it may write, and that sentence stays |
 | "One iteration and one brief per round" and `PROCESS.md`'s records of a round | LWY-494.2 says what takes the brief's place |
-| "Resuming a task" | LWY-494.2: a round with a `# Text correction` comment and no verdict resumes at the text check |
+| "Resuming a task" | LWY-494.2: section 5, "Cut off on the way" |
 | spend | LWY-494.2: `--minutes` as any round, no `--tokens` on the iteration, since the session's own are on the orchestration record |
 | the depth in the process (`light`, `standard`, `adversarial`) and `process update` | unaffected, because `text check` is never in the process |
 | the seven steps and depth table of the reviewer | LWY-494.1 leaves them; the text check is a section of its own |

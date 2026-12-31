@@ -9,7 +9,11 @@ Design for LWY-493, planned 2026-12-31. It changes instructions and two report t
 
 ## 1. The full run, and its log
 
-**The full run** is every lane command the builder's prompt names. It stays the builder's, in every round, round 0 included.
+**The full run** is the same set of lanes that runs after a task lands ("After each task lands"): the **gate command**, and every lane of CONFIG's *Lanes*
+table whose *Owns which changes* row the change touches and the gate does not cover. The prompt gives the gate command and that table's rows. A project
+with no such table has the lanes its prompt lists, all of them. It stays the builder's, in every round, round 0 included; the brief's *Lane* and
+`n/a` lines speak of the lane a test belongs in and do not narrow it. A lane of the set that cannot run on this machine is named in the log's place as
+below, with `# exit not run: <why>`. The reviewer cannot run it here either, so it does not spoil the check; it goes into the prompt's line.
 
 **The order.** The builder stages its work first, then makes the full run, then writes the brief. A change after the run is staged and the run
 is made again. The lanes it runs on the way are its own business and are not in the log.
@@ -26,7 +30,7 @@ Its form, fixed because the check reads it:
 # end · tree <40 hex> · unstaged <n>
 ```
 
-One `# lane:` to `# exit` block per lane. `tree` is `git -C <worktree> write-tree`, git's name for exactly the staged content.
+One `# lane:` to `# exit` block per lane, in the order of the set. `tree` is `git -C <worktree> write-tree`, git's name for exactly the staged content.
 `unstaged` is how many entries of `git -C <worktree> status --porcelain` are untracked or changed beyond what is staged. Both are taken before the
 first lane and after the last. The commands that write it are printed in the implementer's definition, in the forms the repo's hooks let through.
 
@@ -39,21 +43,22 @@ The orchestrator makes it in "Gate, commit, push, record", after the commit, wit
 `checked` or `not checked: <why>`. The log is **checked** when all of these hold:
 
 1. the file is there;
-2. it opens with the first line and ends with the last line of the form;
+2. it opens with the first line of the form, and ends with the last line of the form;
 3. both trees are the commit's tree;
 4. both `unstaged` are 0;
-5. each lane the prompt named has its block, with an `# exit`;
+5. its blocks are exactly the lanes of the set, in order, each with an `# exit`. The orchestrator works out the set from the committed diff, not from the brief;
 6. each exit is 0, or its only failures are named in *Known-red*;
-7. its totals are the ones in the brief's lane line, and no lane ran nothing.
+7. its totals are the ones in the brief's lane line, and no lane that has tests ran none.
 
-The command settles 1 to 5 and names each lane whose exit is not 0; 6 and 7 are read. **Not checked is not a stop:** the round is committed,
+The command settles 1 to 5, and names each lane whose exit is not 0 or that was not run. 6 and 7 are read by the orchestrator in the log, and **when either
+fails, the result is `not checked: <why>` whatever the command printed.** **Not checked is not a stop:** the round is committed,
 recorded and reviewed as today, and the reviewer runs all tests. A round that was already going to fail the gate still does.
 
 ## 3. What the reviewer does with it
 
 Its prompt carries one line, the only thing said about the full run:
 
-- `Full run: checked, <log path>`, or
+- `Full run: checked, <log path>`, with `; not run here: <lane>, <why>` where that holds, or
 - `Full run: not checked, <why>`.
 
 | The prompt says | The reviewer runs |
@@ -63,9 +68,12 @@ Its prompt carries one line, the only thing said about the full run:
 
 - It never takes the brief's list of lanes as its choice. A project with no testing doc is one where it reads the code, and runs all where that does not settle it.
 - Breaking the code to see the tests fail stays, on the tests it picked. A failing test still fails the review.
+- **It reports tests, not only lanes.** Where it runs part of a lane, it names the test files or tests it ran, what it left out, and why.
+- **It runs all of them before it says that no test guards something** (step 4's moved guard): a test it did not pick may be the one that does.
 - It does not read a red lane in the log as its own run: a log with an unexplained failure is not checked (6).
 
-**In the verdict,** *Lanes run* already asks what was run, what was not and why. A line *Full run* is added under it, with the prompt's line and,
+**In the verdict,** *Lanes run* asks today which lanes were run and which were not. It is changed to ask, per lane, whether all of it ran or which
+tests, what was left out, and why. A line *Full run* is added under it, with the prompt's line and,
 where all tests ran, why. So the result of the check is kept in Leeway and the log need not be.
 
 ## 4. What stays
@@ -96,9 +104,14 @@ LWY-478 comes first, because it edits the same agents and the same skill. LWY-49
 | the tests ran with files that are not in the commit | LWY-493.1 | `unstaged` 1 at the start alone, and at the end alone: `not checked` | R1 |
 | the log is cut short | LWY-493.1 | no last line; a lane with no `# exit`: `not checked` | R1 |
 | a lane was left out | LWY-493.1 | one named lane has no block: `not checked`, naming it | R1 |
-| a red lane is taken for a good run | LWY-493.1 | one exit 1 alone: the check names the lane, and the text says when it still counts | R1 |
-| a lane's own output holds a line that looks like the log's | LWY-493.1 | output with a `# end` line in the middle of a lane, of a log that is cut short: `not checked` | R1 |
+| a red lane is taken for a good run (6) | LWY-493.1 | one exit 1 alone: the command names the lane; the text: a failure outside *Known-red* makes it `not checked` | R1 |
+| the totals are not the brief's, or a lane ran nothing (7) | LWY-493.1 | the text, one test for each: `not checked` | R1 |
+| the first line is missing or malformed | LWY-493.1 | that alone: `not checked` | R1 |
+| "the full run" is taken for the lane that owns the test | LWY-493.1 | the text: the set is named, and a log with that lane alone is `not checked` | R1 |
+| a lane's own output holds lines that look like the log's | LWY-493.1 | a `# end` line inside a lane of a log that is cut short; a `# lane:` and `# exit 0` pair for a lane that never ran, inside another's output: both `not checked` | R1 |
 | the reviewer takes the builder's list as its choice | LWY-493.2 | the text, and the live run | R1, R3 |
+| part of a lane runs and the review says the lane ran | LWY-493.2 | the text of the agent and the template; the live run, with a lane of which only part is affected | R1, R3 |
+| a guard is called untested because its test was not picked | LWY-493.2 | the text | R1 |
 | the reviewer cannot tell and skips | LWY-493.2 | the text: it runs all | R1 |
 | the prompt has no line, from an older session or a wired copy | LWY-493.2 | the text: no line is `not checked` | R1 |
 | the full run after landing or at the story gate is dropped with the reviewer's | LWY-493.2 | a test holds both | R1 |
