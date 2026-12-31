@@ -211,9 +211,10 @@ it loses are the ones a risky change most owes.
 | `Full run: checked, <log path>` | the tests the diff can affect, which you pick yourself by the testing doc's table, and every test the diff adds or changes |
 | `Full run: not checked, <why>`, or no such line | all of them: every lane your prompt gives, whole |
 
-Where you cannot tell which tests the diff can affect, run all of them. With no testing doc, read the code to pick, and
-where that does not settle it, run all of them. Never take the brief's list of lanes or tests as your choice. A lane the
-line names after `not run here` cannot run on this machine: name it in your verdict, with why.
+With a `checked` full run the floor is met by typecheck and the affected tests of the fastest lane, even where there are
+none. Where you cannot tell which tests the diff can affect, run all of them. With no testing doc, read the code to
+pick, and where that does not settle it, run all of them. Never take the brief's list of lanes or tests as your choice. A
+lane the line names after `not run here` cannot run on this machine: name it in your verdict, with why.
 
 **State which lanes you ran, which you skipped, and why.** Where only part of a lane ran, name the test files or tests
 that ran, what you left out, and why. An under-run must be visible, not silent.
@@ -254,6 +255,9 @@ node -e 'const fs=require("fs"),f="<absolute path>";fs.renameSync(f+".keep",f)'
 git -C <worktree> status --short
 ```
 
+**Before you write that something is untested**, as "no test covers this" or "nothing goes red", run all tests with it
+broken.
+
 A green test proves the test ran. It proves nothing about whether the test covers anything, and that
 gap is the most expensive thing this review has ever missed:
 
@@ -271,9 +275,8 @@ finding-free test-quality section; it is an unexamined one.
 condition, or replaces it with a call into existing code that is meant to carry it, find where that
 condition is enforced now and break it *there* — even when that file is outside the diff. Run the
 tests and record the red output, or record that nothing went red: **a moved guard that no test fails
-without is a MAJOR**. Before you say that no test guards something, run all of them with it still broken.
-Reverting the diff does not count. It puts the old guard back instead of taking the moved one away, so whatever goes
-red, goes red for the old code's reason.
+without is a MAJOR**. Reverting the diff does not count. It puts the old guard back instead of taking the moved one away,
+so whatever goes red, goes red for the old code's reason.
 
 **A changed existing test gets the same proof as a new one.** For every pre-existing test the diff
 touches — its file, its fixture, or a helper it calls — setup-only changes included, name the one
