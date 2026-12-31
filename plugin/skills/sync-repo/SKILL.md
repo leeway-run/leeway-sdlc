@@ -19,7 +19,7 @@ request, and only with an answer per copy.
   `.sdlc/leeway.md`. Every write carries `--as <alias>/agent`: the alias is an adjective and a bird
   (`quiet-wren`), chosen once for this session and kept, as `PROCESS.md`, "The cast", says. The project to read for
   it is the named issue's (`issue get <issue>`: `project.id`); this mode always has one. The CLI's roles are `implementer`,
-  `reviewer`, `planner` and `agent`; a skill acting for the orchestrator writes as `agent`.
+  `reviewer`, `planner` and `agent`; a skill acting for the orchestrator writes as `agent`. How it reads Leeway: `PROCESS.md`, "How the plugin reaches Leeway".
 
 Raising, all together, once steps 0 to 2 have found which copies need an answer (`PROCESS.md`, "Questions to the human are escalations"):
 the only question held for a later round is the contract block's, while `filing-work:` is open (step 1), and a later

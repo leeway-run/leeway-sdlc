@@ -147,7 +147,7 @@ whatever happened.
    answers with `issue get` (`escalations[].answer`) and the story's step and comments, and carry on from the first
    thing not done, writing nothing twice: the step that raised it says where its answer leads. An open escalation
    with no answer means do not proceed. **No answer moves a story out of the shaped step or the plan gate**: this skill
-   makes those moves itself, on the conditions step 0's table and step 8 give. With no `.sdlc/leeway.md` there is no binding and this skill cannot run.
+   makes those moves itself, on the conditions step 0's table and step 8 give. With no `.sdlc/leeway.md` there is no binding and this skill cannot run. With the small reads, one answer is read with `<cli> --server <server> escalation get <ref> <eN> --json` (`PROCESS.md`, "How the plugin reaches Leeway").
 
    **Check the round before raising it** (`PROCESS.md`, "Questions to the human are escalations"): where one answer would settle or change another
    question, merge them into one, or hold the dependent one for the next round. Independent questions go out
@@ -295,6 +295,16 @@ The call, per story, with the filter that keeps only its own `escalations[]`, ea
 ```
 <cli> --server <server> issue get <ref> --json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(JSON.stringify(d.escalations.filter(e=>e.ref===d.issue.ref)))"
 ```
+
+**With the small reads** (`PROCESS.md`, "How the plugin reaches Leeway"), one read of the project takes the place of those calls, and the command above
+is for a CLI without them. Read on with `--after` until `next` is `null`:
+
+```sh
+<cli> --server <server> issue read --productKey <KEY> --projectId <id> --parts escalations --json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));for(const i of d.items)if(i.ref.indexOf('.')<0)for(const e of i.escalations)if(e.ref===i.ref)console.log(e.ref,'e'+e.number,e.status,JSON.stringify({question:e.question,label:e.answer?.label,note:e.answer?.note}));console.log(JSON.stringify({next:d.next,rest:d.rest,notFound:d.notFound,unknownParts:d.unknownParts}))"
+```
+
+It prints each story's own escalations, one a line, sub-issues skipped, and last what the read left out ("An incomplete
+read" there). Where your harness cuts a page's output short, use the `issue get` command above for each story.
 
 **A product question is not asked here.** What the user gets, an `AC-n`, a scope call: it stays a product gap for the PO.
 Go to step 1, "Gaps → back to the PO", even with a round open, raise nothing more for the interview, and wait as that
