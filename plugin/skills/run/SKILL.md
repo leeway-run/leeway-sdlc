@@ -98,7 +98,7 @@ git, and it is inside the working directory, so a redirect from it (`--stdin bod
 system's temp directory does. Create the directory by writing the first file there with the `Write` tool: `Write` makes the
 directories it needs, so there is no `mkdir`. No branch can be called `.run`, so it never meets a worktree. A quoted heredoc also works
 while the whole command stays short (Claude Code prompts for any command over 10,000 characters, which a brief can be).
-Nothing cleans the directory, and it is safe to delete between runs.
+Nothing cleans the directory but the removal of a round-0 copy ("Round 0"), and it is safe to delete between runs.
 
 **A question for the human is never a terminal question.** It is a Leeway escalation on the sub-issue in hand, and
 then you wait for its answer ("Wait, then carry on"), a continued block's escalation excepted ("Stop, or decide and continue"). Nowhere in this skill do you ask the user. The one exception is to ask what an unclear reply meant (`PROCESS.md`, "An answer given in the session").
@@ -440,6 +440,23 @@ Round 0 runs "Delegate to the implementer" to "Gate again, record, act" below, w
   that throws), every stub listed in the brief. Its brief's *Red tests* table carries, per test, the verbatim failure
   from running it un-skipped and a passing run per test against a temporary stand-in it writes, or why none can be
   written; it deletes the stand-in and re-skips before staging.
+- **The depth and the copy.** Every round-0 prompt carries `review: <depth>`, exactly as the process sets it. With
+  `adversarial` it also gives the copy's path, `<ref>-r<N>-wrong` in the run's own folder ("Where `run`'s own files go"),
+  `<N>` being this round's iteration number: the builder's "Checked for gaps" makes the copy there, and its stand-in
+  stays in it. After a rejected round 0 the prompt gives the last copy's path too, to read.
+- **The gate on the list.** In round 0 only, and only with `review: adversarial`, check the brief's `## Checked for gaps`
+  before the commit: the section is there, each row has a failing test or a reason why no wrong version could be made,
+  the six answers are there, and, after a rejection, the lines on it are there. What is missing sends the brief back once.
+  Still missing after that, the round goes on, and the reviewer's prompt says that there is no list, or which part is
+  missing. A code round is never sent back for the section, whatever its depth.
+- **Removing the copy.** Keep a rejected round's copy, and remove it only once the next round's brief has passed the gate.
+  When round 0 passes, and when the run stops on this task for good, remove every copy you gave a path for on this task.
+  A wait on an escalation is no stop for good. Remove a copy only by the path you gave, never one read from a report; a
+  resumed session builds it again from the ref and the round number.
+
+  ```sh
+  node -e 'require("fs").rmSync(process.argv[1],{recursive:true,force:true})' '<copy>'
+  ```
 - **The gate also checks** that the staged set is tests plus listed stubs and nothing else (the staged set check
   already refuses a stand-in left staged at any path but a listed stub's, and one written over a stub fails the
   reviewer's check that every stub is a signature and nothing more, so there is no second check for it), that every
@@ -534,7 +551,8 @@ the marker on if it is required. Pass, in the prompt:
 - The **Required reading** rows from `.sdlc/CONFIG.md` whose paths the task touches, verbatim, with: "open each
   listed file before you change anything under its paths, and name each under *Rules read* in your brief". Paste
   them even where a hook injects them too: not every harness has that hook.
-- **Round 0 / the freeze**: "this is round 0" or the frozen list (above).
+- **Round 0 / the freeze**: "this is round 0", with its depth line and any copy paths ("Round 0"), or the frozen list
+  (above).
 - On a round after a FAIL: the **full verdict**, and the `cN` of every **live finding** it must answer, so its
   `Addresses:` line can name them. A finding is live while its `fate` is `open` or `addressed`; a `disputed` or
   `settled` one is terminal (`--addresses` on it is refused, `fate_conflict`), so it is not listed. Pick them with
@@ -543,7 +561,7 @@ the marker on if it is required. Pass, in the prompt:
 
   > You may **read** Leeway through the CLI, with no actor and no `--as`: `<cli> --server <server> issue
   > get <ref> --json`, `... review get <ref> --json`, `... escalation list <KEY> --json`, verb first and with the server as
-  > printed here. Run git as `git -C <the worktree's absolute path>`, with at least one argument after the verb, never `cd <path> && git`, which prompts. Run a lane as `cd <worktree> && <lane>`. Read the story, the siblings and earlier rounds
+  > printed here. Run git as `git -C <the worktree's absolute path>`, with at least one argument after the verb (the init of a round-0 copy has none), never `cd <path> && git`, which prompts. Run a lane as `cd <worktree> && <lane>`. Read the story, the siblings and earlier rounds
   > when the code points at them. You **never write** to Leeway: no `issue create` or `update`, no `comment add`,
   > `iteration record`, `escalation raise` or `answer`, `dependency`, `pr link`, `project` or `process` write, no
   > `login`. A hook (`leeway-guard`) denies the write verbs for you, but the rule is yours to keep without it. You
