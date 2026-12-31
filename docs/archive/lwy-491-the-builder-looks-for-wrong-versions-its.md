@@ -28,7 +28,7 @@ changed to close a gap is changed in the worktree, copied again, and gets its fa
 4. **It answers the six questions** of AC-1, each in a line: what it looked at and what it found, never only yes.
 5. **After a rejected round 0,** it looks for other gaps of the kind each finding names, in all its tests, closes them, and says per finding what it
    looked for and what it found. The rows of tests it changed are made and run again.
-   The others are carried over: the stand-in and their patches are taken from the last round's copy, whose path the prompt gives, and the row is marked `carried`. A patch that no longer applies, or a copy that is gone, means the row is made again. So **every row has a patch in the new copy**, and the reviewer can pick any.
+   The others are carried over: the stand-in and their patches are taken from the last round's copy, whose path the prompt gives, and the row is marked `carried`. A patch that no longer applies, or a copy that is gone, means the row is made again. So **every row that has a wrong version has its patch in the new copy**, carried or not. A row that says why none could be made has no patch, and is carried over with its reason.
 
 ## 3. The copy
 
@@ -42,7 +42,7 @@ changed to close a gap is changed in the worktree, copied again, and gets its fa
 - **The stand-in rule stays:** none is left in the worktree, and none is staged. In this check it is never in the worktree at all.
 - **The tests in the copy are the staged ones**, but for the skip markers. A gap closed only in the copy is not closed.
 - **The session removes it,** by the path it gave itself, never one read from a report: when round 0 passes, when the run stops on this task for good, and, for a rejected round's copy, once the next round's brief has passed the gate.
-- **Its commands are printed** in the builder's text, in forms the hooks and `no-allow-rules` let through, since a call that prompts stops an unattended run: making it without `.git`, `git -C <copy> init`, and `git -C <copy> apply <patch>` with `-R` to take it back. The session's command that removes it is printed in `run`.
+- **Its commands are printed** in the builder's text, in forms the hooks and `no-allow-rules` let through, since a call that prompts stops an unattended run: making it without `.git`; `git -C <copy> init`; `git -C <copy> add -A` once the stand-in passes, which is what each patch is made against, since the builder cannot commit; `git -C <copy> diff --output=<patch>` for a wrong version; `git -C <copy> apply <patch>`, with `-R` to take it back (all tried: they work, and `git-guard` lets them through). The patches lie outside what `add -A` took in, or are made after it. The session's command that removes it is printed in `run`.
 
 The implementer's text says, from LWY-493, that the log is the one file it writes outside its worktree. That sentence gains "apart from the copy, in round 0". Its opening says that `git add` is the whole of its write access to git: that is about the worktree, and gains the same exception for the copy.
 
@@ -66,8 +66,10 @@ there is no list, or which part is missing. A builder on an older text can never
 
 Its prompt carries the copy's path and one line: `Checked for gaps: yes`, or `no, <why>`. With `yes`:
 
-- **It reruns two or three rows of its own choice,** the ones it doubts most, by applying the row's patch in the copy, and takes it back after. The builder does not say which.
+- **It reruns two or three rows of its own choice,** the ones it doubts most, by applying the row's patch in the copy, and takes it back after. The builder does not say which. It picks among the rows that have a wrong version.
 - **A row that does not hold** (no test fails, or it fails for another reason) is a finding, and then it reruns every row.
+- **A row that says why no wrong version could be made** has no patch, and that is no finding. The reviewer judges the reason, as it judges each "why none" in *Red tests* today: a finding when one could be made. It is never what makes it rerun every row.
+- **A row that names a wrong version and has no patch** is a finding.
 - **It checks that the tests in the copy are those of the commit,** but for the skip markers.
 - **Then it looks for what is not in the list:** a condition nobody named, a wrong version a builder could really write. It may try one, in the copy only.
 - **It never takes the list as proof.** The verdict says which rows it reran, and what it looked for beyond the list.
@@ -95,7 +97,8 @@ After LWY-494, which edits the same agents and `run`. LWY-505, the count, is fil
 | work with a lighter review gets the check too (e1) | LWY-491.1 | the text: `light`, `standard`, or no line is as today | R1 |
 | a code round gets the check, or is sent back for the section | LWY-491.1 | the text of the builder and of the gate, each on its own: a wrong text that names the depth and not the round makes the test fail; the live run of a code round with `adversarial` | R1, R3 |
 | the builder never learns the depth, and never does it | LWY-491.1 | a test holds that `run` puts the line in the round-0 prompt | R1 |
-| a carried row has no patch, and the reviewer cannot rerun it | LWY-491.1, LWY-491.2 | the text: every row has a patch in the new copy; the live run after a rejection reruns a carried row | R1, R3 |
+| a carried row has no patch, and the reviewer cannot rerun it | LWY-491.1, LWY-491.2 | the text: every row with a wrong version has its patch in the new copy; LWY-491.1's live run after a rejection applies one carried row's patch and runs its test | R1, R3 |
+| a row with a good reason and no patch is taken for a finding, or for one that does not hold | LWY-491.2 | the text, one test for each half: a reason is judged; a wrong version without its patch is a finding | R1 |
 | the last copy is removed before the new one has its patches | LWY-491.1 | the text: only once the next brief has passed the gate | R1 |
 | a wrong version, or the stand-in, ends in the commit | LWY-491.1 | the text: the copy only; today's check on what is staged stays | R1 |
 | git in the copy acts on the main checkout | LWY-491.1 | the text: a repository of its own, no `.git` copied; the live run reads the main checkout's status before and after | R1, R3 |
