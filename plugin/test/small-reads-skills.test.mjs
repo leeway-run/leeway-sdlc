@@ -61,10 +61,10 @@ function code(text) {
 // Every command: an inline span, or a line of a fenced block.
 const commands = (text) => code(text).flatMap((c) => c.split('\n')).map(norm);
 const partsOf = (command) => (/--parts[ =]([A-Za-z,]+)/.exec(command)?.[1].split(',') ?? []).sort().join(',');
-const reads = (text) => commands(text).filter((c) => /\bissue read (?!--help)[-<]/.test(c));
+const reads = (text) => commands(text).filter((c) => /\bissue read (?!--help)[-<"'$]/.test(c));
 // The read takes several refs: a list of them, or a placeholder for one, not one ref.
 const severalRefs = (command) => /,|refs|children|tasks|issues/i.test(command.split(/\bissue read /)[1]?.split(/ --| \|/)[0] ?? '');
-const PROJECT_FORM = /--productKey <KEY>.*--projectId <(id|projectId)>|--projectId <(id|projectId)>.*--productKey <KEY>/;
+const PROJECT_FORM = /--productKey <KEY>.*--projectId <(id|projectId|project)>|--projectId <(id|projectId|project)>.*--productKey <KEY>/;
 
 // The first `issue read … | node -e '…'` of a text, as the shell gets it from the pipe on: the quoted script and
 // whatever follows it on its line. null when there is none.
@@ -183,6 +183,24 @@ const AC2 = 'red-test-AC-2: planning and running do not read by part yet';
 const AC3 = 'red-test-AC-3: the skill does not point to the rule that holds the fallback yet';
 const TC3 = 'red-test-TC-3: the skills print no small read yet';
 
+// How a sentence may say it, and how it says the opposite.
+const NEXT = /`next`|<next>/;
+const GOES_ON = /--after\b|(?<!\bas )\bfollow(?!-ups?\b)|\buntil\b|\bread(s|ing)? on\b|\bgo(es|ing)? on\b|\bto (its|the) (end|last)\b|\bwhile `next`|\bevery further page\b/i;
+const STOPS = /\b(not|never|without|no need to) (to )?(be )?(follow|go(es|ing)? on\b|read(s|ing)? on\b|((read|fetch)(ing)? )?every further page|(pass(ed|ing)? )?`?--after)|--after`? is not (needed|used)/i;
+const NOT_ESCALATION_GET = /\b(never|not|don't|rather than|instead of)( (use|run|call|with|read( it| one| the answer| one answer)? with))?\s+`?(<cli> (--server <server> )?(--json )?)?escalation get\b/i;
+const FEW = /\b(few|handful)( of)?( (them|the refs|refs|children|tasks|sub-issues))?( at a time| a call| per call| each call| in each call| to a call| to each call| in one call| enough)\b|\b(groups|batches) of (only )?(a )?(few|handful)\b|\bsmall (groups|batches|number of)\b/i;
+const NOT_FEW = /\b(never|not|no need (to|for)|rather than|instead of)( (to )?(read|reading|pass|passing|go|going|split|splitting)( them| the refs)?)?( only| just)?( in)?( groups of| batches of)?( a)? (few|handful|small)\b/i;
+// The issues whose refs the follow-ups' titles hold, not the follow-ups themselves.
+const NAMED = new RegExp([
+  String.raw`\b(issues?|refs?)\b[^.:;]{0,40}\bfollow-ups?('s?)?( titles?)? (names?|carry|carries)\b`,
+  String.raw`\bfollow-ups?('s?)?( titles?)? (names?|carry|carries) (the |an? |its |one )?(issues?|refs?)\b`,
+  String.raw`\b(issues?|refs?)\b[^.:;]{0,40}\b(in|from) (the|their|those|each)( open)?( follow-ups?('s?)?)? titles?\b`,
+  String.raw`\b(issues?|refs?)\b[^.:;]{0,40}\btitles? (name|carry)\b`,
+  String.raw`\b(issues?|refs?)( that are)? named\b|\bnamed (issues?|refs?)\b|\bnamed (in|by) [^.]{0,30}\b(titles?|follow-ups?)\b`,
+].join('|'), 'i');
+const NOT_NAMED = /\b(not|never|rather than|instead of) (read(ing)? )?(the )?(issues?|refs?) (that )?((the )?(open )?follow-ups? name|named|in (the|their) titles?)/i;
+const AT_MOST_50 = /(?<!\b(at least|more than|no) )(\b(at most|up to|no more than|maximum( of)?|takes|limit( of| is)?|(groups|batches|chunks) of( at most| up to)?) (50|fifty)\b|\b(50|fifty)( refs?| issues| of them)?( at most| a call| per call| each call| a time| at a time| to a call| in (one|a|each) call| or fewer| or less)\b)|\b(more than|past|over|beyond|above) (50|fifty)\b[^.]{0,40}\b(second|another|further|next|more) (call|read)\b/i;
+
 // ---------------------------------------------------------------- plan-implementation
 
 // Catches: one call per story kept; refs instead of the project; plain output, which the filter cannot parse.
@@ -194,8 +212,7 @@ test('plan-implementation, "What is asked": one issue read of the project\'s esc
 
 // Catches: the first 50 issues taken for the project.
 test('plan-implementation, "What is asked": follows next to the last page', { skip: TC3 }, () => {
-  assert.ok(sentences(asked()).some((s) => /`next`/.test(s) && /--after\b|\bfollow|\buntil\b|\bread(s|ing)? on\b|\bgo(es|ing)? on\b|\bto (its|the) (end|last)\b/i.test(s)
-    && !/\b(not|never|without) (to )?follow/i.test(s)), 'no sentence says to follow `next`');
+  assert.ok(sentences(asked()).some((s) => NEXT.test(s) && GOES_ON.test(s) && !STOPS.test(s)), 'no sentence says to follow `next`');
 });
 
 // Catches: a filter that keeps a story's sub-issues' questions, whose numbers collide; that drops an open one, or an
@@ -258,8 +275,8 @@ test('plan-implementation filter: 50 items with long descriptions and entries gi
 // Catches: the whole issue read again for one answer.
 test('plan-implementation, after an answer: one answer is read with escalation get', { skip: AC2 }, () => {
   const text = afterAnswer();
-  assert.ok(commands(text).some((c) => /\bescalation get <ref> (<\w+>|e<\w+>)/.test(c)), 'no `escalation get <ref> <eN>`');
-  for (const s of sentences(text)) assert.doesNotMatch(s, /\b(never|not|don't)\b[^.,:;]{0,20}\bescalation get\b/i);
+  assert.ok(commands(text).some((c) => /\bescalation get <ref> (<\w+>|e<\w+>|eN\b)/.test(c)), 'no `escalation get <ref> <eN>`');
+  for (const s of sentences(text)) assert.doesNotMatch(s, NOT_ESCALATION_GET);
 });
 
 // ---------------------------------------------------------------- run
@@ -267,8 +284,8 @@ test('plan-implementation, after an answer: one answer is read with escalation g
 // Catches: the same, in run's wait.
 test('run, "Wait, then carry on" step 5: one answer is read with escalation get', { skip: AC2 }, () => {
   const text = waitStep();
-  assert.ok(commands(text).some((c) => /\bescalation get <ref> (<\w+>|e<\w+>)/.test(c)), 'no `escalation get <ref> <eN>`');
-  for (const s of sentences(text)) assert.doesNotMatch(s, /\b(never|not|don't)\b[^.,:;]{0,20}\bescalation get\b/i);
+  assert.ok(commands(text).some((c) => /\bescalation get <ref> (<\w+>|e<\w+>|eN\b)/.test(c)), 'no `escalation get <ref> <eN>`');
+  for (const s of sentences(text)) assert.doesNotMatch(s, NOT_ESCALATION_GET);
 });
 
 // Catches: one call per child; a part left out (no fields: no blockedBy); plain output, which leaves blockedBy out.
@@ -280,9 +297,7 @@ test('run, the story\'s children: one issue read of the refs with fields, descri
 
 // Catches: every child in one call, so that the answer is cut.
 test('run, the story\'s children: a few refs at a time', { skip: TC3 }, () => {
-  // "One task at a time" is today's, about tasks, not reads.
-  assert.ok(sentences(taskOrder().replace(/one task at a time/gi, '')).some((s) => /\bfew\b|\bat a time\b|\bin (small )?(groups|batches)\b/i.test(s)
-    && !/\b(never|not|no need to)\b[^.,:;]{0,20}\b(a few|at a time|in (groups|batches))\b/i.test(s)), 'nothing says a few refs at a time');
+  assert.ok(sentences(taskOrder()).some((s) => FEW.test(s) && !NOT_FEW.test(s)), 'nothing says a few refs at a time');
 });
 
 // Catches: one call per follow-up kept; a project read; plain output, which the filter cannot parse.
@@ -294,13 +309,13 @@ test('run, the answers left open: one issue read of the named issues\' escalatio
 
 // Catches: the follow-ups themselves read, which carry no escalation, so that no answer is found.
 test('run, the answers left open: reads the issues the follow-ups name', { skip: AC2 }, () => {
-  assert.ok(blocks(behind()).some((b) => /\bissue read\b|\b50 refs\b/i.test(b)
-    && /\bfollow-ups?\b[^.]{0,20}\bname\b|\bnamed\b|\bin (the|their) titles?\b/i.test(b)), 'nothing says the issues the follow-ups name');
+  assert.ok(blocks(behind()).some((b) => /\bissue read\b|\b50 refs\b/i.test(b) && NAMED.test(b) && !NOT_NAMED.test(b)),
+    'nothing says the issues the follow-ups name');
 });
 
 // Catches: more refs than one call takes.
 test('run, the answers left open: at most 50 refs a call', { skip: TC3 }, () => {
-  assert.ok(blocks(behind()).some((b) => /\b50\b/.test(b) && /\brefs?\b|\bissue read\b/i.test(b)), 'no bound of 50 refs');
+  assert.ok(blocks(behind()).some((b) => AT_MOST_50.test(b) && /\brefs?\b|\bissue read\b/i.test(b)), 'no bound of 50 refs');
 });
 
 // Catches: a filter that drops a sub-issue's answer (a follow-up often names a task), or one that is done or wont_do,
@@ -384,7 +399,8 @@ test('no skill gives issue get as the fallback for a plan\'s address (guard)', (
   for (const [name, text] of Object.entries(SKILLS)) {
     for (const s of sentences(text)) {
       if (!/\bplan('s)? address\b|\baddress of a plan\b/i.test(s) || !/\bissue get\b/.test(s)) continue;
-      assert.match(s, /\bproject get\b|table says|\b(not_found|never|not|cannot)\b/, `${name}: ${s}`);
+      assert.match(s, /\bproject get\b|table says|\bnot_found\b|\b(never|not|cannot)\b[^.,:;]{0,20}\bissue get\b|\bissue get\b[^.,:;]{0,20}\b(never|not|cannot)\b/, `${name}: ${s}`);
+      assert.doesNotMatch(s, /\b(not|never|rather than|instead of) `?(<cli> (--server <server> )?)?project get\b/, `${name}: ${s}`);
     }
   }
 });
