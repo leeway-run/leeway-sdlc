@@ -109,7 +109,7 @@ const unchecked = (s) => s.replace(new RegExp(NOT_CHECKED, 'gi'), 'unchecked');
 // --- run: the prompt's line ---------------------------------------------------------------------------------------
 
 // Catches: a prompt that says nothing of the full run, one form only, or its own words for the two forms.
-test("the reviewer's prompt carries the line on the full run in its two forms", { skip: 'red-test-AC-1: "Delegate to the reviewer" has no Full run line' }, () => {
+test("the reviewer's prompt carries the line on the full run in its two forms", () => {
   const text = delegation().replace(/\s+/g, ' ');
   for (const form of ['Full run: checked, <log path>', 'Full run: not checked, <why>']) {
     assert.ok(text.includes(form), `the delegation does not give the line: ${form}`);
@@ -117,27 +117,27 @@ test("the reviewer's prompt carries the line on the full run in its two forms", 
 });
 
 // Catches: the line passed on the first review only, or left out of round 0.
-test('the line is in every review, the repeats and round 0 included', { skip: 'red-test-AC-1: "Delegate to the reviewer" does not say the line is in every review' }, () => {
+test('the line is in every review, the repeats and round 0 included', () => {
   has(sentences(delegation()), 'no sentence says every review carries the line', (s) =>
     (/\b(every|each) (one of the )?(reviewer('s)? )?(reviews?|rounds?|prompts?)\b|\ball reviews\b|\balways\b/i.test(s) || all(s, /\bfirst\b/i, /\brepeats?\b/i, /\bround 0\b/i)) &&
     /full[- ]run|\bline\b|\bforms?\b|\bit\b|\bthis\b/i.test(s) && !EXCEPT.test(s));
 });
 
 // Catches: the line written from what the brief says of its own run, not from the check of the log.
-test('the line comes from the check of the log', { skip: 'red-test-AC-3: "Delegate to the reviewer" does not take the line from the check' }, () => {
+test('the line comes from the check of the log', () => {
   has(units(delegation()), 'no passage ties the line to the check of the log', (u) =>
     all(u, /full[- ]run|\bline\b/i, /(?<!\bnot (from |by )?)(\bthe (log )?check\b|\bcheck's\b|\bthat check\b|\bcheck of the log\b|The builder's log|\bchecking the log\b|\bcheck(ed)? (it )?in ")/i));
 });
 
 // Catches: a lane that could not run here dropped from the line, so that the review cannot name it.
-test('a lane that was not run is added to the checked line, where that holds', { skip: 'red-test-AC-3: the delegation has no "not run here" addition to the line' }, () => {
+test('a lane that was not run is added to the checked line, where that holds', () => {
   assert.ok(delegation().replace(/\s+/g, ' ').includes('; not run here: <lane>, <why>'));
 });
 
 // --- the reviewer: what it runs -----------------------------------------------------------------------------------
 
 // Catches: the whole run repeated on a checked log, and the two states swapped.
-test('with a checked full run the reviewer runs the tests the diff can affect', { skip: 'red-test-AC-1: step 1 does not narrow the run to the affected tests' }, () => {
+test('with a checked full run the reviewer runs the tests the diff can affect', () => {
   has(windows(step1(), 2), 'no passage runs the affected tests on a checked full run', (w) =>
     CHECKED.test(w[0]) && w.some((s) => clauses(s).some((c) => AFFECTED.test(c) && !NOT_CHECKED.test(c))));
   const swapped = sentences(step1()).flatMap(clauses).filter((c) =>
@@ -146,7 +146,7 @@ test('with a checked full run the reviewer runs the tests the diff can affect', 
 });
 
 // Catches: tests left out on a log that did not check.
-test('with a full run that was not checked the reviewer runs all tests', { skip: 'red-test-AC-3: step 1 does not say that "not checked" means all tests' }, () => {
+test('with a full run that was not checked the reviewer runs all tests', () => {
   // The task's negative case says the same from the other side.
   const none = (c) => /\bnever (leaves? out|omits?|drops?|skips?) (any )?tests? (on|when|where|if|with)\b/i.test(c) && !EXCEPT.test(c);
   // A sentence on the missing line counts only where it names both states as conditions, not one in terms of the other.
@@ -159,7 +159,7 @@ test('with a full run that was not checked the reviewer runs all tests', { skip:
 });
 
 // Catches: a prompt with no line (an older session, a wired copy) taken for a checked one.
-test('with no line about the full run the reviewer runs all tests', { skip: 'red-test-TC-3: step 1 does not say what a missing line means' }, () => {
+test('with no line about the full run the reviewer runs all tests', () => {
   has(sentences(step1()), 'no sentence says that with no line all tests run', (s) =>
     clauses(s).some((c) => NO_LINE.test(c) && (!NO_DOC.test(c) || /\bline\b/i.test(c)) && (everyTest(c) ||
       /\b(counts?|is|read|treated|taken) (it )?(as|like) not checked\b|\bsame as not checked\b|\bas (with|for) not checked\b|\bmeans not checked\b/i.test(c) ||
@@ -168,7 +168,7 @@ test('with no line about the full run the reviewer runs all tests', { skip: 'red
 });
 
 // Catches: a reviewer that does not know what a change can affect, and skips.
-test('where it cannot tell which tests a change affects the reviewer runs all', { skip: 'red-test-AC-2: step 1 has no rule for when it cannot tell' }, () => {
+test('where it cannot tell which tests a change affects the reviewer runs all', () => {
   // "you cannot tell what ran" is why another rule runs all, not this one.
   const ran = new RegExp(`(${CANNOT_TELL.source})[^,.;:]{0,30}\\b(ran|passed)\\b`, 'gi');
   has(sentences(step1()), 'no sentence runs all tests where it cannot tell', (s) =>
@@ -176,7 +176,7 @@ test('where it cannot tell which tests a change affects the reviewer runs all', 
 });
 
 // Catches: a project with no testing doc given the floor alone, or a guess.
-test('with no testing doc the reviewer reads the code, and runs all where that does not settle it', { skip: 'red-test-AC-2: step 1 has no rule for a project with no testing doc' }, () => {
+test('with no testing doc the reviewer reads the code, and runs all where that does not settle it', () => {
   has(windows(step1(), 3), 'no passage gives the rule for no testing doc', (w) => {
     const text = w.join(' ');
     const open = (s) => CANNOT_TELL.test(s) || /\bsettle\w*|\bnot enough\b|\bdoes not (say|tell|show)\b/i.test(s);
@@ -187,14 +187,14 @@ test('with no testing doc the reviewer reads the code, and runs all where that d
 });
 
 // Catches: a choice made from memory, or with no source, where the testing doc routes the lanes.
-test("the reviewer picks the affected tests itself, by the testing doc", { skip: 'red-test-AC-2: step 1 does not pick tests by the testing doc' }, () => {
+test("the reviewer picks the affected tests itself, by the testing doc", () => {
   const list = units(step1());
   has(list.map((u, i) => `${u} ${list[i + 1] ?? ''}`), 'no passage picks the affected tests by the testing doc', (u) =>
     /(?<!\b(not|never|no|without)( a| any)?( by| from)?( the)? )\btesting doc/i.test(u) && (/\b(pick|choo?s|select)\w*/i.test(u) || AFFECTED.test(u)));
 });
 
 // Catches: the builder's list of lanes copied as the reviewer's choice, or given as why a test was not run.
-test("the reviewer never takes the brief's list as its choice", { skip: "red-test-AC-2: step 1 says nothing of the brief's list" }, () => {
+test("the reviewer never takes the brief's list as its choice", () => {
   const WHO = "(brief|builder|implementer)('s)?";
   const forms = [
     `\\b(never|not|don't|doesn't)\\b[^.;]{0,30}\\b(take[sn]?|use[sd]?|copy|copies|follow\\w*|adopt\\w*|rely|relies|start from|choose|pick|select)\\b[^.;]{0,60}\\b${WHO}`,
@@ -210,7 +210,7 @@ test("the reviewer never takes the brief's list as its choice", { skip: "red-tes
 });
 
 // Catches: the diff's own tests left out because the testing doc's table does not reach them.
-test('every test the diff adds or changes is run', { skip: "red-test-AC-1: step 1 does not name the diff's own tests" }, () => {
+test('every test the diff adds or changes is run', () => {
   has(sentences(step1()), 'no sentence runs the tests the diff adds or changes', (s) => {
     const said = unchecked(s).replace(/\b(never|not|don't)( be)? (skip\w*|leaves? out|left out|omit\w*)/gi, 'always run');
     return ADDED.test(s) && !EXCEPT.test(s) && !/\b(except|not|never|skip\w*|leav\w* out)\b[^.;,]{0,20}\b(tests? (the|this|it)|new|added)\b/i.test(said);
@@ -223,7 +223,7 @@ test('guard: typecheck and the fastest lane are the floor', () => {
 });
 
 // Catches: "nothing went red" said after a part of the tests only.
-test('the reviewer runs all tests before it says that no test guards something', { skip: 'red-test-AC-1: no rule runs all before a guard is called untested' }, () => {
+test('the reviewer runs all tests before it says that no test guards something', () => {
   has([step1(), step4()].flatMap(sentences), 'no sentence runs all tests before a guard is called untested', (s) =>
     (everyTest(s) &&
     /\bno test\b[^.;]{0,40}\b(guards?|fails?|covers?|goes red|went red)\b|\bguard\b[^.;]{0,30}\bno test\b|\bnothing (went red|goes red|fails|guards)\b|\b(untested|unguarded)\b/i.test(s) &&
@@ -234,7 +234,7 @@ test('the reviewer runs all tests before it says that no test guards something',
 });
 
 // Catches: round 0 left out of the change, or its green lanes taken from a full run that was not checked.
-test("in round 0 the green lanes are the checked full run's, or the reviewer's own", { skip: 'red-test-AC-1: round 0 does not use the checked full run' }, () => {
+test("in round 0 the green lanes are the checked full run's, or the reviewer's own", () => {
   const passages = [...units(roundZero()), ...units(REVIEWER).filter((u) => /\bround 0\b/i.test(u))];
   const good = (u) => all(u, /full[- ]run|\blog\b/i, CHECKED, /\bgreen\b|\bpass/i,
     /\b(its|your|reviewer's) own\b|\byourself\b|\byou run\b|\b(it runs|run) (them|all|the lanes)\b/i);
@@ -273,14 +273,14 @@ const PART = /\bpart (of )?(a |the |one |that )?lane\b|\bpart of (it|a lane)\b|\
 const LEFT_OUT = /\b(left|leave|leaves) out\b|\bomitted\b|\bdid not run\b|\bnot run\b|\bthe rest\b/i;
 
 // Catches: lanes reported and nothing about the tests inside them.
-test('where part of a lane ran the reviewer names the tests that ran', { skip: 'red-test-AC-2: step 1 asks for lanes only' }, () => {
+test('where part of a lane ran the reviewer names the tests that ran', () => {
   const WHICH = /\b(which|what)\b[^.]{0,30}\b(tests?|files?)\b|\btests?( files?)?\b[^.]{0,20}\bran\b|\b(names?|list) (the |its )?tests?\b/i;
   has([...units(step1()), ...lists(step1())], 'no passage asks which test files or tests ran', (u) =>
     PART.test(u) && split(u).some((s) => WHICH.test(s) && !EXCEPT.test(s)));
 });
 
 // Catches: a lane of which part ran reported as run, with nothing said of the rest (negative case).
-test('what was left out of a lane is named, and why', { skip: 'red-test-AC-2: step 1 does not ask what was left out of a lane' }, () => {
+test('what was left out of a lane is named, and why', () => {
   // "skipped" counts only in the sentence on the part: "which lanes you skipped, and why" already stands beside it.
   const passages = [...windows(step1(), 2), ...lists(step1()).map((l) => [l])];
   has(passages, 'no passage asks what was left out and why', (w) => {
@@ -302,7 +302,7 @@ function bullet(text, name) {
 }
 
 // Catches: the result of the check kept out of the review, or all tests run with no reason given.
-test('the verdict has a Full run line under Lanes run: the prompt\'s line, and why all tests ran', { skip: 'red-test-AC-3: VERDICT.md has no Full run line' }, () => {
+test('the verdict has a Full run line under Lanes run: the prompt\'s line, and why all tests ran', () => {
   const lanes = bullet(template(), 'Lanes run');
   const full = bullet(template(), 'Full run');
   assert.ok(full.at > lanes.at && full.at < bullet(template(), 'Red tests').at, 'Full run is not under Lanes run');
@@ -311,7 +311,7 @@ test('the verdict has a Full run line under Lanes run: the prompt\'s line, and w
 });
 
 // Catches: "which lanes, and why" kept, so that a partly run lane reads as run.
-test('Lanes run asks per lane for all of it or which tests, what was left out and why', { skip: 'red-test-AC-2: VERDICT.md asks for lanes only' }, () => {
+test('Lanes run asks per lane for all of it or which tests, what was left out and why', () => {
   const text = bullet(template(), 'Lanes run').text;
   for (const [what, pattern] of [
     ['per lane', /\b(per|each|every) lane\b|\blane by lane\b/i],
@@ -323,7 +323,7 @@ test('Lanes run asks per lane for all of it or which tests, what was left out an
 });
 
 // Catches: a template changed and its worked example left without the line.
-test('the worked example has the Full run line under Lanes run', { skip: 'red-test-TC-2: the worked example has no Full run line' }, () => {
+test('the worked example has the Full run line under Lanes run', () => {
   const lanes = bullet(example(), 'Lanes run');
   const full = bullet(example(), 'Full run');
   assert.ok(full.at > lanes.at && full.at < bullet(example(), 'Red tests').at, 'Full run is not under Lanes run');
@@ -353,7 +353,7 @@ test('guard: the gate and the touched lanes run at the story gate, whatever the 
 });
 
 // Catches: the sentence that the reviewer ran the lanes on the task branch kept.
-test('after a task lands run no longer says that the reviewer ran the lanes', { skip: 'red-test-AC-4: "After each task lands" still says the reviewer ran the lanes' }, () => {
+test('after a task lands run no longer says that the reviewer ran the lanes', () => {
   const wrong = split(afterLanding() ?? '').filter((s) =>
     /\breview(er)?\b[^.;]{0,20}\b(ran|runs|has run)\b (the |all |all the |every |the same )?(lanes?|tests|everything|full run)\b/i.test(s) &&
     !/\baffect\w*|\bcan break\b|\bonly\b|\bsome of\b|\bpart\b/i.test(s));
@@ -363,13 +363,13 @@ test('after a task lands run no longer says that the reviewer ran the lanes', { 
 // --- PROCESS -------------------------------------------------------------------------------------------------------
 
 // Catches: the cast still giving the reviewer the lanes and nothing narrower.
-test("the cast says the reviewer runs the tests the change can affect", { skip: "red-test-AC-1: the reviewer's row of The cast says it runs the lanes" }, () => {
+test("the cast says the reviewer runs the tests the change can affect", () => {
   const row = norm(section(PROCESS, '## The cast').split('\n').find((line) => /^\| Reviewer\b/.test(line)) ?? '');
   assert.ok(all(row, /\btests\b/i, AFFECTED), `the reviewer's row: ${row}`);
 });
 
 // Catches: The loop still saying that the reviewer runs the lanes.
-test('The loop says the reviewer first runs the tests the change can affect', { skip: 'red-test-AC-1: The loop, item 4, says it runs the lanes' }, () => {
+test('The loop says the reviewer first runs the tests the change can affect', () => {
   const item = units(section(PROCESS, '## The loop')).find((u) => /^4\. /.test(u)) ?? '';
   assert.ok(all(item, /\btests\b/i, AFFECTED, /\bfirst\b|\bbefore\b/i), `item 4: ${item}`);
 });

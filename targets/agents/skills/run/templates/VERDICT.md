@@ -7,7 +7,8 @@
 - **Task:** <ref> — <title>
 - **Iteration:** it.<N> · <the pushed head sha, 40 hex> (your prompt names it; anchors are lines of the files at this sha)
 - **Review depth:** light | standard | adversarial, as your prompt names it.
-- **Lanes run:** which, and why those. Name any you did not run and why not.
+- **Lanes run:** per lane, whether all of it ran or which tests, what was left out, and why. Name any lane you did not run and why not.
+- **Full run:** your prompt's `Full run:` line, or that it had none, and why where you ran all the tests.
 - **Red tests:** in round 0, each passing run against the stand-in checked against the test it names and each "why none" judged; after it, the freeze checked (`git -C <worktree> diff <round-0 commit> -- <frozen paths>` shows removed skip markers
   and nothing else, or each change beyond that named in the brief's Frozen test fix section and judged against its three conditions), or "no round 0 for this task" when your prompt says no red tests ran.
 - **Verified:** yes, read directly | partially — say which findings were not confirmed by reading
@@ -201,7 +202,8 @@ commands are filled from:
 - **Task:** LWY-12.3 — Skip unchanged files in the doc linter
 - **Iteration:** it.2 · ce84f32a32c79f634395275e24549a2a035b7255
 - **Review depth:** adversarial
-- **Lanes run:** unit (docs-lint), typecheck. Not the integration lane: nothing under `src/server` changed.
+- **Lanes run:** typecheck: all of it. unit: `lint-docs.test.mjs` only; left out the other unit test files, which read nothing the diff changes. Not the integration lane: nothing under `src/server` changed.
+- **Full run:** checked, /home/dev/app/.worktrees/.run/LWY-12.3-r2-full-run.log
 - **Red tests:** no round 0 for this task
 - **Verified:** yes, read directly
 - **Not examined:** Windows path separators in the cache key.
