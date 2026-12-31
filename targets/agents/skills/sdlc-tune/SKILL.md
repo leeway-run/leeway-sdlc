@@ -22,7 +22,7 @@ a bird, `quiet-wren`, chosen as `PROCESS.md`, "The cast", describes: against the
 escalations, `issue get <ref>`'s `project.id`, or, in the terminal with no issue named, a pair at random, as there is
 no project to read). **No token, credential or server secret is shown or
 written anywhere.** Without `.sdlc/leeway.md` the repo was never installed: ask for the command and the
-product key, or point to `sdlc-install`; write neither down.
+product key, or point to `sdlc-install`; write neither down. How it reads Leeway: `PROCESS.md`, "How the plugin reaches Leeway".
 
 ## Where the human is asked
 

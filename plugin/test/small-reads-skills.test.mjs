@@ -179,9 +179,6 @@ const runFilter = () => {
   return filter;
 };
 
-const AC2 = 'red-test-AC-2: planning and running do not read by part yet';
-const AC3 = 'red-test-AC-3: the skill does not point to the rule that holds the fallback yet';
-const TC3 = 'red-test-TC-3: the skills print no small read yet';
 
 // How a sentence may say it, and how it says the opposite.
 const NEXT = /`next`|<next>/;
@@ -204,14 +201,14 @@ const AT_MOST_50 = /(?<!\b(at least|more than|no) )(\b(at most|up to|no more tha
 // ---------------------------------------------------------------- plan-implementation
 
 // Catches: one call per story kept; refs instead of the project; plain output, which the filter cannot parse.
-test('plan-implementation, "What is asked": one issue read of the project\'s escalations, piped into a filter', { skip: AC2 }, () => {
+test('plan-implementation, "What is asked": one issue read of the project\'s escalations, piped into a filter', () => {
   const found = reads(asked()).filter((c) => PROJECT_FORM.test(c) && partsOf(c) === 'escalations'
     && /--server <server>/.test(c) && /--json\b/.test(c) && /\| ?node -e /.test(c));
   assert.ok(found.length, 'no `<cli> --server <server> issue read --productKey <KEY> --projectId <id> --parts escalations --json | node -e …`');
 });
 
 // Catches: the first 50 issues taken for the project.
-test('plan-implementation, "What is asked": follows next to the last page', { skip: TC3 }, () => {
+test('plan-implementation, "What is asked": follows next to the last page', () => {
   assert.ok(sentences(asked()).some((s) => NEXT.test(s) && GOES_ON.test(s) && !STOPS.test(s)), 'no sentence says to follow `next`');
 });
 
@@ -219,7 +216,7 @@ test('plan-implementation, "What is asked": follows next to the last page', { sk
 // answered one that is done or wont_do, or one with no note; that cuts a question, a label or a note short; that
 // shows an answer apart from its question or its ref, or an open question without its number (`Held on <ref> eN`);
 // that shows a discarded question as if it were open.
-test('plan-implementation filter: each story\'s own entries, open and answered, and none of a sub-issue', { skip: AC2 }, () => {
+test('plan-implementation filter: each story\'s own entries, open and answered, and none of a sub-issue', () => {
   const openQuestion = `OPEN-SEVEN ${'and why '.repeat(60)}ENDQUESTION`;
   const out = run(planFilter(), answerOf([
     item('LWY-7', [
@@ -259,21 +256,21 @@ test('plan-implementation filter: each story\'s own entries, open and answered, 
 
 // Catches: an unfinished read that looks finished.
 for (const [name, value] of [['next', 'LWY-473.3'], ['rest', ['LWY-901']], ['notFound', ['LWY-902']], ['unknownParts', ['nopart']]]) {
-  test(`plan-implementation filter: shows ${name}`, { skip: TC3 }, () => {
+  test(`plan-implementation filter: shows ${name}`, () => {
     const out = run(planFilter(), answerOf([item('LWY-1', [entry('LWY-1', 1, 'q', 'l')])], { [name]: value }));
     for (const wanted of [value].flat()) assert.ok(out.includes(wanted), `${wanted} is not in: ${out}`);
   });
 }
 
 // Catches: the items or their entries printed whole, so that the harness cuts the answer.
-test('plan-implementation filter: 50 items with long descriptions and entries give a small output', { skip: TC3 }, () => {
+test('plan-implementation filter: 50 items with long descriptions and entries give a small output', () => {
   const out = run(planFilter(), answerOf(fifty()));
   for (let n = 1; n <= 50; n++) assert.ok(out.includes(`label-${n}`), `the answer of LWY-${n} is not shown`);
   assert.ok(out.length < SHOWN, `${out.length} characters`);
 });
 
 // Catches: the whole issue read again for one answer.
-test('plan-implementation, after an answer: one answer is read with escalation get', { skip: AC2 }, () => {
+test('plan-implementation, after an answer: one answer is read with escalation get', () => {
   const text = afterAnswer();
   assert.ok(commands(text).some((c) => /\bescalation get <ref> (<\w+>|e<\w+>|eN\b)/.test(c)), 'no `escalation get <ref> <eN>`');
   for (const s of sentences(text)) assert.doesNotMatch(s, NOT_ESCALATION_GET);
@@ -282,39 +279,39 @@ test('plan-implementation, after an answer: one answer is read with escalation g
 // ---------------------------------------------------------------- run
 
 // Catches: the same, in run's wait.
-test('run, "Wait, then carry on" step 5: one answer is read with escalation get', { skip: AC2 }, () => {
+test('run, "Wait, then carry on" step 5: one answer is read with escalation get', () => {
   const text = waitStep();
   assert.ok(commands(text).some((c) => /\bescalation get <ref> (<\w+>|e<\w+>|eN\b)/.test(c)), 'no `escalation get <ref> <eN>`');
   for (const s of sentences(text)) assert.doesNotMatch(s, NOT_ESCALATION_GET);
 });
 
 // Catches: one call per child; a part left out (no fields: no blockedBy); plain output, which leaves blockedBy out.
-test('run, the story\'s children: one issue read of the refs with fields, description and escalations', { skip: AC2 }, () => {
+test('run, the story\'s children: one issue read of the refs with fields, description and escalations', () => {
   const found = reads(taskOrder()).filter((c) => partsOf(c) === 'description,escalations,fields' && !/--productKey/.test(c) && /--json\b/.test(c)
     && severalRefs(c));
   assert.ok(found.length, 'no `issue read <refs> --parts fields,description,escalations --json`');
 });
 
 // Catches: every child in one call, so that the answer is cut.
-test('run, the story\'s children: a few refs at a time', { skip: TC3 }, () => {
+test('run, the story\'s children: a few refs at a time', () => {
   assert.ok(sentences(taskOrder()).some((s) => FEW.test(s) && !NOT_FEW.test(s)), 'nothing says a few refs at a time');
 });
 
 // Catches: one call per follow-up kept; a project read; plain output, which the filter cannot parse.
-test('run, the answers left open: one issue read of the named issues\' escalations, piped into a filter', { skip: AC2 }, () => {
+test('run, the answers left open: one issue read of the named issues\' escalations, piped into a filter', () => {
   const found = reads(behind()).filter((c) => partsOf(c) === 'escalations' && !/--productKey/.test(c) && severalRefs(c)
     && /--server <server>/.test(c) && /--json\b/.test(c) && /\| ?node -e /.test(c));
   assert.ok(found.length, 'no `<cli> --server <server> issue read <refs> --parts escalations --json | node -e …`');
 });
 
 // Catches: the follow-ups themselves read, which carry no escalation, so that no answer is found.
-test('run, the answers left open: reads the issues the follow-ups name', { skip: AC2 }, () => {
+test('run, the answers left open: reads the issues the follow-ups name', () => {
   assert.ok(blocks(behind()).some((b) => /\bissue read\b|\b50 refs\b/i.test(b) && NAMED.test(b) && !NOT_NAMED.test(b)),
     'nothing says the issues the follow-ups name');
 });
 
 // Catches: more refs than one call takes.
-test('run, the answers left open: at most 50 refs a call', { skip: TC3 }, () => {
+test('run, the answers left open: at most 50 refs a call', () => {
   assert.ok(blocks(behind()).some((b) => AT_MOST_50.test(b) && /\brefs?\b|\bissue read\b/i.test(b)), 'no bound of 50 refs');
 });
 
@@ -322,7 +319,7 @@ test('run, the answers left open: at most 50 refs a call', { skip: TC3 }, () => 
 // or one with no note; that stops on a discarded entry, which has no answer; that prints no ref or no number
 // (`Follow-up: <ref> eN`), so that the wrong answer is taken; that gives a sub-issue's answer the story's ref; that
 // cuts a label, which is matched against the pick, or a note, which is quoted.
-test('run filter: shows the answers of stories and sub-issues, each with its ref', { skip: AC2 }, () => {
+test('run filter: shows the answers of stories and sub-issues, each with its ref', () => {
   const out = run(runFilter(), answerOf([
     item('LWY-71.4', [entry('LWY-71.4', 37, 'q sub', 'label-of-sub')]),
     item('LWY-82', [
@@ -346,14 +343,14 @@ test('run filter: shows the answers of stories and sub-issues, each with its ref
 
 // Catches: a ref left out and taken for unanswered or read.
 for (const [name, value] of [['rest', ['LWY-901']], ['notFound', ['LWY-902']], ['unknownParts', ['nopart']]]) {
-  test(`run filter: shows ${name}`, { skip: TC3 }, () => {
+  test(`run filter: shows ${name}`, () => {
     const out = run(runFilter(), answerOf([item('LWY-1', [entry('LWY-1', 1, 'q', 'l')])], { [name]: value }));
     for (const wanted of value) assert.ok(out.includes(wanted), `${wanted} is not in: ${out}`);
   });
 }
 
 // Catches: the items or their entries printed whole.
-test('run filter: 50 items with long descriptions and entries give a small output', { skip: TC3 }, () => {
+test('run filter: 50 items with long descriptions and entries give a small output', () => {
   const out = run(runFilter(), answerOf(fifty()));
   for (let n = 1; n <= 50; n++) assert.ok(out.includes(`label-${n}`), `the answer of LWY-${n} is not shown`);
   assert.ok(out.length < SHOWN, `${out.length} characters`);
@@ -364,7 +361,7 @@ test('run filter: 50 items with long descriptions and entries give a small outpu
 const PARTS = ['fields', 'description', 'comments', 'escalations', 'iterations', 'totals', 'thread'];
 
 // Catches: a part that does not exist; a read with no parts, or a project's read printed to the session.
-test('the skills\' small reads name the design\'s parts, and a project\'s read goes through a filter', { skip: TC3 }, () => {
+test('the skills\' small reads name the design\'s parts, and a project\'s read goes through a filter', () => {
   const all = Object.values(SKILLS).flatMap(reads);
   assert.ok(all.length >= 3, `${all.length} issue read commands in the skills, 3 places need one`);
   for (const c of all) {
@@ -379,8 +376,8 @@ test('the skills\' small reads name the design\'s parts, and a project\'s read g
 });
 
 // Catches: a small read with nothing saying what an older CLI does.
-for (const [name, skip] of [['sdlc-tune', AC3], ['sync-repo', AC3], ['shape-feature', false]]) {
-  test(`${name}: points to the rule on reaching Leeway${skip ? '' : ' (guard)'}`, { skip }, () => {
+for (const [name, skip] of [['sdlc-tune', true], ['sync-repo', true], ['shape-feature', false]]) {
+  test(`${name}: points to the rule on reaching Leeway${skip ? '' : ' (guard)'}`, () => {
     assert.match(norm(SKILLS[name]), /How the plugin reaches Leeway/);
   });
 }

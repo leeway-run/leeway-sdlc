@@ -195,7 +195,7 @@ the steps below. Where a path below says to raise an escalation and wait, do thi
 
 5. **On an answer, carry on exactly as a re-invoke of `run` would.** Read the issue again (`leeway issue get <ref> --json`): `escalations[].answer` is the answer a re-invoke reads, and its `label` and `note` reach the work as that
    path's own resume says (the next prompt, the decision in the thread). Carry on from the first thing not done, as
-   "Resuming a task" in step 0.7 does; in an issue run, from where "On a stop" left it.
+   "Resuming a task" in step 0.7 does; in an issue run, from where "On a stop" left it. With the small reads, one answer is read with `<cli> --server <server> escalation get <ref> <eN> --json` (`PROCESS.md`, "How the plugin reaches Leeway").
    - **Nothing is written twice.** The stop's escalations, their context comments, its `# Run status` comment, the
      round's iteration and brief are already in Leeway: no second escalation, comment or iteration for the stop you
      waited on.
@@ -864,6 +864,16 @@ A run reads the answers to what it left open at three reading points. Each is a 
 - **The story gate**: before step 1's merge, with the story in hand. It reads and never waits on an open escalation or an open follow-up: the story is merged into the plan branch with escalations and follow-ups still open.
 - **The plan's end**: before its status update, with every story of the project.
 - **The index is the project's `issue list`**: one `issue list <KEY> <project> --json` per reading, one reply. It returns titles and no descriptions, so a follow-up is found by its title: each issue neither `done` nor `cancelled` whose title starts `Follow-up: <ref> eN` ("Stop, or decide and continue", step 4, gives it that title) is a follow-up, and one `issue get <ref>` each reads that escalation's answer. `escalation list` is not used for the index: its `--open` cannot be false from the CLI (LWY-164), so it cannot list the answered ones.
+- **With the small reads**, the issues the open follow-ups name are read together, at most 50 refs a call, in place of one
+  `issue get <ref>` each (`PROCESS.md`, "How the plugin reaches Leeway"). A plan's address is not one of the refs: it is read as "The
+  project's plan, or its Plan record" above says.
+
+  ```sh
+  <cli> --server <server> issue read <refs> --parts escalations --json | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8'));for(const i of d.items)for(const e of i.escalations)if(e.ref===i.ref&&e.answer)console.log(e.ref,'e'+e.number,e.status,JSON.stringify({label:e.answer.label,note:e.answer.note}));console.log(JSON.stringify({rest:d.rest,notFound:d.notFound,unknownParts:d.unknownParts}))"
+  ```
+
+  It prints each of their answers with its ref and number, and last the refs it did not read, which are not taken for
+  unanswered ("An incomplete read" there).
 - **What an answer does to its follow-up.** Read the answer of `eN` in the `escalations[]` of `issue get <ref>`:
   - **Unanswered:** the follow-up is never closed and nothing is written. It stays `backlog`.
   - **A matching answer**, its `label` equal to the pick the follow-up names: post `# Pick stood — <ref> eN` on the follow-up and set it `done`.
@@ -1188,6 +1198,9 @@ Read the story's children (`subIssues`, then `issue get` on each) and order them
    runnable one. If tasks remain and none is runnable, stop: the remaining work is blocked, and that is the human's
    to unblock. Post a `# Run status` comment and raise one escalation on the story naming the blockers ("On a stop"). A cycle
    in the relation is a planning bug: stop the same way.
+
+With the small reads (`PROCESS.md`, "How the plugin reaches Leeway"), the children are read in place of one `issue get` each, a few refs at a time so
+that each answer is shown whole: `<cli> --server <server> issue read <refs> --parts fields,description,escalations --json`.
 
 **Re-read the children before each task.** A human may have closed, added or re-linked one while the last task ran,
 and Leeway, not this session's memory, says what is left. **One task at a time:** a sub-issue run allows two concurrent
