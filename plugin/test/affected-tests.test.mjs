@@ -103,6 +103,8 @@ const NARROW = new RegExp([
 const EXCEPT = /\b(unless|except)\b(?![^.;]{0,40}((?<!\bnot )\bchecked\b|\bcan(not|'t)( be)? run\b|\bnot run here\b|\b(tell|settles?)\b|\brun (all|every)\b|\b(all|every|whole)\b[^.;]{0,30}\bran\b))/i;
 const everyTest = (s) => RUN_ALL.test(plain(s)) && !NOT_ALL.test(s) && !NARROW.test(plain(s)) && !EXCEPT.test(s);
 const clauses = (s) => s.split(/;|,? \b(?:but|while|whereas|otherwise)\b|, and (?=with\b|all\b|everything\b)/i);
+// The "not" of "not checked" negates nothing else in its sentence.
+const unchecked = (s) => s.replace(new RegExp(NOT_CHECKED, 'gi'), 'unchecked');
 
 // --- run: the prompt's line ---------------------------------------------------------------------------------------
 
@@ -139,7 +141,7 @@ test('with a checked full run the reviewer runs the tests the diff can affect', 
   has(windows(step1(), 2), 'no passage runs the affected tests on a checked full run', (w) =>
     CHECKED.test(w[0]) && w.some((s) => clauses(s).some((c) => AFFECTED.test(c) && !NOT_CHECKED.test(c))));
   const swapped = sentences(step1()).flatMap(clauses).filter((c) =>
-    NOT_CHECKED.test(c) && onlyAffected(plain(c)) && !/\b(not|never|no)\b[^.]{0,30}\b(pick|only|affect|leave)/i.test(c) && !RUN_ALL.test(plain(c)));
+    NOT_CHECKED.test(c) && onlyAffected(plain(c)) && !/\b(not|never|no)\b[^.]{0,30}\b(pick|only|affect|leave|enough)/i.test(unchecked(c)) && !RUN_ALL.test(plain(c)));
   assert.deepEqual(swapped, [], 'an unchecked run is given the affected tests');
 });
 
@@ -147,15 +149,19 @@ test('with a checked full run the reviewer runs the tests the diff can affect', 
 test('with a full run that was not checked the reviewer runs all tests', { skip: 'red-test-AC-3: step 1 does not say that "not checked" means all tests' }, () => {
   // The task's negative case says the same from the other side.
   const none = (c) => /\bnever (leaves? out|omits?|drops?|skips?) (any )?tests? (on|when|where|if|with)\b/i.test(c) && !EXCEPT.test(c);
+  // A sentence on the missing line counts only where it names both states as conditions, not one in terms of the other.
+  const both = /\bor\b|\band (when|where|if|with|on|no)\b/i;
   has(windows(step1(), 2), 'no sentence runs all tests where the line says not checked', ([first, next]) =>
-    clauses(first).some((c) => NOT_CHECKED.test(c) && (everyTest(c) || none(c))) ||
-    (NOT_CHECKED.test(first) && !CHECKED.test(first) && !AFFECTED.test(first) && !EXCEPT.test(first) && next !== undefined && !CHECKED.test(next) && everyTest(next)));
+    !(NO_LINE.test(first) && !both.test(first)) && (
+      clauses(first).some((c) => NOT_CHECKED.test(c) && (everyTest(c) || none(c))) ||
+      (NOT_CHECKED.test(first) && !CHECKED.test(first) && !AFFECTED.test(first) && !EXCEPT.test(first) && next !== undefined && !CHECKED.test(next) &&
+        ![NO_LINE, CANNOT_TELL, NO_DOC].some((p) => p.test(next)) && everyTest(next))));
 });
 
 // Catches: a prompt with no line (an older session, a wired copy) taken for a checked one.
 test('with no line about the full run the reviewer runs all tests', { skip: 'red-test-TC-3: step 1 does not say what a missing line means' }, () => {
   has(sentences(step1()), 'no sentence says that with no line all tests run', (s) =>
-    clauses(s).some((c) => NO_LINE.test(c) && (everyTest(c) ||
+    clauses(s).some((c) => NO_LINE.test(c) && (!NO_DOC.test(c) || /\bline\b/i.test(c)) && (everyTest(c) ||
       /\b(counts?|is|read|treated|taken) (it )?(as|like) not checked\b|\bsame as not checked\b|\bas (with|for) not checked\b|\bmeans not checked\b/i.test(c) ||
       /\bnever (leaves? out|omits?|drops?|skips?) (any )?tests? (on|when|where|if|with)\b/i.test(c))) &&
     !EXCEPT.test(s));
@@ -163,16 +169,20 @@ test('with no line about the full run the reviewer runs all tests', { skip: 'red
 
 // Catches: a reviewer that does not know what a change can affect, and skips.
 test('where it cannot tell which tests a change affects the reviewer runs all', { skip: 'red-test-AC-2: step 1 has no rule for when it cannot tell' }, () => {
+  // "you cannot tell what ran" is why another rule runs all, not this one.
+  const ran = new RegExp(`(${CANNOT_TELL.source})[^,.;:]{0,30}\\b(ran|passed)\\b`, 'gi');
   has(sentences(step1()), 'no sentence runs all tests where it cannot tell', (s) =>
-    clauses(s).some((c) => CANNOT_TELL.test(c) && !NO_DOC.test(c) && everyTest(c)));
+    clauses(s).some((c) => CANNOT_TELL.test(c.replace(ran, '')) && !NO_DOC.test(c) && everyTest(c)));
 });
 
 // Catches: a project with no testing doc given the floor alone, or a guess.
 test('with no testing doc the reviewer reads the code, and runs all where that does not settle it', { skip: 'red-test-AC-2: step 1 has no rule for a project with no testing doc' }, () => {
   has(windows(step1(), 3), 'no passage gives the rule for no testing doc', (w) => {
     const text = w.join(' ');
-    return NO_DOC.test(w[0]) && /\bcode\b/i.test(text) && w.some(everyTest) &&
-      (CANNOT_TELL.test(text) || /\bsettle\w*|\bnot enough\b|\bdoes not (say|tell|show)\b/i.test(text));
+    const open = (s) => CANNOT_TELL.test(s) || /\bsettle\w*|\bnot enough\b|\bdoes not (say|tell|show)\b/i.test(s);
+    // The run of all is not the one another rule asks for.
+    const own = (s) => open(s) || !(NOT_CHECKED.test(s) || (NO_LINE.test(s) && /\bline\b/i.test(s)));
+    return NO_DOC.test(w[0]) && /\bcode\b/i.test(text) && w.some((s) => everyTest(s) && own(s)) && open(text);
   });
 });
 
@@ -196,13 +206,13 @@ test("the reviewer never takes the brief's list as its choice", { skip: "red-tes
     `\\b${WHO}\\b[^.;]{0,60}\\b(does not|do not|never) (choose|decide|pick|settle)`,
     `\\b(never|not|don't)\\b[^.;]{0,20}\\blet\\b[^.;]{0,20}\\b${WHO}`,
   ].map((f) => new RegExp(f, 'i'));
-  has(sentences(step1()), "no sentence keeps the brief's list out of the choice", (s) => forms.some((f) => f.test(s)) && !EXCEPT.test(s));
+  has(sentences(step1()), "no sentence keeps the brief's list out of the choice", (s) => forms.some((f) => f.test(unchecked(s))) && !EXCEPT.test(s));
 });
 
 // Catches: the diff's own tests left out because the testing doc's table does not reach them.
 test('every test the diff adds or changes is run', { skip: "red-test-AC-1: step 1 does not name the diff's own tests" }, () => {
   has(sentences(step1()), 'no sentence runs the tests the diff adds or changes', (s) => {
-    const said = s.replace(/\b(never|not|don't)( be)? (skip\w*|leaves? out|left out|omit\w*)/gi, 'always run');
+    const said = unchecked(s).replace(/\b(never|not|don't)( be)? (skip\w*|leaves? out|left out|omit\w*)/gi, 'always run');
     return ADDED.test(s) && !EXCEPT.test(s) && !/\b(except|not|never|skip\w*|leav\w* out)\b[^.;,]{0,20}\b(tests? (the|this|it)|new|added)\b/i.test(said);
   });
 });
@@ -275,7 +285,9 @@ test('what was left out of a lane is named, and why', { skip: 'red-test-AC-2: st
   const passages = [...windows(step1(), 2), ...lists(step1()).map((l) => [l])];
   has(passages, 'no passage asks what was left out and why', (w) => {
     const text = w.join(' ');
-    return PART.test(w[0]) && (LEFT_OUT.test(text) || /\bskipped\b/i.test(w[0])) && /\bwhy\b|\breasons?\b/i.test(text) &&
+    const out = (s) => LEFT_OUT.test(s) || /\bskipped\b/i.test(s);
+    return ((PART.test(w[0]) && (LEFT_OUT.test(text) || /\bskipped\b/i.test(w[0]))) || w.some((s) => PART.test(s) && out(s))) &&
+      /\bwhy\b|\breasons?\b/i.test(text) &&
       w.flatMap(split).some((s) => (LEFT_OUT.test(s) || /\bskipped\b/i.test(s)) && !EXCEPT.test(s));
   });
 });
