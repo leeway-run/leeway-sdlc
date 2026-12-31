@@ -16,6 +16,7 @@ Shared contract: `docs/archive/afd11b27-shared-contract.md`, cited here for ever
 - **LWY-506 e4**: the setting is in the repo. It is one line of `.sdlc/leeway.md`, `design-docs: files`.
 - **LWY-506 e5**: a story with no written plan has no design review. The plan gate's review of its finished tasks is its one check, and its
   hazards, compound rules and sweeps are in its `# Sweeps` comment.
+- **LWY-506 e8 and e9**: where a design is in Leeway, that text is the design in every project, and a Markdown file of it is no longer used.
 - **LWY-506 e7**: planning may change a person's words in a story's plan, and tells the person which.
 - **LWY-508 e3**: a plan is long enough for the longest design so far, so a design is one text and is never split.
 
@@ -24,33 +25,33 @@ Shared contract: `docs/archive/afd11b27-shared-contract.md`, cited here for ever
 PROCESS gets one section, `## Where a design is kept`, after "A project's plan, or its Plan record". It is the only place that states the
 rule. PI, DR, RUN, the implementer, the reviewer and the scaffold cite it by its heading.
 
-**Read at the start of every invocation**, right after the way the project is served. The first row that fits decides for the project:
+**Read at the start of every invocation**, right after the way the project is served, and again for a design just before it is written. For each design, and for the shared
+contract, the first row that fits decides:
 
-| The project | Its designs and its shared contract are |
+| The design | It is |
 |---|---|
-| has a Plan record issue, as "A project's plan, or its Plan record" tells it | files, by the instructions of today, until it is done (AC-4) |
-| any other, where the repo's `.sdlc/leeway.md` holds `design-docs: files` | files (AC-3) |
-| any other: the line is absent, is `design-docs: leeway`, or the project is not created yet | in Leeway (AC-1), but for a design that is a file already: it stays that file |
+| has a text in Leeway: the story has a plan, or, for the shared contract, the project's plan has a `## Shared contract` section | that text, in any project and whatever the repo's setting (AC-4, LWY-506 e8 and e9) |
+| is a file already | that file, revised there as today |
+| is of a project that has a Plan record issue, as "A project's plan, or its Plan record" tells it | a file, by the instructions of today, until the project is done (AC-4) |
+| is of any other project, where the repo's `.sdlc/leeway.md` holds `design-docs: files` | a file (AC-3) |
+| is of any other project: the line is absent, is `design-docs: leeway`, or the project is not created yet | in Leeway (AC-1) |
 
 - **A design is a file already** when the story's description, the project's description or a line under `## Design docs` of the project's plan names a path that ends
   `/<ref lower>-<slug>.md` for that story, or when the *Plans directory* holds such a file on the plan branch. For the shared contract the name is `<first 8 hex of
   the project id>-shared-contract.md`. Any other `.md` path is an archived plan or a discussion and decides nothing.
 - **The repo planning runs in decides**, for every story of the project: it is the one whose `.sdlc/` PI reads.
 - Any other value of the line is a stop before the first write: *"`.sdlc/leeway.md` has `design-docs: <value>`. It takes `leeway` or
-  `files`."* Guessing would put a design where nobody looks for it. A project with a Plan record is decided by the first row, so the line is not read for it.
+  `files`."* Guessing would put a design where nobody looks for it. In a project with a Plan record the line decides nothing, so it is not read there.
 - **The *Plans directory* row of `.sdlc/CONFIG.md` is read only for files.** It says where, never whether: an install wrote it for every
   repo, so it is not a choice of files over Leeway.
-- No file that exists is moved, changed or deleted by this rule. A design that is a file is revised in that file, as today.
+- No file that exists is moved, changed or deleted because of this rule.
 
-**A design is never in two places.** In two cases a design kept as a file also has a text in Leeway: the team chose files after planning had begun in Leeway, or
-someone copied a file into a story's Plan tab. The file is the design. The next time planning writes that design:
-
-1. It reads the newest text in Leeway. With no file yet, the file starts as that text. With one, what a person wrote in Leeway and the file lacks is brought into the file,
-   or the session says which line was left out and why.
-2. It writes the file, then replaces the text in Leeway with one line, *"This design is the file `<path>` on `<branch>` in `<owner/repo>`."* The earlier versions stay readable.
-   For the shared contract the one line stands under its heading in the project's plan.
-
-A text in Leeway that is only that line is not a design: a reader goes to the file. Until planning writes that design again, its text in Leeway is left alone, and a reader is given the file where there is one.
+**Leeway wins where there is both** (LWY-506 e8, e9). A person can copy a file into a story's Plan tab, or a team can choose files after planning began in Leeway. From then on the
+text in Leeway is the design: planning, the reviewers and the builder read it, and every revision is written there by section 3's one way. A Markdown file of the same design is
+left as it is, and nobody reads or updates it. Nothing is compared or carried over from it. The session says once, when it first finds both: *"The design of `<ref>` is its plan in Leeway. The file
+`<path>` is no longer used."* This holds in a project with a Plan record too, and it is the one thing that changes there; its shared contract is in Leeway only where a person put that
+section in the project's plan. Planning never makes such a copy itself.
+A copy made after the design review passed does not undo the pass, and a task that cites the file by a heading is read against the same heading in Leeway.
 
 **The setting.** The scaffold of `.sdlc/leeway.md` gains the line `design-docs: leeway` with one paragraph on its two values. `sdlc-install` writes
 it and asks nothing: Leeway is the default. Run again, it keeps the line that is there. `sync-repo` neither asks for the line
@@ -58,7 +59,7 @@ nor adds it: absent means Leeway. The paragraph and the release notes tell a tea
 
 ## 2. The server check
 
-Where section 1 answers "in Leeway", PI runs `<cli> --server <server> plan write --help` before its first write, beside the check LWY-440 has.
+Where a new design of the project goes to Leeway (the last row of section 1), PI runs `<cli> --server <server> plan write --help` before its first write, beside the check LWY-440 has.
 
 - Exit 0: go on.
 - A non-zero exit whose error holds `unknown command`: write nothing, stop, and say *"This Leeway server (`<server>`) cannot hold a story's
@@ -66,7 +67,7 @@ Where section 1 answers "in Leeway", PI runs `<cli> --server <server> plan write
   `unknown command "plan write"` (run on 2026-12-31).
 - Any other failure is a failed Leeway call, not an old server.
 
-It comes before the first step move and the `# Planning started` comment. It does not run where section 1 answers "files": whether
+It comes before the first step move and the `# Planning started` comment. It does not run in a project whose new designs are files: whether
 a story has a plan is then read from `plan` in `issue get`, which an older server leaves out, and that reads as no plan. A plan that Leeway refuses
 later (`invalid_plan`, or a command line that refuses a long input) is a failed write: planning stops, says the code, and leaves
 the story at the plan step. **It never goes to a file, to a comment or into two parts** (AC-5).
@@ -89,9 +90,9 @@ is (the story, or the project's plan). It is posted before the first task.
 
 | State | What shows it | What it lets through |
 |---|---|---|
-| written | a plan in Leeway that is not the one line of section 1, or a design doc file | its design review, in mode `design`, whatever its type. No task before the review passes |
+| written | a plan in Leeway, or a design doc file | its design review, in mode `design`, whatever its type. No task before the review passes |
 | none needed | a `# No written plan` comment and no design. Where designs are files: a type that asks for none, and no comment | its tasks. A story that waits on it starts when it is past the plan step, as for a type with no design doc today |
-| not decided yet | neither | nothing: no task, no review, and no story that waits on it starts. A resumed session decides it first, by the test above |
+| not decided yet | neither, on a story at or before its plan step | nothing: no task, no review, and no story that waits on it starts. A resumed session decides it first, by the test above |
 
 A story past its plan step is not asked again. The three states take the place of "a type whose plan step writes a design doc" where PI, DR and PROCESS decide on it: the design
 review, who may start, a story halted or returned, the sweeps' place and "Done when". A design written later for a story that has the comment takes over: the comment holds only
@@ -109,7 +110,8 @@ It is the same for a design review's BLOCKERs, an answer, the hazard table, the 
 Step 5.2's comparison of the project's plan becomes this rule. Its sections and what it keeps of a person's text stay as LWY-440 has them.
 
 **A person's words in a story's plan** may be changed where a finding or an answer needs it (LWY-506 e7). The session then names each one: the old line, the new one and why. A line that
-nothing asks to change is kept as it is. The project's plan keeps LWY-440's rule: a person's text there is never dropped or reworded.
+nothing asks to change is kept as it is. The project's plan keeps LWY-440's rule: a person's text there is never dropped or reworded. Where the review of the shared contract returns on a line a person
+wrote there, planning does not change it: it asks that person by an escalation, with the line, the finding and the wording it proposes.
 
 A design is never posted as a comment, whole or in parts. What stays a comment is what is not the design: the reviews, the replies to them, the
 answers and `# Sweeps` for a story with no written plan.
@@ -123,7 +125,8 @@ written plan`, `- <ref>: <path>` for a file, or `- <ref>: not written yet`. A pr
 ## 4. The shared contract is a section of the project's plan
 
 Where section 1 answers "in Leeway", the contract is the section `## Shared contract` of the project's plan, and no file is made. Every rule PI has for
-its content stays. A project with a Plan record keeps the file, so an issue's plan never holds a contract.
+its content stays. A project with a Plan record keeps the file, unless a person put that section in the project's plan (section 1): then planning edits that section alone, by section 3's
+one way, writes nothing else of that plan, and posts the review on the Plan record as today. An issue's plan never holds a contract.
 
 - **Its shape.** `### Names` with the same table, `### Changes`, and any other part under a `###` heading. It runs from its heading to the
   next line that opens `# ` or `## `, so none of its own lines opens that way, in a code block either.
@@ -167,7 +170,8 @@ its content stays. A project with a Plan record keeps the file, so an issue's pl
   *"needs a written design"*, naming the choice and the tasks.
 - **What planning does on it.** The fix is a decision, so it is never a wording fix: the story stays at the plan gate with its report, like any such RETURN. The next planning writes the plan, asks what nobody was asked,
   has the design reviewed, brings the tasks in line and gates the story again.
-- **A type that asks for a design and has no plan gate** still gets the one check: a story of it with a `# No written plan` comment is reviewed in mode `full` before `--status ready`, and moves on a PASS. On a RETURN it is
+- **A type that asks for a design and has no plan gate** still gets the one check: a story of it with a `# No written plan` comment is reviewed in mode `full` before `--status ready`, and moves on a PASS. On PASS WITH DECISIONS its QUESTIONs are
+  handled as at the plan gate, and the story moves once they are applied. On a RETURN it is
   still at its plan step, and planning goes on as above. A type that asks for no design keeps the checks it has today.
 - **The implementer and the reviewer of code** open what the task cites: the file in the worktree, or the plan with `plan get`. RUN puts the `design:` and `contract:` lines in
   both prompts.
@@ -190,5 +194,6 @@ the dev server and the command line it changes is published, which is a person's
   command above settles.
 - **A version and no fingerprint for a design:** the version names what was reviewed, and Leeway keeps it. Holding a pass to a version was left out: the hazards and sweeps are added after the
   pass, so every pass would end at once.
-- **The Plan record decides, not a search for files** (e6): one test that Leeway answers. The cost is a project with designs in both places, each design in one.
+- **The Plan record decides, not a search for files** (e6): one test that Leeway answers. The cost is a project with designs in both places.
+- **Leeway wins over a file, and the file is not marked** (e8): one text is kept up to date. The cost is an old file that goes out of date with nothing in it that says so.
 - **No question at install:** a team that wants files has to know of the line. The scaffold and the release notes say it.
