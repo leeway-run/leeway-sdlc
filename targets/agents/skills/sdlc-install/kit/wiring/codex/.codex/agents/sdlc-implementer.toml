@@ -206,6 +206,35 @@ makes the loop work. On a FAIL, address every BLOCKER and MAJOR, prefer to fix M
 `## Response to review round <N>` section, and record disagreement under *Uncertainties* rather than
 arguing — the orchestrator escalates.
 
+## The full run, and its log
+
+The full run comes last, in every round, round 0 included: stage everything, run every lane of the full run your prompt
+names, in its order, with the commands below, and only then write the brief. If you change a file after that, stage it and
+make the full run again, from the first command.
+
+Where your prompt pastes a *Lanes* table, the rows that count are those the task's whole diff touches, earlier rounds'
+commits and this round's staged work together, not this round's change alone. After staging,
+`git -C <worktree> diff --cached --name-only --no-renames <base sha>` lists its files, `<base sha>` as your prompt gives
+it.
+
+Your prompt gives the log's absolute path, `<log>` below. It is the one file you write outside your worktree. The log is
+never staged, and it is never posted.
+
+Run the first command once, then one of the two lane commands for each lane, then the last one, each after the one before
+has ended. The second lane command is for a lane that cannot run on this machine. `<lane>` is the command exactly as your
+prompt gives it, without a `cd` into the worktree: it runs there. `<why>` is what keeps it from running. Each placeholder
+stands inside single quotes: a `"` or a `$` goes in as it is, and a `'` is written `'\''`.
+
+```sh
+node -e 'const [log,wt]=process.argv.slice(1),git=(...a)=>require("child_process").execFileSync("git",["-C",wt,...a],{encoding:"utf8"}),n=git("status","--porcelain","--untracked-files=normal").split("\n").filter(l=>l&&l[1]!==" ").length;require("fs").writeFileSync(log,"# full run · tree "+git("write-tree").trim()+" · unstaged "+n+"\n")' '<log>' '<worktree>'
+node -e 'const fs=require("fs"),[log,wt,lane]=process.argv.slice(1);fs.appendFileSync(log,(fs.readFileSync(log).at(-1)===10?"":"\n")+"# lane: "+lane+"\n");const fd=fs.openSync(log,"a"),r=require("child_process").spawnSync("bash",["-c",lane],{cwd:wt,stdio:["ignore",fd,fd]}),end="# exit "+(r.status??1);fs.appendFileSync(log,(fs.readFileSync(log).at(-1)===10?"":"\n")+end+"\n");console.log(end)' '<log>' '<worktree>' '<lane>'
+node -e 'const fs=require("fs"),[log,lane,why]=process.argv.slice(1);fs.appendFileSync(log,(fs.readFileSync(log).at(-1)===10?"":"\n")+"# lane: "+lane+"\n# exit not run: "+why+"\n")' '<log>' '<lane>' '<why>'
+node -e 'const [log,wt]=process.argv.slice(1),git=(...a)=>require("child_process").execFileSync("git",["-C",wt,...a],{encoding:"utf8"}),n=git("status","--porcelain","--untracked-files=normal").split("\n").filter(l=>l&&l[1]!==" ").length;require("fs").appendFileSync(log,"# end · tree "+git("write-tree").trim()+" · unstaged "+n+"\n")' '<log>' '<worktree>'
+```
+
+A lane command prints only the exit; the lane's output is in the log. Where a lane takes longer than your shell allows
+one call, run it in the background and wait for it. The brief's *Lane line* gives the totals of this run.
+
 ## The brief
 
 **Your final message is the brief.** Its shape is pasted into your prompt; fill every section.
