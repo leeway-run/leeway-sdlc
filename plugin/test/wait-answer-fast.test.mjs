@@ -42,16 +42,16 @@ if (!r.hang) {
 }
 `
 
-// Loaded into the script's process only: time passes 20 times as fast there, for its clock and for its timers.
+// Loaded into the script's process only: time passes `speed` times as fast there, for its clock and for its timers.
 const SPEED = 20
-const FAST_CLOCK = `
+const fastClockSource = (speed) => `
 for (const clock of [Date, performance]) {
   const real = clock.now.bind(clock)
   const start = real()
-  clock.now = () => Math.floor(start + (real() - start) * ${SPEED})
+  clock.now = () => Math.floor(start + (real() - start) * ${speed})
 }
 const timeout = globalThis.setTimeout
-globalThis.setTimeout = (f, ms, ...args) => timeout(f, ms / ${SPEED}, ...args)
+globalThis.setTimeout = (f, ms, ...args) => timeout(f, ms / ${speed}, ...args)
 `
 
 const by = { userId: 'u1', userName: 'Nick', actor: null }
@@ -110,7 +110,7 @@ const kill = (pid) => {
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // Runs the script to its end. `signal` is sent to the script `settle` ms after the fake CLI has logged a `when` entry.
-const run = async (f, { help = FAST_HELP, wait = [HANG], read, n = 'e2', args = [], first = '0.05', cap = '0.2', deadline = '10', callTimeout = '5', fastClock = false, signal, when = 'wait', settle = 0, limit = 30000 } = {}) => {
+const run = async (f, { help = FAST_HELP, wait = [HANG], read, n = 'e2', args = [], first = '0.05', cap = '0.2', deadline = '10', callTimeout = '5', fastClock = false, signal, when = 'wait', settle = 0, limit = 30000, speed = SPEED } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), 'wait-answer-fast-'))
   const log = join(dir, 'calls.jsonl')
   const entries = () => readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
@@ -119,7 +119,7 @@ const run = async (f, { help = FAST_HELP, wait = [HANG], read, n = 'e2', args = 
     writeFileSync(log, '')
     writeFileSync(join(dir, 'plan.json'), JSON.stringify({ help: [help], wait, read: read ?? [f.doc(f.esc())] }))
     writeFileSync(join(dir, 'fake.mjs'), FAKE)
-    writeFileSync(join(dir, 'clock.mjs'), FAST_CLOCK)
+    writeFileSync(join(dir, 'clock.mjs'), fastClockSource(speed))
     writeFileSync(join(dir, 'leeway'), `#!/bin/sh\nFAKE_WRAPPER=$$ "${process.execPath}" "${join(dir, 'fake.mjs')}" "$@"\nexit $?\n`)
     chmodSync(join(dir, 'leeway'), 0o755)
     const env = { ...process.env, PATH: `${dir}${delimiter}${process.env.PATH}`, FAKE_LOG: log, FAKE_PLAN: join(dir, 'plan.json') }
@@ -294,6 +294,14 @@ const longWaitResets = async (f) => {
 const shortWaitDoesNotReset = async (f) => {
   const wait = [UNREACHABLE, UNREACHABLE, UNREACHABLE, { ...UNREACHABLE, delay: 1500 }, got(f.esc({ answer: answered('Yes') }))]
   const r = await run(f, { ...onFastClock, wait })
+  assert.equal(r.status, 3, shown(r))
+  assert.deepEqual(argvs(r), [helpArgv, ...Array(4).fill(waitArgv(f))], shown(r))
+  none(r)
+}
+
+// Each wait fails at once and each gap is 70 s: the gaps are no waiting, so the fourth failure is the fourth in a row.
+const longGapsDoNotReset = async (f) => {
+  const r = await run(f, { ...onFastClock, speed: 40, deadline: '400', first: '70', cap: '70', wait: [UNREACHABLE] })
   assert.equal(r.status, 3, shown(r))
   assert.deepEqual(argvs(r), [helpArgv, ...Array(4).fill(waitArgv(f))], shown(r))
   none(r)
@@ -497,6 +505,8 @@ describe('wait-answer with the fast wait', { concurrency: 8 }, () => {
   test('plan form: a failure after a wait of over a minute starts the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => longWaitResets(FORMS.plan))
   test('issue form: a failure after a wait of under a minute does not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => shortWaitDoesNotReset(FORMS.issue))
   test('plan form: a failure after a wait of under a minute does not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => shortWaitDoesNotReset(FORMS.plan))
+  test('issue form: gaps of over a minute between waits do not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => longGapsDoNotReset(FORMS.issue))
+  test('plan form: gaps of over a minute between waits do not start the count again', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => longGapsDoNotReset(FORMS.plan))
 
   test('issue form: the deadline exits 2 and leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => atDeadline(FORMS.issue))
   test('plan form: the deadline exits 2 and leaves no CLI behind its wrapper', { skip: 'red-test-TC-1: the script does not use the fast wait' }, () => atDeadline(FORMS.plan))
