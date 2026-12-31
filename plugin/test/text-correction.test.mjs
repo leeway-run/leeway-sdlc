@@ -101,7 +101,7 @@ test('the quick way is taken only when all the conditions hold', { skip: 'red-te
 test('condition 1: a code round, never round 0', { skip: 'red-test-TC-2' }, () => {
   has(conditions(), 'no statement keeps round 0 out', (s) =>
     /\bfull way: (- )?round[- ]0\b|\bnot (a |in |on )?round[- ]0\b|\bnever (in |on |a |after )?(a )?round[- ]0\b|\b(it is|only (in|on|after)) a code round\b|\bround[- ]0\b[^.;]{0,50}\b(full way|no quick way|not taken|never)\b/i.test(s) &&
-    !/\b(also|even|including)\b[^.;]{0,15}round[- ]0|round[- ]0\b[^.;]{0,15}\b(too|also|as well)\b|code round (or|and) (a )?round[- ]0/i.test(s));
+    !/\b(also|even|including)\b[^.;]{0,15}round[- ]0|round[- ]0\b[^.;]{0,15}\b(too|also|as well)\b|code round (or|and) (a )?round[- ]0|\bround[- ]0\b,? (unless|except)\b|\bround[- ]0\b[^.;]{0,30}\b(may|can) (also )?(take|go|get|use|be skipped)\b/i.test(s));
 });
 
 // Catches: the quick way without the line, or a verdict of an older reviewer read as yes.
@@ -121,7 +121,8 @@ test('condition 3: each BLOCKER and MAJOR is itself marked docs: plain', { skip:
   has(conditions(), 'no statement asks the mark of every serious finding', (s) =>
     (all(s, SERIOUS, PLAIN) && !narrowed(s) && !/\bearlier\b|\bat least one\b|\bor (has |carries )?(no mark|none|unmarked)\b|\bor (marked )?docs: safety\b/i.test(s)) ||
     // The same rule told by what takes the full way.
-    all(s, FULL, /\ba serious finding with no mark or marked docs: safety\b/i));
+    (all(s, FULL, /\ba serious finding with no mark or marked docs: safety\b/i) &&
+      !/\b(takes?|gets?) the quick way\b|\b(not|never|no|cannot) (need |needs |take |takes )?the full way\b|\b(unless|except)\b|\bfull way (only\b|if\b|when\b)|\b(may|can)\b[^.;]{0,30}\bfull way\b/i.test(s)));
 });
 
 // Catches: a live serious finding of an earlier round, on access or with no mark, forgotten.
@@ -162,7 +163,7 @@ test('the session may refuse the quick way, and says why', { skip: 'red-test-TC-
   has(sentences(quick()), 'no statement lets the session refuse', (s) =>
     all(s, /\b(session|you)\b/i, /\b(may|can)\b[^.;]{0,20}\b(refuse|decline|turn down|take the full way)\b/i));
   has(sentences(quick()), 'no statement has the refusal say why', (s) =>
-    all(s, /\b(refus\w*|declin\w*|turn\w* down|full way|quick way)\b/i, /\b(says?|names?|records?|states?)\b[^.;]{0,20}\b(which|why|reason)\b/i));
+    all(s, /\brefus\w*|\bdeclin\w*|\bturn\w* down\b|\b(session|you)\b[^.;]{0,30}\b(may|can)\b[^.;]{0,30}\b(full|quick) way\b/i, /\b(says?|names?|records?|states?)\b[^.;]{0,20}\b(which|why|reason)\b/i));
 });
 
 // Catches: a mark turned into plain by the session.
