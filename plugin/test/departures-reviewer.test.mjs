@@ -87,12 +87,13 @@ const readSentence = () => {
   return all[indexIn(all, (s) => s.startsWith('For this you read '), 'the sentence on what is read')];
 };
 const reads = (phrase) => holds(readSentence(), phrase, 'the sentence on what is read');
-const READ_SENTENCE = "For this you read four things, and no other comment of the planner's: the list, by its `cN`; " +
+const READ_SENTENCE = "For this you read five things, and no other comment of the planner's: the list, by its `cN`; " +
   "the story's comments opening `# Departure written`, each of which names an escalation `eN`, the question's `cN`, " +
   'the `AC-n`, and the old clause and the new, both quoted; ' +
   "each escalation one of them names, for its answer's note and its label, which is `Keep the story's wording` or " +
-  '`Change it to the wording shown`; and the comment opening `# Departure question <n>: <ref>` that escalation is tied to, ' +
-  'which holds the line that was shown.';
+  '`Change it to the wording shown`; the comment opening `# Departure question <n>: <ref>` that escalation is tied to, ' +
+  "which holds the line that was shown; and the story's comments opening `# Departure decided`, each of which names an " +
+  'answer that decided the clause before it was asked (`<ref> eN`), with that whole escalation, on the issue or plan it names.';
 
 const bullet = () => {
   const all = blocks(step6());
@@ -147,7 +148,7 @@ test('V44: that paragraph follows "You never receive the planner\'s summary"', (
 });
 
 test('V25: the list is the clauses the planner asked about before designing', () => {
-  says(listText(), 'It is the list of acceptance clauses the planner asked about before designing.', 'DR\'s paragraph on the list');
+  says(listText(), 'It is the list of acceptance clauses the planner asked about before designing, or wrote on an answer a person had already given.', 'DR\'s paragraph on the list');
 });
 
 // The shared contract's "Fixed forms inside those comments", character for character.
@@ -172,8 +173,8 @@ test('V5: the latest # Departures comment is the list in force', () => {
   says(listText(), 'The latest comment on the story opening `# Departures` is the list in force.', 'DR\'s paragraph on the list');
 });
 
-test('V26: for this the reviewer reads four things', () => {
-  opens(listText(), 'For this you read four things,', 'DR\'s paragraph on the list');
+test('V26: for this the reviewer reads five things', () => {
+  opens(listText(), 'For this you read five things,', 'DR\'s paragraph on the list');
 });
 
 test('V7: and no other comment of the planner\'s', () => {
@@ -197,7 +198,7 @@ test('V6c: it reads each escalation one of them names, for its note and its labe
 });
 
 test('V6d: it reads the question comment that escalation is tied to', () => {
-  reads('; and the comment opening `# Departure question <n>: <ref>` that escalation is tied to, which holds the line that was shown.');
+  reads('; the comment opening `# Departure question <n>: <ref>` that escalation is tied to, which holds the line that was shown;');
 });
 
 test('V8a: the label that keeps the wording, byte for byte', () => {
