@@ -168,7 +168,7 @@ const lastLine = (text) => /^# end · tree ([0-9a-f]{40}) · unstaged (\d+)$/.ex
 
 // Catches: a printed set that writes another form than the check reads, a lane run outside the worktree, output or
 // stderr left out, and a lane name that loses its quotes.
-test('the printed commands write a log that the printed check calls checked for the commit of the staged work', { skip: 'red-test-AC-3: no printed command writes or checks the log' }, () => {
+test('the printed commands write a log that the printed check calls checked for the commit of the staged work', () => {
   withRepo(({ wt, git, fullRun, commit, check }) => {
     const tree = git('write-tree');
     const text = fullRun(GATE, PARSER);
@@ -184,7 +184,7 @@ test('the printed commands write a log that the printed check calls checked for 
 
 // Catches: an exit written as 0 whatever the lane did (the code of the echo, or of a pipe), and a check that says
 // nothing of a red lane, or calls the log not checked for one, which Known-red may name.
-test('a lane that exits 1 is written so, and the check names it', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+test('a lane that exits 1 is written so, and the check names it', () => {
   withRepo(({ fullRun, commit, check }) => {
     const text = fullRun(GATE, RED);
     assert.ok(text.includes('# exit 1\n'), text);
@@ -197,7 +197,7 @@ test('a lane that exits 1 is written so, and the check names it', { skip: 'red-t
 });
 
 // Catches: `# exit` glued to the end of a lane's output.
-test('a lane whose output ends without a newline still has its exit on a line of its own', { skip: 'red-test-TC-1: no printed command writes the log' }, () => {
+test('a lane whose output ends without a newline still has its exit on a line of its own', () => {
   withRepo(({ fullRun, commit, check }) => {
     const text = fullRun(GATE, BARE);
     assert.match(text, /^# exit 0\n# end/m, text);
@@ -208,7 +208,7 @@ test('a lane whose output ends without a newline still has its exit on a line of
 
 // Catches: a redirect that binds to the last command of the lane only, so that what the first one printed, and its
 // failure, are not in the block.
-test('a lane made of two commands has both outputs, and the first one\'s failure, in its block', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+test('a lane made of two commands has both outputs, and the first one\'s failure, in its block', () => {
   withRepo(({ fullRun, commit, check }) => {
     const stops = `${RED} && node lanes/unit.js never`;
     const failed = fullRun(GATE, stops);
@@ -226,7 +226,7 @@ test('a lane made of two commands has both outputs, and the first one\'s failure
 });
 
 // Catches: a lane or a reason put inside other quoted text, where its own quote ends the text.
-test('single quotes in a lane and an apostrophe in a reason are written as they are', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+test('single quotes in a lane and an apostrophe in a reason are written as they are', () => {
   withRepo(({ fullRun, commit, check }) => {
     const lane = "node lanes/unit.js 'two words'";
     const why = "the browser isn't installed";
@@ -240,7 +240,7 @@ test('single quotes in a lane and an apostrophe in a reason are written as they 
 });
 
 // Catches: a path written into a command without quotes.
-test('a worktree and a run folder with a space in their paths are written and checked', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+test('a worktree and a run folder with a space in their paths are written and checked', () => {
   withRepo(({ git, fullRun, commit, check }) => {
     const tree = git('write-tree');
     const text = fullRun(GATE, PARSER);
@@ -252,7 +252,7 @@ test('a worktree and a run folder with a space in their paths are written and ch
 });
 
 // Catches: a writer or a check that takes a lane's output for text only.
-test('colour codes and bytes that are no text in a lane\'s output leave the log checked', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+test('colour codes and bytes that are no text in a lane\'s output leave the log checked', () => {
   withRepo(({ fullRun, commit, check }) => {
     fullRun(GATE, 'node lanes/colour.js');
     commit();
@@ -261,7 +261,7 @@ test('colour codes and bytes that are no text in a lane\'s output leave the log 
 });
 
 // Catches: unstaged counted as every entry of the status, or with untracked or changed-after-staging files left out.
-test('the first line counts untracked files and changes beyond the staged ones, and not staged ones', { skip: 'red-test-TC-1: no printed command writes the log' }, () => {
+test('the first line counts untracked files and changes beyond the staged ones, and not staged ones', () => {
   withRepo(({ wt, write, unstaged: count }) => {
     assert.equal(count(), 0, 'a staged change');
     write('new.txt', 'x');
@@ -277,7 +277,7 @@ test('the first line counts untracked files and changes beyond the staged ones, 
 
 // Catches: a staged kind counted, a kind changed after staging left out, and a status whose leading space is trimmed
 // away, which hides the change that stands first.
-test('staged additions, deletions and renames are not counted, and a change is counted where it is the only one', { skip: 'red-test-TC-1: no printed command writes the log' }, () => {
+test('staged additions, deletions and renames are not counted, and a change is counted where it is the only one', () => {
   withRepo(({ wt, git, write, commit, unstaged }) => {
     commit();
     write('src.txt', 'changed, not staged\n');
@@ -300,7 +300,7 @@ test('staged additions, deletions and renames are not counted, and a change is c
 });
 
 // Catches: the last line repeating what was taken before the first lane.
-test('the last line is taken after the last lane: what a lane leaves or stages shows there', { skip: 'red-test-TC-1: no printed command writes the log' }, () => {
+test('the last line is taken after the last lane: what a lane leaves or stages shows there', () => {
   withRepo(({ fullRun }) => {
     const text = fullRun(GATE, DIRTY);
     assert.equal(firstLine(text)?.[2], '0', text);
@@ -317,7 +317,7 @@ test('the last line is taken after the last lane: what a lane leaves or stages s
 });
 
 // Catches: a first command that appends, so that a second run after a change never checks.
-test('a second full run replaces the log of the first', { skip: 'red-test-TC-1: no printed command writes or checks the log' }, () => {
+test('a second full run replaces the log of the first', () => {
   withRepo(({ git, write, fullRun, commit, check }) => {
     fullRun(GATE);
     write('src.txt', 'three\n');
@@ -329,7 +329,7 @@ test('a second full run replaces the log of the first', { skip: 'red-test-TC-1: 
 });
 
 // Catches: a not-run block the check cannot read, and a check that fails a log for a lane that is not the gate (e4).
-test('a lane that is not the gate command and was not run leaves the log checked, named with its why', { skip: 'red-test-AC-3: no printed command writes or checks the log' }, () => {
+test('a lane that is not the gate command and was not run leaves the log checked, named with its why', () => {
   withRepo(({ fullRun, commit, check }) => {
     const text = fullRun(GATE, [PARSER, 'no browser on this machine']);
     assert.ok(text.includes(`# lane: ${PARSER}\n`) && /^# exit not run: no browser on this machine$/m.test(text), text);
@@ -342,7 +342,7 @@ test('a lane that is not the gate command and was not run leaves the log checked
 });
 
 // Catches: e4 applied to the gate command too.
-test('the gate command marked not run makes the log not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('the gate command marked not run makes the log not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), block(PARSER), end());
@@ -355,7 +355,7 @@ test('the gate command marked not run makes the log not checked', { skip: 'red-t
 });
 
 // Catches: a project with no gate command where an unrun lane still counts.
-test('with no gate command, any lane marked not run makes the log not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('with no gate command, any lane marked not run makes the log not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), block(PARSER), end());
@@ -366,7 +366,7 @@ test('with no gate command, any lane marked not run makes the log not checked', 
 });
 
 // Catches: a check that dies, or says nothing, where the builder left no log.
-test('no log file is not checked', { skip: 'red-test-AC-3: no printed command checks the log' }, () => {
+test('no log file is not checked', () => {
   withRepo(({ check, commit }) => {
     commit();
     notChecked(check([GATE]));
@@ -374,7 +374,7 @@ test('no log file is not checked', { skip: 'red-test-AC-3: no printed command ch
 });
 
 // Catches: a check that skips over the first line, or searches for it further down.
-test('a first line that is missing or malformed is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a first line that is missing or malformed is not checked', () => {
   withRepo(({ check, made }) => {
     const { tree: t, head, end, block, save } = made();
     save(head(), block(GATE), end());
@@ -387,7 +387,7 @@ test('a first line that is missing or malformed is not checked', { skip: 'red-te
 });
 
 // Catches: a check that reads only one of the two trees, or compares them with each other and not with the commit.
-test('a first tree that is not the commit\'s tree is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a first tree that is not the commit\'s tree is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), end());
@@ -397,7 +397,7 @@ test('a first tree that is not the commit\'s tree is not checked', { skip: 'red-
   });
 });
 
-test('a last tree that is not the commit\'s tree is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a last tree that is not the commit\'s tree is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), end());
@@ -408,7 +408,7 @@ test('a last tree that is not the commit\'s tree is not checked', { skip: 'red-t
 });
 
 // Catches: the commit's tree read from the index or the files, and a log of earlier content that passes.
-test('the log is held to the commit: staged work after it changes nothing, a log of other content is not checked', { skip: 'red-test-AC-3: no printed command checks the log' }, () => {
+test('the log is held to the commit: staged work after it changes nothing, a log of other content is not checked', () => {
   withRepo(({ git, write, commit, check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), end());
@@ -420,7 +420,7 @@ test('the log is held to the commit: staged work after it changes nothing, a log
   });
 });
 
-test('unstaged 1 at the start is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('unstaged 1 at the start is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), end());
@@ -430,7 +430,7 @@ test('unstaged 1 at the start is not checked', { skip: 'red-test-TC-1: no printe
   });
 });
 
-test('unstaged 1 at the end is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('unstaged 1 at the end is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), end());
@@ -440,7 +440,7 @@ test('unstaged 1 at the end is not checked', { skip: 'red-test-TC-1: no printed 
   });
 });
 
-test('a log with no last line is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a log with no last line is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), end());
@@ -452,7 +452,7 @@ test('a log with no last line is not checked', { skip: 'red-test-TC-1: no printe
   });
 });
 
-test('a lane with no exit is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a lane with no exit is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), block(PARSER), end());
@@ -465,7 +465,7 @@ test('a lane with no exit is not checked', { skip: 'red-test-TC-1: no printed co
 });
 
 // Catches: a check that reads whatever blocks there are, and never compares them with the set.
-test('a lane of the set with no block is not checked, and is named', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a lane of the set with no block is not checked, and is named', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), block(PARSER), end());
@@ -477,7 +477,7 @@ test('a lane of the set with no block is not checked, and is named', { skip: 're
   });
 });
 
-test('blocks in another order than the set are not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('blocks in another order than the set are not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), block(PARSER), end());
@@ -488,7 +488,7 @@ test('blocks in another order than the set are not checked', { skip: 'red-test-T
 });
 
 // Catches: a check that stops reading once it has found every lane of the set.
-test('a block of a lane that is not in the set is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a block of a lane that is not in the set is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), end());
@@ -499,7 +499,7 @@ test('a block of a lane that is not in the set is not checked', { skip: 'red-tes
 });
 
 // Catches: a lane matched by how its name starts or by what it holds.
-test('a block of a lane whose name only begins like the set\'s is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a block of a lane whose name only begins like the set\'s is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE), end());
@@ -512,7 +512,7 @@ test('a block of a lane whose name only begins like the set\'s is not checked', 
 });
 
 // Catches: the first line like an exit taken for the lane's exit, so that a red lane is called checked and not named.
-test('a red lane whose output holds a line like a good exit is not passed over', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a red lane whose output holds a line like a good exit is not passed over', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(RED, 'ok'), end());
@@ -526,7 +526,7 @@ test('a red lane whose output holds a line like a good exit is not passed over',
 });
 
 // Catches: "the full run" taken for the lane the new test belongs to.
-test('a log that holds only the lane that owns the test is not checked', { skip: 'red-test-AC-3: no printed command checks the log' }, () => {
+test('a log that holds only the lane that owns the test is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(PARSER), end());
@@ -536,7 +536,7 @@ test('a log that holds only the lane that owns the test is not checked', { skip:
 });
 
 // Catches: a check that takes any line like the last one for the end of the log.
-test('a log cut short is not checked, even where a lane\'s output holds a line like the last one', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a log cut short is not checked, even where a lane\'s output holds a line like the last one', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE, `ok\n${end()}\nmore`), block(PARSER), end());
@@ -555,7 +555,7 @@ test('a log cut short is not checked, even where a lane\'s output holds a line l
 });
 
 // Catches: blocks picked out by searching for "# lane:" and "# exit" anywhere, so that another lane's output stands in.
-test('a lane that never ran, whose lines stand in another lane\'s output, is not checked', { skip: 'red-test-TC-1: no printed command checks the log' }, () => {
+test('a lane that never ran, whose lines stand in another lane\'s output, is not checked', () => {
   withRepo(({ check, made }) => {
     const { head, end, block, save } = made();
     save(head(), block(GATE, '# tests 3\n# pass 3'), block(PARSER), end());

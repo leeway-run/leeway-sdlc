@@ -301,7 +301,8 @@ task whose type says `redTests: false` goes straight to implementing.
    own content survives a failed tool call; an agent whose first call fails silently fabricates
    everything downstream.
 2. **Gate.** Independently run `git -C <worktree> status --short` and `git -C <worktree> diff --cached --stat` and compare against
-   what the brief reported. That comparison is what catches a round that never happened.
+   what the brief reported. That comparison is what catches a round that never happened. After the commit, check the
+   log of the implementer's full run against that sha; one that does not check out stops nothing.
 3. Commit and push the task branch, then record the round (see the records table). Not a summary: the
    full brief, because nothing else keeps it.
 4. Delegate to the reviewer, at the `review` depth the process sets (`light`, `standard` or
