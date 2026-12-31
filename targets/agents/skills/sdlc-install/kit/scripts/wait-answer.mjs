@@ -20,8 +20,8 @@
 // failure is a failed check: the wait is started again after the gaps of --first and --cap, and <max-failures> in a row exit 3 or 4.
 // A wait that ran over a minute starts the count and the gaps again.
 //
-// Each call runs in a process group of its own, which is killed when the call is cut off and when the script gets SIGTERM, SIGINT or
-// SIGHUP; on Windows only the CLI itself is killed.
+// Each call runs in a process group of its own, which is killed when the call is cut off and when the script gets SIGTERM, SIGINT,
+// SIGHUP or SIGQUIT; on Windows only the CLI itself is killed.
 //
 // Without the fast wait, each check runs `<cli> --server <url> --json issue get <ref>` and reads `escalations[]`, the entry whose `ref` is <ref> and `number` is N:
 // a parent's list also holds its sub-issues', oldest first, with numbers that collide.
@@ -112,6 +112,8 @@ const call = (o, words, limit) =>
       detached: process.platform !== 'win32',
     })
     running = child
+    child.stdout.setEncoding('utf8')
+    child.stderr.setEncoding('utf8')
     let out = ''
     let err = ''
     let done = false
@@ -159,9 +161,9 @@ const ending = (esc) => {
 
 const gaveUp = (o, deadline) => ({ code: EXIT.gaveUp, message: `no answer to ${o.ref} e${o.number} by ${new Date(deadline).toISOString()}` })
 
-const hasFastWait = async (o) => {
-  const r = await call(o, ['escalation', 'get', '--help'], o.callTimeout * 1000)
-  return r.code === 0 && /^\s+--wait\b/m.test(r.out)
+const hasFastWait = async (o, deadline) => {
+  const r = await call(o, ['escalation', 'get', '--help'], Math.min(o.callTimeout * 1000, deadline - Date.now()))
+  return r.code === 0 && /^[ \t]+--wait\b/m.test(r.out)
 }
 
 // Resolves how the script ends, or undefined to go on with the checks.
@@ -208,7 +210,7 @@ const check = async (o) => {
 
 const wait = async (o) => {
   const deadline = Date.now() + o.deadline * 1000
-  if (await hasFastWait(o)) {
+  if (await hasFastWait(o, deadline)) {
     const end = await fastWait(o, deadline)
     if (end) return end
   }
@@ -235,7 +237,7 @@ const wait = async (o) => {
 // Run only as a script, so a test can import `parse` without starting a wait.
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   // A group of its own does not get the terminal's signals: end it, then end by the same signal, as with no handler.
-  for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
+  for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP', 'SIGQUIT']) {
     process.once(signal, () => {
       stop()
       process.kill(process.pid, signal)
