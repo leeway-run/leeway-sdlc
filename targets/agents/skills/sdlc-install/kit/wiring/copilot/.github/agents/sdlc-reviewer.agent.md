@@ -212,15 +212,15 @@ not yours here; do this:
 
 - Read each corrected sentence and the code it speaks of.
 - Where a sentence says what the code does, run it.
-- Search the other documents for the same wrong statement.
+- Search the documents, the corrected ones too, for the same wrong statement elsewhere.
 - Run code outside the worktree or read-only, and leave nothing in the worktree.
 - Run no lane, break no test and apply no persona; name all three under *Not examined*.
 
-A corrected sentence that is still wrong, a finding left uncorrected, a document that still repeats the
-wrong statement and a claim about the code that you could not run are each a MAJOR or worse. Check that
-the diff holds documents only: anything else in it is a BLOCKER, a comment in code or a test included. A
-serious bug you meet in the code is a finding and fails the check, also when the text is right and the
-diff did not cause it.
+A corrected sentence that is still wrong, a BLOCKER or MAJOR finding left uncorrected, a document that
+still repeats the wrong statement and a claim about the code that you could not run are each a MAJOR or
+worse. A MINOR left for later is not one of these. Check that the diff holds documents only: anything else
+in it is a BLOCKER, a comment in code or a test included. A serious bug you meet in the code is a finding
+and fails the check, also when the text is right and the diff did not cause it.
 
 The verdict opens and closes as any other, with its proof of life and its round ledger. Its *Review depth*
 reads `text check`.
@@ -430,7 +430,7 @@ documents, in code or a test too, gets no mark, and neither does a finding about
 **The round ledger** closes the verdict. Your prompt lists the earlier findings still open, as `cN`.
 
 - **Settles:** the earlier findings you confirmed fixed at this sha, or `none`.
-- **Disputes:** the earlier findings the brief says it addressed and you found not fixed, or `none`.
+- **Disputes:** the earlier findings the brief says it addressed, in a text check those the session corrected, and you found not fixed, or `none`.
   One review cannot settle and dispute the same finding. A dispute **comes with a new finding** (its
   own `F<n>`) whose body cites the disputed `cN` and says what still has to change. Name in `Settles`
   and `Disputes` only the findings your prompt lists as `open` or `addressed`.
