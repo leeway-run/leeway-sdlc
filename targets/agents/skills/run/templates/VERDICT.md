@@ -10,7 +10,7 @@
 - **Only the docs:** yes | no
 - **Lanes run:** per lane, whether all of it ran or which tests, what was left out, and why. Name any lane you did not run and why not.
 - **Full run:** your prompt's `Full run:` line, or that it had none, and why where you ran all the tests.
-- **Red tests:** in round 0, each passing run against the stand-in checked against the test it names and each "why none" judged; after it, the freeze checked (`git -C <worktree> diff <round-0 commit> -- <frozen paths>` shows removed skip markers
+- **Red tests:** in round 0, each passing run against the stand-in checked against the test it names and each "why none" judged; with `Checked for gaps: yes`, which rows you reran, with each one's result, and what you looked for beyond the list; after it, the freeze checked (`git -C <worktree> diff <round-0 commit> -- <frozen paths>` shows removed skip markers
   and nothing else, or each change beyond that named in the brief's Frozen test fix section and judged against its three conditions), or "no round 0 for this task" when your prompt says no red tests ran.
 - **Verified:** yes, read directly | partially — say which findings were not confirmed by reading
 - **Not examined:** paths not read, lanes not run, behaviour not reachable from here. **A review
