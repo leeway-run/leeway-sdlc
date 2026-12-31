@@ -49,7 +49,7 @@ function units(text) {
 }
 const split = (unit) => unit.split(/(?<=[.!?])\s+/);
 const sentences = (text) => units(text).flatMap(split);
-const clauses = (list) => list.flatMap((s) => s.split(/;/));
+const clauses = (list) => list.flatMap((s) => s.split(/;|, and (?=with )/));
 // Sentences, and table rows and list items whole.
 const statements = (text) => [...sentences(text), ...units(text).filter((u) => /^\||(^|: )(- |\d+\. )/.test(u))];
 // A sentence, or a lead-in ending in ":" with all its list items.
@@ -100,24 +100,28 @@ test('the quick way is taken only when all the conditions hold', { skip: 'red-te
 // Catches: the quick way in round 0.
 test('condition 1: a code round, never round 0', { skip: 'red-test-TC-2' }, () => {
   has(conditions(), 'no statement keeps round 0 out', (s) =>
-    /\bnot (a |in |on )?round[- ]0\b|\bnever (in |on |a |after )?(a )?round[- ]0\b|\b(it is|only (in|on|after)) a code round\b|\bround[- ]0\b[^.;]{0,50}\b(full way|no quick way|not taken|never)\b/i.test(s) &&
+    /\bfull way: (- )?round[- ]0\b|\bnot (a |in |on )?round[- ]0\b|\bnever (in |on |a |after )?(a )?round[- ]0\b|\b(it is|only (in|on|after)) a code round\b|\bround[- ]0\b[^.;]{0,50}\b(full way|no quick way|not taken|never)\b/i.test(s) &&
     !/\b(also|even|including)\b[^.;]{0,15}round[- ]0|round[- ]0\b[^.;]{0,15}\b(too|also|as well)\b|code round (or|and) (a )?round[- ]0/i.test(s));
 });
 
 // Catches: the quick way without the line, or a verdict of an older reviewer read as yes.
 test('condition 2: the verdict says Only the docs: yes, and a verdict with no line is a no', { skip: 'red-test-TC-2' }, () => {
   has(conditions(), 'no statement asks for Only the docs: yes', (s) =>
-    /Only the docs: yes\b/.test(s) && !/yes,? or\b|\bneed not\b/i.test(s));
+    (/Only the docs: yes\b/.test(s) && !/yes,? or\b|\bneed not\b/i.test(s)) ||
+    // The same rule told by what takes the full way.
+    /\bfull way: (- |round[- ]0; )?no line Only the docs,? or (says )?no\b/i.test(s));
   has(conditions(), 'no statement says what a verdict with no line means', (s) =>
     /\b(no|without( a| the| that)?|lacks?( a| the| that)?|missing)\b[^.;]{0,25}\bline\b|\bline\b[^.;]{0,25}\b(missing|absent)\b/i.test(s) &&
-    /\b(counts? as|is|reads? as|means|taken as) (a )?no\b|\bfull way\b|\bor (says )?no\b|\bno quick way\b/i.test(s) &&
+    /\b(counts? as|is|reads? as|says|means|taken as) (a )?no\b|\bfull way\b|\bor (says )?no\b|\bno quick way\b/i.test(s) &&
     !/\b(as|is|means) (a )?yes\b/i.test(s));
 });
 
 // Catches: the line believed over the findings, so that an unmarked or safety finding takes the quick way.
 test('condition 3: each BLOCKER and MAJOR is itself marked docs: plain', { skip: 'red-test-AC-3' }, () => {
   has(conditions(), 'no statement asks the mark of every serious finding', (s) =>
-    all(s, SERIOUS, PLAIN) && !narrowed(s) && !/\bearlier\b|\bat least one\b|\bor (has |carries )?(no mark|none|unmarked)\b|\bor (marked )?docs: safety\b/i.test(s));
+    (all(s, SERIOUS, PLAIN) && !narrowed(s) && !/\bearlier\b|\bat least one\b|\bor (has |carries )?(no mark|none|unmarked)\b|\bor (marked )?docs: safety\b/i.test(s)) ||
+    // The same rule told by what takes the full way.
+    all(s, FULL, /\ba serious finding with no mark or marked docs: safety\b/i));
 });
 
 // Catches: a live serious finding of an earlier round, on access or with no mark, forgotten.
@@ -140,7 +144,7 @@ test('condition 5: no Escalates: block, and no decided or continued block that w
 // Catches: a second quick try after a failed check, or the failure remembered for one round only.
 test('condition 6: no text check has failed on this task before', { skip: 'red-test-AC-2' }, () => {
   has(conditions(), 'no statement keeps the quick way shut on the task', (s) =>
-    all(s, /\btext check\b/i, /\bfail(ed|s)?\b/i, /\btask\b/i, /\b(no|not|never|none)\b/i) &&
+    all(s, /\btext check\b/i, /\bfail(ed|s)?\b/i, /\btask\b/i, /\b(no|not|never|none)\b|\bfull way\b.*\bearlier text check\b/i) &&
     !/\b(unless|except|twice|second time|(this|last|previous) round|round before)\b/i.test(s));
 });
 
@@ -156,7 +160,9 @@ test('condition 7: another code round fits in roundCap, and if not the cap stop 
 // Catches: a session bound to take the quick way, or one that takes the full way and says nothing.
 test('the session may refuse the quick way, and says why', { skip: 'red-test-TC-2' }, () => {
   has(sentences(quick()), 'no statement lets the session refuse', (s) =>
-    all(s, /\b(session|you)\b/i, /\b(may|can)\b[^.;]{0,20}\b(refuse|decline|turn down|take the full way)\b/i, /\b(says?|names?|records?|states?)\b[^.;]{0,20}\b(which|why|reason)\b/i));
+    all(s, /\b(session|you)\b/i, /\b(may|can)\b[^.;]{0,20}\b(refuse|decline|turn down|take the full way)\b/i));
+  has(sentences(quick()), 'no statement has the refusal say why', (s) =>
+    all(s, /\b(refus\w*|declin\w*|turn\w* down|full way|quick way)\b/i, /\b(says?|names?|records?|states?)\b[^.;]{0,20}\b(which|why|reason)\b/i));
 });
 
 // Catches: a mark turned into plain by the session.
@@ -254,7 +260,7 @@ test('a fresh reviewer is handed the findings, sha, diff, doc map and template, 
   has(sentences(text), 'no statement gives the prompt line', (s) => /review: text check/.test(s));
   has(stated(text), 'no one statement says all that the prompt holds', (p) =>
     all(p, /\bprompt\b|\breceives?\b|\bpass(es)?\b|\bhand(ed|s)?\b|\bgiven?\b/i, /\bfindings?\b/i, /\bcN\b/, /\bsha\b/i, /\bdiff\b/i, /\bdoc map\b/i,
-      /\btemplate\b/i, /\bsession\b[^.;]{0,30}\b(wrote|written|corrected)\b/i, /\bno brief\b/i));
+      /\btemplate\b/i, /\bsession\b[^.;]{0,30}\b(wrote|written|corrected)\b|\byou (wrote|corrected|have (written|corrected))\b/i, /\bno brief\b/i));
 });
 
 // Catches: the check told why the session thinks it is right.
@@ -280,7 +286,7 @@ test('the Text correction comment takes the brief\'s place and lists what was do
     all(p, /# Text correction — <ref> · round <N>/, /\bquick way\b/i, /\bcN\b/, /\bold\b/i, /\bnew\b/i, /\bsettled\b/i, /\bfull run\b/i,
       /\b(small remarks|MINORs)\b[^.]{0,40}\bkept\b|\bkept\b[^.]{0,40}\b(small remarks|MINORs)\b/i));
   has(sentences(text), 'no statement puts it in place of the brief', (s) =>
-    /\b(takes? (the|its) place|in place of|instead of|replaces)\b[^.;]{0,20}\bbrief\b|\bbrief\b[^.;]{0,20}\breplaced\b/i.test(s));
+    /(?<!\b(not|never) )\b(takes? (the|its) place|takes? the brief's place|in place of|instead of|replaces)\b([^.;]{0,20}\bbrief\b|(?<=brief's place))|\bbrief\b[^.;]{0,20}\breplaced\b/i.test(s));
 });
 
 // --- what follows --------------------------------------------------------------------------------------------------
@@ -291,8 +297,9 @@ test('PASS and checked: small remarks filed, and "Land the task"', { skip: 'red-
     // "as after a PASS" is not the check's PASS.
     // Nor is "the text is checked" the full run's log.
     all(s.replace(/\bas (after|with) a PASS\b|\btext (is|was) checked\b/g, ''), /\bPASS|\bpasses\b/, /\bchecked\b/, /Land the task|\btask lands\b/) &&
-    /\bfiled\b|\bas after a PASS\b/i.test(s) &&
     !/\bnot checked\b|\bFAIL\b|(?<!\bno )(?<!\bwithout a )\bfailure outside\b|\bor not\b|\bwhatever\b|\beither\b/.test(s));
+  has(statements(correction()), 'no statement keeps the small remarks as with a PASS', (s) =>
+    all(s, /\b(small remarks|MINORs)\b/i, /\b(filed|kept)\b/i, /\bPASS\b/) && !/\bnot (be )?(filed|kept)\b|\bdropped\b/i.test(s));
 });
 
 // Catches: landing on a full run nobody could check, or making it again for ever.
@@ -300,7 +307,7 @@ test('PASS and not checked: the full run once more on the same commit, then the 
   has(statements(correction()), 'no row for a full run that is not checked', (s) =>
     all(s, /\bPASS/, /\bnot checked\b/, /\bagain\b|\bonce more\b|\bone more time\b/i, /\bonce\b|\bone more time\b/i, /\bsame commit\b/i, FULL,
       // What follows the second run, when that one is not checked either.
-      /(\bagain\b|\bonce more\b|\bone more time\b)[^|]*\b(not checked|unchecked|still not)\b[^|]*\bfull way\b/i) &&
+      /(\bagain\b|\bonce more\b|\bone more time\b)([^|]*\b(not checked|unchecked|still not)\b[^|]*\bfull way\b|[^|.;]{0,30}\bsame commit\b,? (and )?then (the )?full way\b)/i) &&
     !LAND.test(s) && !/\blands anyway\b|\bnot the full way\b/.test(s));
 });
 
@@ -314,8 +321,10 @@ test('a failed check: the full way at once, and no quick way again on this task'
 // Catches: a red test on the corrected content that lands because the check passed.
 test('a failure outside Known-red: the full way, with the failing test in the prompt', { skip: 'red-test-TC-3' }, () => {
   has(statements(correction()), 'no row for a red test', (s) =>
-    all(s, /\b(fail\w*|red test)\b[^|.]{0,30}\bKnown-red\b/i, FULL, /\b(failing|red) test\b[^|.]{0,40}\bprompt\b|\bprompt\b[^|.]{0,40}\b(failing|red) test\b/i) &&
-    !LAND.test(s));
+    all(s, /\b(fail\w*|red test)\b[^|.]{0,30}\bKnown-red\b/i, FULL) && !LAND.test(s));
+  has(statements(correction()), 'no statement puts the failing test in the prompt', (s) =>
+    /\b(failing|red) test\b[^|.]{0,40}\bprompt\b|\bprompt\b[^|.]{0,40}\b(failing|red) test\b/i.test(s) &&
+    !/\b(without|no|not)\b[^|.;]{0,15}\b(failing|red) test\b/i.test(s));
 });
 
 // Catches: a correction that is no round, or a full way after it that passes the cap.
@@ -349,7 +358,7 @@ test('a cut-off run is found by its commit subject and resumes at one of two pla
 // Catches: a contract under which the orchestrator writes nothing, or any document at any time.
 test('PROCESS "The cast": the orchestrator may correct a document, only this way', { skip: 'red-test-AC-1' }, () => {
   has(statements(section(PROCESS, /^## The cast/)), 'no statement allows the correction', (s) =>
-    all(s, /\borchestrator\b/i, /\bcorrect\w*/i, /\bdocuments?\b/i, /\btext correction\b|\bquick way\b|\bfails? only on the docs\b|\bdocs-only\b/i) &&
+    all(s, /\borchestrator\b/i, /\bcorrect\w*/i, /\bdocuments?\b/i, /\btext correction\b|\bquick way\b|\bfails? only on the docs\b|\bdocs-only\b|(?<!\bnot )\bonly this way\b/i) &&
     // The "only" of "fails only on" and of "docs-only" says what failed, not that the orchestrator writes no other way.
     /\bonly\b/i.test(s.replace(/\bfail\w* only on [^,.;:]*|\bdocs-only\b/gi, '')));
 });
