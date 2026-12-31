@@ -37,7 +37,7 @@ const MAX_DEPTH = 8
 class TooComplex extends Error {}
 
 // Verbs (the second word, after the resource) that only read.
-const READ_VERBS = new Set(['get', 'list', 'whoami', 'help', 'version'])
+const READ_VERBS = new Set(['get', 'list', 'read', 'whoami', 'help', 'version'])
 // Top-level commands that are not `<resource> <verb>`: these read, or (login, logout) write.
 const READ_COMMANDS = new Set(['whoami', 'help', 'version'])
 // Global flags that take a separate value, so the token after them is not a resource or verb.
@@ -275,7 +275,7 @@ export const judge = (command) => {
       block: true,
       message:
         `Blocked: ${reason}, and the orchestrator is the only writer to Leeway.\n` +
-        `You may read: leeway <resource> get|list, leeway whoami, leeway help, leeway version, and --help on any command.\n` +
+        `You may read: leeway <resource> get|list|read, leeway whoami, leeway help, leeway version, and --help on any command.\n` +
         `If the task needs a write, say so in your brief under Uncertainties, or return BLOCKED.`,
     }
   }
