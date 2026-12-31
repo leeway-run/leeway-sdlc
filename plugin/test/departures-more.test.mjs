@@ -50,9 +50,9 @@ function present(text, name) {
   return text;
 }
 
-test('a departure question is never merged, shared or left out, said before "On the answers"', () => {
+test('a departure question is never merged or shared, said before "On the answers"', () => {
   const all = blocks(present(section(skill, '### The departures'), 'PI "The departures"'));
-  const at = all.indexOf('A departure question is never merged, shared or left out because another answer settles it: each line in force has its own comment and escalation on its own story.');
+  const at = all.indexOf('A departure question is never merged or shared: each line in force that is not decided has its own comment and escalation on its own story.');
   assert.ok(at >= 0, 'the paragraph is missing');
   assert.ok((all[at + 1] || '').startsWith('**On the answers,**'), 'it is not directly before "On the answers"');
 });

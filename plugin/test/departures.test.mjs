@@ -259,8 +259,8 @@ test('P9c: a superseded question accepts nothing', () => {
   inDepartures('An earlier comment of that number, and one that holds other text, is superseded: its answer accepts nothing, and nothing is written on it.');
 });
 
-test('P37: each departure is a question, in the round its list is posted in', () => {
-  inDepartures('**Each departure is a question, in the round its list is posted in.**');
+test('P37: each other departure is a question, in the round its list is posted in', () => {
+  inDepartures('**Each other departure is a question, in the round its list is posted in.**');
 });
 
 test('P9d: each line in force with no question is asked', () => {
@@ -335,8 +335,8 @@ test('P42: the table is those two columns and four rows', () => {
   assert.equal(rows.length, 5);
 });
 
-test('P13a: row 1, a note with other wording writes nothing and is asked again', () => {
-  assert.equal(answerRows()[1], "| a note that gives other wording than the one shown, whichever option was picked | nothing is written. A new list keeps the line under its number with the note's wording as proposed, and the departure is asked again in the next round, on a new `# Departure question <n>: <ref>` comment naming the `eN` it follows |");
+test('P13a: row 1, a note with other wording is written when it decides the line, and else asked again', () => {
+  assert.equal(answerRows()[1], "| a note that gives other wording than the one shown, whichever option was picked | nothing is written. A new list keeps the line under its number with the note's wording as proposed. Where that makes it a decided line, it is written now; else the departure is asked again in the next round, on a new `# Departure question <n>: <ref>` comment naming the `eN` it follows |");
 });
 
 test("P13b: row 2, Keep the story's wording writes nothing to the body", () => {
@@ -441,8 +441,8 @@ test('P15a: no word of an AC changes any other way', () => {
   inDepartures('**No word of an acceptance criterion changes any other way.**');
 });
 
-test('P15b: not by the planner, step 3, a task or another answer', () => {
-  inDepartures('Not as the planner, not in step 3, not to make a task fit, not on the answer to another question.');
+test('P15b: not by the planner, step 3, a task or an answer that leaves it in doubt', () => {
+  inDepartures('Not as the planner, not in step 3, not to make a task fit, not on an answer that leaves one of a decided line\'s four conditions in doubt.');
 });
 
 test('P15c: the part prints no body write as the planner', () => {
@@ -659,13 +659,13 @@ const rowOpening = (heading, opening) => {
 
 test('P28a: the plan row lists a departure and asks it before the design doc', () => {
   const cell = rowOpening('## The process, read at runtime', '| `plan` |').split(' | ')[1];
-  const at = says(cell, 'A clause the plan would not deliver as worded is a departure: it is listed on the story in a comment opening `# Departures` and asked before the design doc (`plan-implementation`, "The departures").', 'the `plan` row');
+  const at = says(cell, 'A clause the plan would not deliver as worded is a departure: it is listed on the story in a comment opening `# Departures` and asked before the design doc, or written with no question where a person\'s earlier answer already decided it (`plan-implementation`, "The departures").', 'the `plan` row');
   assert.ok((sentences(cell)[at - 1] || '').endsWith('sends any gap back as one comment.'), 'it does not follow "sends any gap back as one comment."');
 });
 
 test('P28b: the owner row lets one clause be written on a yes', () => {
   assert.equal(rowOpening('## Before the plan: shaping', '| The body down to *Open questions for dev*'),
-    "| The body down to *Open questions for dev*: scope, `AC-n`, `OPEN:` lines | the product owner | `shape-feature`, or by hand in the same shape; one clause at a time by `plan-implementation` as `<alias>/agent`, on a yes to the wording a departure's question showed |");
+    "| The body down to *Open questions for dev*: scope, `AC-n`, `OPEN:` lines | the product owner | `shape-feature`, or by hand in the same shape; one clause at a time by `plan-implementation` as `<alias>/agent`, on a yes to the wording a departure's question showed, or on a person's earlier answer that already decided the clause |");
 });
 
 const gateItem = () => {
@@ -683,9 +683,9 @@ test('P28c-b: a departure the reviewer finds is a BLOCKER, never fixed as wordin
   saysAfter(gateItem(), 'A departure it finds is a BLOCKER and is never fixed as wording.', 'A re-review also gets', 'gate item 1');
 });
 
-test('P28d: the Records row departures names the three openings', () => {
+test('P28d: the Records row departures names the four openings', () => {
   const rows = tableRows('## Records');
   const at = indexIn(rows, (r) => r.startsWith('| departures |'), 'the Records row departures');
-  assert.equal(rows[at], '| departures | the list as a comment on the story by `<alias>/planner` opening `# Departures`, latest wins; one comment per departure opening `# Departure question <n>: <ref>` with one escalation on it; an accepted wording written into the criterion with `issue update <story> --stdin description` as `<alias>/agent`, then a comment opening `# Departure written` |');
+  assert.equal(rows[at], '| departures | the list as a comment on the story by `<alias>/planner` opening `# Departures`, latest wins; one comment per departure opening `# Departure question <n>: <ref>` with one escalation on it; an accepted wording written into the criterion with `issue update <story> --stdin description` as `<alias>/agent`, then a comment opening `# Departure written`; one a person\'s earlier answer already decided gets no question: its wording is written the same way, then a comment opening `# Departure decided` that quotes the answer |');
   assert.ok(at > indexIn(rows, (r) => r.startsWith('| technical criteria a story body points to |'), 'the technical criteria row'), 'it does not follow the technical criteria row');
 });
