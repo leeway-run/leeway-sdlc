@@ -17,6 +17,8 @@ const WRITE_VERBS = /\b(create|update|add|remove|record|raise|answer|link|unlink
 const FAKE = `
 import { appendFileSync, readFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
+// A CLI from before the fast wait: the help call exits 2 and is not recorded. The fast wait is tested in wait-answer-fast.test.mjs.
+if (process.argv.includes('--help')) process.exit(2)
 const log = process.env.FAKE_LOG
 const plan = JSON.parse(readFileSync(process.env.FAKE_PLAN, 'utf8'))
 const n = readFileSync(log, 'utf8').split('\\n').filter(Boolean).length
