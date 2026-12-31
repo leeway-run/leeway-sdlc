@@ -519,6 +519,16 @@ the marker on if it is required. Pass, in the prompt:
   to the `---` rule above `## Worked example`, and not one line more. The worked example is your reference, not
   part of the template.
 - The **lane commands** to run, and the failures already known to be red here (CONFIG's *Known-red*).
+- The **full run** the implementer logs, in every round, round 0 included: the **gate command**, named as such, then every
+  lane of CONFIG's *Lanes* table whose *Owns which changes* row the task's whole diff (earlier rounds' commits and this
+  round's staged work together) touches and the gate does not cover, in the table's order. Paste the table's rows and the
+  base sha, `git -C <task worktree> merge-base <story branch> HEAD`; after staging, the builder lists that diff's files with
+  `git -C <worktree> diff --cached --name-only --no-renames <base sha>`. With no such table, it is every lane the prompt
+  lists, in that order. A lane that cannot run on this machine still has its block in the log, marked
+  `# exit not run: <why>`; the log stays good unless that lane is the gate command, or the project names no gate command.
+- The **log's absolute path**: `<ref>-r<N>-full-run.log`, `<N>` being this round's iteration number, in the folder of
+  "Where `run`'s own files go". That folder exists before the builder starts: where it does not, write the log there, empty,
+  with the `Write` tool.
 - The **Required reading** rows from `.sdlc/CONFIG.md` whose paths the task touches, verbatim, with: "open each
   listed file before you change anything under its paths, and name each under *Rules read* in your brief". Paste
   them even where a hook injects them too: not every harness has that hook.
@@ -580,6 +590,8 @@ a step that fails stops the round.
    git -C <task worktree> rev-parse HEAD     # the round's sha
    ```
 
+   Then check the builder's log of its full run ("The builder's log", below).
+
 2. **Stalled-round check.** Read `iterations[].sha` (`leeway issue get <ref> --json`). The round is **stalled** if
    there was nothing staged to commit, or if `rev-parse HEAD` equals the `sha` of any recorded iteration (the server
    refuses every repeat: `sha_repeated`). A stalled round **records no iteration** (its spend still goes on the
@@ -636,6 +648,29 @@ a step that fails stops the round.
 round opens a new one. Rounds never interleave.** The brief opens `# Handoff brief — <ref> · round <N>` with `N`
 the iteration number, and the verdict is not a reply to the brief (the server refuses review flags on a reply,
 `invalid_parent`).
+
+#### The builder's log
+
+Check it after the commit, with the command below, at the path the implementer's prompt gave. Work out the set of lanes from the task's whole diff
+at this sha (`git -C <task worktree> diff --name-only --no-renames <story branch>...<sha>`), not from this round's commit or the brief:
+the full run of "Delegate to the implementer", in its order.
+
+```sh
+node -e 'const fs=require("fs"),[log,wt,sha,gate,...set]=process.argv.slice(1),check=()=>{const no=w=>["not checked: "+w];if(!fs.existsSync(log))return no("there is no log");const tree=require("child_process").execFileSync("git",["-C",wt,"rev-parse",sha+"^{tree}"],{encoding:"utf8"}).trim(),edge=k=>"# "+k+" · tree "+tree+" · unstaged 0",lines=fs.readFileSync(log,"utf8").replace(/\n+$/,"").split("\n");if(lines[0]!==edge("full run"))return no("the first line does not name this commit with nothing unstaged");if(lines.at(-1)!==edge("end"))return no("the last line does not name this commit with nothing unstaged");if(gate&&!set.includes(gate))return no("the gate command is not among the lanes given");const body=lines.slice(1,-1),out=["checked"];let i=0;for(const lane of set){if(body[i]!=="# lane: "+lane)return no("no block in its place for "+lane);let exit;while(!exit&&++i<body.length&&!body[i].startsWith("# lane: "))exit=/^# exit (\d+|not run: .*)$/.exec(body[i])?.[1];if(!exit)return no("no exit for "+lane);i++;if(exit.startsWith("not run")){const unrun="not run: "+lane+", "+exit.slice(9);if(!gate||lane===gate)return no(unrun);out.push(unrun)}else if(exit!=="0")out.push("exit "+exit+": "+lane)}return i===body.length?out:no("the log holds more than the lanes given")};console.log(check().join("\n"))' '<log>' '<task worktree>' '<sha>' '<gate command>' '<lane>'
+```
+
+In place of `'<lane>'` write every lane of the set, in order, the gate command among them, each in single quotes of its own.
+`'<gate command>'` is the gate command as it stands in the set, or `''` where the project names none. Write a `'` within one
+as `'\''`. It prints `checked` or `not checked: <why>`, and after `checked` a line for each lane whose exit is not 0 or that
+was not run. A lane not run that is not the gate command goes into the reviewer's line: `; not run here: <lane>, <why>`.
+
+Then read the log itself for two things, both only over the lanes that ran:
+
+1. Each exit is 0, or the lane's only failures are ones *Known-red* names.
+2. The log's totals are the ones in the brief's lane line, and no lane that has tests ran none.
+
+When either does not hold, the result is `not checked: <why>`, whatever the command printed. Not checked is no stop and no stalled
+round: the round goes on, and the reviewer runs all the tests. Nothing in the log is posted or pasted into a prompt.
 
 #### Before raising a block: do the criteria decide it?
 
@@ -737,6 +772,9 @@ the lane commands and the known-red list, and:
 - **The freeze, or its absence**: the frozen list and round-0 commit, or "no red tests ran" (see "The freeze"); when a frozen test
   was changed beyond its skip marker and named, that a frozen test was changed, that the prompt lists the files, and that the reviewer
   judges each against the three conditions; and "this is round 0" when it is.
+- **The full run**, in every review, the first, a repeat and round 0: one line from the check in "The builder's log",
+  `Full run: checked, <log path>` (with `; not run here: <lane>, <why>` where that holds) or
+  `Full run: not checked, <why>`, and nothing else about the full run.
 - **The round's commit.** Nothing is staged: the reviewer's definition speaks of the working state, and this prompt
   names the sha. The round's diff is `git -C <task worktree> diff <base>..<sha>`, where `<base>` is the previous iteration's sha or,
   for the first, `git -C <task worktree> merge-base <story branch> <sha>`.
@@ -1222,7 +1260,7 @@ round-0 attempts, its gate failures and where it landed (the story-branch commit
 spend. Every line can be rebuilt from Leeway, which is what makes it safe to lose.
 
 **After each task lands**, in the story worktree, run the gate command and every baseline-green lane whose *Owns which
-changes* row the task's diff touched. The reviewer ran the lanes on the task branch; the squash on the story branch
+changes* row the task's diff touched. The lanes ran on the task branch; the squash on the story branch
 is normally the same tree, and this run is what makes "normally" a fact.
 
 Where the sub-issue run asks a person for something (a spec amendment, a cap), there is no one in the

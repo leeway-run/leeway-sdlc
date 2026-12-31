@@ -28,7 +28,7 @@ Six roles, four of them subagents:
 | Planner | the orchestrator, before work starts | the design doc and the task breakdown | starts coding before the breakdown exists and the plan gate (if the type has one) has passed |
 | Divergence reviewer | `sdlc-divergence-reviewer` subagent | the coverage report: each acceptance and technical criterion to the task that delivers it and the check that proves it, and a recommended verdict; for a plan of more than one story, the review of its shared contract before any story is designed; and, before a story's tasks exist, the design review of its design doc; and, where a project has more than one story at the plan gate, the seam review | edit anything, write to Leeway, approve its own gate |
 | Implementer | `sdlc-implementer` subagent | code, tests, `git -C <worktree> add <paths>`, the handoff brief | commit, merge, push, write to Leeway |
-| Reviewer | `sdlc-reviewer` subagent | running the lanes, the diff review at the depth the process sets, the verdict | fix code, commit, write to Leeway |
+| Reviewer | `sdlc-reviewer` subagent | running the tests the change can affect (all of them where the full run was not checked), the diff review at the depth the process sets, the verdict | fix code, commit, write to Leeway |
 | Question reader | `sdlc-question-reader` subagent | saying, for each drafted question it is given, what it understands is being decided and what it did not understand | open anything, say which option is right, edit anything, write to Leeway |
 
 The human is not a role the loop plays. The human decides what only a human can, and is reached by an
@@ -301,11 +301,13 @@ task whose type says `redTests: false` goes straight to implementing.
    own content survives a failed tool call; an agent whose first call fails silently fabricates
    everything downstream.
 2. **Gate.** Independently run `git -C <worktree> status --short` and `git -C <worktree> diff --cached --stat` and compare against
-   what the brief reported. That comparison is what catches a round that never happened.
+   what the brief reported. That comparison is what catches a round that never happened. After the commit, check the
+   log of the implementer's full run against that sha; one that does not check out stops nothing.
 3. Commit and push the task branch, then record the round (see the records table). Not a summary: the
    full brief, because nothing else keeps it.
 4. Delegate to the reviewer, at the `review` depth the process sets (`light`, `standard` or
-   `adversarial`). It runs the lanes first and stops at a red one without reviewing code.
+   `adversarial`). It runs the tests the change can affect first, all of them where the full run was not checked,
+   and stops at a red one without reviewing code.
 5. Gate again, record the full verdict, then act on PASS or FAIL.
 
 **The round, and counting it.** A round is one **iteration** (the commit, the lane line and whether it

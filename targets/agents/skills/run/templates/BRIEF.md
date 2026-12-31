@@ -26,6 +26,7 @@ posts this brief.
   `none`. The first round of a task is always `none`. Name only the `cN` your prompt lists as live (`open` or `addressed`): a
   `disputed` or `settled` finding cannot be addressed again, and the verdict re-raises a disputed one as a new
   finding, whose `cN` is the one to name.
+- **Full run log:** the log's path and the tree its first line names, or `none` and why.
 
 ## What I built
 
@@ -196,6 +197,8 @@ This is what a filled brief looks like once the orchestrator has written the sha
 - **Passed:** yes
 - **Test minutes:** 2
 - **Addresses:** c2, c3
+- **Full run log:** `/home/sam/app/.worktrees/.run/LWY-12.3-r2-full-run.log`, tree
+  `9b1f4c07d2a6e5b38c0f1a4d7e92b6c5a0d3f8e1`
 
 ## What I built
 
