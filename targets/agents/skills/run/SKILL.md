@@ -84,7 +84,8 @@ reviewer reads; neither commits, and neither writes to Leeway.
 an adjective and a bird, lowercase and hyphenated (`quiet-wren`; it must match `^[a-z][a-z0-9-]{1,23}$`), picked as
 `PROCESS.md`, "The cast", says: at random from its lists, and not in the project's `activeAgents` (`leeway project get <KEY> <project.id> --json`) or the issue's `agents`, adding `-2`, `-3` when the pair is taken. Roles are `implementer`, `reviewer`, `planner` and `agent`. Your own words (a status, a stalled
 round, a cap, a merge) are `<alias>/agent`. Your subagents never write, so their entries are yours under their role:
-the iteration and the brief `<alias>/implementer`, the findings and the verdict `<alias>/reviewer`. A task resumed in
+the iteration and the brief `<alias>/implementer`, the findings and the verdict `<alias>/reviewer`. In a text correction
+("A text correction") the iteration and the comment in the brief's place are your own, `<alias>/agent`. A task resumed in
 a later session carries that session's alias, and the thread shows the handover. Reads carry no `--as`.
 
 **Git is enforced by a hook, Leeway by a hook and by prose.** `git-guard` blocks a governed agent's git writes and
@@ -345,7 +346,8 @@ converged mean the task is mis-specified, and that is a human decision.
    for as long as its tasks run; it is not moved per round. **Resuming a task:** the thread says where it stopped.
    The stage is the `to` of the last `step` entry that is not null (a task `in_review` or `blocked` has had its
    step cleared); the iterations and comments say which of the round's records are already written. Carry on from
-   the first thing not done, and write nothing twice.
+   the first thing not done, and write nothing twice. A round whose commit's subject starts `Text correction:`
+   resumes as "A text correction" says.
 
 #### Counting rounds
 
@@ -653,7 +655,7 @@ a step that fails stops the round.
 **One iteration and one brief per round; the verdict answers that same round, joined by `--iteration N`; the next
 round opens a new one. Rounds never interleave.** The brief opens `# Handoff brief — <ref> · round <N>` with `N`
 the iteration number, and the verdict is not a reply to the brief (the server refuses review flags on a reply,
-`invalid_parent`).
+`invalid_parent`). In a text correction the `# Text correction` comment takes the brief's place.
 
 #### The builder's log
 
@@ -883,22 +885,107 @@ edit to its body.
   for it, as for a FAIL, counted against `roundCap`. You may override a PASS: if a finding is under-rated and you can say why, send it
   back and record the reason as a comment from `<alias>/agent`. The override spends a round. A PASS that carries a
   missing proof at a rung in `blockingRungs` contradicts itself: send it back.
-- **FAIL** → set the step back: `leeway issue update <ref> --as <alias>/agent --step implementing` (it sets
-  `in_progress`; after a round-0 FAIL it is `--step red-tests` instead, which sets `in_progress` too). Hand the **full
-  verdict** and the `cN` of each live finding (including the new one a dispute brought) to the implementer, and
+- **FAIL** → first see whether it takes the quick way, a text correction (below). Where it does not, the full way: set
+  the step back: `leeway issue update <ref> --as <alias>/agent --step implementing` (it sets `in_progress`; after a
+  round-0 FAIL it is `--step red-tests` instead, which sets `in_progress` too). Hand the **full verdict** and the `cN` of each live finding (including the new one a dispute brought) to the implementer, and
   repeat from "Delegate to the implementer". **Nothing is merged on a FAIL.** The next round's commit sits on the
   same task branch, on top of this one.
+
+**Whether a FAIL takes the quick way.** A review that failed only on plain sentences in documents can be settled by
+"A text correction", below, with no new implementer.
+
+The quick way is taken only when all of these hold:
+
+1. It is a code round, not round 0.
+2. The verdict says `Only the docs: yes`. A verdict with no such line counts as `no`.
+3. Each BLOCKER and MAJOR in the verdict is itself marked `docs: plain`, whatever that line says. A finding with no
+   mark is never counted as plain.
+4. No earlier finding that is still live is a BLOCKER or MAJOR without the mark `docs: plain`. Live is a `fate` of
+   `open` or `addressed`, read after this verdict is posted.
+5. The verdict has no `Escalates:` block, and no decided or continued block waits for a round.
+6. No text check has failed on this task before. A verdict on the task whose *Review depth* reads `text check` and says
+   FAIL is one. It can itself say `Only the docs: yes`, and that line opens nothing.
+7. Another code round fits in `roundCap`, counted as under "Counting rounds".
+
+When 7 fails, raise the cap's stop as today ("The caps"). You may refuse the quick way for any reason: say which, in
+your report. You never change a mark to `docs: plain`: you are only ever stricter. In every other case the full way
+runs.
 
 **The caps.** Count with the one-liner under "Counting rounds". A verdict of FAIL with the code rounds at `roundCap`
 (or round-0 attempts at `round0Cap`, see Round 0) is a stop: leave the sub-issue as it is and raise an escalation
 on it as `<alias>/agent`, `"type": "blocker"`, whose context gives each outstanding finding in a line of its own, what it
 says and its `cN`, and whose options are the human's real choices (for example "Re-scope the task", "Allow one more round", "Cancel it"), each with its argument, and wait on
 it ("Wait, then carry on"). A decided or continued block's extra round that would pass `roundCap` is not run, whether the block was a PASS verdict's `Escalates:` or a `BLOCKED` brief's `## Question`: the stop is hard stop 1, and its escalation's context names the decided or continued block
- and its `# Decided from the criteria` or `# Decided and continued` comment. **You may not override the cap.** Overriding a PASS and the cap together is the
+ and its `# Decided from the criteria` or `# Decided and continued` comment. A text correction whose full way would pass
+`roundCap` is hard stop 1 too. **You may not override the cap.** Overriding a PASS and the cap together is the
 pattern the cap exists to prevent.
 
 **Spend rounds on the risk, not on the artifact.** A round that only polishes a fix that was already correct buys
 nothing. Notice when you are spending one on it.
+
+#### A text correction
+
+Where "Then" takes the quick way, you correct the documents yourself and never approve your own text: a fresh reviewer
+checks it. A correction is a round: it is an iteration, so it counts under "Counting rounds" and spends one of
+`roundCap`. A failed review gets one correction.
+
+1. Set the step back as on any FAIL, `--step implementing`, with the round's start stamped in a call before it
+   ("Recording spend").
+2. **What the failed review listed comes first.** Before the correction, its *Proposed follow-ups* go through "What a
+   deferred finding becomes", as with a PASS. A security one is filed at once and is the hard stop it is today. Debt is
+   asked and a nit is filed. The text check does not look at code, so nothing would raise them again.
+3. **Correct the documents** the findings name, and any other document that repeats the same wrong statement. This is
+   a correction of documents only: never code, a comment in the code or a test. The reviewer's definition, "Findings,
+   anchors and the round ledger", says which files are documents. Run each corrected statement about what the code does
+   first. You may correct a MINOR about a document too, never one about access or data safety. The other MINORs are kept
+   as with a PASS.
+4. **The gate, before the commit.** Stage with `git -C <task worktree> add <paths>`. `git -C <task worktree> status
+   --short` then shows that every staged path is a document and nothing is unstaged or untracked. Anything else is taken
+   out, or the full way runs, your own edits taken back out first.
+5. Commit and push as a round does ("Gate, commit, push, record", steps 1 to 3, the builder's log being checked in the
+   next step), with a subject that starts `Text correction:`.
+6. **The full run and the text check, at the same time.** Where `HARNESS.md` says `governed-marker: required`, they go
+   one after the other instead: the full run and its records first (step 7), then the text check, because with the marker
+   on your own runs and writes count as the reviewer's.
+   - **The full run** is yours to make, in the task worktree: the set of lanes of "Delegate to the implementer", its log
+     at `<ref>-r<N>-full-run.log` as named there, written with the commands of the implementer's definition
+     (`agents/sdlc-implementer.md`), "The full run, and its log", and checked as "The builder's log" says. The lane line
+     is written from this log. A result of `not checked` does not hand the tests to the reviewer here: the table below
+     says what follows.
+   - **The text check:** delegate to a fresh **sdlc-reviewer**, as "Delegate to the reviewer" does.
+     Its prompt holds the line `review: text check` in place of the depth, the findings you corrected and those still
+     live, each with its `cN`, the sha and the round's diff (`git -C <task worktree> diff <previous iteration's sha>..<sha>`),
+     the doc map with its Required reading rows, the verdict template, the anchor rule and the *How it reaches Leeway*
+     paragraph, and that the session wrote the text and there is no brief.
+     Never give it your own view of why the text is right.
+7. **Record, when the full run has ended.** The iteration is yours: `leeway iteration record <ref> <sha> --as
+   <alias>/agent --json --tests "<lane line>" [--passed] --addresses '["c6"]' [--minutes <N>] [--testMinutes <N>] --note
+   "text correction: <paths>"`, `--addresses` naming the corrected findings and `--passed` only on a `checked` full run.
+   With no implementer, `--minutes` runs from the round's start stamp to this record, `--testMinutes` is the full run's,
+   and there is no `--tokens`: yours are on the round's orchestration record, whose span runs from that stamp to the
+   verdict posted. Then post a comment
+   in place of the brief, `leeway comment add <ref> --as <alias>/agent --json --stdin body <correction.md`: it takes the
+   brief's place. It opens `# Text correction — <ref> · round <N>` and says that the quick way was taken, per finding its
+   `cN`, the old sentence, the new one and how it was settled, the full run's result, and which small remarks are kept.
+   Then `--status in_review`.
+8. **The text check's verdict** is gated and posted as "Gate again, record, act" says, once the iteration is recorded,
+   with its `spend record` calls. What follows it is this table, not "Then"'s FAIL:
+
+| The text check | The full run | So |
+|---|---|---|
+| PASS | `checked`, no failure outside *Known-red* | as after a PASS: small remarks filed, "Land the task" |
+| PASS | `not checked`, for another reason than the last row's | the full run is made again, once, on the same commit; still not checked: the full way |
+| FAIL | either | the full way at once: a new implementer, then a full review. This task takes no quick way again |
+| PASS | a failure outside *Known-red* | the full way, with the failing test in the implementer's prompt |
+
+A second full run's result goes in a reply to the `# Text correction` comment. The full way here is "Then"'s: the text
+check's verdict and the `cN` of each finding still live go to a new implementer, and the reviewer of that round reviews
+in full. Count the cap before any full way from here ("The caps"): the correction spent a round, and with no code round
+left the cap's stop is raised first. You never land your own text without the check's PASS.
+
+**Cut off on the way.** The commit's subject, `Text correction:`, is how a later session finds the round. With that
+commit and no `# Text correction` comment, make the full run again and record from step 7, writing nothing twice. With
+the comment and no verdict, go on at the text check.
 
 ### Reading the answers behind
 
@@ -1126,7 +1213,7 @@ indistinguishable from a real one. The final message *is* the brief; it is never
 ### The writes of one round, in order
 
 `X` is the iteration number. Every status in this table is set by an explicit `--step` or `--status`; no other row
-moves an issue.
+moves an issue. A text correction has no implementer and no brief: its writes are in "A text correction".
 
 | # | Step | Write |
 |---|---|---|

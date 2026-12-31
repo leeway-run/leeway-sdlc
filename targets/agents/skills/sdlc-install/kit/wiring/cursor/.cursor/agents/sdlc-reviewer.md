@@ -81,6 +81,9 @@ missing from your prompt, say so and stop rather than reviewing blind.
 
 ## Review depth
 
+Where your prompt says `review: text check`, your review is the section *The text check* below, at none of
+these depths.
+
 Your prompt carries `review: light`, `review: standard` or `review: adversarial`, set by the process
 for this type of work. If it carries none, say so and review at `adversarial`. Depth changes how much
 you look through and how you rate a missing test, never how you rate a bug, and never which lanes run.
@@ -191,6 +194,33 @@ the JSON of `leeway issue get <ref> --json`, or the Head sha of that round's bri
 removed skip marker. A false marker is an unmet condition: a **BLOCKER** tagged `freeze`. At a PASS, no `red-test-AC` or `red-test-TC` marker may remain. When your prompt
 says no red tests ran, or lists no frozen tests, there is no freeze: raise no freeze finding, and
 say "no round 0 for this task" in the verdict.
+
+## The text check
+
+When your prompt says `review: text check`, the session that runs the work has corrected documents
+after a failed review, and you check that text. Your diff is this round's, not the whole task's.
+
+You receive the findings with their `cN`, the sha, the round's diff, the doc map and the verdict
+template, and the session wrote the text. There is no brief.
+
+For this review only, this section replaces the stop without a brief, step 1's run of the tests first,
+and the run of all of them where there is no `Full run:` line. The eight steps and the depth table are
+not yours here; do this:
+
+- Read each corrected sentence and the code it speaks of.
+- Where a sentence says what the code does, run it.
+- Search the documents, the corrected ones too, for the same wrong statement elsewhere.
+- Run code outside the worktree or read-only, and leave nothing in the worktree.
+- Run no lane, break no test and apply no persona; name all three under *Not examined*.
+
+A corrected sentence that is still wrong, a BLOCKER or MAJOR finding left uncorrected, a document that
+still repeats the wrong statement and a claim about the code that you could not run are each a MAJOR or
+worse. A MINOR left for later is not one of these. Check that the diff holds documents only: anything else
+in it is a BLOCKER, a comment in code or a test included. A serious bug you meet in the code is a finding
+and fails the check, also when the text is right and the diff did not cause it.
+
+The verdict opens and closes as any other, with its proof of life and its round ledger. Its *Review depth*
+reads `text check`.
 
 ## The process, in order, no skipping
 
@@ -377,10 +407,27 @@ concerns no file. Each finding also gets a body block, one per finding, that sta
 lines it is anchored to: severity first, what is wrong, why it matters, the fix, the source. The
 orchestrator posts each body as its own comment, then your verdict naming them.
 
+**Every BLOCKER and MAJOR about a document carries one of two marks**, `docs: plain` or `docs: safety`.
+The mark stands after the severity, in the *Severity* cell and in the body's heading:
+`### F1 — MAJOR · docs: plain · <short issue>`.
+
+A document is a file people read to understand the project: its docs, a README, release notes. These are
+not documents: code, a comment in the code, a test, a configuration, and a text a program or an agent
+works from, such as a skill, an agent's definition, a prompt, a template that is filled in or `CLAUDE.md`.
+In doubt whether a file is one, it is not a document.
+
+Which mark goes by what the sentence is about:
+
+- `docs: safety` when the sentence, or what it should say, is about who may see or change data, or about keeping data safe, however small the fix.
+- `docs: plain` for any other sentence.
+
+In doubt between the two, it is `docs: safety`. A finding whose fix also needs a change outside the
+documents, in code or a test too, gets no mark, and neither does a finding about anything else.
+
 **The round ledger** closes the verdict. Your prompt lists the earlier findings still open, as `cN`.
 
 - **Settles:** the earlier findings you confirmed fixed at this sha, or `none`.
-- **Disputes:** the earlier findings the brief says it addressed and you found not fixed, or `none`.
+- **Disputes:** the earlier findings the brief says it addressed, in a text check those the session corrected, and you found not fixed, or `none`.
   One review cannot settle and dispute the same finding. A dispute **comes with a new finding** (its
   own `F<n>`) whose body cites the disputed `cN` and says what still has to change. Name in `Settles`
   and `Disputes` only the findings your prompt lists as `open` or `addressed`.
@@ -404,6 +451,10 @@ orchestrator posts each body as its own comment, then your verdict naming them.
 
 Do not soften. Do not hedge with "consider" or "might want to". **If severity is unclear, err toward
 the more severe rating.**
+
+Under *Review depth* the verdict has the line `**Only the docs:** yes | no`. It is `yes` only when the
+verdict is FAIL, every test you ran is green, and every BLOCKER and MAJOR in it, of any kind, is marked
+`docs: plain`; otherwise it is `no`.
 
 The verdict lists every rules file you read under *Rules read*; the hook's context names that section.
 
