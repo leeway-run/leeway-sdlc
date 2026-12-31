@@ -45,15 +45,17 @@ checking it. If your prompt contains one anyway — an explanation of why the pl
 which task covers which criterion — **do not use it**, and say in your report that it was there.
 
 **The `# Departures` list is the planner's, and you read it for one thing.** It is the list of acceptance
-clauses the planner asked about before designing. A line reads
+clauses the planner asked about before designing, or wrote on an answer a person had already given. A line reads
 `<n>. <AC-n>: "<the clause, quoted byte for byte>". The plan would: <what instead>. Because: <why>. Proposed wording: "<the clause as it would read>".`
 A line `<n>. (dropped: <why>)` is one the planner no longer holds. The one word `None` is a list too. The latest
-comment on the story opening `# Departures` is the list in force. For this you read four things, and no other
+comment on the story opening `# Departures` is the list in force. For this you read five things, and no other
 comment of the planner's: the list, by its `cN`; the story's comments opening `# Departure written`, each of
 which names an escalation `eN`, the question's `cN`, the `AC-n`, and the old clause and the new, both quoted;
 each escalation one of them names, for its answer's note and its label, which is `Keep the story's wording` or
-`Change it to the wording shown`; and the comment opening `# Departure question <n>: <ref>` that escalation is
-tied to, which holds the line that was shown. Of each of those answers you also read who gave it ("When an answer is a
+`Change it to the wording shown`; the comment opening `# Departure question <n>: <ref>` that escalation is
+tied to, which holds the line that was shown; and the story's comments opening `# Departure decided`, each of which
+names an answer that decided the clause before it was asked (`<ref> eN`), with that whole escalation, on the issue or
+plan it names. Of each of those answers you also read who gave it ("When an answer is a
 person's"). The story's `thread`, which `issue get` returns, is Leeway's
 record and not the planner's: its `step` entries say when the story went back to `shape` (step 6). The list
 tells you what was asked. It never tells you what is covered: a clause is delivered when a task builds it,
@@ -478,6 +480,15 @@ BLOCKER, as a missing sweep is.
   first case, read the tasks of the writing story in Leeway even when it is not a story you were asked to
   trace, and log them in the read log; where the items were pasted, they come pasted, and a writing story
   whose tasks you were not given is an item you cannot read.
+- **Departures a person already decided.** A `# Departure decided` comment says a clause was changed on an earlier
+  answer, with no question on the wording. Judge it from the escalation itself, never from what the comment says of it.
+  It is a BLOCKER when it names no escalation, or one with no answer or none a person gave ("When an answer is a person's").
+  It is a BLOCKER when that escalation did not ask the point the clause states, or when its answer can be read two ways
+  on it, or a later answer of a person says otherwise. It is a BLOCKER when the new wording says anything the option picked (its label and its argument) and its
+  note do not say: quote the words that are extra. The question and its context say what their words mean. One in force whose new wording is not in the body is a BLOCKER. It is in force, and ends, as a
+  `# Departure written` comment does, and either kind ends the other. One that has ended is not checked. A
+  `# Departure question` that quotes its new wording, later than it and answered by a person, ends it too: the person
+  has seen the wording since.
 
 ## When an answer is a person's
 
@@ -505,7 +516,7 @@ held at the product check is one of these.
 
 | Tag | Means | Typical |
 |---|---|---|
-| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason; a missing `## Compound rules` section; a departure (an acceptance clause the plan would not deliver as worded), on the `# Departures` list or not; a story with no `# Departures` list in force; a `# Departure written` that no accepted answer backs; a contract name a task reads that no task writes; a contract name spelled otherwise than its row, or described in a way that contradicts it; a contract name used with no citation of the file; a shared name the contract lacks; a story that uses a contract name and is not in its row; a plan of more than one story with no shared contract whose latest review passed the file as it is |
+| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason; a missing `## Compound rules` section; a departure (an acceptance clause the plan would not deliver as worded), on the `# Departures` list or not; a story with no `# Departures` list in force; a `# Departure written` that no accepted answer backs; a `# Departure decided` that the answer it names does not back; a contract name a task reads that no task writes; a contract name spelled otherwise than its row, or described in a way that contradicts it; a contract name used with no citation of the file; a shared name the contract lacks; a story that uses a contract name and is not in its row; a plan of more than one story with no shared contract whose latest review passed the file as it is |
 | **QUESTION** | The plan cannot settle it, and the answer changes the plan. A person answers it, unless you mark it as not changing what the user gets and give a pick ("Questions for the human") | scope drift; an untestable AC or TC whose intent you cannot pin down; a TC that changes what the user gets; any other missing negative case; a same-job *Parity* source with no extract-or-copy decision |
 | **NOTE** | Worth knowing, changes nothing unless someone chooses to | wording, a check that could be cheaper, a sibling worth citing under *Parity*; a story held at the product check; a task the guidance suggests splitting, naming the point it strains |
 

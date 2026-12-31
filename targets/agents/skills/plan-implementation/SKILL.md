@@ -35,7 +35,7 @@ whatever happened.
    coverage report, the shared contract's review, the seam review with each story's seam findings, and a story's design
    review) are the only writes made `--as <alias>/reviewer`. Reads carry no `--as`. The one write this skill makes as
    `<alias>/agent` without being asked is an accepted departure's wording, with its `# Departure written` comment ("The
-   departures").
+   departures"). A decided line's wording, with its `# Departure decided` comment, is written the same way.
 3. **The process, and the story's type.** `<cli> --json process get <KEY>`, then `<cli> --json issue get <story>`:
    `issue.type`, `issue.step` (an object: `issue.step.id`, or null), `issue.description`, `comments`, `escalations`. **In this skill an issue's escalations are only the entries whose
    `ref` is that issue:** a story's list also carries its sub-issues', with numbers that collide. A sub-issue's open one, on
@@ -329,6 +329,7 @@ to the person as "The departures" says, in this round, and the story does not go
 something the plan you are about to write does not do. A plan that adds detail the clause does not mention is not
 one. It is not a product gap: a gap is something the story does not say (step 1), a departure is something it says
 and the plan would do otherwise. You do not design around it and you do not reword it: it is asked.
+The one exception is a line a person already decided, below.
 
 **List them before the first round goes out.** Walk every rule under every `AC-n` of the story, the lines of a
 "What must not happen" criterion too, against what step 2 showed and what you mean to build. Post the list as one
@@ -356,7 +357,29 @@ or changed.
 number, and only while that comment holds the line as it now reads. An earlier comment of that number, and one that
 holds other text, is superseded: its answer accepts nothing, and nothing is written on it.
 
-**Each departure is a question, in the round its list is posted in.** For each line in force that has no question,
+**A line a person already decided is written, not asked.** Never ask a person to confirm the sentence that follows from
+their own answer. A line in force with no question is **decided** when all four hold:
+
+- An answered escalation asked the point the clause states. It is on the story, or it names the story where it stands
+  (another issue, the Plan record or the project's plan).
+- A person answered it: the answer's `by.actor` is null, or its note opens as `PROCESS.md`, "An answer given
+  in the session", words it. An agent's own answer never decides a line.
+- The option picked and its note settle the point one way, and nothing a person said later says otherwise.
+- The proposed wording says what that option and its note say, and nothing more. The option is its label and its
+  argument; the question and its context say what their words mean, and add nothing.
+
+The line's `Because` names that answer as `<ref> eN`. Where one of the four is in doubt, the line is not decided, and it
+is asked as below. A decided line needs no question, wherever it is seen: no rule on a line in force with no question
+reaches it, it goes out in no round, and nothing waits on a person for it. Write its wording at once, as "Writing an
+accepted wording" says, with another comment in place of the one described there: as `<alias>/agent`, opening
+`# Departure decided`, holding the answer's `<ref> eN`, the option picked and its note, both quoted, the `AC-n`, and the
+old clause and the new, both quoted. The line is settled once that comment stands. Name each one in the session, in one
+line, with the old clause and the new.
+
+**A person who objects to a decided line is asked.** Post a new list whose line quotes the clause as it now reads and
+proposes what they want: what they said is later than the answer, so the line is not decided by it.
+
+**Each other departure is a question, in the round its list is posted in.** For each line in force that has no question,
 post one top-level comment on the story opening `# Departure question <n>: <ref>`, holding the line, then raise
 that departure's escalation with `<raise>` as step 0 says, `"type": "clarification"`, on the story, with
 `"comment"` that comment's `cN`, the clause and the proposed wording quoted in full in `"context"`, the round's
@@ -378,14 +401,14 @@ human the same way.
 says, and wherever it is seen (on resume, at step 3 or at step 8), it goes out as the next round: its question
 comment, its escalation and the wait, then a new `# Interview closed` once the answer is acted on.
 
-A departure question is never merged, shared or left out because another answer settles it: each line in force has its
-own comment and escalation on its own story.
+A departure question is never merged or shared: each line in force that is not decided has its own comment and
+escalation on its own story.
 
 **On the answers,** per departure, to its line's question and no other, the first row that fits:
 
 | The answer | So |
 |---|---|
-| a note that gives other wording than the one shown, whichever option was picked | nothing is written. A new list keeps the line under its number with the note's wording as proposed, and the departure is asked again in the next round, on a new `# Departure question <n>: <ref>` comment naming the `eN` it follows |
+| a note that gives other wording than the one shown, whichever option was picked | nothing is written. A new list keeps the line under its number with the note's wording as proposed. Where that makes it a decided line, it is written now; else the departure is asked again in the next round, on a new `# Departure question <n>: <ref>` comment naming the `eN` it follows |
 | `Keep the story's wording` | nothing is written to the body, and the plan delivers the clause as worded |
 | `Change it to the wording shown`, and a `# Departure written` comment names its `eN` | it is done |
 | `Change it to the wording shown`, and none does | write it, below |
@@ -406,10 +429,11 @@ story, as `<alias>/agent`, opening `# Departure written`: the `eN`, the question
 clause and the new, both quoted. **Neither fits**, because the clause is gone or occurs twice: the body changed
 since the question, so write nothing. Post a new list instead: its line quotes the
 clause as it now reads, with as much of its rule as makes it occur once, or is a dropped line where the clause is
-gone. A line that changed has no question, so it is asked again in the next round.
+gone. A line that changed has no question, so it is asked again in the next round. One that is still a decided line is
+written instead.
 
 **No word of an acceptance criterion changes any other way.** Not as the planner, not in step 3, not to make a
-task fit, not on the answer to another question.
+task fit, not on an answer that leaves one of a decided line's four conditions in doubt.
 
 **A departure seen later**, while designing, writing a `TC-n`, cutting tasks or at step 8, halts that story's
 writing: a new list is posted and the departure goes out as the next round, as a missed first-round decision does.
@@ -419,7 +443,7 @@ recheck every `TC-n` and task that serves it, as step 3 says for a re-plan.
 ### The first round
 
 **The story's `# Departures` list is posted first**, unless one is in force, and each of its departures is a question
-of this round ("The departures").
+of this round ("The departures"). A decided line is not one of them: it is written now.
 
 **Every open decision that depends on no other answer goes out together**, so one sitting answers them, and the ones
 that shape the plan most are among them. Check the round first (step 0): where one answer would settle or change
@@ -798,7 +822,8 @@ Nor before the story's departures are settled ("The departures"). A story with n
 first. A line in force with no question goes out as the next round, whatever the story's `# Interview closed` says. A
 line in force whose question is not answered goes back to "The developer interview". An answer whose note gives other
 wording is acted on first, as "On the answers" says. An accepted wording with no `# Departure written` is written
-first. Nor, in a plan of more than one story, before the shared contract passed its review ("The shared contract").
+first. So is a decided line with no `# Departure decided`. Nor, in a plan of more than one story, before the shared
+contract passed its review ("The shared contract").
 
 **The design doc, when the type's `plan` step has `params.designDoc: true`.** In the repo, versioned with the
 code, at *Plans directory* in `.sdlc/CONFIG.md`: `<dir>/<story ref lower>-<slug>.md`. Cover: data model, layer
@@ -1293,7 +1318,8 @@ however it returns. Pass:
   of every story whose body points to one.**
   Paste too each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and
   the answer of each escalation those name, and the story's `thread` entries of kind `step`. Each such answer is pasted
-  as read, with its `by.actor` and its note, never a name alone. In a plan with a shared
+  as read, with its `by.actor` and its note, never a name alone. Paste too its `# Departure decided` comments, each
+  with the whole escalation it names: question, options and answer. In a plan with a shared
   contract, paste too the latest comment on the Plan record opening `# Shared contract review:`, and the description of
   every task of each story a row's `Written by` names. In a project served by its plan, the plan's updates opening
   `# Shared contract review:` are pasted as the Plan record's comments would be.
@@ -1490,7 +1516,8 @@ For each round, edit the items, then reply to the report (`comment add <story> -
 **A departure is never a wording fix.** A BLOCKER for a clause the plan would not deliver as worded, for a story with
 no list in force, or for a `# Departure written` no accepted answer backs opens a decision, so it is never listed in a
 `# BLOCKERs fixed` reply: the story stays at the plan gate with its report, and the next plan asks it ("The
-departures"). It is the BLOCKER of the story it names and returns no other story.
+departures"). A BLOCKER for a `# Departure decided` its answer does not back is not one either: that line is asked.
+It is the BLOCKER of the story it names and returns no other story.
 
 Raise the QUESTIONs, when the report has any (below), wait on them and apply their answers. A QUESTION decided at the
 gate (below) is not raised, unless a person reopens its line. Then, with QUESTIONs
