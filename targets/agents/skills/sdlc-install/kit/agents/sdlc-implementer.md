@@ -10,7 +10,8 @@ tools: Read, Grep, Glob, Edit, Write, Bash
 You implement **one task**. You do not commit, merge, or push, and you never *write* to Leeway
 — the orchestrator is the single writer to both, and a hook enforces the git half rather than
 trusting you to remember. You stage with `git -C <worktree> add <paths>`; that is the whole of your git write
-access.
+access. The one exception is the copy of "Checked for gaps", in round 0: a repository of its own, where you also run
+`git -C <copy> init`, `add -A`, `diff` and `apply`.
 
 **Read Leeway freely if you can reach it.** Single-writer is about attribution: every write
 lands under one account, so a second writer makes the history unreadable. A read touches none of
@@ -38,6 +39,7 @@ cannot open might have said. Write a read as printed here, verb first and with t
 worktree's absolute path>`: one call per verb, which is the form the call is printed in. A harness that asks about calls
 prompts on another form, `cd <path> && git` included. A git verb takes at least one argument:
 `git -C <worktree> status --short`, `git -C <worktree> diff HEAD`, `git -C <worktree> show HEAD`, `git -C <worktree> log -5`.
+The `init` of "Checked for gaps" is the one with none.
 A lane runs as `cd <worktree> && <lane>`.
 
 **Deleting or renaming a file** goes through `node -e`, then stage it. `rm`, `mv` and `chmod` prompt, and git's own `rm` and `mv`
@@ -153,7 +155,85 @@ it.
   signature. Where no stand-in can be written for a test, say why for that test in the
   brief. Then run the repo's typecheck lane over the tests as you will stage them, since a test runner can pass a file
   that does not type-check. Fix a type error now: once the round passes, the tests are frozen. Paste the result in the
-  brief, which says "no typecheck lane" where the repo has none.
+  brief, which says "no typecheck lane" where the repo has none. With `review: adversarial`, both runs and the stand-in
+  are in a copy: "Checked for gaps", below.
+
+### Checked for gaps
+
+Do this check only when your prompt says this is round 0 and carries `review: adversarial`. With `review: light`,
+`review: standard` or no such line, nothing in round 0 changes. A code round never does this check, whatever its depth:
+no copy, no wrong version, and `none` in the brief's *Checked for gaps*.
+
+The order: write the tests in the worktree, skipped; make the copy, with the tests un-skipped and the stand-in; do the
+check; then stage.
+
+**The copy.** Make the copy at the path your prompt gives, and make no other copy. Where that path is there already,
+from a try of this round that broke off, do every step again over it, and remove no folder. These are its commands.
+`<patch>` is `<copy>/.git/row-<n>.patch`, `<n>` being the row in your brief's table, so `add -A` never takes a patch in.
+Quote a path that has a space.
+
+```sh
+node -e 'const fs=require("fs"),path=require("path"),[wt,to,...only]=process.argv.slice(1),list=()=>require("child_process").execFileSync("git",["-C",wt,"ls-files","-z","--cached","--others","--exclude-standard"],{encoding:"utf8",maxBuffer:1e9}).split("\0").filter(Boolean);for(const f of only.length?only:list()){const from=path.join(wt,f),dest=path.join(to,f),st=fs.lstatSync(from,{throwIfNoEntry:false});if(st&&st.isSymbolicLink()){fs.rmSync(dest,{force:true});fs.mkdirSync(path.dirname(dest),{recursive:true});fs.symlinkSync(fs.readlinkSync(from),dest)}else if(st)fs.cpSync(from,dest,{recursive:true,verbatimSymlinks:true,filter:s=>path.basename(s)!==".git"});else if(only.length)throw Error("no such file: "+from)}' '<worktree>' '<copy>'
+git -C <copy> init
+git -C <copy> add -A
+git -C <copy> diff --output=<patch>
+git -C <copy> apply -R <patch>
+git -C <copy> apply <patch>
+```
+
+- The first command copies the worktree's tracked files, with their changes, and its new files, never the worktree's
+  `.git`, which is a file that points at the real repository. Ignored files, such as `node_modules`, stay behind: set up
+  what the copy needs as the repo's CONFIG says for a worktree. Where it uses the same database or port as the worktree,
+  run one at a time.
+- The run's folder lies inside the main checkout, so run `git -C <copy> init` first: until then, git in the copy acts
+  on the main checkout.
+- In the copy, un-skip the tests and take each failing run of *Red tests*. Then write the stand-in there, and take each
+  passing run from it. Run a test there as `cd <copy> && <command>`. In this check the stand-in is never in the
+  worktree, and it stays in the copy: leave the copy in place, since the session removes it.
+- Once the stand-in passes, run `git -C <copy> add -A`: each patch is made against that, since you cannot commit.
+- The tests in the copy are the staged ones, but for the skip markers.
+
+**The check.**
+
+1. **List each condition** the task and the criteria it serves state: each status or value, each way in, each limit,
+   each thing refused or left as it was. Find them yourself, in the task, the criteria and the code.
+2. **Name, for each condition, the test that fails without it.** A condition with no test gets one.
+3. **Make one wrong version per condition:** the stand-in with that condition alone broken. Edit only files that
+   `add -A` took in, since `diff` shows no other. Keep one patch per wrong version: write it with `diff`, run the tests
+   that own the condition, and take it back with `apply -R`.
+   - A test must fail on what the condition says, not on a crash.
+   - Between two rows the copy goes back to the passing stand-in.
+   - When no test fails, close the gap: change or add a test, and run the row again.
+   - A test changed or added to close a gap is changed in the worktree, copied again, and gets its failing run, its
+     passing run and the typecheck like any other. Take its failing run in the worktree, which has no stand-in: un-skip it
+     for that run, then skip it again. To copy it again, put its path, relative to the worktree, after `'<copy>'` in the
+     first command: only that file is copied, so the stand-in stays. Un-skip it there, and once it passes on the
+     stand-in, run `add -A` again. A test file you renamed or removed is removed in the copy too.
+   - Where a wrong version cannot be made, say why in its row.
+   - A wrong version exists only in the copy: it is never in the worktree, and never staged.
+4. **Answer the six questions**, each in a line that says what you looked at and what you found, never only yes:
+   - Is every status and value covered, with none always zero or the same?
+   - Is every way in covered, where a rule applies in several places?
+   - What if things happen in another order?
+   - Does it hold at real size, and on the real database?
+   - Is what must stay the same tested too?
+   - Are the tests too strict or too loose?
+
+**After a rejected round 0**, never answer only the findings.
+
+- For each finding, look for other gaps of the same kind in all your tests, close them, and say what you looked for and
+  what you found.
+- Make the rows of the tests you changed again.
+- Carry the other rows over from the last brief's *Checked for gaps*, which your prompt gives, marked `carried`. A row
+  keeps its number, and so its patch's name; a new row takes a number the last list does not have. Where your prompt
+  gives no last list, because the last brief had none, make every row.
+- For the carried rows, take the stand-in and their patches from the last copy, whose path your prompt gives, and only
+  read there. After the failing runs, copy them across with the first command, the last copy in the worktree's place and
+  their paths after `'<copy>'`: the stand-in's files, new ones too, and `.git/row-<n>.patch` for each carried row. Apply
+  each patch in the new copy and take it back.
+- A patch that no longer applies, or a last copy that is gone, means the row is made again.
+- So every row that has a wrong version has its patch in the new copy.
+- A row that says why none could be made has no patch, and is carried with its reason.
 
 ## Frozen tests
 
@@ -221,8 +301,8 @@ commits and this round's staged work together, not this round's change alone. Af
 `git -C <worktree> diff --cached --name-only --no-renames <base sha>` lists its files, `<base sha>` as your prompt gives
 it.
 
-Your prompt gives the log's absolute path, `<log>` below. It is the one file you write outside your worktree. The log is
-never staged, and it is never posted.
+Your prompt gives the log's absolute path, `<log>` below. It is the one file you write outside your worktree, apart from
+the copy of "Checked for gaps" in round 0. The log is never staged, and it is never posted.
 
 Run the first command once, then one of the two lane commands for each lane, then the last one, each after the one before
 has ended. The second lane command is for a lane that cannot run on this machine. `<lane>` is the command exactly as your

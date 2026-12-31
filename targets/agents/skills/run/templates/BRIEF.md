@@ -74,6 +74,22 @@ red tests.
 | Test | Criterion | Skip marker | Failure when un-skipped (verbatim) | Passes against the stand-in (verbatim), or why none |
 |---|---|---|---|---|
 
+In a round 0 with `review: adversarial`, both runs and the stand-in are in the copy of *Checked for gaps*, and the
+stand-in stays there.
+
+## Checked for gaps
+
+Write `none` unless this is round 0 with `review: adversarial`. The implementer's "Checked for gaps" says how it is done.
+
+One line per condition, a carried row marked `carried`:
+
+| # | Condition | Test that fails without it | Wrong version (its patch, in a few words) | Failure (short, verbatim), or why none could be made |
+|---|---|---|---|---|
+
+Then the six questions, one line each: what you looked at and what you found.
+
+After a rejected round 0, one line per finding: the kind, where you looked and what you found.
+
 ## Frozen test fix
 
 Only when a frozen test needed a mechanical fix (the implementer's "Frozen tests"). One entry per frozen file
