@@ -71,6 +71,8 @@ const all = (s, ...patterns) => patterns.every((p) => p.test(s));
 const clauses = (s) => s.split(/;|,? \b(?:but|while|whereas)\b/i);
 
 const textCheck = () => section(REVIEWER, /^#{2,4} .*text[- ]check/i);
+// The reviewer's text without that section, so that its sentences do not stand in for a rule of every review.
+const outsideTextCheck = () => (/^#{2,4} .*text[- ]check/im.test(REVIEWER) ? REVIEWER.replace(textCheck(), '') : REVIEWER);
 const template = () => VERDICT.slice(0, VERDICT.indexOf('\n## Worked example'));
 const example = () => VERDICT.slice(VERDICT.indexOf('\n## Worked example'));
 
@@ -297,14 +299,15 @@ test('guard: the depth table has the three depths of the process and no other', 
 
 // Guard: holds today. Catches: the severities or the verdict rules changed to fit the marks.
 test('guard: any BLOCKER or MAJOR still fails, only MINORs pass, and an unclear severity is the more severe one', () => {
-  const rules = sentences(section(REVIEWER, /^## Verdict rules/));
-  has(rules, 'FAIL on a BLOCKER or MAJOR', (s) => all(s, /\bFAIL\b/, /\bBLOCKER\b/, /\bMAJOR\b/) && !NEGATED.test(s));
+  const rules = sentences(section(outsideTextCheck(), /^## Verdict rules/));
+  // The rule on the line Only the docs names FAIL, BLOCKER and MAJOR too.
+  has(rules, 'FAIL on a BLOCKER or MAJOR', (s) => all(s, /\bFAIL\b/, /\bBLOCKER\b/, /\bMAJOR\b/) && !NEGATED.test(s) && !/\bdocs\b|\byes\b/i.test(s));
   has(rules, 'PASS on MINORs only', (s) => all(s, /\bPASS\b/, /\bonly\b/i, /\bMINOR/));
   has(rules, 'unclear severity', (s) => all(s, /\bseverity\b/i, /\bunclear\b|\bdoubt\b/i, /\bmore severe\b|\bhigher\b/i));
 });
 
 // Guard: holds today. Catches: the stop without a brief dropped from every review to make room for the text check.
 test('guard: a review with no brief in its prompt still stops', () => {
-  has(sentences(REVIEWER), 'no sentence stops a review without a brief', (s) =>
+  has(sentences(outsideTextCheck()), 'no sentence stops a review without a brief', (s) =>
     all(s, /\bbrief\b/i, /\bmissing\b|\bwithout\b|\bno brief\b/i, /\bstops?\b/i) && !/\b(not|never) stops?\b|\bcarry on\b/i.test(s));
 });
