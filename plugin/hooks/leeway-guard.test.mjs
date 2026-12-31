@@ -6,6 +6,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
+import { judge } from './leeway-guard.mjs'
 
 const GUARD = fileURLToPath(new URL('./leeway-guard.mjs', import.meta.url))
 const IMPLEMENTER = 'leeway-sdlc:sdlc-implementer'
@@ -236,3 +238,153 @@ test('K22: a governed agent is refused the raise script with --plan, and may wai
   assert.match(result.stderr, /raise script raises an escalation/)
   expectExit('leeway-sdlc-wait-answer --server https://app.leeway.run --plan p LWY-L1 e1 -- leeway', 0)
 })
+
+// LWY-478.2: `issue read` is let through, and no write rides along with it.
+// Skipped tests marked "guard" already hold before the change; each pins what letting `read` through must not loosen.
+
+const GOVERNED_THREE = [IMPLEMENTER, REVIEWER, 'leeway-sdlc:sdlc-divergence-reviewer']
+const SERVER = 'https://app.leeway.run'
+
+// Each form a read verb passes in today.
+const FORMS = {
+  plain: (c) => `leeway ${c}`,
+  'server first': (c) => `leeway --server ${SERVER} ${c}`,
+  json: (c) => `leeway --json ${c}`,
+  'sh -c': (c) => `sh -c 'leeway ${c}'`,
+  xargs: (c) => `echo LWY-1 | xargs -n1 leeway ${c}`,
+  substitution: (c) => `echo $(leeway ${c})`,
+  'quoted substitution': (c) => `echo "$(leeway ${c})"`,
+}
+
+// Every write of CLI 0.3.0, and the two that change the stored credential.
+const WRITES = [
+  'clarification answer', 'clarification ask', 'clarification seen', 'comment add', 'dependency add',
+  'dependency remove', 'escalation answer', 'escalation mark', 'escalation raise', 'escalation update',
+  'invite create', 'invite resend', 'invite revoke', 'issue create', 'issue delete', 'issue move', 'issue update',
+  'iteration record', 'member remove', 'member update', 'organization create', 'organization update', 'plan ask',
+  'plan edit', 'plan post', 'pr link', 'pr unlink', 'process update', 'product create', 'product delete',
+  'product update', 'project archive', 'project create', 'project delete', 'project link', 'project unarchive',
+  'project unlink', 'project update', 'spend record', 'login', 'logout',
+]
+const argsOf = (write) => (write.startsWith('log') ? write : `${write} LWY-1`)
+// The refusal must name the write itself: a refusal of the `issue read` beside it would prove nothing.
+const reasonFor = (write) => (write.startsWith('log') ? `\`${write}\` changes` : `\`${write}\` writes`)
+
+const refusesFor = (command, write) => {
+  const verdict = judge(command)
+  assert.equal(verdict.block, true, `${command} was let through`)
+  assert.ok(verdict.message.includes(reasonFor(write)), `${command}: refused for another reason: ${verdict.message}`)
+}
+
+test('issue read passes for each governed agent in every form a read passes in', { skip: 'red-test-TC-2: issue read is not a read verb yet' }, () => {
+  const commands = [
+    ...Object.values(FORMS).map((form) => form('issue read LWY-1')),
+    `leeway --server ${SERVER} issue read LWY-1,LWY-2 --parts fields,description --json`,
+    `leeway --json issue read --productKey LWY --projectId abc --parts comments,escalations --after LWY-3`,
+    `echo LWY-1 | xargs -n1 leeway --server ${SERVER} issue read --parts fields --json`,
+    `sh -c "leeway --server ${SERVER} issue read LWY-1 --json"`,
+  ]
+  for (const agent of GOVERNED_THREE) for (const command of commands) expectExit(command, 0, agent)
+})
+
+test('escalation get passes for each governed agent in every form (guard)', { skip: 'red-test-TC-2: guard, holds today' }, () => {
+  for (const agent of GOVERNED_THREE) {
+    for (const form of Object.values(FORMS)) expectExit(form('escalation get LWY-1 e1'), 0, agent)
+  }
+})
+
+test('every write stays refused in every form (guard)', { skip: 'red-test-TC-2: guard, holds today' }, () => {
+  for (const write of WRITES) {
+    for (const form of Object.values(FORMS)) refusesFor(form(argsOf(write)), write)
+  }
+})
+
+test('the guard is what refuses each write: an agent it does not govern runs the same command (guard)', { skip: 'red-test-TC-2: guard, holds today' }, () => {
+  for (const [i, write] of WRITES.entries()) {
+    const command = `leeway ${argsOf(write)}`
+    expectExit(command, 2, GOVERNED_THREE[i % GOVERNED_THREE.length])
+    expectExit(command, 0, null)
+  }
+  for (const agent of GOVERNED_THREE) {
+    expectExit('leeway issue read LWY-1; leeway issue move LWY-1', 2, agent)
+    expectExit('leeway issue read LWY-1; leeway issue move LWY-1', 0, null)
+  }
+})
+
+test('a write after an issue read on the same line is refused for the write', { skip: 'red-test-TC-2: issue read is not a read verb yet' }, () => {
+  const read = 'leeway issue read LWY-1'
+  for (const write of WRITES) {
+    const w = argsOf(write)
+    for (const command of [
+      `${read}; leeway ${w}`,
+      `${read} && leeway ${w}`,
+      `${read} | leeway ${w}`,
+      `${read}\nleeway ${w}`,
+      `${read} && leeway --server ${SERVER} ${w}`,
+      `${read}; sh -c 'leeway ${w}'`,
+      `${read} | xargs -n1 leeway ${w}`,
+      `${read}; echo $(leeway ${w})`,
+      `echo $(${read}); leeway ${w}`,
+      `sh -c '${read}; leeway ${w}'`,
+    ]) refusesFor(command, write)
+  }
+})
+
+test('the word read in a write\'s arguments does not make it a read (guard)', { skip: 'red-test-TC-2: guard, holds today' }, () => {
+  refusesFor('leeway comment add LWY-1 read', 'comment add')
+  refusesFor('leeway comment add LWY-1 --body "issue read"', 'comment add')
+  refusesFor('leeway issue update LWY-1 --status read', 'issue update')
+  refusesFor('leeway issue update read', 'issue update')
+  refusesFor('leeway --as read issue delete LWY-1', 'issue delete')
+})
+
+// The read verbs are written in four places. READ_VERBS is not exported, so it is read from the guard's source;
+// the message is the one the guard gives; the two documents are read as text.
+const root = process.env.PLUGIN_DIR || fileURLToPath(new URL('..', import.meta.url))
+const fileText = (path) => readFileSync(`${root}/${path}`, 'utf8').replace(/\r\n/g, '\n')
+const sorted = (verbs) => [...new Set(verbs)].sort()
+
+const fromCode = () => {
+  const set = /const READ_VERBS = new Set\(\[([^\]]*)\]\)/.exec(fileText('hooks/leeway-guard.mjs'))
+  assert.ok(set, 'READ_VERBS is not a set literal in leeway-guard.mjs')
+  return sorted([...set[1].matchAll(/'([a-z]+)'/g)].map((m) => m[1]))
+}
+const fromMessage = () => {
+  const line = judge('leeway comment add LWY-1').message.split('\n').find((l) => l.startsWith('You may read:'))
+  assert.ok(line, 'the block message has no "You may read:" line')
+  const words = line.slice('You may read:'.length).replace(/--help on any command/, '').replace(/<resource>/g, '')
+  return sorted(words.match(/[a-z]+/g).filter((w) => !['leeway', 'issue', 'and', 'or'].includes(w)))
+}
+// The `a|b|c` list in the one paragraph of `text` that names leeway-guard and says what it blocks.
+const listIn = (text, where) => {
+  const paragraph = text.split('\n\n').find((p) => p.includes('leeway-guard') && /\boutside\b/.test(p))
+  assert.ok(paragraph, `${where} has no paragraph saying which verbs leeway-guard lets through`)
+  const list = /outside\s+`([a-z]+(?:\|[a-z]+)+)`/.exec(paragraph)
+  assert.ok(list, `${where} gives no list of verbs after "outside"`)
+  return sorted(list[1].split('|'))
+}
+const fromProcess = () => {
+  const cast = /\n## The cast\n([\s\S]*?)\n## /.exec(fileText('PROCESS.md'))
+  assert.ok(cast, 'PROCESS.md has no section "The cast"')
+  return listIn(cast[1], 'PROCESS.md, "The cast"')
+}
+const fromRun = () => listIn(fileText('skills/run/SKILL.md'), 'skills/run/SKILL.md')
+
+test('the list of read verbs is the same in the guard, its message, PROCESS.md and run (guard)', { skip: 'red-test-AC-2: guard, holds today' }, () => {
+  const code = fromCode()
+  assert.deepEqual(fromMessage(), code, 'the block message differs from READ_VERBS')
+  assert.deepEqual(fromProcess(), code, 'PROCESS.md, "The cast", differs from READ_VERBS')
+  assert.deepEqual(fromRun(), code, 'run differs from READ_VERBS')
+  for (const verb of code) assert.equal(judge(`leeway thing ${verb}`).block, false, `${verb} is in READ_VERBS and is refused`)
+})
+
+for (const [place, verbs] of [
+  ['READ_VERBS', fromCode],
+  ['the block message', fromMessage],
+  ['PROCESS.md, "The cast"', fromProcess],
+  ['the run skill', fromRun],
+]) {
+  test(`${place} names read among the read verbs`, { skip: 'red-test-AC-2: read is not listed yet' }, () => {
+    assert.ok(verbs().includes('read'), `${place} lists ${verbs().join('|')}`)
+  })
+}

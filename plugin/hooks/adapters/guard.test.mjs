@@ -153,3 +153,53 @@ for (const file of existsSync(FIXTURES) ? readdirSync(FIXTURES).filter((f) => f.
     }
   })
 }
+
+// LWY-478.2: through every adapter, `issue read` is let through and no write rides along with it.
+// Skipped tests marked "guard" already hold before the change.
+const THREE = ['sdlc-implementer', 'sdlc-reviewer', 'sdlc-divergence-reviewer']
+const readForms = [
+  'leeway issue read LWY-1',
+  'leeway --server https://app.leeway.run issue read LWY-1,LWY-2 --parts fields,description --json',
+  'leeway --json issue read --productKey LWY --projectId abc',
+  "sh -c 'leeway issue read LWY-1'",
+  'echo LWY-1 | xargs -n1 leeway issue read',
+  'echo $(leeway issue read LWY-1)',
+]
+
+for (const [agent, shape] of Object.entries(shapes)) {
+  test(`${agent}: issue read is let through for each governed agent`, { skip: 'red-test-TC-2: issue read is not a read verb yet' }, () => {
+    for (const command of readForms) {
+      for (const name of THREE) {
+        assert.equal(decide(shape(command, { agent_type: `leeway-sdlc:${name}` })).block, false, `${name}: ${command}`)
+      }
+    }
+    const r = run([agent, '--governed'], JSON.stringify(shape('leeway issue read LWY-1 --json')))
+    assert.equal(r.status, 0, r.stderr)
+  })
+
+  test(`${agent}: a write beside an issue read is refused for the write`, { skip: 'red-test-TC-2: issue read is not a read verb yet' }, () => {
+    for (const [command, write] of [
+      ['leeway issue read LWY-1; leeway comment add LWY-1 x', 'comment add'],
+      ['leeway issue read LWY-1 && leeway --server https://app.leeway.run issue update LWY-1', 'issue update'],
+      ["leeway issue read LWY-1; sh -c 'leeway escalation mark LWY-1 e1'", 'escalation mark'],
+      ['leeway issue read LWY-1 | xargs -n1 leeway issue move', 'issue move'],
+      ['leeway issue read LWY-1; echo $(leeway pr unlink LWY-1)', 'pr unlink'],
+    ]) {
+      for (const name of THREE) {
+        const verdict = decide(shape(command, { agent_type: `leeway-sdlc:${name}` }))
+        assert.equal(verdict.block, true, `${name}: ${command}`)
+        assert.ok(verdict.message.includes(`\`${write}\` writes`), `${command}: ${verdict.message}`)
+      }
+      assert.equal(decide(shape(command)).block, false, `ungoverned: ${command}`)
+      const r = run([agent, '--governed'], JSON.stringify(shape(command)))
+      assert.equal(r.status, 2, r.stderr)
+      assert.ok(r.stderr.includes(`\`${write}\` writes`), r.stderr)
+    }
+  })
+
+  test(`${agent}: escalation get is let through for each governed agent (guard)`, { skip: 'red-test-TC-2: guard, holds today' }, () => {
+    for (const name of THREE) {
+      assert.equal(decide(shape('leeway escalation get LWY-1 e1 --json', { agent_type: `leeway-sdlc:${name}` })).block, false, name)
+    }
+  })
+}
