@@ -82,15 +82,30 @@ const AFFECTED = /\baffect\w*|\bcan (break|change|touch|reach)\b|\b(diff|change)
 const RUN_ALL = /\b(all of (them|it)|them all|everything)\b|\b(runs?|ran|running) (them )?all\b|\ball (of )?(the |its |your )?(?!affected |relevant |new |changed )(\w+ )?(tests?|lanes?)\b|\bevery (test|lane)\b|\bthe (whole|full) (set|suite)\b|\ball run\b/i;
 const NOT_ALL = /\b(not|never)( run)? (all|everything)\b/i;
 const CANNOT_TELL = /\b(cannot|can't|can not) (tell|say|work out|decide|know|judge|be sure)\b|\bhard to (tell|say)\b|\bdo(es)? not know\b|\bin doubt\b|\bunsure\b|\bnot (sure|clear|certain)\b|\bunclear\b/i;
-const ADDED = /\btests?( files?)? (that )?(the |this )?(diff|change) (adds|changes|touches)( (or|and) (changes|adds))?\b|\b(new|added)( or| and) (changed|modified) tests?\b|\btests?( files?)? (that (are|is) )?(added|new) (or|and) (changed|modified)\b|\btests?( files?)? (added|changed)\b[^.;]{0,30}\b(by|in) the (diff|change)\b/i;
-const NO_LINE = /\bno (such |Full run:? )?line\b|\bwithout (the |a |that |such a |any )?(Full run:? )?line\b|\bline is (missing|absent|not there)\b|\bmissing line\b|\b(carries|has|gives) no\b[^.]{0,25}\bline\b|\b(lacks|omits)\b[^.]{0,20}\bline\b|\bdoes not (have|carry|give)\b[^.]{0,20}\bline\b|\bthere is none\b|\bor (is )?(missing|absent)\b/i;
+const ADDED = /\btests?( files?)? (that )?(it|(the |this )?(diff|change)) (adds|changes|touches)( (or|and) (changes|adds))?\b|\b(new|added)( or| and) (changed|modified) tests?\b|\btests?( files?)? (that (are|is) )?(added|new) (or|and) (changed|modified)\b|\btests?( files?)? (added|changed)\b[^.;]{0,30}\b(by|in) the (diff|change)\b/i;
+const NO_LINE = /\bno (such |Full run:? )?line\b|\bwithout (the |a |that |such a |any )?(prompt's )?(Full run:? )?line\b|\bline is (missing|absent|not there)\b|\bmissing line\b|\b(carries|has|gives) no\b[^.]{0,25}\bline\b|\b(lacks|omits)\b[^.]{0,20}\bline\b|\bdoes not (have|carry|give)\b[^.]{0,20}\bline\b|\bthere is none\b|\bor (is )?(missing|absent)\b/i;
 const NO_DOC = /\b(no|without( a| any)?) testing doc(ument)?\b|\btesting doc(ument)?\b[^.]{0,20}\b(absent|missing|a stub)\b/i;
 // "cannot tell which tests the change can affect" says nothing about running the affected ones.
 const plain = (s) => s.replace(/\b(cannot|can't) tell\b[^,.;:]*/gi, 'cannot tell').replace(new RegExp(ADDED, 'gi'), 'those');
 // Affected tests alone, not set against running all of them.
 const onlyAffected = (s) => AFFECTED.test(s) && !/\bnot (only|just|the affected)\b|\binstead of\b|\brather than\b|\bnever only\b/i.test(s);
-const runsAll = (s) => RUN_ALL.test(plain(s)) && !NOT_ALL.test(s) && !onlyAffected(plain(s));
-const clauses = (s) => s.split(/;|,? \b(?:but|while|whereas|otherwise)\b|, and (?=with\b)/i);
+// "all" cut down to what was already picked: "all the affected tests", "every test you picked".
+const PICKED = '(affected|relevant|picked|chosen|selected|touched)';
+const NARROW = new RegExp([
+  `\\b(all|every)( of)?( the| those)? ${PICKED}\\b`,
+  `\\b(all|every)\\b[^.,;]{0,30}\\b(in|of|for|from) the ${PICKED}\\b`,
+  '\\b(all|every|everything)( of)?( the| those| its)?( test| lane)?( files| tests| lanes| them| test| lane)?( in the lanes?)?' +
+    ` (that |which )?(are |is )?(${PICKED}\\b|(the )?(brief|builder|implementer)\\b|(the |this )?(diff|change) (can |could |may |might )?(affect|break|chang|touch|reach)|(you|it) (have |has )?(pick|chos|choos|select))`,
+].join('|'), 'i');
+// An exception to a rule. "unless the line says checked" and a lane that cannot run here are not one.
+const EXCEPT = /\b(unless|except)\b(?![^.;]{0,30}((?<!\bnot )\bchecked\b|\bcan(not|'t)( be)? run\b|\bnot run here\b|\byou can (tell|say)\b))/i;
+const EASED = /\b(is|are) enough\b(?! to)|\b(small|trivial|one-line|docs-only) (diffs?|changes?)\b/i;
+const everyTest = (s) => RUN_ALL.test(plain(s)) && !NOT_ALL.test(s) && !NARROW.test(plain(s)) && !EXCEPT.test(s);
+const runsAll = (s) => everyTest(s) && !onlyAffected(plain(s));
+const clauses = (s) => s.split(/;|,? \b(?:but|while|whereas|otherwise)\b|, and (?=with\b|all\b|everything\b)/i);
+// Sentences of a paragraph on `topic` that take its rule back.
+const takenBack = (topic, text = step1()) => units(text).filter((u) => topic.test(u)).flatMap(split)
+  .filter((s) => (EXCEPT.test(s) || EASED.test(s)) && !CHECKED.test(s) && !/\bno exception\b|\btoo\b/i.test(s));
 
 // --- run: the prompt's line ---------------------------------------------------------------------------------------
 
@@ -105,16 +120,23 @@ test("the reviewer's prompt carries the line on the full run in its two forms", 
 // Catches: the line passed on the first review only, or left out of round 0.
 test('the line is in every review, the repeats and round 0 included', { skip: 'red-test-AC-1: "Delegate to the reviewer" does not say the line is in every review' }, () => {
   const list = sentences(delegation());
+  const LINE = /full[- ]run|\bline\b|\bforms?\b|\bit\b|\bthis\b/i;
   has(list, 'no sentence says every review carries the line', (s) =>
     (/\b(every|each) (one of the )?(reviewer('s)? )?(reviews?|rounds?|prompts?)\b|\ball reviews\b|\balways\b/i.test(s) || all(s, /\bfirst\b/i, /\brepeats?\b/i, /\bround 0\b/i)) &&
-    /full[- ]run|\bline\b|\bforms?\b|\bit\b/i.test(s));
-  assert.ok(!list.some((s) => /\b(except|not|never|unless)\b( in| on| for)?( a| the)? (round 0|repeats?|later reviews?)\b/i.test(s) && /full run|\bline\b/i.test(s)), 'a review is left out');
+    LINE.test(s));
+  const leftOut = list.filter((s) => LINE.test(s) && (
+    /\b(except|not|never|unless|but)\b( in| on| for)?( a| the)? (round 0|repeats?|later reviews?)\b(?! (too|also|included|as well))/i.test(s) ||
+    /\b(omit|leave it out|drop it|skip it)\b[^.;]{0,20}\b(round 0|repeats?)\b|\b(round 0|repeats?)\b[^.;]{0,20}\b(no line|carries none|without (it|the line)|needs none)\b/i.test(s)));
+  assert.deepEqual(leftOut, [], 'a review is left out');
 });
 
 // Catches: the line written from what the brief says of its own run, not from the check of the log.
 test('the line comes from the check of the log', { skip: 'red-test-AC-3: "Delegate to the reviewer" does not take the line from the check' }, () => {
   has(units(delegation()), 'no passage ties the line to the check of the log', (u) =>
     all(u, /full[- ]run|\bline\b/i, /\bthe (log )?check\b|\bcheck's\b|\bthat check\b|\bcheck of the log\b|The builder's log|\bchecking the log\b|\bcheck(ed)? (it )?in "/i));
+  const fromBrief = sentences(delegation()).filter((s) => /full[- ]run|\bline\b/i.test(s) &&
+    /(?<!\bnot )\bfrom (the |what the )?(brief|builder|implementer)\b|\bnot from (the |that )?(log )?check\b/i.test(s));
+  assert.deepEqual(fromBrief, [], "the line is taken from the builder's account");
 });
 
 // Catches: a lane that could not run here dropped from the line, so that the review cannot name it.
@@ -135,31 +157,39 @@ test('with a checked full run the reviewer runs the tests the diff can affect', 
 
 // Catches: tests left out on a log that did not check.
 test('with a full run that was not checked the reviewer runs all tests', { skip: 'red-test-AC-3: step 1 does not say that "not checked" means all tests' }, () => {
+  // The task's negative case says the same from the other side.
+  const none = (c) => /\bnever (leaves? out|omits?|drops?|skips?) (any )?tests? (on|when|where|if|with)\b/i.test(c) && !EXCEPT.test(c);
   has(windows(step1(), 2), 'no sentence runs all tests where the line says not checked', ([first, next]) =>
-    clauses(first).some((c) => NOT_CHECKED.test(c) && runsAll(c)) ||
+    clauses(first).some((c) => NOT_CHECKED.test(c) && (runsAll(c) || none(c))) ||
     (NOT_CHECKED.test(first) && !CHECKED.test(first) && !AFFECTED.test(first) && next !== undefined && !CHECKED.test(next) && runsAll(next)));
+  assert.deepEqual(takenBack(NOT_CHECKED), []);
 });
 
 // Catches: a prompt with no line (an older session, a wired copy) taken for a checked one.
 test('with no line about the full run the reviewer runs all tests', { skip: 'red-test-TC-3: step 1 does not say what a missing line means' }, () => {
   has(sentences(step1()), 'no sentence says that with no line all tests run', (s) =>
     clauses(s).some((c) => NO_LINE.test(c) && (runsAll(c) ||
-      /\b(counts?|is|read|treated|taken) (it )?(as|like) not checked\b|\bsame as not checked\b|\bas (with|for) not checked\b|\bmeans not checked\b/i.test(c))));
+      /\b(counts?|is|read|treated|taken) (it )?(as|like) not checked\b|\bsame as not checked\b|\bas (with|for) not checked\b|\bmeans not checked\b/i.test(c) ||
+      /\bnever (leaves? out|omits?|drops?|skips?) (any )?tests? (on|when|where|if|with)\b/i.test(c))) &&
+    !EXCEPT.test(s));
+  assert.deepEqual(takenBack(NO_LINE), []);
 });
 
 // Catches: a reviewer that does not know what a change can affect, and skips.
 test('where it cannot tell which tests a change affects the reviewer runs all', { skip: 'red-test-AC-2: step 1 has no rule for when it cannot tell' }, () => {
   has(sentences(step1()), 'no sentence runs all tests where it cannot tell', (s) =>
-    clauses(s).some((c) => CANNOT_TELL.test(c) && !NO_DOC.test(c) && RUN_ALL.test(plain(c)) && !NOT_ALL.test(c)));
+    clauses(s).some((c) => CANNOT_TELL.test(c) && !NO_DOC.test(c) && everyTest(c)));
+  assert.deepEqual(takenBack(CANNOT_TELL), []);
 });
 
 // Catches: a project with no testing doc given the floor alone, or a guess.
 test('with no testing doc the reviewer reads the code, and runs all where that does not settle it', { skip: 'red-test-AC-2: step 1 has no rule for a project with no testing doc' }, () => {
   has(windows(step1(), 3), 'no passage gives the rule for no testing doc', (w) => {
     const text = w.join(' ');
-    return NO_DOC.test(w[0]) && /\bcode\b/i.test(text) && RUN_ALL.test(plain(text)) && !NOT_ALL.test(text) &&
+    return NO_DOC.test(w[0]) && /\bcode\b/i.test(text) && everyTest(text) &&
       (CANNOT_TELL.test(text) || /\bsettle\w*|\bnot enough\b|\bdoes not (say|tell|show)\b/i.test(text));
   });
+  assert.deepEqual(takenBack(NO_DOC), []);
 });
 
 // Catches: a choice made from memory, or with no source, where the testing doc routes the lanes.
@@ -167,6 +197,8 @@ test("the reviewer picks the affected tests itself, by the testing doc", { skip:
   const list = units(step1());
   has(list.map((u, i) => `${u} ${list[i + 1] ?? ''}`), 'no passage picks the affected tests by the testing doc', (u) =>
     all(u, /\btesting doc/i, /\b(pick|choos|select)\w*|\baffect\w*/i));
+  const against = sentences(step1()).filter((s) => /\b(not|never|rather than|instead of) (by |with |from |using )?(the )?testing doc/i.test(s));
+  assert.deepEqual(against, []);
 });
 
 // Catches: the builder's list of lanes copied as the reviewer's choice, or given as why a test was not run.
@@ -182,13 +214,19 @@ test("the reviewer never takes the brief's list as its choice", { skip: "red-tes
     `\\b${WHO}\\b[^.;]{0,60}\\b(does not|do not|never) (choose|decide|pick|settle)`,
     `\\b(never|not|don't)\\b[^.;]{0,20}\\blet\\b[^.;]{0,20}\\b${WHO}`,
   ].map((f) => new RegExp(f, 'i'));
-  has(sentences(step1()), "no sentence keeps the brief's list out of the choice", (s) => forms.some((f) => f.test(s)));
+  const kept = sentences(step1()).filter((s) => forms.some((f) => f.test(s)));
+  has(kept, "no sentence keeps the brief's list out of the choice", () => true);
+  assert.deepEqual(kept.filter((s) => /\b(unless|except)\b/i.test(s)), [], 'the rule has an exception');
+  const allowed = sentences(step1()).filter((s) => new RegExp(`\\bmay (also )?(take|use|copy|follow|start from)\\b[^.;]{0,30}\\b${WHO}`, 'i').test(s));
+  assert.deepEqual(allowed, []);
 });
 
 // Catches: the diff's own tests left out because the testing doc's table does not reach them.
 test('every test the diff adds or changes is run', { skip: "red-test-AC-1: step 1 does not name the diff's own tests" }, () => {
-  has(sentences(step1()), 'no sentence runs the tests the diff adds or changes', (s) =>
-    ADDED.test(s) && !/\b(except|not|never|skip\w*|leav\w* out)\b[^.;,]{0,20}\b(tests? (the|this)|new|added)\b/i.test(s));
+  has(sentences(step1()), 'no sentence runs the tests the diff adds or changes', (s) => {
+    const said = s.replace(/\b(never|not|don't)( be)? (skip\w*|leaves? out|left out|omit\w*)/gi, 'always run');
+    return ADDED.test(s) && !EXCEPT.test(s) && !/\b(except|not|never|skip\w*|leav\w* out)\b[^.;,]{0,20}\b(tests? (the|this|it)|new|added)\b/i.test(said);
+  });
 });
 
 // Guard: holds today. Catches: the floor dropped when the run is narrowed.
@@ -199,10 +237,13 @@ test('guard: typecheck and the fastest lane are the floor', () => {
 // Catches: "nothing went red" said after a part of the tests only.
 test('the reviewer runs all tests before it says that no test guards something', { skip: 'red-test-AC-1: no rule runs all before a guard is called untested' }, () => {
   has([step1(), step4()].flatMap(sentences), 'no sentence runs all tests before a guard is called untested', (s) =>
-    RUN_ALL.test(plain(s)) && !NOT_ALL.test(s) &&
+    (everyTest(s) &&
     /\bno test\b[^.;]{0,40}\b(guards?|fails?|covers?|goes red|went red)\b|\bguard\b[^.;]{0,30}\bno test\b|\bnothing (went red|goes red|fails|guards)\b|\b(untested|unguarded)\b/i.test(s) &&
     /\bbefore\b[^.;,]{0,60}\b(say\w*|report\w*|record\w*|call\w*|claim\w*|writ\w*|conclud\w*|rat\w*|rais\w*)\b|\b(after|once|until|only when|only where)\b[^.;,]{0,40}\b(all|every|whole|full)\b|\b(all|every)\b[^.;]{0,40}\bfirst\b|\bonly then\b/i.test(s) &&
-    !/\b(need not|no need|without running|does not need|don't need)\b/i.test(s));
+    !/\b(need not|no need|without running|does not need|don't need)\b/i.test(s)) ||
+    // The task's negative case: "No guard is called untested on a part of the tests."
+    (/\b(no|never)\b[^.;]{0,40}\b(untested|unguarded|no test)\b[^.;]{0,30}\bon (only )?(a )?(part|some) of (the )?tests\b/i.test(s) && !EXCEPT.test(s)));
+  for (const text of [step1(), step4()]) assert.deepEqual(takenBack(/\b(untested|unguarded|no test)\b/i, text), []);
 });
 
 // Catches: round 0 left out of the change, or its green lanes taken from a full run that was not checked.
@@ -241,13 +282,14 @@ test('guard: a failing test fails the review', () => {
 
 // --- the reviewer: what it reports --------------------------------------------------------------------------------
 
-const PART = /\bpart (of )?(a |the |one |that )?lane\b|\bpart of (it|a lane)\b|\blane\b[^.]{0,30}\b(partly|partially|in part|only in part)\b|\b(partial|partly run) lane\b|\bonly (some|part) of\b|\bsome (of (a|the|its) |of )?(lane's )?tests\b|\bwhether\b[^.]{0,25}\b(all|whole)\b|\bwhole lane\b|\bnot (run |ran )?(the )?(whole|all) (of )?(a|the|that|each) lane\b|\blane (you |that )?(ran )?(only )?(some|part) of\b/i;
+const PART = /\bpart (of )?(a |the |one |that )?lane\b|\bpart of (it|a lane)\b|\blane\b[^.]{0,30}\b(partly|partially|in part|only in part)\b|\b(partial|partly run) lane\b|\bonly (some|part) of\b|\bsome (of (a|the|its) |of )?(lane's )?tests\b|\bwhether\b[^.]{0,25}\b(all|whole)\b|\bwhole lane\b|\bnot (run |ran )?(the )?(whole|all) (of )?(a|the|that|each) lane\b|\blane (you |that )?(ran )?(only )?(some|part) of\b|\blane of which (only )?part\b/i;
 const LEFT_OUT = /\b(left|leave|leaves) out\b|\bomitted\b|\bdid not run\b|\bnot run\b|\bthe rest\b/i;
 
 // Catches: lanes reported and nothing about the tests inside them.
 test('where part of a lane ran the reviewer names the tests that ran', { skip: 'red-test-AC-2: step 1 asks for lanes only' }, () => {
   has([...units(step1()), ...lists(step1())], 'no passage asks which test files or tests ran', (u) =>
     all(u, PART, /\b(which|what)\b[^.]{0,30}\b(tests?|files?)\b|\btests?( files?)?\b[^.]{0,20}\bran\b|\b(names?|list) (the |its )?tests?\b/i));
+  assert.deepEqual(takenBack(PART), []);
 });
 
 // Catches: a lane of which part ran reported as run, with nothing said of the rest (negative case).
@@ -258,8 +300,10 @@ test('what was left out of a lane is named, and why', { skip: 'red-test-AC-2: st
     const text = w.join(' ');
     return PART.test(w[0]) && (LEFT_OUT.test(text) || /\bskipped\b/i.test(w[0])) && /\bwhy\b|\breasons?\b/i.test(text);
   });
-  const wrong = sentences(step1()).filter((s) => PART.test(s) && /\b(report|count|list)\w* (it |the lane |that lane )?as (run|ran)\b/i.test(s) && !/\b(never|not)\b/i.test(s));
+  const wrong = units(step1()).filter((u) => PART.test(u)).flatMap(split).filter((s) =>
+    /\b(report|count|list)\w* (it |the lane |that lane )?as (run|ran)\b/i.test(s) && !/\b(never|not|only)\b/i.test(s));
   assert.deepEqual(wrong, [], 'a partly run lane is reported as run');
+  assert.deepEqual(takenBack(PART), []);
 });
 
 // --- the verdict template ------------------------------------------------------------------------------------------
@@ -305,20 +349,23 @@ test('the worked example has the Full run line under Lanes run', { skip: 'red-te
 const afterLanding = () => units(section(RUN, '### Each task: the sub-issue run, end to end')).find((u) => /^After each task lands\b/i.test(u));
 const gateRun = () => units(section(RUN, '### The story gate')).find((u) => /^2\. /.test(u));
 const DEPENDS = /\bunless\b|\bonly (if|when|where)\b|\bskip\w*|\bneed not\b|\bnot needed\b|full[- ]run log|\bthe log\b|\bnot checked\b|\bwas checked\b|\bverdict\b/i;
+// What a text says the run does not depend on, and what it says the reviewer did on the task branch.
+const INDEPENDENT = /\b(whatever|regardless of|irrespective of|independent(ly)? of|(not|never)( made to)? depends? on)\b[^,.;]*/gi;
+const REVIEWERS = /\breviewer (need not|may|might|can|could|does not|did not|has|had|skips|skipped)\b[^,;.]*/gi;
 
 // Guard: holds today. Catches: the run after landing dropped with the reviewer's.
 test('guard: the gate and the touched lanes run after each task lands, whatever the log or the review said', () => {
   const first = split(afterLanding() ?? '')[0];
   assert.ok(all(first, /\brun\b/i, /\bgate command\b/i, /\blane\b/i, /Owns which changes/i), 'the run after landing');
-  assert.doesNotMatch(first, DEPENDS);
-  assert.doesNotMatch(afterLanding(), /\bunless\b|\bonly (if|when|where)\b|\bskip\w*|\bneed not\b|\bnot needed\b/i);
+  assert.doesNotMatch(first.replace(INDEPENDENT, ''), DEPENDS);
+  assert.doesNotMatch(afterLanding().replace(REVIEWERS, 'reviewer'), /\bunless\b|\bonly (if|when|where)\b|\bskip\w*|\bneed not\b|\bnot needed\b/i);
 });
 
 // Guard: holds today. Catches: the run at the story gate dropped, or made to depend on the log or the reviews.
 test('guard: the gate and the touched lanes run at the story gate, whatever the log or the reviews said', () => {
   const step = gateRun() ?? '';
   assert.ok(all(step, /\brun\b/i, /\bgate command\b/i, /\blane\b/i), 'the run at the story gate');
-  assert.doesNotMatch(step, DEPENDS);
+  assert.doesNotMatch(step.replace(INDEPENDENT, ''), DEPENDS);
 });
 
 // Catches: the sentence that the reviewer ran the lanes on the task branch kept.
