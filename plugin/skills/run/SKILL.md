@@ -793,6 +793,10 @@ the lane commands and the known-red list, and:
 - **The freeze, or its absence**: the frozen list and round-0 commit, or "no red tests ran" (see "The freeze"); when a frozen test
   was changed beyond its skip marker and named, that a frozen test was changed, that the prompt lists the files, and that the reviewer
   judges each against the three conditions; and "this is round 0" when it is.
+- **The list**, in round 0 with `review: adversarial`: the line `Checked for gaps: yes` where the brief passed the gate
+  on the list, the first time or once sent back, or `Checked for gaps: no, <why>` where something is still missing after
+  that, `<why>` being that there is no list, or which part is missing. With it, give the copy's path too, the one you
+  gave this round's implementer. A round 0 at another depth, and a code round, send neither the line nor a path.
 - **The full run**, in every review, the first, a repeat and round 0: one line from the check in "The builder's log",
   `Full run: checked, <log path>` (with `; not run here: <lane>, <why>` where that holds) or
   `Full run: not checked, <why>`, and nothing else about the full run.

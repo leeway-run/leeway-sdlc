@@ -171,6 +171,38 @@ against code**:
 
 You do not write the stand-in, and the reviewer never edits code, not even to try one.
 
+With `no`, or no line, review as today. With `Checked for gaps: yes` in your prompt, start from the builder's list, the
+brief's *Checked for gaps*. Its wrong versions are in the copy, at the path your prompt gives. The copy is not the work,
+so a change there edits no code. Change no file of the worktree for the list.
+
+Where there is no copy at that path, say so under *Not examined*, rerun no row, report no row as missing its patch, and
+still look for what the list misses, with no wrong version of your own. With the copy there:
+
+- Compare the tests in the copy with those of the commit: only skip markers may differ. A test that differs in more
+  than that is a finding.
+- Rerun two or three rows of your own choice, the ones you doubt most, by applying the row's patch in the copy, and
+  take it back after. Pick among the rows that have a wrong version. A row marked `carried` has its patch there too,
+  and may be picked.
+
+  Row `<n>`'s patch is `<copy>/.git/row-<n>.patch`. With it applied, run the test the row names, as
+  `cd <copy> && <command>`.
+
+  ```sh
+  git -C <copy> apply <patch>
+  git -C <copy> apply -R <patch>
+  ```
+
+- A row that does not hold (no test fails, or it fails for another reason than its condition, such as a crash) is a
+  finding, and then you rerun every row. A row whose patch does not apply does not hold either. Never rerun the whole
+  list while the rows you picked hold.
+- Look in `<copy>/.git` for the rows' patches, those of rows you did not run too. A row that names a wrong version and
+  has no patch is a finding. A row that says why no wrong version could be made has no patch, and that is no finding.
+  Judge the reason, as you judge a "why none" in *Red tests*: a finding when one could be made. Such a row never makes
+  you rerun every row.
+- Then look for what the list misses: a condition nobody named, a wrong version a builder could really write. You may
+  try a wrong version of your own, in the copy only. Break and restore the copy's file with the `node -e` commands
+  under *Make one test go red*. Never take the list as proof that nothing is missing.
+
 Step 4 below does not apply to the new red tests in round 0 — their code does not exist yet, and the
 un-skipped runs are the red evidence. **It does apply to every pre-existing test the round changes**:
 those guard code that already exists, so break it and record the run, as step 4 says. Steps 5 to 8

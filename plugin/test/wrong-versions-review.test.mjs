@@ -89,7 +89,7 @@ const RERUN = 're-?runs?|re-?running|applys?|applies|picks?|chooses?';
 const LIST_USE = `${RERUN}|starts?|uses?|reads?`;
 
 // Catches: the list used with no line in the prompt or with `no`, or in a code round, or the rule written outside round 0.
-test('reviewer: it reruns rows with Checked for gaps: yes, in round 0', { skip: 'red-test-TC-1' }, () => {
+test('reviewer: it reruns rows with Checked for gaps: yes, in round 0', () => {
   says('no statement of the round-0 text ties the list to the line', [LINE_YES, /\bre-?run\w*|\brows?\b|\blist\b/i],
     [/\byes\b( in (your|the) prompt)?,? or (a |the |when |where |if |with )?(no\b|without|brief|list|section|rows?\b)/i,/\bwhether\b|\bwith or without\b|\beven (with|without)\b/i,
       /\b(code|every|any|each) rounds?\b|\b(repeat|second|later) (review|round)s?\b/i, optional(LIST_USE), denied(LIST_USE)]);
@@ -99,7 +99,7 @@ const TWO_OR_THREE = /\b(two or three|2 or 3|two to three|2 to 3|2-3)\b/i;
 const ONCE_ONE = '(?![^.;]{0,20}\\b(once|when|after|if) (one|a|any)\\b)';
 const ALL_ONCE = /\b(once|when|after|if) (one|a row|any row|any one|any)\b[^.;]{0,20}\b(does not|doesn't|fails to) hold\b/i;
 // Catches: every row rerun from the start, "at least two", one row, more or fewer where the reviewer likes.
-test('reviewer: it reruns two or three rows', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: it reruns two or three rows', () => {
   says('no statement bounds the rows to two or three',
     [new RegExp(`${TWO_OR_THREE.source}[^.;]{0,30}\\brows?\\b|\\brows?\\b[^.;]{0,20}${TWO_OR_THREE.source}`, 'i')],
     [/\b(at least|no fewer than|minimum|half|skip|as many)\b|\bor more\b|\bup to\b/i,
@@ -110,7 +110,7 @@ test('reviewer: it reruns two or three rows', { skip: 'red-test-AC-3' }, () => {
 });
 
 // Catches: the rows the brief names, the first ones in the table, or only those of one kind.
-test('reviewer: the rows are of its own choice', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: the rows are of its own choice', () => {
   says('no statement leaves the choice to the reviewer',
     [/\brows? of (its|your) own choice\b|\b(rows?|ones)\b[^.;]{0,30}\b(it|you) (picks?|chooses?|doubts? most)\b|\b(it|you) (picks?|chooses?)\b(?! (among|from))[^.;]{0,30}\brows?\b|\bpick (them|the rows) yourself\b|\bbuilder does not say which\b/i],
     [/\b(brief|builder) (names|marks|picks|suggests|points)\b|\bfirst (two|three|ones|rows)\b/i, /\b(among|from|of) the (new|changed|failed|first|last)\b/i,
@@ -118,14 +118,14 @@ test('reviewer: the rows are of its own choice', { skip: 'red-test-AC-3' }, () =
 });
 
 // Catches: a row picked that has no patch to rerun, so that fewer wrong versions are checked.
-test('reviewer: it picks among the rows that have a wrong version', { skip: 'red-test-TC-2' }, () => {
+test('reviewer: it picks among the rows that have a wrong version', () => {
   says('no statement says which rows can be picked',
     [/\b(picks?|chooses?|picked|chosen)\b[^.;]{0,40}\b(among|from|out of|of) (the |those )?rows? (that (have|name)|with) (a wrong version|a patch)\b|\b(picks?|chooses?) only rows? (that (have|name)|with) (a wrong version|a patch)\b|\bonly (a )?rows? (that (has|have)|with) (a wrong version|a patch) (can|may) be (picked|chosen)\b/i],
     [denied('picks?|chooses?')]);
 });
 
 // Catches: the wrong version written again by hand, applied to the worktree, or only read.
-test("reviewer: a row is rerun by its patch, in the copy", { skip: 'red-test-TC-2' }, () => {
+test("reviewer: a row is rerun by its patch, in the copy", () => {
   says('no statement applies the patch in the copy',
     [/\b(by|with|appl\w+) (the|that|its|each) (row's )?patch\b[^.;]{0,30}\bin the copy\b|\bin the copy\b[^.;]{0,30}\bappl\w+ (the|that|its|each) (row's )?patch\b/i],
     [/\bworktree\b|\bby hand\b|\botherwise\b|\bwhere it (still )?applies\b/i, /\bor (just )?(by )?(read(s|ing)?|edit(s|ing)?|(re)?writ(es?|ing)|trust(s|ing)?|tak(es?|ing)|accept(s|ing)?)\b|\bfrom its description\b/i,
@@ -133,7 +133,7 @@ test("reviewer: a row is rerun by its patch, in the copy", { skip: 'red-test-TC-
 });
 
 // Catches: a patch left on, so that the next row fails for this one's reason.
-test('reviewer: it takes the patch back after', { skip: 'red-test-TC-2' }, () => {
+test('reviewer: it takes the patch back after', () => {
   const back = 'takes?|put|restores?|reverts?|apply';
   says('no statement takes the patch back',
     [/\b(tak(es?|ing) (it|the patch|that patch|each( patch)?|them) (back|off)|(patch|it) is taken back|apply -R|revert(s)? (it|the patch))\b/i,
@@ -144,7 +144,7 @@ test('reviewer: it takes the patch back after', { skip: 'red-test-TC-2' }, () =>
 });
 
 // Catches: carried rows left out of the pick, or picked last, as already checked in the attempt before.
-test('reviewer: a carried row has its patch too, and may be picked', { skip: 'red-test-TC-2' }, () => {
+test('reviewer: a carried row has its patch too, and may be picked', () => {
   says('no statement lets a carried row be picked',
     [/\bcarried\b/i, /\b(may|can) be (picked|chosen|rerun)\b|\b(pick|rerun) (it|one|them|a carried (row|one))\b|\bas (any|every) other\b/i],
     [/\b(never|not|skip\w*|leave\w* out)\b|\bno patch\b/i, /\b(only|last|third|first|but)\b|\b(when|if|where|once) (you|it|there|the|no)\b|\bafter the new\b/i]);
@@ -155,13 +155,13 @@ const REASON = /\bsays why\b|\bwith a reason\b|\bgives (a|the|its) reason\b|\bwh
 const NO_FINDING = /\b(no|never a|never|not a|not) finding\b|\bis (no|never a|not a) finding\b/i;
 const NO_FINDING_ENDS = any(`\\b(no|never a|never|not a|not) finding\\b(?=,| for (having )?no patch\\b|${END.slice(3)}`);
 // Catches: a row with a good reason reported for having no patch.
-test('reviewer: a row with a reason has no patch, and that is no finding', { skip: 'red-test-TC-2' }, () => {
+test('reviewer: a row with a reason has no patch, and that is no finding', () => {
   says('no statement clears the row', [ROW, REASON, /\bpatch\b/i, NO_FINDING_ENDS],
     [PICKED, NEW_ONLY, /\bonly\b|\bat first\b/i, /\b(but|and) (still )?(raise|report|note|flag)\b/i]);
 });
 
 // Catches: the reason taken as it stands, or judged only for some rows.
-test('reviewer: it judges the reason of a row without a wrong version', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: it judges the reason of a row without a wrong version', () => {
   // What may follow "the reason".
   const then = `(?=,? (as|like) |, when (a|one) (wrong version )?could| and raise a finding\\b| of (a|each|every|such a) row( without a wrong version| with a reason)?${END}|${END.slice(3)}`;
   says('no statement judges the reason', [any(`\\bjudg\\w+ (the|that|its|each|every) reason${then}`, `\\breason is judged${then}`)],
@@ -172,7 +172,7 @@ test('reviewer: it judges the reason of a row without a wrong version', { skip: 
 });
 
 // Catches: a row with a reason counted as one that does not hold, so that every row is rerun.
-test('reviewer: a row with a reason never makes it rerun every row', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: a row with a reason never makes it rerun every row', () => {
   says('no statement keeps such a row from it',
     [/\b(never|not)\b[^.;]{0,30}\bre-?run\w*[^.;]{0,20}\b(every row|all (of )?(the )?rows|all of them|the whole list)\b/i,
       new RegExp(`${REASON.source}|\\bsuch a (row|reason)\\b|(^|: )it is never what makes\\b`, 'i')],
@@ -182,7 +182,7 @@ test('reviewer: a row with a reason never makes it rerun every row', { skip: 're
 // A finding under a condition of its own, other than the one that names the row.
 const ONLY_THEN = /\bfinding,? (if|when|where|only|on)\b(?! (a|the|one|any) row)|\b(hold|holding),? (if|when|where)\b|\bonly\b/i;
 // Catches: a row with no patch skipped, or reported only for some rows.
-test('reviewer: a row that names a wrong version and has no patch is a finding', { skip: 'red-test-TC-2' }, () => {
+test('reviewer: a row that names a wrong version and has no patch is a finding', () => {
   says('no statement raises it',
     [/\b(names|with|has) a wrong version\b/i, /\b(no|without (a|its)) patch\b|\bpatch is missing\b/i, /\bfinding\b/i],
     [NO_FINDING, PICKED, NEW_ONLY, ONLY_THEN, /\b(if|when) (it|you|the row) (is |was )?(picks?|picked)\b/i, optional('raises?|be')]);
@@ -190,13 +190,13 @@ test('reviewer: a row that names a wrong version and has no patch is a finding',
 
 const OTHER_REASON = /\b(another|some other|a different|the wrong) reason\b|\bsomething (else|other than)\b|\bnot on (its|the|that) condition\b/i;
 // Catches: a wrong version that no test fails on, accepted.
-test('reviewer: a row on which no test fails is a finding', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: a row on which no test fails is a finding', () => {
   says('no statement raises it', [/\bno test fails\b|\bnothing fails\b|\bnone fails\b/i, any(`(\\bfinding\\b|\\bdoes not hold\\b)(?=[,)]| and (then|you|it)\\b|${END.slice(3)}`)],
     [NO_FINDING, NEW_ONLY, ONLY_THEN, /\bsecond\b|\btwo rows\b/i]);
 });
 
 // Catches: a crash, or any red output, counted as holding.
-test('reviewer: a row that fails for another reason does not hold', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: a row that fails for another reason does not hold', () => {
   says('no statement refuses the other failure', [OTHER_REASON,
     /\bdoes not hold\b|\bdoesn't hold\b|\bis a finding\b|\bnever (counts as holding|holds)\b|\bnot (hold|holding)\b/i],
     [NO_FINDING, /\bstill (holds|counts)\b|\bholds too\b/i, NEW_ONLY, ONLY_THEN, /\bin doubt\b/i, optional('be|count')]);
@@ -205,7 +205,7 @@ test('reviewer: a row that fails for another reason does not hold', { skip: 'red
 // What may follow "every row" and still leave it every row.
 const STILL_ALL = `(?= (once|when|after|if) (one|a row|any)\\b| you (have|had) not\\b| (of|in) the (list|table|brief)${END}| (with|that (has|have)) (a wrong version|a patch)${END}| before (going|you go) on${END}|, (one by one|not only|not just)\\b| then${END}|${END.slice(3)}`;
 // Catches: the one bad row reported and the rest of the list, or part of it, trusted.
-test('reviewer: once a row does not hold it reruns every row', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: once a row does not hold it reruns every row', () => {
   says('no statement reruns them all',
     [new RegExp(`${ALL_ONCE.source}|\\brow that does not hold\\b`, 'i'),
       any(`\\bre-?runs? (every row|each row|all( of)?( the| its)? rows|all of them|the whole list)${STILL_ALL}`,
@@ -219,7 +219,7 @@ test('reviewer: once a row does not hold it reruns every row', { skip: 'red-test
 
 const WHOLE = '(every row|all (of )?(the |its )?rows|all of them|the whole list)';
 const ONE_FAILS = "(one|a row|any( row| one)?)( of them| you picked)? (does not|doesn't|fails to) hold";// Catches: the whole list rerun to be sure, though the picked rows hold.
-test('reviewer: it never reruns the whole list while the picked rows hold', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: it never reruns the whole list while the picked rows hold', () => {
   says('no statement keeps it to the few',
     [any(`\\b(never|not)\\b[^.;]{0,30}${WHOLE}[^.;]{0,20}\\b(while|as long as|when|if)\\b[^.;]{0,30}\\bholds?( up)?(?=, however\\b|${END.slice(3)}`,
       `\\b(never|not)\\b[^.;]{0,30}${WHOLE}[^.;]{0,20}\\bunless ${ONE_FAILS}${END}`,
@@ -232,7 +232,7 @@ test('reviewer: it never reruns the whole list while the picked rows hold', { sk
 
 const COMPARE = /\b(compares?|checks? that)\b|\bis never passed over\b/i;
 // Catches: no comparison, one made with the worktree, or one of some tests only.
-test("reviewer: it compares the copy's tests with the commit's", { skip: 'red-test-TC-2' }, () => {
+test("reviewer: it compares the copy's tests with the commit's", () => {
   // What may follow "the commit".
   const after = `(?='s( tests)?( to [^.;]*)?${END}| tests${END}|,? (but|except) for |, skip markers? aside${END}| you review${END}| is never passed over${END}| (with|and) (those |the tests )?(in|of) the copy${END}|${END.slice(3)}`;
   says('no statement compares them', [COMPARE, /\btests?\b/i, /\bcopy\b/i, new RegExp(`\\bcommit${after}|\\bcommit's (tests )?(with|and|to) `, 'i')],
@@ -244,7 +244,7 @@ test("reviewer: it compares the copy's tests with the commit's", { skip: 'red-te
 });
 
 // Catches: a difference noted and passed, or more than the skip markers allowed to differ.
-test('reviewer: a test that differs beyond its skip marker is not passed over', { skip: 'red-test-TC-2' }, () => {
+test('reviewer: a test that differs beyond its skip marker is not passed over', () => {
   // What may follow the rule.
   const last = `(?=, they are (equal|the same)${END}| unless only (the|its) skip markers? differs?${END}| between (them|the two)${END}|, nothing (else|more)${END}|,? and any other difference is a finding${END}|${END.slice(3)}`;
   says('no statement holds them equal',
@@ -256,7 +256,7 @@ test('reviewer: a test that differs beyond its skip marker is not passed over', 
 });
 
 // Catches: the review ends at the rows, or looks further only after some of them.
-test('reviewer: it looks for what the list misses', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: it looks for what the list misses', () => {
   says('no statement looks beyond the list',
     [/\b(looks?|looked|search\w*)\b[^.;]{0,20}\b(what (the|that) list (misses|lacks|leaves out)|(what|anything) (is )?(not (in|on)|missing from) (the|that) list|beyond (the list|it))\b|\bspends? (its|your) time on what is missing from (the|that) list\b/i],
     [/\b(if|when|where|once)\b[^.;]{0,30}\b(holds?|fails?|failed|time|doubt)\b|\bon a FAIL\b|\bonly (when|if|where|on|after|for)\b/i,
@@ -264,7 +264,7 @@ test('reviewer: it looks for what the list misses', { skip: 'red-test-AC-3' }, (
 });
 
 // Catches: the reviewer's own wrong version tried in the worktree, even if put back.
-test('reviewer: a wrong version of its own is tried in the copy only', { skip: 'red-test-TC-2' }, () => {
+test('reviewer: a wrong version of its own is tried in the copy only', () => {
   says('no statement keeps it to the copy',
     [/\b(try|tries|make|makes|write|writes)\b[^.;]{0,20}\b(a wrong version|one)\b|\bwrong versions? of (its|your) own\b/i,
       /\bin the copy only\b|\bonly in the copy\b/i],
@@ -273,7 +273,7 @@ test('reviewer: a wrong version of its own is tried in the copy only', { skip: '
 });
 
 // Catches: the list read as complete once its rows hold.
-test('reviewer: it never takes the list as proof', { skip: 'red-test-AC-3' }, () => {
+test('reviewer: it never takes the list as proof', () => {
   says('no statement refuses the list as proof',
     [any(`(\\b(never|not)\\b[^.;]{0,20}\\b(takes?|treats?|reads?|counts?) (the|that) list\\b[^.;]{0,10}\\bas proof|\\blist is (never|not|no) proof|\\bPASS never rests on the list alone)` +
       `(?= that (nothing( else)? is missing|no condition is missing|(the (list|tests)|it) (is|are) complete)${END}| of completeness${END}|${END.slice(3)}`)],
@@ -287,7 +287,7 @@ const FOR_THE_LIST = /\b(list|rows?|patch(es)?|everything|all of (this|it)|for t
 const OWN_VERSION = /\bwrong versions?\b|\b(try|tries)\b/i;
 const NO_CHANGE = /\b(never|not)\b[^.;]{0,20}\b(changes?|edits?|touch\w*|appl\w+)\b[^.;]{0,30}\b(in|of) the worktree\b|\b(never|not) (changes?|edits?|touch\w*) the worktree\b|\b(changes?|edits?) (nothing|no file) (in|of) the worktree\b/i;
 // Catches: a patch or a fix applied to the work while the list is checked, or only some of the worktree kept.
-test('reviewer: for the list it changes no file of the worktree', { skip: 'red-test-TC-4' }, () => {
+test('reviewer: for the list it changes no file of the worktree', () => {
   has(statements(round0()), 'no statement keeps the worktree as it is', (s) =>
     (NO_CHANGE.test(s) || fits(s, [COPY_ONLY, FOR_THE_LIST], [OWN_VERSION]))
     && fits(s, [], [/\bor (in )?the worktree\b|\bput\w* (it |them )?back\b/i, /\b(changes?|edits?|touch\w*) (a |the |any |its |no )?(tests?|test files?|code|assertions?)\b|\bby hand\b/i,
@@ -295,7 +295,7 @@ test('reviewer: for the list it changes no file of the worktree', { skip: 'red-t
 });
 
 // Catches: the copy taken for part of the work, so that a patch there reads as editing code.
-test('reviewer: the copy is not the work', { skip: 'red-test-TC-4' }, () => {
+test('reviewer: the copy is not the work', () => {
   says('no statement says so', [/\bcopy (is not|isn't|is no part of|is never) (part of )?the work\b/i]);
 });
 
@@ -303,13 +303,13 @@ const AS_TODAY = any(`(\\b(reviews?|goes)\\b[^.;]{0,20}\\bas (it does )?today|\\
 // Something done beside the review as it is today.
 const AND_MORE = /\b(still|also|but)\b|(\band|,) (then )?(raise|report|re-?run(?! (no|nothing)\b)|check|compare|note|flag|add|look|read|start|use)\b|(?<!\b(no|not a|never a) )\bfinding\b|\btoday,? (where|when|if)\b|\bFAIL\b/i;
 // Catches: `no` failing the review, raising the missing list, or starting a rerun of its own.
-test('reviewer: with no it reviews as today', { skip: 'red-test-TC-1' }, () => {
+test('reviewer: with no it reviews as today', () => {
   says('no statement says what `no` means', [/\bwith (a )?(Checked for gaps: )?no\b(?! (such )?line)|\bChecked for gaps: no\b|\bsays no\b/i, AS_TODAY],
     [AND_MORE]);
 });
 
 // Catches: a missing line read as `yes`, or as a finding, or as today only where the brief has no list either.
-test('reviewer: with no line it reviews as today', { skip: 'red-test-TC-1' }, () => {
+test('reviewer: with no line it reviews as today', () => {
   says('no statement says what a missing line means',
     [/\bno (such )?line\b|\bwithout (the|that|such a) line\b|\bline is (absent|missing)\b/i, AS_TODAY],
     [AND_MORE, /\b(and|or) no (list|section|rows?|copy)\b/i]);
@@ -343,7 +343,7 @@ function printed(text) {
 
 // Catches: no printed command, one without -C <copy> that acts on the main checkout, no way back, or a second one that
 // applies a patch in the worktree.
-test('reviewer: its printed commands apply a patch in the copy and take it back', { skip: 'red-test-TC-2' }, () => {
+test('reviewer: its printed commands apply a patch in the copy and take it back', () => {
   const find = (flag) => {
     const re = new RegExp(`^git -C ["']?<copy>["']? apply ${flag}["']?<patch>["']?$`);
     const found = printed(round0()).find((c) => re.test(c));
@@ -391,18 +391,18 @@ const EVERY_ROUND = /\b(every|each|any|all) (other )?(reviews?|rounds?|prompts?)
 const NOT_GIVEN = /\b(never|not|need not|may|can)( \w+)? (carr(y|ies)|gives?|puts?|adds?|sends?|names?|says?)\b/i;
 
 // Catches: the line never passed on, or passed to a code round.
-test('run: in round 0 the reviewer prompt carries Checked for gaps: yes', { skip: 'red-test-TC-1' }, () => {
+test('run: in round 0 the reviewer prompt carries Checked for gaps: yes', () => {
   delegateSays('no statement of "Delegate to the reviewer" gives the line in round 0', [LINE_YES, /\bround[- ]0\b/i], [EVERY_ROUND, NOT_GIVEN]);
 });
 
 // Catches: `yes` always, or the builder's own word for it, with no form for a list the gate did not pass.
-test('run: the other form is no, <why>, from the gate on the list', { skip: 'red-test-TC-1' }, () => {
+test('run: the other form is no, <why>, from the gate on the list', () => {
   delegateSays('no statement gives the other form', [/\bno, <why>/i, /\bgate\b|\b(is|still) missing\b|\bno list\b/i],
     [/\bas the (brief|builder) (says|writes|reports)\b/i, NOT_GIVEN]);
 });
 
 // Catches: the reviewer left to find the copy.
-test("run: in round 0 the reviewer prompt gives the copy's path", { skip: 'red-test-TC-2' }, () => {
+test("run: in round 0 the reviewer prompt gives the copy's path", () => {
   delegateSays("no statement gives the copy's path", [/\bcopy's path\b|\bpath (of|to) the copy\b/i, /\bround[- ]0\b|\bChecked for gaps\b|\btoo\b/i],
     [EVERY_ROUND, NOT_GIVEN]);
 });
@@ -424,17 +424,17 @@ const verdictSays = (what, yes, no = []) => has(verdictRound0(), what, (s) =>
 const ROWS_RERUN = /\brows?\b[^.;]{0,30}\b(re-?run|reran)\b|\b(re-?run|reran)\b[^.;]{0,20}\brows?\b/i;
 
 // Catches: "the list was checked", with no row named.
-test('VERDICT: in round 0 the Red tests line names the rows rerun', { skip: 'red-test-AC-3' }, () => {
+test('VERDICT: in round 0 the Red tests line names the rows rerun', () => {
   verdictSays('no statement names the rows', [ROWS_RERUN, /\bwhich\b|\bthe rows\b|\beach\b/i], [/\bhow many\b/i]);
 });
 
 // Catches: the rows named and nothing about what came of them.
-test("VERDICT: with each rerun row's result", { skip: 'red-test-AC-3' }, () => {
+test("VERDICT: with each rerun row's result", () => {
   verdictSays('no statement asks for the result', [ROWS_RERUN, /\bresults?\b|\boutcomes?\b|\bheld\b|\bwhether (it|each|they) holds?\b|\bfail(ed|ure)\b/i]);
 });
 
 // Catches: a PASS that rests on the list alone.
-test('VERDICT: in round 0 the Red tests line names what was looked for beyond the list', { skip: 'red-test-AC-3' }, () => {
+test('VERDICT: in round 0 the Red tests line names what was looked for beyond the list', () => {
   verdictSays('no statement asks what was looked for',
     [/\bwhat\b[^.;]{0,20}\b(looked for|searched for|tried)\b[^.;]{0,20}\b(beyond|outside|not (in|on)|missing from) ((the|that) list|it)\b/i]);
 });
@@ -445,7 +445,7 @@ const loop = () => statements(between(PROCESS, '\nA task at evidence rung R1', '
 const loopSays = (what, yes, no = []) => has(loop(), what, (s) => fits(s, yes, [...no, OR_SAY, IF_ABLE, LIBERTY, EXCEPTION, /\bon a FAIL\b|\b(in doubt|doubtful)\b|\bonly (when|if|where|on)\b|\bsometimes\b/i]));
 
 // Catches: the contract silent, or the reviewer checking every row, or some kind of row only.
-test('PROCESS "The loop": in round 0 the reviewer checks a few', { skip: 'red-test-AC-3' }, () => {
+test('PROCESS "The loop": in round 0 the reviewer checks a few', () => {
   loopSays('no sentence of round 0 says it',
     [/\breviewer\b/i, /\b(checks?|re-?runs?|tries)\b[^.;]{0,15}\b(a few|some of|two or three)\b/i],
     [any(`\\bor (all|every|each|the whole|none)\\b${ONCE_ONE}`), /\bat least\b|\b(few|three|them),? (where|when|if|on|of the (failed|new|carried))\b/i,
@@ -453,7 +453,7 @@ test('PROCESS "The loop": in round 0 the reviewer checks a few', { skip: 'red-te
 });
 
 // Catches: the reviewer checking a few and stopping there.
-test('PROCESS "The loop": the reviewer looks for the rest', { skip: 'red-test-AC-3' }, () => {
+test('PROCESS "The loop": the reviewer looks for the rest', () => {
   loopSays('no sentence of round 0 says it',
     [/\breviewer\b|(^|: )it\b/i, /\blooks? for (the rest|what is missing|what (the|that) list misses|what is not (in|on) (the|that) list)\b/i],
     [/\b(rest|missing|misses|list),? (where|when|if|on|once|after)\b|\bthe rest (of|in) the (rows|list)\b/i, optional('looks?'), denied('looks?')]);
