@@ -41,7 +41,7 @@ changed to close a gap is changed in the worktree, copied again, and gets its fa
 - **What it needs to run** is set up as the repo's CONFIG says for a worktree. Where it uses the same database or port as the worktree, one runs at a time.
 - **The stand-in rule stays:** none is left in the worktree, and none is staged. In this check it is never in the worktree at all.
 - **The tests in the copy are the staged ones**, but for the skip markers. A gap closed only in the copy is not closed.
-- **The session removes it,** by the path it gave itself, never one read from a report: when round 0 passes, when the run stops on this task for good, and, for a rejected round's copy, once the next round's brief has passed the gate.
+- **The session removes it,** by the path it gave itself, never one read from a report: when round 0 passes, when the run stops on this task for good, and, for a rejected round's copy, once the next round's brief has passed the gate. When round 0 passes or the run stops, it removes every copy it gave a path for on this task, so none is left behind.
 - **Its commands are printed** in the builder's text, in forms the hooks and `no-allow-rules` let through, since a call that prompts stops an unattended run: making it without `.git`; `git -C <copy> init`; `git -C <copy> add -A` once the stand-in passes, which is what each patch is made against, since the builder cannot commit; `git -C <copy> diff --output=<patch>` for a wrong version; `git -C <copy> apply <patch>`, with `-R` to take it back (all tried: they work, and `git-guard` lets them through). The patches lie outside what `add -A` took in, or are made after it. The session's command that removes it is printed in `run`.
 
 The implementer's text says, from LWY-493, that the log is the one file it writes outside its worktree. That sentence gains "apart from the copy, in round 0". Its opening says that `git add` is the whole of its write access to git: that is about the worktree, and gains the same exception for the copy.
@@ -66,7 +66,7 @@ there is no list, or which part is missing. A builder on an older text can never
 
 Its prompt carries the copy's path and one line: `Checked for gaps: yes`, or `no, <why>`. With `yes`:
 
-- **It reruns two or three rows of its own choice,** the ones it doubts most, by applying the row's patch in the copy, and takes it back after. The builder does not say which. It picks among the rows that have a wrong version.
+- **It reruns two or three rows of its own choice,** the ones it doubts most, by applying the row's patch in the copy, and takes it back after. The builder does not say which. It picks among the rows that have a wrong version. The two commands, `git -C <copy> apply <patch>` and `git -C <copy> apply -R <patch>`, are printed in its text.
 - **A row that does not hold** (no test fails, or it fails for another reason) is a finding, and then it reruns every row.
 - **A row that says why no wrong version could be made** has no patch, and that is no finding. The reviewer judges the reason, as it judges each "why none" in *Red tests* today: a finding when one could be made. It is never what makes it rerun every row.
 - **A row that names a wrong version and has no patch** is a finding.
