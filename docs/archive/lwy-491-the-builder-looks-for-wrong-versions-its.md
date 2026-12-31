@@ -12,11 +12,13 @@ Design for LWY-491, planned 2026-12-31. It changes instructions and two report t
 ## 1. When it holds
 
 In round 0, when the builder's prompt carries the line `review: adversarial`. `run` puts the line in every round-0 prompt, exactly as the process sets the depth.
-With `light`, `standard` or no line, the builder and the reviewer do what they do today. A later round never does this check.
+With `light`, `standard` or no line, the builder and the reviewer do what they do today.
+**A code round never does this check, whatever its depth:** no copy, `none` in the section, and nothing sent back for it. So both the round and the depth decide, in the builder's text and in the gate's.
 
 ## 2. What the builder does
 
-After its tests pass against the stand-in, and before it stages:
+The order: write the tests in the worktree, skipped; make the copy (section 3), with the tests un-skipped; write the stand-in there, and take the passing runs of the *Red tests* table from it; do the check below; then stage. A test added or
+changed to close a gap is changed in the worktree, copied again, and gets its failing run, its passing run and the typecheck like any other. The check:
 
 1. **It lists the conditions** the task and the criteria it serves state: each status or value, each way in, each limit, each thing refused or left as it was. It finds them itself, in
    the task, the criteria and the code.
@@ -25,23 +27,24 @@ After its tests pass against the stand-in, and before it stages:
    the condition says, not on a crash. None fails: it changes the tests, and runs the row again. Where a wrong version cannot be made, the row says why.
 4. **It answers the six questions** of AC-1, each in a line: what it looked at and what it found, never only yes.
 5. **After a rejected round 0,** it looks for other gaps of the kind each finding names, in all its tests, closes them, and says per finding what it
-   looked for and what it found. The rows of tests it changed are run again; the others are carried over and marked so.
+   looked for and what it found. The rows of tests it changed are made and run again.
+   The others are carried over: the stand-in and their patches are taken from the last round's copy, whose path the prompt gives, and the row is marked `carried`. A patch that no longer applies, or a copy that is gone, means the row is made again. So **every row has a patch in the new copy**, and the reviewer can pick any.
 
 ## 3. The copy
 
-- **Where:** the prompt gives the path, in the run's own folder, named after the task and the round: `<ref>-r<N>-wrong`. The builder makes no other.
-- **What:** the files as staged, the stand-in, the tests un-skipped, and one patch per wrong version, named after its row, that applies to the passing stand-in.
+- **Where:** the prompt gives the path, in the run's own folder, named after the task and the round: `<ref>-r<N>-wrong`. The builder makes no other. After a rejected round 0 the prompt gives the last copy's path too, to read.
+- **What:** the worktree's tracked files and new tests, with the tests un-skipped, the stand-in, and one patch per wrong version, named after its row, that applies to the passing stand-in.
   Between two rows the copy goes back to the passing stand-in.
 - **A repository of its own.** The run's folder lies inside the main checkout, so without this a git command in the copy acts on the main
   checkout (tried: `rev-parse --show-toplevel` in such a folder names the outer checkout; after `git init` in it, the copy). The builder runs `git init` there first. It never copies
   the worktree's `.git`, which is a file that points at the real one.
 - **What it needs to run** is set up as the repo's CONFIG says for a worktree. Where it uses the same database or port as the worktree, one runs at a time.
-- **The stand-in rule stays:** none is left in the worktree, and none is staged. In this check the stand-in is written in the copy from the start.
+- **The stand-in rule stays:** none is left in the worktree, and none is staged. In this check it is never in the worktree at all.
 - **The tests in the copy are the staged ones**, but for the skip markers. A gap closed only in the copy is not closed.
-- **The session removes it,** by the path it gave itself, never one read from a report: when round 0 passes, when a new round 0 starts (with its own), and when
-  the run stops on this task for good.
+- **The session removes it,** by the path it gave itself, never one read from a report: when round 0 passes, when the run stops on this task for good, and, for a rejected round's copy, once the next round's brief has passed the gate.
+- **Its commands are printed** in the builder's text, in forms the hooks and `no-allow-rules` let through, since a call that prompts stops an unattended run: making it without `.git`, `git -C <copy> init`, and `git -C <copy> apply <patch>` with `-R` to take it back. The session's command that removes it is printed in `run`.
 
-The implementer's text says, from LWY-493, that the log is the one file it writes outside its worktree. That sentence gains "apart from the copy, in round 0".
+The implementer's text says, from LWY-493, that the log is the one file it writes outside its worktree. That sentence gains "apart from the copy, in round 0". Its opening says that `git add` is the whole of its write access to git: that is about the worktree, and gains the same exception for the copy.
 
 ## 4. The report
 
@@ -55,7 +58,7 @@ A line, not a paragraph: the report stays readable, and the detail is in the cop
 
 ## 5. The session's gate
 
-In round 0 with `review: adversarial`, beside today's checks: the section is there; each row has a failing test or a reason; the six answers are there; after a
+In round 0 with `review: adversarial`, and in no other round, beside today's checks: the section is there; each row has a failing test or a reason; the six answers are there; after a
 rejection, the lines on it are there. What is missing sends the brief back **once**. Still missing: the round goes on, and the reviewer's prompt says that
 there is no list, or which part is missing. A builder on an older text can never write the section, so it must not stop the run.
 
@@ -90,7 +93,10 @@ After LWY-494, which edits the same agents and `run`. LWY-505, the count, is fil
 | Hazard | Owning task | Check | Rung |
 |---|---|---|---|
 | work with a lighter review gets the check too (e1) | LWY-491.1 | the text: `light`, `standard`, or no line is as today | R1 |
-| the builder never learns the depth, and never does it | LWY-491.1 | a test holds that `run` puts the line in the round-0 prompt; the live run | R1, R3 |
+| a code round gets the check, or is sent back for the section | LWY-491.1 | the text of the builder and of the gate, each on its own: a wrong text that names the depth and not the round makes the test fail; the live run of a code round with `adversarial` | R1, R3 |
+| the builder never learns the depth, and never does it | LWY-491.1 | a test holds that `run` puts the line in the round-0 prompt | R1 |
+| a carried row has no patch, and the reviewer cannot rerun it | LWY-491.1, LWY-491.2 | the text: every row has a patch in the new copy; the live run after a rejection reruns a carried row | R1, R3 |
+| the last copy is removed before the new one has its patches | LWY-491.1 | the text: only once the next brief has passed the gate | R1 |
 | a wrong version, or the stand-in, ends in the commit | LWY-491.1 | the text: the copy only; today's check on what is staged stays | R1 |
 | git in the copy acts on the main checkout | LWY-491.1 | the text: a repository of its own, no `.git` copied; the live run reads the main checkout's status before and after | R1, R3 |
 | a gap is closed in the copy and not in the staged tests | LWY-491.1, LWY-491.2 | the text; the reviewer's comparison; the live run on a copy whose test differs | R1, R3 |
@@ -122,6 +128,8 @@ task, read alike in Leeway's page, `issue get`, `issue read` and `review get`. L
 |---|---|
 | `round0-stand-in`, `round0-stand-in-stub`, `round0-typecheck`, `frozen-test-fix` hold sentences of the round-0 texts | both tasks, which edit none of them; "delete the stand-in and re-skip" stays, and speaks of the worktree |
 | "the reviewer never edits code, not even to try one", and that it writes no stand-in | LWY-491.2 keeps both sentences and says what the copy is |
+| the builder's "`git add` … is the whole of your git write access" | LWY-491.1 adds the exception for the copy; the sentence stays |
+| `no-allow-rules`: the forms a printed command may take | LWY-491.1: its commands pass it unedited |
 | LWY-493's tests on the log and on the one file written outside the worktree | LWY-491.1 extends that sentence, and its test stays green unedited |
 | LWY-494's section `review: text check` | unaffected, because that prompt is never a round 0 |
 | `git-guard` | unaffected, because `git init` in the copy and `git apply` are let through today (tried) |
