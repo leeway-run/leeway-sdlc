@@ -109,6 +109,14 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
   SHA-256 of the shared contract file's bytes, read from disk. Every `# Shared contract review` report carries it
   on a line `**Contract:** <path> · **Fingerprint:** <12 hex>`. The latest such review on the Plan record is the
   review in force, and it holds only while its fingerprint is the file's.
+- **The shared contract in Leeway (LWY-506; read by LWY-417's seam review and every reader of the contract).** Where a project's designs are
+  in Leeway, its contract is the section `## Shared contract` of the project's plan, with `### Names` and `### Changes` in place of the file's
+  `## Names` and `## Changes`. Its fingerprint is taken over that section alone, line ends as `\n` and white space at its end left out, and
+  its review carries `**Contract:** <address>, "## Shared contract" · **Fingerprint:** <12 hex>`. A project with a Plan record, this one
+  included, keeps the file. PROCESS, `## Where a design is kept`, says which it is.
+- **Where a prompt names a design or the contract (LWY-506):** `design: <path>`, `design: the plan of <ref>, version <n>` or `design: none`;
+  `contract: <path>`, `contract: the plan of <address>` or `contract: none`.
+- **The plan's body after LWY-506:** the planner owns a fifth section, `## Shared contract`, after `## Design docs`, and carries it over as it stands.
 - **The modes `contract` and `seams` have BLOCKER and NOTE only.** They ask no QUESTION, so LWY-422's mark has no place in them. A seam NOTE holds no story; only a seam BLOCKER does.
 - **A seam finding on a story with no coverage report** (a cited story never gated) is posted as a top-level comment on it, under the same opening `# Seam findings of <record ref> c<N>`.
 - **A design returned after its two automatic rounds** is out of rounds: the planner raises one escalation on the story, typed `blocker`, tied to the latest design review's comment, with two options, worded in LWY-420's text: one more review (the planner posts `# Re-plan requested`, fixes that review's BLOCKERs, and a fresh window starts) and an end to planning it (LWY-420 e2). LWY-422 sorts none of that review's QUESTIONs while the design is out of rounds, and sorts them first on one more review; its escalation is the planner's own question and is never decided at the gate. LWY-421 keeps the stories that wait on it waiting, while the question is open and after planning it is ended.
@@ -192,7 +200,7 @@ The names above, in the table form LWY-416 requires of every shared contract.
 | Name | Kind | Written by | Read by |
 |---|---|---|---|
 | `Story` column, `## Verdict per story` | report part | LWY-265 | LWY-416, LWY-417, LWY-422 |
-| mode `contract`, `# Shared contract review: …`, the contract's fingerprint, `**Shared contract:**` line | reviewer mode, comment opening, value | LWY-416 | LWY-417, LWY-421 |
+| mode `contract`, `# Shared contract review: …`, the contract's fingerprint, `**Shared contract:**` line | reviewer mode, comment opening, value | LWY-416 | LWY-417, LWY-421, LWY-506 |
 | the shared contract file's path and its `## Names` and `## Changes` sections | file shape | LWY-416 | LWY-417, LWY-421, LWY-506 |
 | mode `design`, `# Design review: …`, `# Design BLOCKERs fixed` | reviewer mode, comment openings | LWY-420 | LWY-421, LWY-422, LWY-506 |
 | a design out of rounds; the two option labels of its question, as LWY-420's text words them | state, option labels | LWY-420 | LWY-421, LWY-422 |
@@ -215,6 +223,8 @@ The names above, in the table form LWY-416 requires of every shared contract.
 | `plan` of `issue.get`, and the part `plan` of `issue.read` | field: `version`, `by` and `at` of the newest version, or `null`; never the text | LWY-508 | LWY-506 |
 | `PLAN_MAX` | constant: the limit of one plan's text, an issue's or a project's. Its value is in LWY-508's design, not here | LWY-508 | LWY-506 |
 | error `invalid_plan` | error code: the text is over the limit; nothing is written | LWY-508 | LWY-506 |
+| the section `## Shared contract` of a project's plan, with `### Names` and `### Changes`, and the fingerprint of that section | section, value | LWY-506 | LWY-417 |
+| the prompt lines `design: …` and `contract: …` | input lines | LWY-506 | LWY-417, LWY-420 |
 
 ## Changes
 
@@ -252,3 +262,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-29: LWY-473 was added to the release after LWY-440, with its names. Read by no other story.
 - 2026-12-31: LWY-508 and LWY-506 were added to the release. LWY-508's rows are new, on the answers to LWY-508 e3 and e4, and LWY-506 is added to the readers of the contract file, the design review and the plan's body. Read by LWY-506.
 - 2026-12-31, after the first review of this file (LWY-424 c153): rows for the issue's `Plan` tab, `## Compound rules`, PI's section `## The shared contract`, LWY-437's small reads and `--wait`, and LWY-493's log; readers added to four rows; LWY-473's row removed, since no other story reads its names; the value of `PLAN_MAX` and the option labels are no longer set here. Nothing built changes. Read by LWY-417, LWY-421, LWY-473, LWY-478, LWY-494, LWY-506, LWY-508.
+- 2026-12-31: the contract's place in Leeway, its fingerprint there and the two prompt lines were added from LWY-506's draft, and LWY-506 is a reader of the mode `contract` row. The file form is unchanged. Read by LWY-417, LWY-420, LWY-506.
