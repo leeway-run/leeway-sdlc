@@ -167,7 +167,7 @@ const readForms = [
 ]
 
 for (const [agent, shape] of Object.entries(shapes)) {
-  test(`${agent}: issue read is let through for each governed agent`, { skip: 'red-test-TC-2: issue read is not a read verb yet' }, () => {
+  test(`${agent}: issue read is let through for each governed agent`, () => {
     for (const command of readForms) {
       for (const name of THREE) {
         assert.equal(decide(shape(command, { agent_type: `leeway-sdlc:${name}` })).block, false, `${name}: ${command}`)
@@ -177,7 +177,7 @@ for (const [agent, shape] of Object.entries(shapes)) {
     assert.equal(r.status, 0, r.stderr)
   })
 
-  test(`${agent}: a write beside an issue read is refused for the write`, { skip: 'red-test-TC-2: issue read is not a read verb yet' }, () => {
+  test(`${agent}: a write beside an issue read is refused for the write`, () => {
     for (const [command, write] of [
       ['leeway issue read LWY-1; leeway comment add LWY-1 x', 'comment add'],
       ['leeway issue read LWY-1 && leeway --server https://app.leeway.run issue update LWY-1', 'issue update'],
@@ -197,7 +197,7 @@ for (const [agent, shape] of Object.entries(shapes)) {
     }
   })
 
-  test(`${agent}: escalation get is let through for each governed agent (guard)`, { skip: 'red-test-TC-2: guard, holds today' }, () => {
+  test(`${agent}: escalation get is let through for each governed agent (guard)`, () => {
     for (const name of THREE) {
       assert.equal(decide(shape('leeway escalation get LWY-1 e1 --json', { agent_type: `leeway-sdlc:${name}` })).block, false, name)
     }

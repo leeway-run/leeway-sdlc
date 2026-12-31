@@ -83,7 +83,7 @@ plan: shaping" and "The plan gate" give, and no other skill does: any other skil
 
 **Both are enforced for this plugin's own agents, by hooks.** `git-guard` blocks a governed agent's
 git writes; `leeway-guard` blocks a governed agent's `leeway` call whose verb is outside
-`get|list|whoami|help|version`, and any call it makes to the plugin's raise script. In Claude Code a governed agent is one whose type carries the `leeway-sdlc:`
+`get|list|read|whoami|help|version`, and any call it makes to the plugin's raise script. In Claude Code a governed agent is one whose type carries the `leeway-sdlc:`
 prefix, so another plugin's agents are untouched. Other agents attribute calls differently, and some not at
 all: there the orchestrator marks the window in which a subagent runs (`HARNESS.md`, "Governed-agent
 marker"), and every shell call in it is judged as the subagent's. The hook is not a vault: a raw HTTP call to the MCP endpoint
@@ -116,6 +116,22 @@ the one failure that corrupts everything downstream.**
   can be, and the verdict only names them by `cN`.
 - Leeway's Markdown shows raw HTML as text, so no record, template or skill uses an HTML comment or any
   other marker that relies on it. A record opens with a heading instead (`# Handoff brief — <ref> · round <N>`).
+- **Small reads.** Read only what the step uses. One escalation: `<cli> --server <server> escalation get <ref> <escalation> --json`.
+  Several issues, whole or by part: `<cli> --server <server> issue read <ref>[,<ref>…] --parts <a,b> --json`, or for a
+  project's `<cli> --server <server> issue read --productKey <KEY> --projectId <id> --parts <a,b> --json`. Once a
+  session, ask the command's own help whether it is there: `escalation get --help` or `issue read --help` exits 0.
+- **Without them,** read an issue with `issue get`, and a question at a plan's address with `project get`, in
+  `plan.questions[]`: `issue get` answers `not_found` to that address.
+- **A part has the same path in both reads,** inside its item (`items[]`) in the small one. So wherever a skill reads a
+  field with `issue get <ref>`, the small read takes its place, and that sentence stays as the fallback.
+  `issue.branch` and `issue.status` are in `fields`; `issue.description` is in `description`; `escalations[].answer` is
+  in `escalations`, or `escalation get` reads one; `iterations[]`, `totals`, `comments` and `thread` are each in the
+  part of their own name.
+- **What stays on `issue get`.** A skill's first read of the issue it works on stays `issue get`. So does a command that
+  a skill pipes into a filter, such as `run`'s round count, unless the skill prints a small-read form of it.
+- **An incomplete read.** An item in `notFound`, a name in `unknownParts`, a ref in `rest` or a `next` that is not null
+  means the read is not complete: read on (`--after` takes `next`), or stop as for an item that cannot be read. A
+  project comes in pages of 50 and is read to the last one.
 
 ## The process, read at runtime
 

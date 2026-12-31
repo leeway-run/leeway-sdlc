@@ -276,7 +276,7 @@ const refusesFor = (command, write) => {
   assert.ok(verdict.message.includes(reasonFor(write)), `${command}: refused for another reason: ${verdict.message}`)
 }
 
-test('issue read passes for each governed agent in every form a read passes in', { skip: 'red-test-TC-2: issue read is not a read verb yet' }, () => {
+test('issue read passes for each governed agent in every form a read passes in', () => {
   const commands = [
     ...Object.values(FORMS).map((form) => form('issue read LWY-1')),
     `leeway --server ${SERVER} issue read LWY-1,LWY-2 --parts fields,description --json`,
@@ -287,19 +287,19 @@ test('issue read passes for each governed agent in every form a read passes in',
   for (const agent of GOVERNED_THREE) for (const command of commands) expectExit(command, 0, agent)
 })
 
-test('escalation get passes for each governed agent in every form (guard)', { skip: 'red-test-TC-2: guard, holds today' }, () => {
+test('escalation get passes for each governed agent in every form (guard)', () => {
   for (const agent of GOVERNED_THREE) {
     for (const form of Object.values(FORMS)) expectExit(form('escalation get LWY-1 e1'), 0, agent)
   }
 })
 
-test('every write stays refused in every form (guard)', { skip: 'red-test-TC-2: guard, holds today' }, () => {
+test('every write stays refused in every form (guard)', () => {
   for (const write of WRITES) {
     for (const form of Object.values(FORMS)) refusesFor(form(argsOf(write)), write)
   }
 })
 
-test('the guard is what refuses each write: an agent it does not govern runs the same command (guard)', { skip: 'red-test-TC-2: guard, holds today' }, () => {
+test('the guard is what refuses each write: an agent it does not govern runs the same command (guard)', () => {
   for (const [i, write] of WRITES.entries()) {
     const command = `leeway ${argsOf(write)}`
     expectExit(command, 2, GOVERNED_THREE[i % GOVERNED_THREE.length])
@@ -311,7 +311,7 @@ test('the guard is what refuses each write: an agent it does not govern runs the
   }
 })
 
-test('a write after an issue read on the same line is refused for the write', { skip: 'red-test-TC-2: issue read is not a read verb yet' }, () => {
+test('a write after an issue read on the same line is refused for the write', () => {
   const read = 'leeway issue read LWY-1'
   for (const write of WRITES) {
     const w = argsOf(write)
@@ -330,7 +330,7 @@ test('a write after an issue read on the same line is refused for the write', { 
   }
 })
 
-test('the word read in a write\'s arguments does not make it a read (guard)', { skip: 'red-test-TC-2: guard, holds today' }, () => {
+test('the word read in a write\'s arguments does not make it a read (guard)', () => {
   refusesFor('leeway comment add LWY-1 read', 'comment add')
   refusesFor('leeway comment add LWY-1 --body "issue read"', 'comment add')
   refusesFor('leeway issue update LWY-1 --status read', 'issue update')
@@ -370,7 +370,7 @@ const fromProcess = () => {
 }
 const fromRun = () => listIn(fileText('skills/run/SKILL.md'), 'skills/run/SKILL.md')
 
-test('the list of read verbs is the same in the guard, its message, PROCESS.md and run (guard)', { skip: 'red-test-AC-2: guard, holds today' }, () => {
+test('the list of read verbs is the same in the guard, its message, PROCESS.md and run (guard)', () => {
   const code = fromCode()
   assert.deepEqual(fromMessage(), code, 'the block message differs from READ_VERBS')
   assert.deepEqual(fromProcess(), code, 'PROCESS.md, "The cast", differs from READ_VERBS')
@@ -384,7 +384,7 @@ for (const [place, verbs] of [
   ['PROCESS.md, "The cast"', fromProcess],
   ['the run skill', fromRun],
 ]) {
-  test(`${place} names read among the read verbs`, { skip: 'red-test-AC-2: read is not listed yet' }, () => {
+  test(`${place} names read among the read verbs`, () => {
     assert.ok(verbs().includes('read'), `${place} lists ${verbs().join('|')}`)
   })
 }

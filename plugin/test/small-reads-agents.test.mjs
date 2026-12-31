@@ -81,16 +81,15 @@ const rule = () => {
   assert.ok(text, 'PROCESS.md has no section "How the plugin reaches Leeway"');
   return text;
 };
-const R = 'red-test-TC-3: PROCESS.md has no rule on small reads';
 
 // Catches: the two commands offered as extra reads, with nothing saying to read less.
-test('the rule: read only what the step uses', { skip: R }, () => {
+test('the rule: read only what the step uses', () => {
   has(sentences(rule()), [/\bonly\b[^.]{0,40}\bstep\b[^.]{0,20}\b(uses|needs)\b|\bwhat (the|a|that|each|this) step (uses|needs)\b[^.]{0,20}\b(nothing|no) (more|else)\b/i],
     'read only what the step uses', [new RegExp(`\\b${NO}\\b[^.,:;]{0,25}\\bonly\\b`, 'i'), /\bmore than only\b/i]);
 });
 
 // Catches: only one of the two commands; the project form left out; no way to name parts; a command ruled out.
-test('the rule: names both small reads, with the parts and the project form', { skip: R }, () => {
+test('the rule: names both small reads, with the parts and the project form', () => {
   const text = norm(rule());
   for (const [pattern, what] of [
     [/escalation get <ref>/, 'escalation get <ref> <escalation>'],
@@ -104,7 +103,7 @@ test('the rule: names both small reads, with the parts and the project form', { 
 });
 
 // Catches: no help check, a version number compared, or a check before every read.
-test('the rule: asks the command\'s help, once a session', { skip: R }, () => {
+test('the rule: asks the command\'s help, once a session', () => {
   const againstIt = [
     someSentence((s) => new RegExp(`\\b${NO}\\b[^.,:;]{0,30}(\\bonce\\b|--help)`, 'i').test(s) && !/\bmore than once\b/i.test(s)),
     /(?<!\b(not|never) )\bbefore (every|each) (small )?(read|call)\b/i,
@@ -113,7 +112,7 @@ test('the rule: asks the command\'s help, once a session', { skip: R }, () => {
 });
 
 // Catches: no fallback for an issue, or one that is ruled out.
-test('the rule: where the small reads are missing, an issue is read with issue get', { skip: R }, () => {
+test('the rule: where the small reads are missing, an issue is read with issue get', () => {
   has(sentences(rule()), [NO_SMALL_READ, /\bissue get\b/], 'the fallback for an issue', [forbidsGet, NOT_FAILING]);
 });
 
@@ -122,7 +121,7 @@ const NOT_GET = /\b(never|not|rather than|instead of)\s+(with |use |by )?`?(<cli
 const GET_FINDS_IT = /\b(does not|doesn't|never) (answer|return|say)s?\b[^.,;]{0,10}not_found/i;
 
 // Catches: the plan's address sent to issue get, or project get with no place to look for the question.
-test('the rule: where they are missing, a plan\'s address is read with project get, never issue get', { skip: R }, () => {
+test('the rule: where they are missing, a plan\'s address is read with project get, never issue get', () => {
   has(blocks(rule()), [/\bplan's address\b|\bplan address\b|\baddress of a plan\b/i, /\bproject get\b/, /plan\.questions\[\]/],
     'a plan\'s address is read with project get, plan.questions[]',
     [new RegExp(`\\b${NO}\\b[^.,:;]{0,20}\\bproject get\\b`, 'i')]);
@@ -135,7 +134,7 @@ test('the rule: where they are missing, a plan\'s address is read with project g
 });
 
 // Catches: the rule covering only the two new call sites; the issue get sentences rewritten or called dead.
-test('the rule: wherever a skill reads a field with issue get, the small read takes its place and the sentence is the fallback', { skip: R }, () => {
+test('the rule: wherever a skill reads a field with issue get, the small read takes its place and the sentence is the fallback', () => {
   has(blocks(rule()), [
     /\b(wherever|whenever|anywhere|every|each)\b/i,
     /issue get <ref>/,
@@ -149,7 +148,7 @@ test('the rule: wherever a skill reads a field with issue get, the small read ta
 });
 
 // Catches: a reader looking for issue.status at the top level of the small read.
-test('the rule: a part has the same path in both, inside items[] in the small read', { skip: R }, () => {
+test('the rule: a part has the same path in both, inside items[] in the small read', () => {
   has(blocks(rule()), [/\bsame (paths?|keys?|place|names?|name and path)\b|\bown keys\b/i, /items\[\]/], 'the same path, inside items[]',
     [/\b(not|never|no)\b[^.,:;]{0,20}\b(same|own keys)\b/i]);
 });
@@ -161,7 +160,7 @@ const deniedIn = (part) => new RegExp(`\\b(?:not|never)(?: in| under)?(?: the)?(
 
 // Catches: a field put in the wrong part, so the agent asks for a part that does not hold it.
 for (const [field, part] of [['issue.branch', 'fields'], ['issue.status', 'fields'], ['issue.description', 'description'], ['escalations[].answer', 'escalations']]) {
-  test(`the rule: ${field} is in the part ${part}`, { skip: R }, () => {
+  test(`the rule: ${field} is in the part ${part}`, () => {
     const holding = clauses(rule()).filter((c) => c.includes(`\`${field}\``));
     assert.ok(holding.length, `the rule does not place ${field}`);
     assert.ok(holding.some((c) => c.includes(`\`${part}\``) && !deniedIn(part).test(c)),
@@ -174,14 +173,14 @@ for (const [field, part] of [['issue.branch', 'fields'], ['issue.status', 'field
 }
 
 // Catches: one answer read with the whole escalations part and no mention of escalation get.
-test('the rule: one answer may be read with escalation get', { skip: R }, () => {
+test('the rule: one answer may be read with escalation get', () => {
   has(sentences(rule()), [/escalations\[\]\.answer/, /escalation get/], 'escalation get for one answer',
     [/\b(never|not|don't|cannot|no)\b[^,:]{0,30}escalation get\b|escalation get\b`?[^,:]{0,20}\b(not|never|cannot)\b/i]);
 });
 
 // Catches: iterations, totals, comments or thread left out, or put under fields.
 for (const name of ['iterations', 'totals', 'comments', 'thread']) {
-  test(`the rule: ${name} is in the part of its own name`, { skip: R }, () => {
+  test(`the rule: ${name} is in the part of its own name`, () => {
     const field = new RegExp(`\`${name}(\\[\\])?\``, 'g');
     const own = /\b(own name|same name|of that name|their names?|named (after|like)|(its|their) own)\b/i;
     const denied = new RegExp(`\\b(not|never|no)\\b[^,:]{0,20}\\b(own name|same name|of that name|of (its|their) own|part of)|\\b(not|never) in \`${name}\``, 'i');
@@ -198,13 +197,13 @@ const FIRST_IS_SMALL = /\bfirst\b[^,;]{0,80}\b(uses?|stays?( on)?|is|with) (the 
 const NOT_STAYING = /\b(does|do) not (stay|remain)\b|\bno longer\b|\bnever (stays?|remains?)\b|\bnot be\b/i;
 
 // Catches: a skill's first read of its issue turned into many small reads.
-test('the rule: a skill\'s first read of its own issue stays on issue get', { skip: R }, () => {
+test('the rule: a skill\'s first read of its own issue stays on issue get', () => {
   has(clauses(rule()), [/\bfirst\b/i, /\bissue get\b/, /\b(stays?|remains?|keeps?|still|is|uses?|reads?|with)\b/i],
     'the first read stays on issue get', [NOT_STAYING, /\b(never|not)\b[^.]{0,10}\bissue get\b/i, TAKES_READ, FIRST_IS_SMALL]);
 });
 
 // Catches: a jq or node filter given the small read's JSON, which has items[] at the top.
-test('the rule: a command piped into a filter stays on issue get, unless the skill prints a small-read form', { skip: R }, () => {
+test('the rule: a command piped into a filter stays on issue get, unless the skill prints a small-read form', () => {
   has(blocks(rule()), [/\bpip(e|es|ed|ing)\b[^.]*\bfilter\b/i, /\bissue get\b/, /\b(stays?|remains?|keeps?|so does|still|goes on)\b/i, /\bunless\b/i],
     'the piped command stays on issue get', [
       NOT_STAYING,
@@ -215,7 +214,7 @@ test('the rule: a command piped into a filter stays on issue get, unless the ski
 });
 
 // Catches: a page or a left-over ref dropped, and the half answer taken for all of it.
-test('the rule: says when a small read is not complete, and what then', { skip: R }, () => {
+test('the rule: says when a small read is not complete, and what then', () => {
   has(blocks(rule()), [/`notFound`/, /`unknownParts`/, /`rest`/, /`next`/, /\bnot (null|`null`)|\bnon-null\b/i,
     /\bnot (a )?complete\b|\bincomplete\b/i, /\bgo(es)? on\b|\bfollow|\bcontinu|\bread(s)? (the rest|on)\b/i, /\bstops?\b/i],
   'notFound, unknownParts, rest and a next that is not null mean the read is not complete', [
@@ -243,17 +242,16 @@ const keepsRead = (text) => {
   for (const s of sentences(text)) assert.ok(!forbids('\\bissue read\\b|--parts\\b').test(s), `rules the small read out: ${s}`);
 };
 
-const D = 'red-test-AC-2: the divergence reviewer does not use the small reads';
 
 // Catches: parts missing or added; a plain (summary) output, which leaves fields out.
-test('divergence reviewer: reads a plan\'s stories and tasks by project, with fields and description, as JSON', { skip: D }, () => {
+test('divergence reviewer: reads a plan\'s stories and tasks by project, with fields and description, as JSON', () => {
   assert.ok(readWith(DR, ['fields', 'description'], [/--productKey <KEY>/, /--projectId <(id|projectId)>/, /--json\b/]),
     'no `issue read --productKey <KEY> --projectId <id> --parts fields,description --json`');
   keepsRead(DR);
 });
 
 // Catches: the first 50 issues taken for the whole project.
-test('divergence reviewer: follows next to the end of the project, which comes in pages of 50', { skip: D }, () => {
+test('divergence reviewer: follows next to the end of the project, which comes in pages of 50', () => {
   has(sentences(DR), [/`next`/, /--after\b|\bfollow|\buntil\b|\bto (its|the) end\b/i], 'follow next', [
     new RegExp(`\\b(?:${NO}|not have to)\\s+(?:to\\s+)?(?:follow|pass(?:ing)? \`?--after)`, 'i'),
     new RegExp(`\\b${NO}\\b[^.,:;]{0,15}\\bto (its|the) end\\b`, 'i'),
@@ -269,7 +267,7 @@ const storyParts = { test: (unit) => [...unit.matchAll(/--parts[ =]([A-Za-z,]+)/
   .some((m) => ['comments', 'escalations'].every((p) => m[1].split(',').includes(p))) };
 
 // Catches: comments and escalations read with every whole issue, or not read; thread forgotten.
-test('divergence reviewer: reads a story\'s comments and escalations by their parts, and thread where a step needs it', { skip: D }, () => {
+test('divergence reviewer: reads a story\'s comments and escalations by their parts, and thread where a step needs it', () => {
   has(blocks(DR), [storyParts, /\bstor(y|y's|ies)\b/i, /`thread`|--parts[ =][A-Za-z,]*\bthread\b/],
     '--parts comments,escalations for a story, and thread where needed', [
       new RegExp(`\\b${NO}\\b[^.,:;]{0,40}--parts\\b`, 'i'),
@@ -282,7 +280,7 @@ test('divergence reviewer: reads a story\'s comments and escalations by their pa
 const WHEN_EMPTY = /\b(when|if|while)\b[^.]{0,80}\b(is|are) (all )?empty\b/i;
 
 // Catches: a verdict given on half a project.
-test('divergence reviewer: gives no verdict on a read that is not complete', { skip: 'red-test-TC-3: the text does not say when a read is not complete' }, () => {
+test('divergence reviewer: gives no verdict on a read that is not complete', () => {
   has(paragraphs(DR), [/`next`/, /`rest`/, /`unknownParts`/, /`notFound`/,
     /\bno verdict\b|\b(do not|don't|never|must not) (give|return) (a |any )?verdict\b|\bstops? (you )?(as|like) (for )?an item\b/i],
   'no verdict with next, rest, unknownParts or notFound left', [
@@ -304,7 +302,7 @@ const USES_THEIRS = [
 ];
 
 // Catches: Leeway's fingerprint copied into the read log.
-test('divergence reviewer: its fingerprint is its own hash, never Leeway\'s fingerprint', { skip: 'red-test-TC-3: the text does not tell the two fingerprints apart' }, () => {
+test('divergence reviewer: its fingerprint is its own hash, never Leeway\'s fingerprint', () => {
   has(sentences(DR), [/\bfingerprint\b/i, NAMES_THEIRS, SETS_APART], 'never Leeway\'s fingerprint', USES_THEIRS);
 });
 
@@ -316,7 +314,7 @@ const fingerprintPart = () => {
 };
 
 // Catches: the hash still taken by reading each whole issue again.
-test('divergence reviewer: the fingerprint command takes items[].issue.description from the issue read already made', { skip: D }, () => {
+test('divergence reviewer: the fingerprint command takes items[].issue.description from the issue read already made', () => {
   has(blocks(fingerprintPart()), [/items\[\](\.issue\.description)?/, /\bissue read\b/,
     /\balready\b|\b(read|answer)`? (that )?you (made|have|ran)\b|\bmade above\b|\bsame (read|answer)\b|\bfrom that\b|\byou ran\b/i],
   'the fingerprint is computed from the issue read already made', [
@@ -343,7 +341,7 @@ const node = (script, args, input = '') => spawnSync(process.execPath, ['-e', sc
 
 // Catches: a command that hashes the first item only, adds a newline, or hashes the JSON string or Leeway's value.
 // The command is run with the `issue read` answer on stdin and the item's ref as its one argument, which it may ignore.
-test('divergence reviewer: run on an issue read answer, the fingerprint command gives each description\'s own hash', { skip: D }, () => {
+test('divergence reviewer: run on an issue read answer, the fingerprint command gives each description\'s own hash', () => {
   const reading = scripts().filter((s) => /\bitems\b/.test(s));
   assert.ok(reading.length, 'no `node -e \'…\'` in the fingerprint part reads `items` of an issue read answer');
   for (const script of reading) {
@@ -357,7 +355,7 @@ test('divergence reviewer: run on an issue read answer, the fingerprint command 
 });
 
 // The same value as from an issue get answer: the command given today, on `.issue.description`.
-test('divergence reviewer: the command that takes the text as $1 gives the hash of issue.description (guard)', { skip: 'red-test-AC-2: guard, holds today' }, () => {
+test('divergence reviewer: the command that takes the text as $1 gives the hash of issue.description (guard)', () => {
   const script = scripts().find((s) => s.includes('process.argv[1]') && s.includes('update(process.argv[1])'));
   assert.ok(script, 'the command that hashes $1 is gone');
   for (const description of DESCRIPTIONS) {
@@ -380,7 +378,7 @@ const GET_SENTENCES = [
 ];
 
 // Catches: a sentence with issue get or project get reworded to the small read, so that an older CLI has none.
-test('divergence reviewer: keeps its sentences that read with issue get and project get (guard)', { skip: 'red-test-AC-3: guard, holds today' }, () => {
+test('divergence reviewer: keeps its sentences that read with issue get and project get (guard)', () => {
   const text = norm(DR);
   for (const sentence of GET_SENTENCES) assert.ok(text.includes(sentence), `reworded or gone: ${sentence}`);
   assert.ok(commands(DR).includes('leeway --json issue get <ref>'), 'no `leeway --json issue get <ref>`');
@@ -393,7 +391,7 @@ const namesFallback = (text) => has(blocks(text), [/\bissue read\b/, /\bissue ge
   'its own fallback: check `issue read --help`, and use `issue get` where that read is missing', [forbidsGet, NOT_FAILING]);
 
 // Catches: the agent, which does not read PROCESS.md, left with a command an older CLI does not have.
-test('divergence reviewer: names its own fallback', { skip: 'red-test-AC-3: the agent names no fallback for issue read' }, () => {
+test('divergence reviewer: names its own fallback', () => {
   namesFallback(DR);
 });
 
@@ -401,19 +399,19 @@ const READS_WITH_GET = /\bissue get\b|\b(use|read with) it\b|\bfall back\b/i;
 
 for (const [name, text, id] of [['implementer', IMPL, 'implementer'], ['reviewer', REV, 'reviewer']]) {
   // Catches: a part left out (no comments: no technical criteria; no iterations: no earlier rounds), or plain output.
-  test(`${id}: reads its task with the five parts, as JSON`, { skip: `red-test-AC-2: the ${name} does not use the small read` }, () => {
+  test(`${id}: reads its task with the five parts, as JSON`, () => {
     assert.ok(readWith(text, ['fields', 'description', 'comments', 'escalations', 'iterations'], [/--server <server>/, /--json\b/]),
       'no `issue read <ref> --parts fields,description,comments,escalations,iterations` with --server and --json');
     has(blocks(text), [/\b(your|the) (own )?task\b|\bthis task\b|\byour issue\b|\bthe issue you\b/i, /\bissue read\b|--parts\b/], 'that read is for the task');
     keepsRead(text);
   });
 
-  test(`${id}: names its own fallback`, { skip: 'red-test-AC-3: the agent names no fallback for issue read' }, () => {
+  test(`${id}: names its own fallback`, () => {
     namesFallback(text);
   });
 
   // Catches: a task read with something left out of it, and worked on as if it were whole.
-  test(`${id}: takes a small read with notFound, unknownParts or rest for incomplete, and reads with issue get`, { skip: `red-test-TC-3: the ${name} does not say when its read is not complete` }, () => {
+  test(`${id}: takes a small read with notFound, unknownParts or rest for incomplete, and reads with issue get`, () => {
     has(paragraphs(text), [/`notFound`/, /`unknownParts`/, /`rest`/,
       /\bnot (a |the )?(complete|whole|full)\b|\bnot get (all|the (whole|full))\b|\bincomplete\b|\bpartial\b|\bcut short\b/i, /\bissue get\b/],
     'something in notFound, unknownParts or rest: not complete, read the issue with issue get', [
@@ -430,7 +428,7 @@ for (const [name, text, id] of [['implementer', IMPL, 'implementer'], ['reviewer
   });
 
   // Catches: the issue get read reworded away, so that an older CLI has none.
-  test(`${id}: still prints the issue get read (guard)`, { skip: 'red-test-AC-3: guard, holds today' }, () => {
+  test(`${id}: still prints the issue get read (guard)`, () => {
     assert.ok(commands(text).includes('<cli> --server <server> issue get <ref> --json'));
   });
 }

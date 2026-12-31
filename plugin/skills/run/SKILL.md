@@ -82,7 +82,7 @@ the iteration and the brief `<alias>/implementer`, the findings and the verdict 
 a later session carries that session's alias, and the thread shows the handover. Reads carry no `--as`.
 
 **Git is enforced by a hook, Leeway by a hook and by prose.** `git-guard` blocks a governed agent's git writes and
-`leeway-guard` blocks its `leeway` call whose verb is outside `get|list|whoami|help|version`. Which calls count as a
+`leeway-guard` blocks its `leeway` call whose verb is outside `get|list|read|whoami|help|version`. Which calls count as a
 governed agent's depends on the harness: `HARNESS.md`, "Governed-agent marker". Where it says `governed-marker:
 required`, run its `on` command immediately before every delegation in this skill and its `off` command as soon as
 the agent returns, **including when it fails or returns BLOCKED**: while the marker is live the guards treat every

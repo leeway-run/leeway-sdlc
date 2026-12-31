@@ -26,6 +26,12 @@ sibling tasks and the prior rounds:
 <cli> --server <server> escalation list <KEY> --json
 ```
 
+**Your own task** you read by part, with
+`<cli> --server <server> issue read <ref> --parts fields,description,comments,escalations,iterations --json`: each part is
+under the same key as in `issue get`, inside `items[]`. If `notFound`, `unknownParts` or `rest` is not empty, the read
+is not complete: read the task with `issue get`. Once, ask `<cli> --server <server> issue read --help`: where it does
+not exit 0, use `issue get`.
+
 Your prompt names the real `<cli>` (`leeway`, or `node <path>/leeway.js` as `.sdlc/leeway.md` says), the `<server>`,
 and whether reading is available to you at all. **If it is not, you have what was pasted into your
 prompt and nothing more** — say so under *Uncertainties* rather than guessing at what a ticket you
