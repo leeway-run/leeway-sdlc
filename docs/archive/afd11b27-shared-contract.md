@@ -4,7 +4,7 @@ Every name two stories of this release share, written once. A story's design doc
 name and do not restate it. A change is made here first, naming the stories that read the changed name.
 
 Stories: LWY-265 (report per story, compound rules), LWY-416 (shared contract), LWY-417 (seam review), LWY-418
-(departures), LWY-419 (checklist rows), LWY-420 (design review), LWY-421 (planning order), LWY-422 (decided QUESTIONs), LWY-440 (the project's plan in place of a Plan record), LWY-508 (an issue's own plan and the versions of every plan, built in `leeway-run/leeway`), LWY-506 (design docs are written to Leeway), LWY-437 (the small reads, built in `leeway-run/leeway`), LWY-478 (the plugin uses them), LWY-491 (wrong versions a test lets through), LWY-493 (the tests a change can affect), LWY-494 (a review that fails only on the docs), LWY-507 (a departure a person already decided). Plan record: LWY-424.
+(departures), LWY-419 (checklist rows), LWY-420 (design review), LWY-421 (planning order), LWY-422 (decided QUESTIONs), LWY-440 (the project's plan in place of a Plan record), LWY-473 (escalations for a person who hasn't seen the code), LWY-508 (an issue's own plan and the versions of every plan, built in `leeway-run/leeway`), LWY-506 (design docs are written to Leeway), LWY-437 (the small reads, built in `leeway-run/leeway`), LWY-478 (the plugin uses them), LWY-491 (wrong versions a test lets through), LWY-493 (the tests a change can affect), LWY-494 (a review that fails only on the docs), LWY-507 (a departure a person already decided). Plan record: LWY-424.
 
 Abbreviations: **PI** `plugin/skills/plan-implementation/SKILL.md`, **SF** `plugin/skills/shape-feature/SKILL.md`,
 **GC** `plugin/skills/shape-feature/references/gap-checklist.md`, **DR** `plugin/agents/sdlc-divergence-reviewer.md`,
@@ -107,11 +107,11 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
   SHA-256 of the shared contract file's bytes, read from disk. Every `# Shared contract review` report carries it
   on a line `**Contract:** <path> · **Fingerprint:** <12 hex>`. The latest such review on the Plan record is the
   review in force, and it holds only while its fingerprint is the file's.
-- **The shared contract in Leeway (LWY-506; read by LWY-417's seam review and every reader of the contract).** Where a project's designs are
-  in Leeway, its contract is the section `## Shared contract` of the project's plan, with `### Names` and `### Changes` in place of the file's
-  `## Names` and `## Changes`. Its fingerprint is taken over that section alone, line ends as `\n` and white space at its end left out, and
-  its review carries `**Contract:** <address>, "## Shared contract" · **Fingerprint:** <12 hex>`. A project with a Plan record, this one
-  included, keeps the file. PROCESS, `## Where a design is kept`, says which it is.
+- **The shared contract in Leeway (LWY-506; read by LWY-416, LWY-417 and LWY-421).** Its form there is the section `## Shared contract` of a
+  plan, with `### Names` and `### Changes` in place of the file's `## Names` and `## Changes`. Its fingerprint is taken over that section alone,
+  line ends as `\n` and white space at its end left out, and its review carries `**Contract:** <address>, "## Shared contract" ·
+  **Fingerprint:** <12 hex>`. Which projects have it there and which keep the file follows LWY-506 AC-1, AC-3 and AC-4 and is not said here.
+  This project has its design docs as files, so its contract is this file (LWY-506 AC-4).
 - **Where a prompt names a design or the contract (LWY-506):** `design: <path>`, `design: the plan of <ref>, version <n>` or `design: none`;
   `contract: <path>`, `contract: the plan of <address>` or `contract: none`.
 - **The plan's body after LWY-506:** a fifth section of the planner's, `## Shared contract`, after `## Design docs`.
@@ -218,10 +218,11 @@ The names above, in the table form LWY-416 requires of every shared contract.
 | op `plan.list`, on the CLI `plan list <ref>` | op: lists a plan's versions, newest first, without their text | LWY-508 | LWY-506 |
 | op `plan.write`, on the CLI `plan write <ref> --stdin body` | op: writes an issue's plan, the first one or a new version | LWY-508 | LWY-506 |
 | `<ref>` of `plan.get` and `plan.list` | value: an issue's ref, or the address of a project's plan (`<KEY>-<project key>`). `plan.write` takes an issue's ref only: a project's plan is written with `plan edit`, as LWY-440 does | LWY-508 | LWY-506 |
+| `version`, added to what `plan.edit` and `project.get` answer (on the CLI `plan edit`, `project get`). Every field and error they have stays | field of two ops the code has | LWY-508 | LWY-440, LWY-506 |
 | `plan` of `issue.get`, and the part `plan` of `issue.read` | field: `version`, `by` and `at` of the newest version, or `null`; never the text | LWY-508 | LWY-506 |
 | `PLAN_MAX` | constant: the limit of one plan's text, an issue's or a project's. Its value is in LWY-508's design, not here | LWY-508 | LWY-506 |
 | error `invalid_plan` | error code: the text is over the limit; nothing is written | LWY-508 | LWY-506 |
-| the section `## Shared contract` of a project's plan, with `### Names` and `### Changes`, and the fingerprint of that section | section, value | LWY-506 | LWY-417 |
+| the section `## Shared contract` of a plan, with `### Names` and `### Changes`, and the fingerprint of that section | section, value | LWY-506 | LWY-416, LWY-417, LWY-421 |
 | the prompt lines `design: …` and `contract: …` | input lines | LWY-506 | LWY-417, LWY-420 |
 
 ## Changes
@@ -262,3 +263,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-31, after the first review of this file (LWY-424 c153): rows for the issue's `Plan` tab, `## Compound rules`, PI's section `## The shared contract`, LWY-437's small reads and `--wait`, and LWY-493's log; readers added to four rows; LWY-473's row removed, since no other story reads its names; the value of `PLAN_MAX` and the option labels are no longer set here. Nothing built changes. Read by LWY-417, LWY-421, LWY-473, LWY-478, LWY-494, LWY-506, LWY-508.
 - 2026-12-31: the contract's place in Leeway, its fingerprint there and the two prompt lines were added from LWY-506's draft, and LWY-506 is a reader of the mode `contract` row. The file form is unchanged. Read by LWY-417, LWY-420, LWY-506.
 - 2026-12-31, after the review LWY-424 c155: LWY-507's decided line and `# Departure decided` were added to the departure rules; what the planner does with a design out of rounds, what it may change in a plan's body and which stories get a contract are pointed to and no longer said here; `"reader"`, the fingerprint of `issue.read`, six stories and the build order were brought up to date. Nothing built changes. Read by LWY-416, LWY-417, LWY-420, LWY-421, LWY-422, LWY-440, LWY-478, LWY-506, LWY-507, LWY-508.
+- 2026-12-31, after the review LWY-424 c156: a row for the `version` that `plan.edit` and `project.get` gain; which projects keep the contract as a file is no longer said here; LWY-416 and LWY-421 read the section `## Shared contract`; LWY-473 is in the list of stories. Read by LWY-416, LWY-417, LWY-421, LWY-440, LWY-506.
