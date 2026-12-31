@@ -5,6 +5,7 @@ Design for LWY-493, planned 2026-12-31. It changes instructions and two report t
 ## Decisions taken
 
 - LWY-493 e1: every review. e2: the reviewer chooses the tests. e3: with no usable log, the reviewer runs all tests that time.
+- LWY-493 e4: a lane that cannot run on this machine does not spoil the log, unless it is the gate command.
 - The three questions for the developer were settled in the session (LWY-493 c6).
 
 ## 1. The full run, and its log
@@ -13,7 +14,8 @@ Design for LWY-493, planned 2026-12-31. It changes instructions and two report t
 table whose *Owns which changes* row the change touches and the gate does not cover. The prompt gives the gate command and that table's rows. A project
 with no such table has the lanes its prompt lists, all of them. It stays the builder's, in every round, round 0 included; the brief's *Lane* and
 `n/a` lines speak of the lane a test belongs in and do not narrow it. A lane of the set that cannot run on this machine is named in the log's place as
-below, with `# exit not run: <why>`. The reviewer cannot run it here either, so it does not spoil the check; it goes into the prompt's line.
+below, with `# exit not run: <why>`. The reviewer cannot run it here either, so it does not spoil the check, and it goes into the prompt's line. **The gate command is the
+exception** (e4): when it is the one that was not run, the log is not checked. The same holds for every lane of a project that names no gate command.
 
 **The order.** The builder stages its work first, then makes the full run, then writes the brief. A change after the run is staged and the run
 is made again. The lanes it runs on the way are its own business and are not in the log.
@@ -46,8 +48,9 @@ The orchestrator makes it in "Gate, commit, push, record", after the commit, wit
 2. it opens with the first line of the form, and ends with the last line of the form;
 3. both trees are the commit's tree;
 4. both `unstaged` are 0;
-5. its blocks are exactly the lanes of the set, in order, each with an `# exit`. The orchestrator works out the set from the committed diff, not from the brief;
-6. each exit is 0, or its only failures are named in *Known-red*;
+5. its blocks are exactly the lanes of the set, in order, each with an `# exit`, and the gate command's is not `not run` (in a project that names
+   no gate command, no lane's is). The orchestrator works out the set from the task's whole diff at this sha, not from this round's commit or the brief;
+6. each exit of a lane that ran is 0, or its only failures are named in *Known-red*;
 7. its totals are the ones in the brief's lane line, and no lane that has tests ran none.
 
 The command settles 1 to 5, and names each lane whose exit is not 0 or that was not run. 6 and 7 are read by the orchestrator in the log, and **when either
@@ -104,6 +107,9 @@ LWY-478 comes first, because it edits the same agents and the same skill. LWY-49
 | the tests ran with files that are not in the commit | LWY-493.1 | `unstaged` 1 at the start alone, and at the end alone: `not checked` | R1 |
 | the log is cut short | LWY-493.1 | no last line; a lane with no `# exit`: `not checked` | R1 |
 | a lane was left out | LWY-493.1 | one named lane has no block: `not checked`, naming it | R1 |
+| the gate command was not run, and the log still counts (5) | LWY-493.1 | `# exit not run: <why>` on the gate command alone: `not checked` | R1 |
+| no gate command is named, and a lane that was not run still counts (5) | LWY-493.1 | `# exit not run: <why>` on one lane, no gate command given: `not checked` | R1 |
+| another lane that cannot run here makes every review slow (e4) | LWY-493.1 | `# exit not run: <why>` on a lane that is not the gate command, all else good: `checked`, naming the lane and why | R1 |
 | a red lane is taken for a good run (6) | LWY-493.1 | one exit 1 alone: the command names the lane; the text: a failure outside *Known-red* makes it `not checked` | R1 |
 | the totals are not the brief's, or a lane ran nothing (7) | LWY-493.1 | the text, one test for each: `not checked` | R1 |
 | the first line is missing or malformed | LWY-493.1 | that alone: `not checked` | R1 |
