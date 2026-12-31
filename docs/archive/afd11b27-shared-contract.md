@@ -4,7 +4,7 @@ Every name two stories of this release share, written once. A story's design doc
 name and do not restate it. A change is made here first, naming the stories that read the changed name.
 
 Stories: LWY-265 (report per story, compound rules), LWY-416 (shared contract), LWY-417 (seam review), LWY-418
-(departures), LWY-419 (checklist rows), LWY-420 (design review), LWY-421 (planning order), LWY-422 (decided QUESTIONs), LWY-440 (the project's plan in place of a Plan record). Plan record: LWY-424.
+(departures), LWY-419 (checklist rows), LWY-420 (design review), LWY-421 (planning order), LWY-422 (decided QUESTIONs), LWY-440 (the project's plan in place of a Plan record), LWY-508 (an issue's own plan and the versions of every plan, built in `leeway-run/leeway`), LWY-506 (design docs are written to Leeway). Plan record: LWY-424.
 
 Abbreviations: **PI** `plugin/skills/plan-implementation/SKILL.md`, **SF** `plugin/skills/shape-feature/SKILL.md`,
 **GC** `plugin/skills/shape-feature/references/gap-checklist.md`, **DR** `plugin/agents/sdlc-divergence-reviewer.md`,
@@ -104,15 +104,14 @@ Each is parsed by PI's resume rules, so each is distinct and exact.
   `None`. A line reads: `<n>. <AC-n>: "<the clause, quoted byte for byte>". The plan would: <what instead>.
   Because: <why>. Proposed wording: "<the clause as it would read>".` The latest `# Departures` comment on a story
   is the list in force; a later list is a new comment, never an edit, and keeps the numbers of the lines it keeps.
-- **A departure question's two option labels (LWY-418; compared as strings by PI's resume and by DR):**
-  `Keep the story's wording` and `Change it to the wording shown`.
+- **A departure question has two option labels (LWY-418; compared as strings by PI's resume and by DR).** They are worded in LWY-418's technical criteria, not here.
 - **The fingerprint (LWY-416; read by PI's resume, DR, LWY-417 and LWY-421).** The first 12 hex characters of the
   SHA-256 of the shared contract file's bytes, read from disk. Every `# Shared contract review` report carries it
   on a line `**Contract:** <path> · **Fingerprint:** <12 hex>`. The latest such review on the Plan record is the
   review in force, and it holds only while its fingerprint is the file's.
 - **The modes `contract` and `seams` have BLOCKER and NOTE only.** They ask no QUESTION, so LWY-422's mark has no place in them. A seam NOTE holds no story; only a seam BLOCKER does.
 - **A seam finding on a story with no coverage report** (a cited story never gated) is posted as a top-level comment on it, under the same opening `# Seam findings of <record ref> c<N>`.
-- **A design returned after its two automatic rounds** is out of rounds: the planner raises one escalation on the story, typed `blocker`, tied to the latest design review's comment, with the two options *Review the design once more* (the planner posts `# Re-plan requested`, fixes that review's BLOCKERs, and a fresh window starts) and *Stop planning it* (LWY-420 e2). LWY-422 sorts none of that review's QUESTIONs while the design is out of rounds, and sorts them first on *Review the design once more*; its escalation is the planner's own question and is never decided at the gate. LWY-421 keeps the stories that wait on it waiting, while the question is open and after *Stop planning it*.
+- **A design returned after its two automatic rounds** is out of rounds: the planner raises one escalation on the story, typed `blocker`, tied to the latest design review's comment, with two options, worded in LWY-420's text: one more review (the planner posts `# Re-plan requested`, fixes that review's BLOCKERs, and a fresh window starts) and an end to planning it (LWY-420 e2). LWY-422 sorts none of that review's QUESTIONs while the design is out of rounds, and sorts them first on one more review; its escalation is the planner's own question and is never decided at the gate. LWY-421 keeps the stories that wait on it waiting, while the question is open and after planning it is ended.
 - **The wait rule after LWY-421 (PI, "Wait, then read"):** the wait sentence ends "…says, polling nothing." While a question is open, in every round, the interview's first one too, every wait of the round is started first, nothing is written for a story the question holds (its escalation is on it, or on the Plan record or a sibling and names it) but a `TC-n` of it that a contract review returns, a review already delegated, which is posted, and the answer to a line of it a person reopened, unless the story is halted; "The shared contract" leaves it out of what it reads again, and it is read against the file once no question and no halt holds it; a design review's questions are waited on as the rest are; the planning order and the shared contract are done first, and every other story that may start is worked on to its next question or the end of its plan. What an answer starts is read story by story: a shared question belongs to the round of each story it names. The planning order is posted before the first round's answers, and a started story that an answer shows to build on a story that has not passed is halted by a line of a new `# Planning order` comment (LWY-421 e6). A halted story is left out of everything LWY-416's section reads again and brings in line, on a change, on a PASS and after a correction alike, until it goes on; only a `TC-n` of it that a contract review returns is corrected meanwhile, and the answer to a line of it a person reopened waits too. A pass of the story it is halted for ends the halt for good. When it goes on it is read against the whole file. A design review of it already delegated is posted and not applied until then. LWY-421.3 edits one pattern of `developer-interview.test.mjs` (line 252), and LWY-421.1 edits one entry of `shared-contract.test.mjs` (S3a), so "unedited" claims about those files in earlier stories' docs hold up to those tasks only. Every site that waits "as "Wait, then read" says" (LWY-418, LWY-420, LWY-422) gets the rule with it (LWY-421 e5).
 - **The live proof of LWY-417, LWY-422 and LWY-421 (LWY-424 e2):** one combined scratch run, made by the orchestrator before LWY-421.2 merges, recorded on LWY-421.2 in a comment by `<alias>/agent` opening `# Live proof`. LWY-417's and LWY-422's tasks do not wait for it.
 - **Which stories the seam review counts (LWY-417):** the project's stories at the plan gate that have a coverage report. A `cancelled` issue is not counted, and the Plan record is not a story. A story of the project at a step before the plan gate, one moved back there included, or a `cancelled` one, is not read, even where it is cited or listed: a value read from it has no writing task yet. The delegation lists, as stories to read beside the named ones, each other story that an open seam BLOCKER on a named story names in its row, as a ref with nothing of what was found.
@@ -164,7 +163,7 @@ not an account of coverage.
 Seven stories edit PI and six edit DR, and each edit regenerates `targets/agents/`. So the stories are built one
 after another, each story blocked by the one before it:
 
-LWY-265 → LWY-418 → LWY-416 → LWY-420 → LWY-417 → LWY-422 → LWY-421 → LWY-440 → LWY-473 → the release chore.
+LWY-265 → LWY-418 → LWY-416 → LWY-420 → LWY-417 → LWY-422 → LWY-421 → LWY-440 → LWY-473 → LWY-508 → LWY-506 → the release chore (LWY-439). LWY-508 is built in `leeway-run/leeway` and is on the server before LWY-506 is tested.
 
 LWY-419 edits only GC and its generated copies and is blocked by nothing; the release chore waits on it too.
 
@@ -193,17 +192,29 @@ The names above, in the table form LWY-416 requires of every shared contract.
 | Name | Kind | Written by | Read by |
 |---|---|---|---|
 | `Story` column, `## Verdict per story` | report part | LWY-265 | LWY-416, LWY-417, LWY-422 |
-| mode `contract`, `# Shared contract review: …`, the fingerprint, `**Shared contract:**` line | reviewer mode, comment opening, value | LWY-416 | LWY-417, LWY-421 |
-| the shared contract file's path and its `## Names` and `## Changes` sections | file shape | LWY-416 | LWY-417 |
-| mode `design`, `# Design review: …`, `# Design BLOCKERs fixed` | reviewer mode, comment openings | LWY-420 | LWY-421, LWY-422 |
-| a design out of rounds; the labels *Review the design once more*, *Stop planning it* | state, option labels | LWY-420 | LWY-421, LWY-422 |
+| mode `contract`, `# Shared contract review: …`, the contract's fingerprint, `**Shared contract:**` line | reviewer mode, comment opening, value | LWY-416 | LWY-417, LWY-421 |
+| the shared contract file's path and its `## Names` and `## Changes` sections | file shape | LWY-416 | LWY-417, LWY-421, LWY-506 |
+| mode `design`, `# Design review: …`, `# Design BLOCKERs fixed` | reviewer mode, comment openings | LWY-420 | LWY-421, LWY-422, LWY-506 |
+| a design out of rounds; the two option labels of its question, as LWY-420's text words them | state, option labels | LWY-420 | LWY-421, LWY-422 |
 | mode `seams`, `# Seam review: …`, `# Seam findings of …` | reviewer mode, comment openings | LWY-417 | LWY-422 |
-| `# Departures` and its line form, `# Departure question <n>: <ref>`, the two option labels, `# Departure written`, `## Departures read` | comment openings, labels, report part | LWY-418 | LWY-420, LWY-416 |
+| `# Departures` and its line form, `# Departure question <n>: <ref>`, the two option labels, `# Departure written`, `## Departures read` | comment openings, labels, report part | LWY-418 | LWY-416, LWY-417, LWY-420 |
 | `**Changes what the user gets:** yes \| no`, `# Decided at the gate, of c<report>`, `# Reopened answer applied` | report line, comment opening | LWY-422 | none in this release |
 | `# Planning order` | comment opening | LWY-421 | none in this release |
 | the word `mode` in the delegation and DR's "What you receive" | input name | LWY-416 | LWY-420, LWY-417 |
-| PROCESS `## A project's plan, or its Plan record`; `# Plan status: in review`, `# Plan status: merged into `main``, `# Continued from c<N>`; the delegation line `plan: …`; the scripts' `--plan` form; the four headings and four line openings of a plan's body | section, comment openings, input line, script option, body form | LWY-440 | none in this release |
-| agent `sdlc-question-reader`; `plugin/craft/HOW-WE-ASK.md`; PROCESS `### Written for the person, then read by a fresh reader`, `### The overview in the session`, `### An answer given in the session`; the raise file's key `reader` (`clear`, `unclear: <what>`, `not read: <why>`); `## As first written`; the context line `A fresh reader could not tell: <what>`; the note opening `In the person's words, in the session on <date>: "<words>"` | agent, file, sections, key, heading, line, note form | LWY-473 | the release chore |
+| `## Compound rules` | section of a design doc or of a `# Sweeps` comment | LWY-265 | LWY-417, LWY-506 |
+| PI's section `## The shared contract` | section | LWY-416 | LWY-421, LWY-506 |
+| ops `escalation.get` and `issue.read`, on the CLI `escalation get` and `issue read`, with the parts, `notFound`, `unknownParts`, `rest` and `next` of `issue.read` | ops, fields | LWY-437 | LWY-478, LWY-508 |
+| `--wait` on the CLI's `escalation get` | option | LWY-437 | LWY-478 |
+| the full run's log, and when it counts as checked | file shape, state | LWY-493 | LWY-494 |
+| PROCESS `## A project's plan, or its Plan record`; `# Plan status: in review`, `# Plan status: merged into `main``, `# Continued from c<N>`; the delegation line `plan: …`; the scripts' `--plan` form; the four headings and four line openings of a plan's body | section, comment openings, input line, script option, body form | LWY-440 | LWY-473, LWY-478, LWY-506 |
+| the tab `Plan` on an issue's page (LWY-508 AC-1: "A Plan tab on an issue that has a plan") | label | LWY-508 | LWY-506 |
+| op `plan.get`, on the CLI `plan get <ref>` with `--number <n>` for the version (the CLI takes `--version` for itself) | op: reads one version of a plan, the newest when no number is given; answers `plan`, with `body` and `version`, or `null` where there is no plan | LWY-508 | LWY-506 |
+| op `plan.list`, on the CLI `plan list <ref>` | op: lists a plan's versions, newest first, without their text | LWY-508 | LWY-506 |
+| op `plan.write`, on the CLI `plan write <ref> --stdin body` | op: writes an issue's plan, the first one or a new version | LWY-508 | LWY-506 |
+| `<ref>` of `plan.get` and `plan.list` | value: an issue's ref, or the address of a project's plan (`<KEY>-<project key>`). `plan.write` takes an issue's ref only: a project's plan is written with `plan edit`, as LWY-440 does | LWY-508 | LWY-506 |
+| `plan` of `issue.get`, and the part `plan` of `issue.read` | field: `version`, `by` and `at` of the newest version, or `null`; never the text | LWY-508 | LWY-506 |
+| `PLAN_MAX` | constant: the limit of one plan's text, an issue's or a project's. Its value is in LWY-508's design, not here | LWY-508 | LWY-506 |
+| error `invalid_plan` | error code: the text is over the limit; nothing is written | LWY-508 | LWY-506 |
 
 ## Changes
 
@@ -238,4 +249,6 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-26, after LWY-421.1's first round-0 review (c3, c4): a repeated wait or halt counts in the planning order's third condition, and a resumed session finds again any line of its own story that an answer or a `## Names` change shows no longer meets the four conditions. Read by LWY-421.
 - 2026-12-26, while LWY-421.3 was built: in the wait rule after LWY-421, a returned `TC-n` is corrected for a story an open question holds, a design review's questions are waited on as the rest are, and the planning order and the shared contract are done while a question is open. Read by LWY-420, LWY-421.
 - 2026-12-26, after LWY-421.3's first round-0 review (c6, c7, c9): in the wait rule after LWY-421, the shared contract's re-reads leave a held story out until nothing holds it, a reopened line's answer is written for a held story and waits for a halted one, and a pass ends a halt for good. Read by LWY-420, LWY-421, LWY-422.
-- 2026-12-29: LWY-473 was added to the release after LWY-440, with its names. Read by LWY-439.
+- 2026-12-29: LWY-473 was added to the release after LWY-440, with its names. Read by no other story.
+- 2026-12-31: LWY-508 and LWY-506 were added to the release. LWY-508's rows are new, on the answers to LWY-508 e3 and e4, and LWY-506 is added to the readers of the contract file, the design review and the plan's body. Read by LWY-506.
+- 2026-12-31, after the first review of this file (LWY-424 c153): rows for the issue's `Plan` tab, `## Compound rules`, PI's section `## The shared contract`, LWY-437's small reads and `--wait`, and LWY-493's log; readers added to four rows; LWY-473's row removed, since no other story reads its names; the value of `PLAN_MAX` and the option labels are no longer set here. Nothing built changes. Read by LWY-417, LWY-421, LWY-473, LWY-478, LWY-494, LWY-506, LWY-508.
