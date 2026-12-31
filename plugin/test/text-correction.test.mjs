@@ -75,6 +75,12 @@ const conditions = () => sentences(quick()).filter((s) => !/extra round|triage d
 const PLAIN = /docs: plain/i;
 const SERIOUS = /\b(each|every|all)\b[^.;]{0,25}(\bBLOCKERs?\b[^.;]{0,15}\bMAJORs?\b|\bMAJORs?\b[^.;]{0,15}\bBLOCKERs?\b|\bserious\b)/i;
 const FULL = /\bfull way\b/i;
+// A serious finding narrowed to documents or to the marked ones: the others pass unasked. A list item's lead-in is left
+// out, because it may say when the quick way is for.
+const NARROWED = /\b(BLOCKERs?|MAJORs?|findings?)( (that|which) (is|are))? (about|on|against|in) (a |an |the |any )?(documents?|docs)\b(?! or\b)|\b(each|every|all|no)( earlier| live)? ((docs?|documents?)[- ]|marked )(BLOCKERs?\b|MAJORs?\b|findings?\b|serious\b)|\b(that|which) (has|have|carry|carries) (a )?(docs:? )?mark\b|\bwith a (docs:? )?mark\b/i;
+const narrowed = (s) => NARROWED.test(s.replace(/^.*: (?=(- |\d+\. ))/, ''));
+const GATE = /\bevery staged (path|file)\b|\bonly documents (are )?staged\b|\bstaged (paths?|files?)\b[^.;]{0,20}\bdocuments only\b/i;
+const LAND = /(?<!\b(not|never|nothing) )\bland (the task|it)\b/i;
 
 // --- whether the quick way is taken --------------------------------------------------------------------------------
 
@@ -111,21 +117,22 @@ test('condition 2: the verdict says Only the docs: yes, and a verdict with no li
 // Catches: the line believed over the findings, so that an unmarked or safety finding takes the quick way.
 test('condition 3: each BLOCKER and MAJOR is itself marked docs: plain', { skip: 'red-test-AC-3' }, () => {
   has(conditions(), 'no statement asks the mark of every serious finding', (s) =>
-    all(s, SERIOUS, PLAIN) && !/\bearlier\b|\bat least one\b|\bor (has |carries )?(no mark|none|unmarked)\b|\bor (marked )?docs: safety\b/i.test(s));
+    all(s, SERIOUS, PLAIN) && !narrowed(s) && !/\bearlier\b|\bat least one\b|\bor (has |carries )?(no mark|none|unmarked)\b|\bor (marked )?docs: safety\b/i.test(s));
 });
 
 // Catches: a live serious finding of an earlier round, on access or with no mark, forgotten.
 test('condition 4: no earlier serious finding that is still live and not docs: plain', { skip: 'red-test-AC-3' }, () => {
   has(conditions(), 'no statement looks at the earlier live findings', (s) =>
     all(s, /\bearlier\b/i, /\b(live|open)\b/i, /BLOCKER|MAJOR|serious/, PLAIN, /\b(no|none|not|never|every|each|all)\b/i) &&
-    !/\b(does not count|ignored|set aside|is left out)\b/i.test(s));
+    !narrowed(s) && !/\b(does not count|ignored|set aside|is left out)\b/i.test(s));
 });
 
 // Catches: a question to a person, or a block that waits for its round, passed over.
 test('condition 5: no Escalates: block, and no decided or continued block that waits', { skip: 'red-test-TC-2' }, () => {
   const out = /\b(no|not|nor|neither|none|without)\b|\bfull way\b/i;
   const back = /\b(also|even) (with|when)\b|\bstill taken\b|\bdoes not stop\b/i;
-  has(conditions(), 'an Escalates: block does not stop the quick way', (s) => /Escalates/.test(s) && out.test(s) && !back.test(s));
+  has(conditions(), 'an Escalates: block does not stop the quick way', (s) =>
+    /Escalates/.test(s) && out.test(s) && !back.test(s) && !/(?<!\banswered or )\bunanswered\b/i.test(s));
   has(conditions(), 'a decided or continued block does not stop the quick way', (s) =>
     /\b(decided|continued)\b/i.test(s) && out.test(s) && !back.test(s));
 });
@@ -149,13 +156,14 @@ test('condition 7: another code round fits in roundCap, and if not the cap stop 
 // Catches: a session bound to take the quick way, or one that takes the full way and says nothing.
 test('the session may refuse the quick way, and says why', { skip: 'red-test-TC-2' }, () => {
   has(sentences(quick()), 'no statement lets the session refuse', (s) =>
-    all(s, /\bsession\b/i, /\b(may|can)\b[^.;]{0,20}\b(refuse|decline|turn down|take the full way)\b/i, /\b(says?|names?|records?|states?)\b[^.;]{0,20}\b(which|why|reason)\b/i));
+    all(s, /\b(session|you)\b/i, /\b(may|can)\b[^.;]{0,20}\b(refuse|decline|turn down|take the full way)\b/i, /\b(says?|names?|records?|states?)\b[^.;]{0,20}\b(which|why|reason)\b/i));
 });
 
 // Catches: a mark turned into plain by the session.
 test('the session never makes a mark looser', { skip: 'red-test-TC-2' }, () => {
   has(sentences(quick()), 'no statement forbids it', (s) =>
-    /\bnever\b[^.;]{0,40}(\bmark\b[^.;]{0,30}(\bdocs: plain|\blooser\b)|\b(loosens?|softens?|weakens?|relaxes?) (a |any )?mark)|\b(only|never but) (be )?stricter\b|\bonly ever stricter\b/i.test(s));
+    /\bnever\b[^.;]{0,40}(\bmark\b[^.;]{0,30}(\bdocs: plain|\blooser\b)|\b(loosens?|softens?|weakens?|relaxes?) (a |any )?mark)|\b(only|never but) (be )?stricter\b|\bonly ever stricter\b/i.test(s) &&
+    !/(?<!\bor )\bwithout\b|\b(unless|except)\b/i.test(s));
 });
 
 // Catches: a case outside the conditions left open.
@@ -185,7 +193,7 @@ test('each corrected statement about the code is run first', { skip: 'red-test-A
 test('another document that repeats the wrong statement is corrected too', { skip: 'red-test-AC-1' }, () => {
   has(sentences(correction()), 'no statement corrects the repeats', (s) =>
     all(s, /\bcorrect\w*/i, /\bother documents?\b|\bother docs\b|\belsewhere\b/i, /\brepeat\w*|\bsame (wrong )?(statement|sentence)\b/i) &&
-    !/\b(not|never)\b|\b(left|kept) for\b/i.test(s));
+    !/\b(not|never)\b|\b(left|kept) for\b|\b(may|can)( also)?( be)? correct/i.test(s));
 });
 
 // Catches: a small remark on access or data safety changed by the session and checked by nobody as such.
@@ -201,7 +209,12 @@ test('the gate: every staged path is a document and nothing is unstaged, before 
     all(u, /\bevery staged (path|file)\b[^.;]{0,30}\bdocument\b|\bonly documents (are )?staged\b|\bstaged (paths?|files?)\b[^.;]{0,20}\bdocuments only\b/i,
       /\bunstaged\b/i, /\bfull way\b|\btaken out\b|\bunstaged? it\b/i) &&
     !/\bdocument,? (or|and) (a )?(test|comment)/i.test(u));
-  has(sentences(correction()), 'no statement commits and pushes it', (s) => /\bcommits?\b[^.;]{0,30}\bpush/i.test(s));
+  const push = /\bcommits?\b[^.;]{0,30}\bpush/i;
+  has(sentences(correction()), 'no statement commits and pushes it', (s) => push.test(s));
+  // Either the gate is told first, or its own item says it comes before the commit.
+  const t = norm(correction());
+  assert.ok(t.search(GATE) < t.search(push) ||
+    units(correction()).some((u) => GATE.test(u) && /\bbefore (you |the |any |it )?(commit|committing)\b/i.test(u)), 'the commit comes before the gate');
 });
 
 // Catches: what the failed review listed beside its findings lost, a security remark among it.
@@ -213,6 +226,8 @@ test('the Proposed follow-ups are dealt with before the correction, a security o
   has(sentences(correction()), 'no statement files a security follow-up at once', (s) =>
     all(s, /\bsecurity\b/i, /\bfile[sd]?\b/i, /\bat once\b|\bimmediately\b|\bnow\b|\bbefore the correction\b/i) &&
     !/\b(later|not filed|after the)\b/i.test(s));
+  has(sentences(correction()), 'no statement makes a security one the hard stop', (s) =>
+    all(s, /\bsecurity\b/i, /\bhard stop\b/i) && !/\b(not|no) (the |a )?hard stop\b/i.test(s));
 });
 
 // --- the full run and the text check -------------------------------------------------------------------------------
@@ -245,7 +260,7 @@ test('a fresh reviewer is handed the findings, sha, diff, doc map and template, 
 // Catches: the check told why the session thinks it is right.
 test('the check is not given the session\'s reasons', { skip: 'red-test-AC-2' }, () => {
   has(sentences(correction()), 'no statement keeps them out', (s) =>
-    /\b(not|never|no|nothing of)\b[^.]{0,30}\b(session's (own )?(reasons?|view|arguments?)|why (it|the session) (is right|thinks))/i.test(s));
+    /\b(not|never|no|nothing of)\b[^.]{0,30}\b((session's|your) (own )?(reasons?|view|arguments?)|why (it|the session|you) (is right|thinks?))/i.test(s));
 });
 
 // --- the records ---------------------------------------------------------------------------------------------------
@@ -253,7 +268,8 @@ test('the check is not given the session\'s reasons', { skip: 'red-test-AC-2' },
 // Catches: the round not counted, recorded as the implementer's, or with nothing that says it was a correction.
 test('the iteration is the agent\'s, with --addresses and the note, and the task goes in_review', { skip: 'red-test-AC-4' }, () => {
   has(units(correction()), 'no statement records the iteration', (u) =>
-    all(u, /\biteration\b/i, /<alias>\/agent/, /--addresses/, /--note "text correction: <paths>"/) && !/as <alias>\/implementer/.test(u));
+    all(u, /\biteration\b/i, /<alias>\/agent/, /--addresses/, /--note "text correction: <paths>"/) && !/as <alias>\/implementer/.test(u) &&
+      !/\b(no|without) --addresses\b/.test(u));
   has(sentences(correction()), 'no statement sets in_review', (s) => /\bin_review\b/.test(s));
 });
 
@@ -273,7 +289,8 @@ test('the Text correction comment takes the brief\'s place and lists what was do
 test('PASS and checked: small remarks filed, and "Land the task"', { skip: 'red-test-AC-2' }, () => {
   has(statements(correction()), 'no row lands on PASS and checked', (s) =>
     // "as after a PASS" is not the check's PASS.
-    all(s.replace(/\bas (after|with) a PASS\b/g, ''), /\bPASS|\bpasses\b/, /\bchecked\b/, /Land the task|\btask lands\b/) &&
+    // Nor is "the text is checked" the full run's log.
+    all(s.replace(/\bas (after|with) a PASS\b|\btext (is|was) checked\b/g, ''), /\bPASS|\bpasses\b/, /\bchecked\b/, /Land the task|\btask lands\b/) &&
     /\bfiled\b|\bas after a PASS\b/i.test(s) &&
     !/\bnot checked\b|\bFAIL\b|(?<!\bno )(?<!\bwithout a )\bfailure outside\b|\bor not\b|\bwhatever\b|\beither\b/.test(s));
 });
@@ -281,28 +298,30 @@ test('PASS and checked: small remarks filed, and "Land the task"', { skip: 'red-
 // Catches: landing on a full run nobody could check, or making it again for ever.
 test('PASS and not checked: the full run once more on the same commit, then the full way', { skip: 'red-test-TC-3' }, () => {
   has(statements(correction()), 'no row for a full run that is not checked', (s) =>
-    all(s, /\bPASS/, /\bnot checked\b/, /\bagain\b|\bonce more\b|\bone more time\b/i, /\bonce\b|\bone more time\b/i, /\bsame commit\b/i, FULL) &&
-    !/Land the task|\blands anyway\b|\bnot the full way\b/.test(s));
+    all(s, /\bPASS/, /\bnot checked\b/, /\bagain\b|\bonce more\b|\bone more time\b/i, /\bonce\b|\bone more time\b/i, /\bsame commit\b/i, FULL,
+      // What follows the second run, when that one is not checked either.
+      /(\bagain\b|\bonce more\b|\bone more time\b)[^|]*\b(not checked|unchecked|still not)\b[^|]*\bfull way\b/i) &&
+    !LAND.test(s) && !/\blands anyway\b|\bnot the full way\b/.test(s));
 });
 
 // Catches: a second quick try after a failed check, or the task landing because the full run is green.
 test('a failed check: the full way at once, and no quick way again on this task', { skip: 'red-test-AC-2' }, () => {
   has(statements(correction()), 'no row for a FAIL', (s) =>
     all(s, /\bFAIL/, FULL, /\bno quick way\b|\bnever\b[^.|]{0,30}\bquick way\b|\bquick way\b[^.|]{0,30}\b(never|not) again\b/i, /\btask\b/i) &&
-    !/Land the task|\bonce more\b/.test(s));
+    !LAND.test(s) && !/\bonce more\b|(?<!\b(no|not) )\bone more correction\b|\bsecond FAIL\b/i.test(s));
 });
 
 // Catches: a red test on the corrected content that lands because the check passed.
 test('a failure outside Known-red: the full way, with the failing test in the prompt', { skip: 'red-test-TC-3' }, () => {
   has(statements(correction()), 'no row for a red test', (s) =>
     all(s, /\b(fail\w*|red test)\b[^|.]{0,30}\bKnown-red\b/i, FULL, /\b(failing|red) test\b[^|.]{0,40}\bprompt\b|\bprompt\b[^|.]{0,40}\b(failing|red) test\b/i) &&
-    !/Land the task/.test(s));
+    !LAND.test(s));
 });
 
 // Catches: a correction that is no round, or a full way after it that passes the cap.
 test('a correction counts as a round, and the cap is counted before any full way', { skip: 'red-test-TC-3' }, () => {
   has(sentences(correction()), 'no statement counts a correction as a round', (s) =>
-    /\b(is|counts? as|spends?) (a|one) (code )?round\b|\b(is|counts? as) an iteration\b/i.test(s) && !/\bnot\b|\bno round\b/i.test(s));
+    /\b(is|counts? as|spends?) (a|one) (code )?round\b|\b(is|counts? as) an iteration\b/i.test(s) && !/\bnot\b|\bno round\b|\bleaves? out\b/i.test(s));
   has(sentences(quick()), 'no statement counts the cap before the full way', (s) =>
     all(s, FULL, /\bcap\b|\broundCap\b|\bcounted\b|\bcode round\b/, /\bfirst\b|\bbefore\b/i) &&
     !/\b(not counted|does not count|free)\b/i.test(s));
@@ -330,7 +349,9 @@ test('a cut-off run is found by its commit subject and resumes at one of two pla
 // Catches: a contract under which the orchestrator writes nothing, or any document at any time.
 test('PROCESS "The cast": the orchestrator may correct a document, only this way', { skip: 'red-test-AC-1' }, () => {
   has(statements(section(PROCESS, /^## The cast/)), 'no statement allows the correction', (s) =>
-    all(s, /\borchestrator\b/i, /\bcorrect\w*/i, /\bdocuments?\b/i, /\bonly\b/i, /\btext correction\b|\bquick way\b|\bfails? only on the docs\b|\bdocs-only\b/i));
+    all(s, /\borchestrator\b/i, /\bcorrect\w*/i, /\bdocuments?\b/i, /\btext correction\b|\bquick way\b|\bfails? only on the docs\b|\bdocs-only\b/i) &&
+    // The "only" of "fails only on" and of "docs-only" says what failed, not that the orchestrator writes no other way.
+    /\bonly\b/i.test(s.replace(/\bfail\w* only on [^,.;:]*|\bdocs-only\b/gi, '')));
 });
 
 // Catches: a loop that says a FAIL always goes to a builder, or a correction nobody checks.
