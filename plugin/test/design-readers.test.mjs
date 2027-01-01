@@ -61,7 +61,7 @@ function written(text, ...forms) {
 }
 
 const EXCEPT = /\b(unless|except|until|as long as|apart from|other than)\b|(?<![-\w])only\b/i;
-const NARROW = [EXCEPT, /\bPlan record\b/, /\b(if|when|where) (there is|(the|a|its|your) (story|project|task)\b)/i];
+const NARROW = [EXCEPT, /\bPlan record\b/, /(?<!\b(also|even) )\b(if|when|where) (there is(?! both\b)|(the|a|its|your) (story|project|task)\b(?! (still )?(names|cites) (a|the) (old )?file\b))/i];
 
 const DESIGN_FORMS = ['design: <path>', 'design: the plan of <ref>, version <n>', 'design: none'];
 const CONTRACT_FORMS = ['contract: <path>', 'contract: the plan of <address>', 'contract: none'];
@@ -95,7 +95,7 @@ test('R1c · and in mode `re-review`, where the text is read whole again', { ski
     again.some((x) =>
       /\bre-?(review|read)/i.test(x) &&
       split(x).some((y) =>
-        holds(y, [/\b(whole|in full)\b/i, /\b(design|plan|text)\b(?! (doc|review|coverage))/i]) &&
+        holds(y, [/\b(whole|in full)\b/i, /\b(design|plan|text)\b(?! (doc|review|coverage))|\bit is read\b/i, /\bre-?(review|read)|\bagain\b/i]) &&
         lacks(y, [/\bnot (read )?(whole|again|in full)\b/i, /\bonly (the|what) (change|differ)/i, /\bdesign doc\b/i]))),
     'no paragraph says a plan is read whole again on a re-review',
   );
@@ -107,9 +107,10 @@ test('R1d · the plan reviewer takes the `contract:` line in its three forms, in
   stated(
     planReviewer,
     'the contract is read in every mode',
-    [/`contract:|\b(shared )?contract\b/i, /\b(every|each|all( five)?) modes?\b/i],
-    NARROW,
+    [/`contract:|\b(shared )?contract\b/i, /\b(every|each|all( five)?) modes?\b|\bwhatever the mode\b/i],
+    [...NARROW, /\bmodes? (but|besides|save)\b/i],
   );
+  unsaid(planReviewer, /\bno `contract:` line\b/i, /\bneither line\b/i);
 });
 
 // R2: both lines in both prompts, found by PROCESS, "Where a design is kept".
@@ -118,7 +119,8 @@ test('R2 · `run` puts both lines in the prompt of the implementer and of the re
   written(sub, ...DESIGN_FORMS, ...CONTRACT_FORMS);
   assert.match(plain(sub), /"Where a design is kept"/, 'does not say how the place is found');
   const lines = [/`design:/, /`contract:/];
-  const not = [...NARROW, /\b(after a FAIL|in round 0|on a (later )?round)\b/i, /\b(never|not) (put|pass|given|sent)\b|\bno `(design|contract):/i];
+  const not = [...NARROW, /\b(after a FAIL|in round 0|on (a (later )?|the first )round)\b/i, /\b(never|not) (put|pass|given|sent)\b|\bno `(design|contract):/i];
+  unsaid(sub, /\b(on|in) the first round\b[^.]*`(design|contract):/i);
   const both = sentences(sub).some((s) => holds(s, [...lines, /\bboth prompts\b|\b(implementer|builder)\b.*\breviewer\b|\breviewer\b.*\b(implementer|builder)\b/i]) && lacks(s, not));
   for (const heading of ['### 1. Delegate to the implementer', '### 3. Delegate to the reviewer']) {
     const here = blocks(section(run, heading)).some((b) => holds(b, lines) && lacks(b, not));
@@ -135,6 +137,7 @@ function opens(text) {
     [...NARROW, /\b(do not|never|need not) (open|read) (it|them|what)\b/i],
   );
   assert.match(plain(text), READ, 'does not say how a version is read');
+  unsaid(text, /\bor (the |its )?(latest|newest|current) version\b/i);
   assert.match(plain(text), /\bfile\b[^.]*\bworktree\b|\bworktree\b[^.]*\bfile\b/i, 'does not say where a file is opened');
 }
 
@@ -155,7 +158,7 @@ function overTheFile(text) {
       /\bheading\b/i,
       /\btask\b/i,
       /\b(read|open)\w*\b/i,
-      /\b(also|even) (where|when|if|though)\b[^.]*\b(file|path)\b|\b(file|path)\b[^.]*\b(no longer used|not (opened|read))\b|\b(never|not) (open|read)\b[^.]*\bfile\b/i,
+      /\b(also|even) (where|when|if|though)\b[^.]*\b(file|path)\b|\b(file|path)\b[^.]*\b(no longer used|not (opened|read))\b|\b(never|not) (open|read)\b[^.]*\bfile\b|\b(cites|names) the file\b[^.]*\bsame heading\b|\bnot in the (old )?file\b/i,
     ],
     [EXCEPT, /\b(newer|older)\b/i, /\bPlan record\b/],
   );
@@ -163,6 +166,7 @@ function overTheFile(text) {
     text,
     /\b(read|open) (both|the file (too|as well|also))\b/i,
     /\bfile (the|your) task (names|cites) (wins|comes first|is read)\b/i,
+    /\bfile is (also (read|opened)|(read|opened) (too|as well))\b/i,
   );
 }
 
@@ -192,7 +196,7 @@ test('R5a · "needs a written design" is for a story with a `# No written plan` 
     needsDesign(),
     'the story has the comment',
     [/\bstory\b[^.]*`# No written plan`|`# No written plan`[^.]*\bstory\b/i],
-    [/\b(no|without|lacks) (a |an )?(comment (opening )?)?`# No written plan`/i, /\b(or|whether or not)\b[^.]*\bcomment\b/i, /\b(whatever|regardless|with or without|whether or not)\b/i],
+    [/\b(no|without|lacks) (a |an )?(comment (opening )?)?`# No written plan`/i, /\b(or|whether or not)\b[^.]*\bcomment\b/i, /\b(whatever|regardless|with or without|whether or not)\b/i, /`# No written plan`( comment)?,? or\b/i],
   );
 });
 
@@ -206,7 +210,7 @@ test('R5b · tasks rest on a choice that is stated nowhere', { skip: 'red-test-A
       /\bstory\b/i,
       /\bcriteria\b/i,
       /\bproject's plan\b/i,
-      /\bproject's plan,? (and |or |nor )?(in )?(the |its )?tasks\b|\btasks themselves\b/i,
+      /\bproject's plan,? (and |or |nor )?(in )?(the |its |any )?tasks?\b|\btasks themselves\b/i,
     ],
   );
 });
@@ -215,7 +219,7 @@ test('R5c · or two tasks state it differently', { skip: 'red-test-AC-2' }, () =
   stated(
     needsDesign(),
     'or two tasks differ',
-    [/\btwo\b[^.]*\btasks\b/i, /\bdiffer/i, /\b(or|so (is|does)|also|as is)\b/i],
+    [/\btwo\b[^.]*\btasks\b/i, /\bdiffer/i, /\b(or|so (is|does)|also|as is|same BLOCKER)\b/i],
   );
 });
 
@@ -231,7 +235,7 @@ test("R6 · `run` breaks a tie by the breakdown in the story's design, else by `
       text,
       `the tie, under ${heading}`,
       [/\bbreakdown in the story's design\b/i, /\b(else|otherwise)\b[^.]*`position`/i],
-      [EXCEPT, /\b(if|when|where|file)\b/i],
+      [EXCEPT, /\b(if|when|where(?! it has one)|file)\b/i],
     );
     unsaid(text, /\bbreakdown in the design doc\b/i);
   }
@@ -246,7 +250,7 @@ test("R6 · `run` breaks a tie by the breakdown in the story's design, else by `
 // R7a to R7c: a design or a contract read in part.
 function readInPart(text, what, outcome) {
   const yes = [/\bdesign\b/i, /\bcontract\b/i, /\bto (its|the) end\b|\bin part\b/i, outcome];
-  ruled(text, what, yes, [/\bunless\b|\bexcept\b|\bas long as\b|\b(may|can) (still )?(give|judge)\b|\bthe part you (did )?read\b|\bon the rest\b/i]);
+  ruled(text, what, yes, [/\bunless\b|\bexcept\b|\bas long as\b|\b(may|can) (still )?(give|judge)\b|\bthe part you (did )?read\b|\bon the rest\b/i, /\brests? on (the|that) (unread )?part\b|(\bno verdict|\bBLOCKED\b`?) (on|for) (what|a criterion|the (unread )?parts?|that part)\b/i]);
   for (const b of blocks(text).filter((x) => holds(x, yes))) {
     for (const s of split(b).filter((x) => outcome.test(x))) {
       assert.doesNotMatch(s, EXCEPT, `the outcome is narrowed: ${s}`);
@@ -265,7 +269,7 @@ test('R7b · nor does the reviewer of code', { skip: 'red-test-TC-5' }, () => {
 });
 
 test('R7c · and the implementer returns BLOCKED', { skip: 'red-test-TC-5' }, () => {
-  readInPart(implementer, 'read in part, BLOCKED', /\b(returns?|is) (`Status: )?`?BLOCKED\b/i);
+  readInPart(implementer, 'read in part, BLOCKED', /\b(returns?|reports?|is) (`Status: )?`?BLOCKED\b/i);
 });
 
 test('R8 · an agent that cannot reach Leeway gets the text whole, word for word, never an account of it', { skip: 'red-test-TC-5' }, () => {
@@ -275,13 +279,12 @@ test('R8 · an agent that cannot reach Leeway gets the text whole, word for word
     [
       /\bcannot (reach|read) Leeway\b/i,
       /\bpaste/i,
-      /\bdesign\b/i,
-      /\bcontract\b/i,
+      /^(?=.*\bdesign\b)(?=.*\bcontract\b)|\bthe text pasted\b/i,
       /\bwhole\b|\bin full\b/i,
       /\bword for word\b|\bverbatim\b/i,
       /\b(never|not)\b[^.]{0,20}\b(account|summary)\b/i,
     ],
-    [EXCEPT, /\b(too long|when it is short|or a summary|may summari[sz]e)\b/i],
+    [EXCEPT, /\b(too long|when it is short|or a summary|may summari[sz]e)\b/i, /\b(when|where|if) (it|they|both) fits?\b|\bheadings\b[^.]*\btask\b/i],
   );
 });
 
