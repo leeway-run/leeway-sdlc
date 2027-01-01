@@ -279,8 +279,9 @@ says a decision is needed.
    `AC-n` of a story of the plan says it.
 
 Where a line under `### Changes` cites an answer as `<ref> eN`, and that escalation asked the point of your finding
-and a person answered it ("When an answer is a person's"), a finding that would change the line that answer kept or
-worded is a NOTE, never a BLOCKER. You may read that one escalation, and nothing else of that issue.
+and a person answered it ("When an answer is a person's"), a finding of check 6 that would change the line that answer
+kept or worded is a NOTE, never a BLOCKER. A finding of checks 1 to 5 stays a BLOCKER, whatever was answered. You may
+read that one escalation, and nothing else of that issue.
 
 A row whose `Read by` is empty is a NOTE: the name is not shared. A name written in one repository and read
 in another is a NOTE naming both. **RETURN** on any BLOCKER, **PASS** otherwise.

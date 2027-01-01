@@ -843,15 +843,24 @@ ran, and it runs again.
 **A person's line in the plan's section.** Where the review returns on a line a person wrote there, planning does not
 change it: it asks that person by an escalation on the Plan record, with the line, the finding and the wording it
 proposes. A change that would reword or drop such a line is asked the same way. That question is a shared question
-("The developer interview") that names the stories that use the name, and holds them as one does. Where the person takes
-the wording shown or gives another, it is written, by the one way of "A write of a plan". Where the person keeps the
-line, it stays as it stands, and what the finding names is brought in line with it: the planner's own lines of the
-contract, and the stories' criteria, designs and tasks as "A change is made in the contract first" says. Either way
-`### Changes` gets a line that cites the answer as `<ref> eN`, and the contract is reviewed again. The same finding
-brings no second question. The planner's own line is corrected as today. A line there is the planner's own where the
-first version that holds it was saved as a planner (`plan list <address>`, read to its last page with
-`--before <next>`, then `plan get <address> --number <n>`) and no person's answer worded or kept it, and a person's
-otherwise.
+("The developer interview") that names the stories that use the name, and holds them as one does. The planner's own
+line is corrected as today. A line there is the planner's own where the first version that holds it was saved as a
+planner (`plan list <address>`, read to its last page with `--before <next>`, then
+`plan get <address> --number <n>`) and no person's answer worded or kept it, and a person's otherwise.
+
+Only a person's answer settles such a line, as for a departure ("The departures"): any other decides nothing, and the
+question is put again. Where the person takes the wording shown or gives another, it is written, by the one way of "A
+write of a plan". Where the person keeps the line, it stays as it stands, and what the finding names is brought in line
+with it: the planner's own lines of the contract, and the stories' `TC-n`, designs and tasks as "A change is made in
+the contract first" says. An `AC-n` that differs from it goes out as a departure on that story ("The departures").
+Either way `### Changes` gets a line that cites the answer as `<ref> eN`, and the contract is reviewed again.
+
+The answer excuses a finding of check 6 of the contract's review, the product point, and no other: a finding of checks
+1 to 5 on a kept line stays a BLOCKER. Once a person answered, the same finding brings no second question. Where only a
+change to that line would mend it (two writers, a wrong ref, a reader the row does not hold, an `AC-n` whose wording the
+person keeps), the contract, or at the plan gate the story, stays returned. The session names the line, the rule it
+breaks and the stories that wait, and they wait until a person changes the line. No review runs again for it while the
+section and the stories' bodies are unchanged.
 
 **After the pass the contract is cited, never restated.** A design doc (step 3) and a task (step 6) that use a
 shared name cite the shared contract, by its file name or, in Leeway, as
