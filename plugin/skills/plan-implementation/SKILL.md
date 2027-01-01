@@ -41,7 +41,7 @@ whatever happened.
    | no `plan` step | **Say so and stop.** Create no project, issue, comment or step; point at `run` for a type with `build`. Never plan a type the process does not plan |
    | a `shape` step | step 1, the product check, runs |
    | a `plan` step | "The developer interview" runs, before step 3 |
-   | a `plan` step with `params.designDoc: true` | step 3 writes the design doc, and has it reviewed before any task is created ("The design review") |
+   | a `plan` step | step 3 decides whether the story gets a design, and a written one is reviewed before any task is created ("The design review") |
    | a `gate` step after `plan` | step 8 ends planning at the plan gate |
 
    **The plan step** is the type's step of kind `plan`. **The plan gate** is the type's first step of kind `gate`
@@ -55,6 +55,18 @@ whatever happened.
    plan. From here on, wherever this skill names the Plan record, a project served by its plan does what that
    section's table gives in its place, and wherever it reads an escalation with `issue get <ref>` and the ref is a
    plan's address, it reads as that table says. Several stories in several projects are decided per project.
+
+   **Where a design is kept.** Read it as `PROCESS.md`, "Where a design is kept", says, at the start of every
+   invocation, right after the way the project is served, and again for a design just before it is written.
+
+   **The server check for a story's plan.** Where a new design of the project goes to Leeway (the last row there),
+   run `<cli> --server <server> plan write --help`, once, before your first write, the first step move and the
+   `# Planning started` comment included.
+
+   - Exit 0: go on.
+   - A non-zero exit whose error holds `unknown command`: write nothing, stop, and say *"This Leeway server
+     (`<server>`) cannot hold a story's plan. Update the server, then run this again. Nothing was created."*
+   - Any other failure is a failed Leeway call, not an old server.
 4. **Start where shaping ends.** Read `issue.step.id` and `issue.status` against the type's steps; the first row
    that fits decides:
 
@@ -78,7 +90,7 @@ whatever happened.
    | anywhere else (a step after the plan gate, `ready` or later) | **say which step or status it is at and that planning starts when a person moves it to the plan step, and stop.** Write nothing |
 
    A story at the plan step that already has tasks or technical criteria is a re-plan: read step 1's note on it.
-   Where its type writes a design doc, read where its design review stands as well (step 3, "The design review"): a
+   Where the story's design is written, read where its design review stands as well (step 3, "The design review"): a
    story with criteria and a design that has not passed gets no task yet. On a return from the plan gate, the fixes
    its report names in the design doc and the technical criteria come before the design review, and the fixes it
    names in tasks come after the pass.
@@ -603,8 +615,8 @@ A story **may start** step 3 when all three hold:
 - every story it waits on, by the latest `# Planning order` comment, has passed or has left the project. A story
   has passed when its design has passed, as step 3, "The design review", reads it from that story's comments
   opening `# Design review:` ("Where it stands, from Leeway alone", there), or when it is past the plan step: at
-  its plan gate or later, or at `ready` or later on a type that has no plan gate. The second is how a story whose type
-  writes no design doc passes, with technical criteria or without, and a story that reached its plan gate before
+  its plan gate or later, or at `ready` or later on a type that has no plan gate. The second is how a story that is
+  "none needed" passes, with technical criteria or without, and a story that reached its plan gate before
   design reviews were made. A story has left the project
   when it is `cancelled` or is no longer an issue of this project. A story that waits on nothing meets this at
   once;
@@ -633,8 +645,8 @@ Then:
   report where the plan is.
 - **A story held at step 1 still holds the stories that wait on it.** What it defines is read from its body as it
   stands, and it has no design to pass until it is back from shaping. Say so.
-- A story that has passed its design review goes on to its tasks and its plan gate, and so does one whose type
-  writes no design doc: each story that still waits is named to the reviewer there as held. It does not wait for
+- A story that has passed its design review goes on to its tasks and its plan gate, and so does one that is
+  "none needed": each story that still waits is named to the reviewer there as held. It does not wait for
   the stories that wait on it.
 - **A question open on one story holds that story, the stories that wait on it and the stories that wait on its
   answer, and no other.** The rest of the pass goes on first, and the session waits after ("Wait, then read").
@@ -670,7 +682,8 @@ story later: a new comment does not repeat the line, and only a halt posted afte
 Read its design doc, its technical criteria and its tasks again against the shared contract as it stands, and bring
 them in line: every shared name spelled as its row does, and the file cited. Then it carries on from where step 3,
 "The design review", finds it: with no design review yet, its design is reviewed; with one that passed, its tasks
-follow. Where its type writes no design doc there is none to review, and its tasks follow.
+follow. Where it is "none needed" there is none to review, and its tasks follow. One "not decided yet" is decided
+first (step 3).
 
 ### Reviews due together run together
 
@@ -819,15 +832,69 @@ wording is acted on first, as "On the answers" says. An accepted wording with no
 first. So is a decided line with no `# Departure decided`. Nor, in a plan of more than one story, before the shared
 contract passed its review ("The shared contract").
 
-**The design doc, when the type's `plan` step has `params.designDoc: true`.** In the repo, versioned with the
-code, at *Plans directory* in `.sdlc/CONFIG.md`: `<dir>/<story ref lower>-<slug>.md`. Cover: data model, layer
-boundaries, sequencing, tradeoffs, and the interview's decisions: **it links their escalations (`<ref> eN`) rather than
-restating them**, with a line on what each means for the design. Nothing in it is left open. Where the plan has a shared
-contract, the doc cites it by file name for every shared name it uses, and restates none of it. Then link it from the
-project description (step 5). **Write it, or record why you did not**: without it no task can see the constraints of its
-siblings. When the step's `designDoc` is false or absent, write none, and say in the project description that the story
-and task descriptions are the source of truth, each carrying the interview's answers that bind it and citing their
-`<ref> eN`. If the repo has a house-voice rule, run it over the prose.
+**Does the story need a design?** A story that has one keeps it: a plan, a person's included, or a file. Else,
+where its design would be a file, it gets one exactly when its type asks for one (`designDoc: true`). Where it
+would be in Leeway, first list what the design would say that the story, its criteria and the project's plan do
+not say already: a choice between two ways to build it, a shape of data, an order, a trap. The type's `designDoc`
+says which way to lean:
+
+| `designDoc` | A design is |
+|---|---|
+| `true` | written, unless that list is empty |
+| `false` or absent | not written, unless its tasks would share something of that list that no other place says |
+
+In Leeway, where none is written, whatever the type, post one comment on the story, opening `# No written plan`,
+that says why in a sentence and names where the approach is (the story, or the project's plan). It is posted
+before the first task.
+
+**A story is in one of three states**, read from Leeway alone, and the plan branch for a file:
+
+| State | What shows it | What it lets through |
+|---|---|---|
+| written | a plan in Leeway, or a design doc file | its design review, in mode `design`, whatever its type. No task before the review passes |
+| none needed | a `# No written plan` comment and no design. Where designs are files: its type asks for none, and no comment is needed | its tasks |
+| not decided yet | neither, on a story at or before its plan step | nothing: no task, no review, and no story that waits on it starts. A resumed session decides it first |
+
+A story past its plan step is not asked again. A design written later for a story that has the comment takes over:
+the comment holds only while there is no design. It also stops holding when a later coverage report of the story
+has the BLOCKER "needs a written design" (step 8): the story is then "not decided yet", at the plan gate too, and
+its design is written and reviewed before its tasks are touched.
+
+**For a story that gets a design.** Where it is in Leeway it is the story's plan, written as "A write of a plan"
+says, and no Markdown file is made. A design file is in the repo, versioned with the code, at *Plans directory* in
+`.sdlc/CONFIG.md`: `<dir>/<story ref lower>-<slug>.md`. Everywhere in this skill "the design doc" means the
+story's design, plan or file. Cover: data model, layer boundaries, sequencing, tradeoffs, and the interview's
+decisions: **it links their escalations (`<ref> eN`) rather than restating them**, with a line on what each means
+for the design. Nothing in it is left open. Where the plan has a shared contract, the doc cites it by file name
+for every shared name it uses, and restates none of it. A design file is linked from the project description
+(step 5). **Write it, or record why you did not**: without it no task can see the constraints of its siblings.
+Where none is written, the story and task descriptions are the source of truth, each carrying the interview's
+answers that bind it and citing their `<ref> eN`. Where designs are files, say so in the project description. If
+the repo has a house-voice rule, run it over the prose.
+
+### A write of a plan
+
+**Every write of a plan goes one way:** a story's plan with `plan write <story> --stdin body`, the first text
+included, and the project's plan with `plan edit`. It is the same for a design review's BLOCKERs, an answer, the
+hazard table, the compound rules and the sweeps after the pass, and a re-plan.
+
+1. Read the newest version just before (`plan get`; for the project's plan, the read of step 5.2), and change
+   that text, never a copy kept from before. A plan that a person already wrote for the story is that text.
+2. Write the whole text from a file outside the repo. Leeway keeps the version before it.
+3. The write answers a `version`. Where it is not the one read plus one (or 1, where there was no plan), someone
+   saved in between: the session says so, the version in between is read with `plan get --number`, its change is
+   brought in, and the text is written once more. An older server answers no `version`, for the project's plan where
+   designs are files: there the read-back is the one check.
+4. Read it back and compare, white space at both ends aside. A difference is a save after this one: say so
+   and go back to 1, once. A write is sent again once at most, for either reason. A second difference is said and
+   left to the next planning.
+
+**A person's words in a story's plan** may be changed where a finding or an answer needs it. The session then names
+each one: the old line, the new one and why. A line that nothing asks to change is kept.
+
+A design is never posted as a comment, whole or in parts. A plan that Leeway refuses (`invalid_plan`: over
+`PLAN_MAX` characters, or a command line that refuses a long input) is a failed write: planning stops, says the
+code, and leaves the story at the plan step. It never goes to a file, to a comment or into two parts.
 
 ### The technical criteria
 
@@ -873,8 +940,8 @@ path or a quoted heredoc. Then read it back: it is the body you wrote, with ever
 
 ### The design review
 
-**Only where the type's `plan` step has `params.designDoc: true`.** A type whose plan step writes no design doc
-gets no design review: its tasks are written from the technical criteria, as before.
+**A written design is reviewed before any task, whatever its type.** A story that needs none gets no design review:
+its tasks are written from the technical criteria.
 
 **At the plan step, no task is created and no existing task is changed for a story whose design has not passed.** Where
 another part of this skill has you recheck or change a task such a story already has, do that after its design has
@@ -892,8 +959,10 @@ says, and the design is reviewed after its answer.
 question (step 5) that binds the story: where no `AC-n` states the point, a design review reads it as
 decided only through that link.
 
-Pass: `mode: design`; the story ref; the path to the design doc; the `cN` of the story's `# Departures` comment;
-the shared contract's path, or "none"; the doc map with each doc's state; how it reads Leeway, as step 8 says; and,
+Pass: `mode: design`; the story ref; the design's line, `design: <path>` for a file or
+`design: the plan of <ref>, version <n>` for a plan, `<n>` the newest (the third form, `design: none`, is for the
+plan gate, on a story with no written design); the `cN` of the story's `# Departures` comment; the shared
+contract's path, or "none"; the doc map with each doc's state; how it reads Leeway, as step 8 says; and,
 on a later round, the `cN` of the previous design review. **Never your summary**, as in step 8: not why the design
 is right, not what you fixed. The task-size guidance, the sweeps' location and step 8's `## Compound rules`
 precondition are not part of this delegation: those are written in step 4, after the design has passed.
@@ -901,12 +970,14 @@ precondition are not part of this delegation: those are written in step 4, after
 **Where it cannot read Leeway**, step 8's list of what to paste is not used. Paste instead the story's title and
 body, its latest `# Technical criteria` comment where the body points to one, its `# Departures` comment, each
 escalation the design doc links (its question, options, answer and who answered) and, on a later round, the
-previous design review. No task is pasted. Paste each of those answers as read, with its `by.actor` and its note, never
+previous design review. Paste too the design, whole and word for word. No task is pasted. Paste each of those
+answers as read, with its `by.actor` and its note, never
 a name alone.
 
 Gate the reply by the first three checks of step 8, "Gate the reply", with this read log: the story, with its
 title as Leeway holds it, the `# Technical criteria` comment where the body points to one, and the design doc's
-path. The checks **Every finding names a story** and **Every traced story has a verdict** are the coverage
+path. For a plan, the read log takes its version in place of the path. The checks **Every finding names a story**
+and **Every traced story has a verdict** are the coverage
 report's and are not applied: a design review is about one story, and having no `Story` column and no
 `## Verdict per story` is not a truncated report. A read log that lists a task is re-spawned: no task is read in
 this mode. Post the whole report on the story `--as <alias>/reviewer` (`comment add <story> --stdin body`). It
@@ -968,7 +1039,7 @@ twice for the same review.
 counted as a coverage report: it does not open with `# Plan coverage:`.
 
 Each story has its own design review: one story's review neither holds nor moves another.
-A story of the plan at the plan step, whose type writes a design doc and whose design has not passed, has no
+A story of the plan at the plan step, whose design is written and has not passed, or is not decided yet, has no
 finished task list: this skill does not move it to the plan gate or to `ready`. The other stories do not wait for
 it: step 8 runs for those that have their tasks and are still to be gated, with this one named to the reviewer as
 held, and where there is none, step 8 does not run. Once its design has passed, its tasks are written and it goes
@@ -998,8 +1069,8 @@ into, the invariant this change could violate. Each entry names:
 | the quoting helper doubles backslashes; the engine treats them literally | `<task>` | `test-display-ident` row `backslash: a\b` | R1 |
 | schema mode falls through the isolation check reporting ok | `<task>` | two credentials, two verdicts, live | R4 |
 
-**A hazard that no task owns is the planning bug.** Say so in the doc rather than folding it into whichever task
-is nearest.
+**A hazard that no task owns is the planning bug.** Say so where the register is rather than folding it into
+whichever task is nearest. With no written design the register is in the `# Sweeps` comment ("The three sweeps").
 
 **A rule made of conditions gets one row per condition.** When a criterion depends on a rule built from N
 conditions — an access gate, a status filter, an eligibility check — list the conditions from the code, not from
@@ -1012,7 +1083,7 @@ folded into one task lose criteria of their own, and the real tasks no hazard na
 ### Compound rules
 
 The design doc has a section `## Compound rules`, after the hazard table and before `## Sweeps`. Where the
-type's plan step writes no design doc, it is a section of the story comment opening `# Sweeps`. It holds this
+story has no written design, it is a section of the story comment opening `# Sweeps`. It holds this
 table, with one row per condition, never one row per rule:
 
 | Rule | Where in the code | Condition | The check in which only it fails | Task |
@@ -1029,8 +1100,9 @@ rules and their checks. It is not the criterion-to-task mapping of step 8, which
 ### The three sweeps
 
 A plan has three sweeps beside its two lists. They find, while planning, the questions a run would otherwise stop on.
-The sweeps are recorded under `## Sweeps` in the design doc, or, where the type's plan step writes no design doc, in a story
-comment opening `# Sweeps`. A plan without all three does not pass the plan gate.
+The sweeps are recorded under `## Sweeps` in the design doc, or, where the story has no written design, in a story
+comment opening `# Sweeps`. With no written design, that comment also has a section `## Hazards` with the same
+table. A plan without all three does not pass the plan gate.
 
 - **Read paths.** List, for each rule the story adds or restricts, every op and surface that returns the affected data
   (REST, MCP, the CLI, a list, a count, an export); each names its `TC-n` or hazard row and its test. No read-path item
@@ -1058,7 +1130,7 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
    <cli> --server <server> --as <alias>/planner --json project create <KEY> --name "<plan name>" --summary "<at most 280 characters>" --stdin description <plan.md
    ```
 
-   The description links the design doc, names the plan branch if *Plan branch* in `CONFIG.md`
+   The description links design docs only when they are files, names the plan branch if *Plan branch* in `CONFIG.md`
    asks for one (`feat/p_<first 8 hex of project id>-<slug of the name, at most 40>`; `none` means stories branch
    from the integration branch and there is nothing to name), and carries the first status line. For a project served
    by its plan the description carries no status line: the first one is the plan's first status update (step 5.2). A
@@ -1082,8 +1154,9 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
      planned or being planned, a `cancelled` one left out.
    - `## Build order`: `- <B> waits on <A>`, one per pair of stories of the project where B, or a task of B,
      is blocked by A or by a task of A, as Leeway holds it, or the one line `- No story waits on another.`
-   - `## Design docs`: `- <ref>: <path>`, or `- <ref>: not written yet`, one per story, then `- Shared
-     contract: <path>` or `- Shared contract: none`.
+   - `## Design docs`: one line per story, `- <ref>: in its Plan tab` where its design is its plan,
+     `- <ref>: no written plan` where it needs none, `- <ref>: <path>` for a file, or `- <ref>: not written yet`.
+     Then `- Shared contract: <path>` or `- Shared contract: none`.
    - `## Plan branch`: `- Branch: <name> in <owner/repo>`, one per repository, or `- Branch: none`.
 
    **Build the new body from the old one.** In each of the four sections, put today's lines in place of the
@@ -1099,10 +1172,9 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
 
    **Write only a body that differs from the one read.** Leeway trims a body, so both comparisons of this
    paragraph leave out white space at the start and at the end. Write it with `plan edit <KEY> <projectId> --as
-   <alias>/planner --stdin body`, with nothing done between the read and the write. Then read it back. A
-   read-back that is not the body sent means someone wrote meanwhile: build again from the read-back and write
-   once more. If the second read-back differs too, say so and go on: the next planning brings it up to date.
-   A body over 20,000 characters is refused by Leeway. Nothing of a person's is cut to make it fit: it is a
+   <alias>/planner --stdin body`, with nothing done between the read and the write. Then read it back. The version
+   it answers and the read-back are held by "A write of a plan" (step 3).
+   A body over `PLAN_MAX` characters is refused by Leeway. Nothing of a person's is cut to make it fit: it is a
    failed write.
 
    Then post the first status line with `plan post --tag status`, unless the plan has a status update already.
@@ -1159,7 +1231,7 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
 
 5. **The tasks**, each under its story, with `--parent` **set explicitly on every one**, never relying on
    inheritance; a sub-issue has no children. In a plan of more than one story no task is created before the shared
-   contract passed its review. Where the type writes a design doc, not before the story's design has passed (step 3,
+   contract passed its review. Where the story's design is written, not before it has passed (step 3,
    "The design review"). A task that exists (a re-plan keeps it) is not created again; when its `issue.summary` is
    empty, fill one in with `issue update <ref> --summary "<at most 280 characters>"`, naming only that field:
 
@@ -1223,9 +1295,10 @@ comment. "Nothing unbounded here" is an answer; a missing *Bounds* is not.
 
 Four of those headings each name something review otherwise has to supply from scratch: **Bounds**,
 **Parity**, **Negative case** and **Out of scope**. *Serves* names the `AC-n` and `TC-n` the task delivers, by
-number and story. A task that uses a shared name cites the shared contract by file name under *What to build*, and
-spells the name as the contract does. **A *Parity* source that does the same job gets an extract-or-copy decision**,
-made here, not in review; an extraction widens the task's files, so the human decides it at the gate when it changes the
+number and story. A task cites the design as `<ref>'s plan, "<heading>"`, or the file where the design is a file.
+A task that uses a shared name cites the shared contract by file name under *What to build*, and spells the name
+as the contract does. **A *Parity* source that does the same job gets an extract-or-copy decision**, made here,
+not in review; an extraction widens the task's files, so the human decides it at the gate when it changes the
 scope.
 
 **A done-when made only of things that pass is half a specification.** Name the thing that must be refused,
@@ -1261,6 +1334,13 @@ branch exist. This holds on a re-plan too, which comes back to this step without
 **A type without a plan gate** goes from plan to ready with no gate: `issue update <story> --status ready` (no
 step), story by story. A round trip still in flight decides when the session stops (step 1).
 
+**A type that asks for a design (`designDoc: true`) and has no plan gate** still gets one check: a story of it
+with a `# No written plan` comment is reviewed in mode `full` before it moves to `ready`, and moves on a PASS.
+Delegate, gate and post the report as below. On PASS WITH DECISIONS its QUESTIONs are handled as at the plan gate
+("The QUESTIONs"), by a resumed session too, and the story moves once they are applied. On a RETURN it is still at
+its plan step, and planning goes on: its BLOCKERs are fixed as for a story returned from the gate. A type that
+asks for no design gets no such review.
+
 **A type with one**: `issue update <story> --step <the plan gate's id>`. You wrote the plan, so you are the one
 reader who cannot check it: an artifact cannot audit itself. So a fresh context does, and its verdict decides
 whether the story moves on.
@@ -1269,7 +1349,8 @@ whether the story moves on.
 
 Before you delegate, trace the plan against its own criteria. Map every AC and TC clause to the task that delivers it
 and the named test that fails without it. Map every field or capability one task uses to the task that builds it. Fix
-every gap in the task descriptions and the hazard register (step 4's register, in the design doc) before you delegate.
+every gap in the task descriptions and the hazard register (step 4's register, in the design doc or the `# Sweeps`
+comment) before you delegate.
 Check your own three sweeps the same way (step 4): each is recorded, and each read-path item has its test and each blast-radius item its owner or reason.
 Then name, for every AC and TC clause, the rule in the code it depends on: a rule with more than one condition
 has a row per condition in `## Compound rules` (step 4), and each row has a test of its own. In a plan with a shared
@@ -1291,7 +1372,8 @@ however it returns. Pass:
 
 - The **project id** and the story refs of the plan, or the story ref when the work has no project of its own.
 - The refs of any stories **held at step 1**, named as held, so it lists them rather than tracing them.
-- The **path to the design doc**, or that there is none.
+- The **design's line**, per story: `design: …` in the forms of "The design review", with the newest version for a
+  plan, or `design: none`.
 - The **shared contract's path**, or `none` for a plan of one story.
 - For a project served by its plan, the line `plan: <KEY> <projectId> (<address>)`. It is passed in every delegation
   to the reviewer, in every mode (`contract`, `design`, `seams`, `full`, `re-review`), also where a section says to
@@ -1309,7 +1391,8 @@ however it returns. Pass:
   story's own.
 - Whether it can read Leeway, and how: the real `<cli>`, `--server <server>`, read verbs only. **If it cannot,
   paste the verbatim description of every project, story and task, and the latest `# Technical criteria` comment
-  of every story whose body points to one.**
+  of every story whose body points to one.** Paste too each story's design, whole and word for word, and, where it
+  has none, its `# No written plan` and `# Sweeps` comments.
   Paste too each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and
   the answer of each escalation those name, and the story's `thread` entries of kind `step`. Each such answer is pasted
   as read, with its `by.actor` and its note, never a name alone. Paste too its `# Departure decided` comments, each
@@ -1507,6 +1590,10 @@ all small fixes, you fix them and have the plan reviewed again, without a person
 
 For each round, edit the items, then reply to the report (`comment add <story> --parent cN --stdin body`) with a body opening `# BLOCKERs fixed`, one line per BLOCKER: number, item, change. Each automatic round applies the answered QUESTIONs before the re-review. Each automatic round delegates a re-review to a fresh sdlc-divergence-reviewer, passed the previous report's `cN` and the mode `re-review`. A PASS from any automatic round moves the story to `ready` like a first-report PASS, with the same `# Moved to ready` comment naming that report's `cN`. The loop runs per story: one story's loop never holds or moves another story.
 
+**A RETURN on "needs a written design" is never a wording fix.** The story stays at the plan gate with its report
+and is "not decided yet" (step 3). The next planning, once a person has moved it back to the plan step, writes the
+design, asks what nobody was asked, has the design reviewed, brings the tasks in line and gates the story again.
+
 **A departure is never a wording fix.** A BLOCKER for a clause the plan would not deliver as worded, for a story with
 no list in force, or for a `# Departure written` no accepted answer backs opens a decision, so it is never listed in a
 `# BLOCKERs fixed` reply: the story stays at the plan gate with its report, and the next plan asks it ("The
@@ -1702,7 +1789,7 @@ good. A criterion nobody wrote down cannot be found missing.
 
 ## Done when
 
-There is a project (adopted or created) with its design doc linked from it where the type asks for one, its shared
+There is a project (adopted or created) with each design file linked from it, its shared
 contract in the *Plans directory* with the latest `# Shared contract review:` on the Plan record a PASS whose
 fingerprint is the file's, where the plan has more than one story and its plan branch named where `CONFIG.md` asks for
 one, and cut and linked on the project in each repository the plan changes (read back under `project.links`) or named in
@@ -1710,7 +1797,7 @@ the ending as left to `run`, a hierarchy in dependency order under it, the Plan 
 its ref in the project description and a row in `.sdlc/leeway.md`, or, for a project served by its plan, the plan's
 body written and its first status update posted, with no issue titled `Plan record` in the project and no row for
 it, branch names read back, and a first task someone could pick up from its description alone.
-Every planned story whose type writes a design doc has a design review that passed, posted before its first task.
+Every planned story with a written design has a design review that passed, posted before its first task.
 
 Plus: Every plan has its three sweeps recorded: read paths, blast radius and completeness, under `## Sweeps` or in a story comment opening `# Sweeps`. Every plan has its `## Compound rules` section, the table or "none" with what was read, in the design doc or in the story comment opening `# Sweeps`. **Every hazard names an owning task**, or the doc says which one does not and why. Every task's done-when
 names at least one thing that must be proven false. Every story passed the product check, or its gaps went back
@@ -1727,7 +1814,8 @@ Every planned story has its *Technical criteria* in the body (or, on a story pla
 And, for a type with a plan gate, the report is posted, every QUESTION in it is a comment of its own with an
 escalation on it, or held for the next round as "The QUESTIONs" says, and the story waits at
 the plan gate where its report did not pass (a RETURN, or a QUESTION open or unapplied), and is at `ready` where it did (a PASS, or PASS WITH
-DECISIONS with every QUESTION applied); for a type without one, the story is `--status ready`. A story whose QUESTION is asked on another story has its
+DECISIONS with every QUESTION applied); for a type without one, the story is `--status ready`, after its review where it got one. A story whose
+QUESTION is asked on another story has its
 `# Held on` comment in place of that QUESTION's own. A QUESTION decided at the gate, and not reopened, is the one
 exception: it is a line of the story's `# Decided at the gate, of c<report>` comment, with no comment of its own and no
 escalation.

@@ -65,7 +65,7 @@ function writes(text, form, example = form) {
 // ---------------------------------------------------------------------------------------------------------------
 // S1, S2: where the design is kept, and the server.
 
-test('S1 · the place of a design is read at the start and again just before it is written', { skip: 'red-test-TC-1' }, () => {
+test('S1 · the place of a design is read at the start and again just before it is written', () => {
   const example = 'Read it as `PROCESS.md`, "Where a design is kept", says, at the start of every invocation, and again for a design just before it is written.';
   writes(step0(), '"Where a design is kept"', example);
   says(step0(), 'step 0 reads it at the start of every invocation', example, [[/\b(every|each) invocation\b/i, /\b(read|look|starts?|begins?)/i]], [not('at|read')]);
@@ -85,19 +85,19 @@ function check() {
   return all.slice(at, end < 0 ? all.length : end).join('\n\n');
 }
 
-test('S2a · the server check is not run where new designs are files', { skip: 'red-test-TC-2' }, () => {
+test('S2a · the server check is not run where new designs are files', () => {
   says(check(), 'the check is not run where new designs are files', 'It does not run in a project whose new designs are files.',
     [[/\bfiles\b/i, /\b(not|never|skips?)\b/i, /\b(run|runs|skips?|check)\b/i], [/\bgo(es)? to Leeway\b/i, /\brun\b/i]],
     [/\b(also|even)\b[^.]*\bfiles\b|\bfiles\b[^.]*\b(also|as well|too)\b/i, /\b(every|any) project\b(?! (whose|where))|\balways\b|\bplan gate\b|designDoc/i, /\bnot go(es)? to Leeway\b/i]);
 });
 
-test('S2b · exit 0 goes on', { skip: 'red-test-TC-2' }, () => {
+test('S2b · exit 0 goes on', () => {
   says(check(), 'exit 0 goes on', '- Exit 0: go on.',
     [[/\bexit(s|ed)?( code| status)?( with)? 0\b/i, /\b(go(es)? on|continues?|proceeds?|carr(y|ies) on)\b/i]],
     [not('go|goes|continue|proceed'), /\b0 (or|and) \d|\bstop/i]);
 });
 
-test('S2c · a failure without `unknown command` is a failed call, not an old server', { skip: 'red-test-TC-2' }, () => {
+test('S2c · a failure without `unknown command` is a failed call, not an old server', () => {
   says(check(), 'the stop is for an error that holds `unknown command`', 'A non-zero exit whose error holds `unknown command`: write nothing, stop, and say so.',
     [[/`unknown command`/, /\bstops?\b/i]], [not('stop')]);
   says(check(), 'any other failure is a failed call', 'Any other failure is a failed Leeway call, not an old server.',
@@ -105,7 +105,7 @@ test('S2c · a failure without `unknown command` is a failed call, not an old se
     [not('a failed|failed'), /\b(handle|treat)\w*( it)? (the same|alike)\b|\b(is|means|counts as) an old server\b|\bwrite nothing\b|\bstop/i]);
 });
 
-test('S2d · the check runs before the first write, the step move included', { skip: 'red-test-TC-2' }, () => {
+test('S2d · the check runs before the first write, the step move included', () => {
   const example = 'It comes before the first step move and the `# Planning started` comment.';
   const no = [not('come|comes|before|included'), /\bno write\b|\bmay (come|go|happen|precede)\b|\bis fine\b|\bexcluded\b|\bneed not\b/i,
     /write of (a|the|its) (story's )?plan\b|\bafter (the )?(first )?(write|step move)\b/i];
@@ -114,26 +114,26 @@ test('S2d · the check runs before the first write, the step move included', { s
   says(check(), 'the step move included', example, [[/\b(before|ahead of)\b/i, /\b(step move|mov(e|ing) the step)\b/i]], no);
 });
 
-test('S2e · its sentence word for word, with "Nothing was created."', { skip: 'red-test-AC-5' }, () => {
+test('S2e · its sentence word for word, with "Nothing was created."', () => {
   const sentence = '"This Leeway server (`<server>`) cannot hold a story\'s plan. Update the server, then run this again. Nothing was created."';
   writes(check(), sentence);
   says(check(), 'nothing is written, planning stops and says it', `Write nothing, stop, and say ${sentence}`,
     [[/\b(writes? nothing|nothing is written|writing anything)\b/i, /\bstops?\b/i, /\b(say(s|ing)?|tells?)\b/i]], [not('stop|say|tell')]);
 });
 
-test('S2f · the check is one `--help` call, given at one place', { skip: 'red-test-TC-2' }, () => {
+test('S2f · the check is one `--help` call, given at one place', () => {
   assert.equal(plain(skill).split(COMMAND).length - 1, 1, `the command is not given exactly once; for example: "${RUN_IT}"`);
 });
 
 // ---------------------------------------------------------------------------------------------------------------
 // S3: what Leeway cannot hold goes nowhere else.
 
-test('S3a · a design is never posted as a comment, whole or in parts', { skip: 'red-test-AC-1' }, () => {
+test('S3a · a design is never posted as a comment, whole or in parts', () => {
   says(skill, 'a design is never posted as a comment, whole or in parts', 'A design is never posted as a comment, whole or in parts.',
     [[/\bdesign\b/i, /\bcomment\b/i, /\bparts\b/i, /\b(never|not|no)\b/i]], [/\bmay\b|\bpost (it|them) in\b|\bfor a (bug|short|small)\b/i]);
 });
 
-test('S3b · a refused write stops planning at the plan step, and nothing goes to a file, a comment or a second part', { skip: 'red-test-AC-5' }, () => {
+test('S3b · a refused write stops planning at the plan step, and nothing goes to a file, a comment or a second part', () => {
   const example = 'A refused write (`invalid_plan`): planning stops and leaves the story at the plan step. It never goes to a file, to a comment or into two parts.';
   const all = blocks(skill);
   const at = all.findIndex((b) => b.includes('`invalid_plan`'));
@@ -147,7 +147,7 @@ test('S3b · a refused write stops planning at the plan step, and nothing goes t
     [[/\bfile\b/i, /\bcomment\b/i, /\b(parts?|split)\b/i, /\b(never|nothing|no|not)\b/i]], no);
 });
 
-test('S3c · where the design is in Leeway no Markdown file is made', { skip: 'red-test-AC-1' }, () => {
+test('S3c · where the design is in Leeway no Markdown file is made', () => {
   const example = 'Where the design is in Leeway it is the story\'s plan, and no Markdown file is made.';
   const here = blocks(skill).filter((b) => /\bdesign\b/i.test(b) && /\bin Leeway\b/i.test(b)).join('\n\n');
   says(here, 'no Markdown file is made for a design in Leeway', example,
@@ -157,7 +157,7 @@ test('S3c · where the design is in Leeway no Markdown file is made', { skip: 'r
     [/\b(every|each) design is (also )?(a )?file\b/i, /\b(a|the) design is (also )?(a file )?in the repo\b/i, /(^|\. )In the repo, versioned/]);
 });
 
-test('S3d · the limit of a plan is named, with no number', { skip: 'red-test-AC-5' }, () => {
+test('S3d · the limit of a plan is named, with no number', () => {
   const example = 'A body over `PLAN_MAX` characters is refused by Leeway.';
   writes(skill, '`PLAN_MAX`', example);
   refuse(skill, 'the limit has no number', example, [/`PLAN_MAX`[^.]*\d{3}/, /\bbody over [\d,]+ characters\b/i]);
@@ -166,13 +166,13 @@ test('S3d · the limit of a plan is named, with no number', { skip: 'red-test-AC
 // ---------------------------------------------------------------------------------------------------------------
 // S4: who gets a design.
 
-test('S4a · a story whose designs are files gets one exactly when its type asks', { skip: 'red-test-AC-3' }, () => {
+test('S4a · a story whose designs are files gets one exactly when its type asks', () => {
   says(skill, 'with designs as files, exactly when the type asks', 'A story whose designs are files gets one exactly when its type asks for one, as today.',
     [[/\bfiles?\b/i, /\b(type|designDoc)\b/i, /\b(exactly|precisely|if and only if|only (when|where|if)|as (today|before))\b/i]],
     [not('get|gets|written|exactly'), /\b(also|even)\b|\b(or|and) (when|where|if)\b|\bat least\b|\bleft to say\b|\blist is empty\b|\bplan gate\b/i]);
 });
 
-test('S4b · with nothing left to say none is written, whatever the type', { skip: 'red-test-AC-2' }, () => {
+test('S4b · with nothing left to say none is written, whatever the type', () => {
   says(skill, 'the list is what the design would say that is not said already',
     'List what the design would say that the story, its criteria and the project\'s plan do not say already.',
     [[/\b(design|would say)\b/i, /\bstory\b/i, /\bcriteria\b/i, /\bproject('s)? plan\b/i, /\b(not|neither|nor)\b/i]]);
@@ -187,7 +187,7 @@ test('S4b · with nothing left to say none is written, whatever the type', { ski
   }
 });
 
-test('S4c · a type that asks for none still gets one when its tasks would share something no other place says', { skip: 'red-test-AC-2' }, () => {
+test('S4c · a type that asks for none still gets one when its tasks would share something no other place says', () => {
   const example = '| `false` or absent | not written, unless its tasks would share something of that list that no other place says |';
   const found = holding(skill, [[/\b(unless|only|where|when)\b/i, /\bshare\b/i, /\b(no other place|nowhere else)\b/i]]);
   assert.ok(found.length > 0, `nothing says when a type that asks for none gets one; for example: "${example}"`);
@@ -197,7 +197,7 @@ test('S4c · a type that asks for none still gets one when its tasks would share
 // ---------------------------------------------------------------------------------------------------------------
 // S5: the three states.
 
-test('S5a · a design makes a story "written"', { skip: 'red-test-TC-1' }, () => {
+test('S5a · a design makes a story "written"', () => {
   const example = '| written | a plan in Leeway, or a design doc file |';
   const shown = rows(/^"?written"?$/);
   for (const c of shown) {
@@ -209,7 +209,7 @@ test('S5a · a design makes a story "written"', { skip: 'red-test-TC-1' }, () =>
     [not('hold'), /\bcomment (still )?(wins|holds over)\b|\bstill holds\b/i]);
 });
 
-test('S5b · neither a design nor the comment makes it "not decided yet"', { skip: 'red-test-TC-1' }, () => {
+test('S5b · neither a design nor the comment makes it "not decided yet"', () => {
   const example = '| not decided yet | neither, on a story at or before its plan step |';
   const neither = /\b(neither|no design and no)\b/i;
   if (!rows(/^"?not decided yet"?$/).some((c) => neither.test(c[1]) && !/\b(or no|neither or|not neither)\b/i.test(c[1]))) {
@@ -219,7 +219,7 @@ test('S5b · neither a design nor the comment makes it "not decided yet"', { ski
 
 const NONE_WRITTEN = 'Where none is written, whatever the type, post one comment on the story, opening `# No written plan`, that says why and names where the approach is. It is posted before the first task.';
 
-test('S5c · the comment comes before the first task, for every type, and says why and where the approach is', { skip: 'red-test-AC-2' }, () => {
+test('S5c · the comment comes before the first task, for every type, and says why and where the approach is', () => {
   const text = blocks(skill).filter((b) => b.includes('`# No written plan`') && /\b(posts?|posted|gets?)\b/i.test(b) && !/`full`/.test(b)).join('\n\n');
   const no = [not('post|posted|say|says|name|names'), /\b(may|can|might) (still )?post|\bskip\b|\bplan gate\b|\bfor a (bug|short|feature|small)\b/i,
     /\bafter (the|its) (first )?tasks?\b|\bwithout why\b/i];
@@ -231,7 +231,7 @@ test('S5c · the comment comes before the first task, for every type, and says w
   need('before the first task', /\bbefore\b/i, /\bfirst task\b/i);
 });
 
-test('S5d · a story past its plan step is not asked again', { skip: 'red-test-TC-1' }, () => {
+test('S5d · a story past its plan step is not asked again', () => {
   const example = 'A story past its plan step is not asked again.';
   if (!rows(/^"?not decided yet"?$/).some((c) => /\bat or before (its|the) plan step\b/i.test(c[1]))) {
     says(skill, 'a story past its plan step is not asked again', example, [[/\b(past|beyond) (its|the) plan step\b/i, /\b(not|never|nobody|no one)\b/i, /\bagain\b/i]]);
@@ -240,7 +240,7 @@ test('S5d · a story past its plan step is not asked again', { skip: 'red-test-T
     /\b(unless|except)\b[^.]*\bpast (its|the) plan step\b|\bpast (its|the) plan step\b[^.]*\b(unless|except)\b/i]);
 });
 
-test('S5e · "not decided yet" lets no task, no review and no waiting story start, and a resumed session decides it', { skip: 'red-test-TC-1' }, () => {
+test('S5e · "not decided yet" lets no task, no review and no waiting story start, and a resumed session decides it', () => {
   const example = '| not decided yet | neither | nothing: no task, no review, and no story that waits on it starts. A resumed session decides it first |';
   const states = blocks(skill).filter((b) => /\bnot decided yet\b/i.test(b)).join('\n\n');
   const here = states.split('\n\n');
@@ -254,7 +254,7 @@ test('S5e · "not decided yet" lets no task, no review and no waiting story star
   refuse(who, 'only a "none needed" story passes that way', passes, [/"not decided yet"( story)? passes\b|\bwrites no design doc passes\b|\bnot how\b/i]);
 });
 
-test('S5f · with file designs, a type that asks for none needs no comment and is "none needed"', { skip: 'red-test-AC-3' }, () => {
+test('S5f · with file designs, a type that asks for none needs no comment and is "none needed"', () => {
   const example = 'Where designs are files, a story whose type asks for none needs no comment and is "none needed".';
   const files = [/\b(designs are files|file designs)\b/i, /\basks for (none|no design)\b/i];
   const row = rows(/^"?none needed"?$/).some((c) => files.every((t) => t.test(c[1])));
@@ -263,7 +263,7 @@ test('S5f · with file designs, a type that asks for none needs no comment and i
     [/\bfiles\b[^|]*\b(needs|with|and) (a|the) (`# No written plan` )?comment\b/i, /\bnot without\b/i]);
 });
 
-test('S5g · "none needed" lets its tasks through, by the comment where designs are in Leeway', { skip: 'red-test-AC-2' }, () => {
+test('S5g · "none needed" lets its tasks through, by the comment where designs are in Leeway', () => {
   const example = '| none needed | a `# No written plan` comment and no design | its tasks |';
   says(skill, 'the comment and no design make it "none needed"', example,
     [[/\bnone needed\b/, /`# No written plan` comment\b/, /\bno design\b/i]], [/\bnot no\b/i]);
@@ -272,7 +272,7 @@ test('S5g · "none needed" lets its tasks through, by the comment where designs 
   for (const cell of through) assert.doesNotMatch(cell.split('.')[0], /\b(after|once|review|nothing|only)\b/i, `the tasks wait for something; for example: "${example}"`);
 });
 
-test('S5h · a halted or returned story that goes on is decided by its state', { skip: 'red-test-TC-1' }, () => {
+test('S5h · a halted or returned story that goes on is decided by its state', () => {
   const example = 'Where it is "none needed" there is none to review, and its tasks follow.';
   const order = section(skill, '## Planning order');
   says(order, 'a "none needed" story goes on to its tasks', example, [[/"none needed"/, /\btasks\b/i]], [/\bso does not\b|\bnot clear\b/i]);
@@ -280,7 +280,7 @@ test('S5h · a halted or returned story that goes on is decided by its state', {
 });
 
 // The one pin of absence: the sentences that decide by the type where the three states now decide.
-test('S5i · no place in the skill or PROCESS still decides a story by whether its type writes a design doc', { skip: 'red-test-TC-1' }, () => {
+test('S5i · no place in the skill or PROCESS still decides a story by whether its type writes a design doc', () => {
   const old = /\btype (writes|whose plan step writes) (a|no) design doc\b|\btype's `plan` step writes (a|no) design doc\b|\bstep writes (a|no) design doc\b|\ba `plan` step with `params\.designDoc: true` \||`designDoc` is false or absent, write none|\bpath to the design doc\b/gi;
   const found = [...plain(`${skill}\n${processDoc}`).matchAll(old)].map((m) => m[0]);
   assert.deepEqual(found, [], 'decides by the type, not the state; for example: "Where the story\'s design is written, read where its design review stands."');
@@ -289,7 +289,7 @@ test('S5i · no place in the skill or PROCESS still decides a story by whether i
 // ---------------------------------------------------------------------------------------------------------------
 // S6, S7: a write of a plan.
 
-test("S6 · a person's words may be changed where a finding or an answer needs it, and the session names them", { skip: 'red-test-TC-3' }, () => {
+test("S6 · a person's words may be changed where a finding or an answer needs it, and the session names them", () => {
   const example = "A person's words in a story's plan may be changed where a finding or an answer needs it. The session then names each one: the old line, the new one and why.";
   says(skill, "a person's words in a story's plan may be changed for a finding or an answer", example,
     [[/\bperson's words\b/i, /\bstory's plan\b/i, /\b(may|can)\b/i, /\bfinding\b/i, /\banswer\b/i]], [/\b(never|not)( be)? changed\b|\bmay (never|not)\b|\bneed not\b/i]);
@@ -317,13 +317,13 @@ function way() {
   return found.join('\n\n');
 }
 
-test('S7a · a write starts from the newest version', { skip: 'red-test-TC-3' }, () => {
+test('S7a · a write starts from the newest version', () => {
   const no = [not('read'), /\bmay (read|change)\b|\bor a copy\b/i];
   says(way(), 'the newest version is read just before', STEP1, [[/\bversion\b/i, /`plan get`|\bnewest\b/i, /\bbefore\b/i]], no);
   says(way(), 'that text is changed, never a copy kept from before', STEP1, [[/\bcopy\b/i, /\b(never|not)\b/i]], no);
 });
 
-test('S7b · a version that is not the one read plus one means a save in between', { skip: 'red-test-TC-3' }, () => {
+test('S7b · a version that is not the one read plus one means a save in between', () => {
   const no = [/\bignored\b|\bnever say so\b/i, not('say')];
   says(way(), 'a version other than the one read plus one is a save in between', STEP3,
     [[/\bplus (one|1)\b/i, /\b(not|other than|differs? from|anything but)\b/i, /\b(in between|meanwhile)\b/i]], no);
@@ -331,26 +331,26 @@ test('S7b · a version that is not the one read plus one means a save in between
   says(way(), 'a first text answers version 1', STEP3, [[/\b(1|one)\b/i, /\b(no plan|first (plan|text|write))\b/i]], no);
 });
 
-test('S7c · that version is read and its change brought in', { skip: 'red-test-TC-3' }, () => {
+test('S7c · that version is read and its change brought in', () => {
   const no = [not('brought|merge|merged|fold|written|write'), /\b(ignored|dropped|discarded|left out)\b|\boverwrit/i];
   says(way(), 'the version in between is read and its change brought in', STEP3,
     [[/\b(version in between|that version)\b/i, /\bread\b/i, /\b(change|merg)/i]], no);
   says(way(), 'the text is written once more', STEP3, [[/\b(once more|again)\b/i, /\b(write|writes|written)\b/i]], no);
 });
 
-test('S7d · a read-back that differs sends the write round again', { skip: 'red-test-TC-3' }, () => {
+test('S7d · a read-back that differs sends the write round again', () => {
   says(way(), 'the plan is read back and compared', STEP4, [[/\bread (it|the plan|the text) back\b/i, /\bcompar/i]], [not('read|compare')]);
   says(way(), 'a difference sends it round again', STEP4,
     [[/\bdiffer/i, /\b(back to|again (at|from)|return to|start over|repeat from)\b/i]], [not('go|goes|start|even')]);
 });
 
-test('S7e · once and not twice', { skip: 'red-test-TC-3' }, () => {
+test('S7e · once and not twice', () => {
   const no = [/\b(at least|not just) once\b|\bmore than once\b|\bsecond (one|difference)[^.]*\bback to\b/i];
   says(way(), 'it goes round once', STEP4, [[/\b(back|again|return|repeat)\b/i, /\b(once\b(?! more)|not twice|one time)/i]], no);
   says(way(), 'a second difference is said and left', STEP4, [[/\bsecond\b/i, /\bnext planning\b/i]], [...no, not('said|left|say|leave')]);
 });
 
-test('S7f · a plan a person already wrote is the text to start from', { skip: 'red-test-TC-3' }, () => {
+test('S7f · a plan a person already wrote is the text to start from', () => {
   says(way(), "a person's plan is that text", STEP1,
     [[/\bperson\b/i, /\bplan\b/i, /\b(text|(start|begin)s? (from|with))\b/i]], [/\breplaced\b|\bnot that text\b/i]);
 });
@@ -376,19 +376,19 @@ function condition(what, ...set) {
 }
 const ASKING = [/\btypes?\b/i, /\basks? for a design\b|designDoc: true/, /\bno plan gate\b/i];
 
-test('S8a · only a type that asks for a design', { skip: 'red-test-AC-2' }, () => {
+test('S8a · only a type that asks for a design', () => {
   condition('the type asks for a design', ...ASKING);
 });
 
-test('S8b · only a type with no plan gate', { skip: 'red-test-AC-2' }, () => {
+test('S8b · only a type with no plan gate', () => {
   condition('the type has no plan gate', ...ASKING);
 });
 
-test('S8c · only a story with the comment', { skip: 'red-test-AC-2' }, () => {
+test('S8c · only a story with the comment', () => {
   condition('the story has the comment', /\bstor(y|ies)\b/i, /`# No written plan`\s+comment\b/, /\breviewed\b/i);
 });
 
-test('S8d · what follows a PASS WITH DECISIONS and a RETURN', { skip: 'red-test-AC-2' }, () => {
+test('S8d · what follows a PASS WITH DECISIONS and a RETURN', () => {
   const no = [/\banyway\b|\bat once\b|\bon a PASS (or|and) (a )?RETURN\b|\bbefore (they are|it is) applied\b/i, not('move|moves|go|goes')];
   const need = (what, ...set) => says(noGate(), what, `${NO_GATE} ${AFTER_PASS}`, [set], no);
   need('it is reviewed before it moves', /`full`/, /\bbefore\b/i, /\b(moves?|moved)\b|`--status ready`/i);
@@ -403,7 +403,7 @@ test('S8d · what follows a PASS WITH DECISIONS and a RETURN', { skip: 'red-test
 
 const LINES = ['`- <ref>: in its Plan tab`', '`- <ref>: no written plan`', '`- <ref>: <path>`', '`- <ref>: not written yet`'];
 
-test('S9 · the four forms of a line under `## Design docs`, and a description that links files only', { skip: 'red-test-AC-1' }, () => {
+test('S9 · the four forms of a line under `## Design docs`, and a description that links files only', () => {
   const example = "A story's line is `- <ref>: in its Plan tab` where its design is its plan, and `- <ref>: no written plan` where it needs none; `- <ref>: <path>` is for a file, and `- <ref>: not written yet` for one still to come.";
   for (const form of LINES) writes(step5(), form, example);
   // Each form stands in one clause with its own condition and not the other one's.
@@ -422,20 +422,20 @@ test('S9 · the four forms of a line under `## Design docs`, and a description t
   refuse(step5(), 'only design files are linked', links, [/\bThe description links the design doc,/i]);
 });
 
-test('S10 · with no written design, `## Hazards` is in the `# Sweeps` comment', { skip: 'red-test-AC-2' }, () => {
+test('S10 · with no written design, `## Hazards` is in the `# Sweeps` comment', () => {
   says(skill, 'a section `## Hazards` of the `# Sweeps` comment', 'With none, the `# Sweeps` comment also has a section `## Hazards` with the same table.',
     [[/`## Hazards`/, /\bcomment\b/i]],
     [not('has|gains|holds|carries'), /\bwrites no design doc\b|designDoc|\bwith a plan gate\b|\b(every|each) story\b|\bwith a design or\b|\bno `## Hazards`/i]);
 });
 
-test('S10b · the three sweeps are placed by the state, not by the type', { skip: 'red-test-AC-2' }, () => {
+test('S10b · the three sweeps are placed by the state, not by the type', () => {
   const example = 'Where the story has no written design, they are in a story comment opening `# Sweeps`.';
   const text = section(skill, '### The three sweeps');
   says(text, 'with no written design they are in the `# Sweeps` comment', example, [[/\bno written design\b|"none needed"/i, /`# Sweeps`/]]);
   refuse(text, 'the state places the sweeps', example, [/\bwrites no design doc\b/i]);
 });
 
-test('S10c · and so are the compound rules', { skip: 'red-test-AC-2' }, () => {
+test('S10c · and so are the compound rules', () => {
   const example = 'Where the story has no written design, it is a section of the story comment opening `# Sweeps`.';
   const text = section(skill, '### Compound rules');
   says(text, 'with no written design they are in the `# Sweeps` comment', example,
@@ -454,25 +454,25 @@ function after(what, set, no) {
   refuse(named.map((i) => all[i]).join('\n\n'), what, BLOCKED_AT_GATE, [HEDGE, UNLESS, ...no]);
 }
 
-test('S11 · a RETURN on "needs a written design" is no wording fix', { skip: 'red-test-AC-2' }, () => {
+test('S11 · a RETURN on "needs a written design" is no wording fix', () => {
   const no = [/\bis a wording fix\b|\bnot stay\b|(?<!\b(never|not) (listed in (a )?)?)`# BLOCKERs fixed` reply lists it/i];
   after('it is no wording fix', [/\bwording fix\b/i, /\b(never|not|no)\b/i], no);
   after('the story stays at the plan gate', [/\bstory\b/i, /\bplan gate\b/i, /\b(stays?|remains?|left|keeps?)\b/i], no);
 });
 
-test('S16a · after it the comment no longer holds', { skip: 'red-test-AC-2' }, () => {
+test('S16a · after it the comment no longer holds', () => {
   const no = [/\bnever stops?\b|\bstill holds\b|\bplan gate\b[^.]*\btype\b|\bnot "not decided yet"/i, not('stop')];
   after('the comment no longer holds', [/\b(comment|it)\b/i, /\b(no longer holds?|does not hold|stops holding|holds no longer)\b/i], no);
   after('the story is "not decided yet"', [/\bstory\b/i, /"not decided yet"/], no);
 });
 
-test('S16b · the next planning writes the design, and it is reviewed, before a task is changed', { skip: 'red-test-AC-2' }, () => {
+test('S16b · the next planning writes the design, and it is reviewed, before a task is changed', () => {
   after('the design is written and reviewed, and then the tasks',
     [/\b(next (planning|plan-implementation)|before (its|the) tasks?)\b/i, /\bwrit\w*\b.*\breview\w*\b.*\btasks?\b/i],
     [not('reviewed|be reviewed|have|written')]);
 });
 
-test('S12 · a written design is reviewed before any task, whatever its type', { skip: 'red-test-AC-1' }, () => {
+test('S12 · a written design is reviewed before any task, whatever its type', () => {
   const example = 'A written design is reviewed before any task, whatever its type. No task before the review passes.';
   says(designReview(), 'a written design is reviewed, whatever the type', example,
     [[/written design|"written"|design is written/i, /\breview/i, /\b(whatever|any|every|all) (the |its )?types?\b/i, /\btasks?\b/i]],
@@ -483,7 +483,7 @@ test('S12 · a written design is reviewed before any task, whatever its type', {
     /\bwrites no design doc gets no design review\b/i, /\breviewed after (the|its) tasks\b/i]);
 });
 
-test('S12b · "Done when" asks a passed review of every written design', { skip: 'red-test-AC-1' }, () => {
+test('S12b · "Done when" asks a passed review of every written design', () => {
   const example = 'Every planned story with a written design has a design review that passed.';
   says(doneWhen(), 'every story with a written design has a passed review', example,
     [[/written design|"written"|design is written/i, /\breview\b/i, /\bpass/i]], [not('have|has|passed'), /\bneed not\b/i]);
@@ -497,12 +497,12 @@ const DESIGN_FORMS = ['`design: <path>`', '`design: the plan of <ref>, version <
 const PASSED = "Pass the design's line: `design: <path>`, `design: the plan of <ref>, version <n>` or `design: none`.";
 const NOT_PASSED = [not('pass|give|send'), /\bwithout (a |the |its )?version\b|\bno version\b/i];
 
-test('S13a · the design review passes `design:` in its three forms, with the version', { skip: 'red-test-AC-1' }, () => {
+test('S13a · the design review passes `design:` in its three forms, with the version', () => {
   for (const form of DESIGN_FORMS) writes(designReview(), form, PASSED);
   says(designReview(), "the design's line is passed", PASSED, [[/`design: <path>`/]], NOT_PASSED);
 });
 
-test('S13b · and so does the plan gate', { skip: 'red-test-AC-1' }, () => {
+test('S13b · and so does the plan gate', () => {
   const cited = [/`design: …`/, /\bversion\b/i];
   if (holding(planGate(), [cited]).length === 0) for (const form of DESIGN_FORMS) writes(planGate(), form, PASSED);
   says(planGate(), "the design's line is passed", PASSED, [[/`design: <path>`/], cited], NOT_PASSED);
@@ -517,15 +517,15 @@ function pastes(text) {
   says(here, 'it is pasted word for word', example, [[/\b(word for word|exactly as read|verbatim)\b/i]]);
 }
 
-test('S14a · the design review pastes the design whole where the reviewer cannot reach Leeway', { skip: 'red-test-AC-1' }, () => {
+test('S14a · the design review pastes the design whole where the reviewer cannot reach Leeway', () => {
   pastes(designReview());
 });
 
-test('S14b · and so does the plan gate', { skip: 'red-test-AC-1' }, () => {
+test('S14b · and so does the plan gate', () => {
   pastes(planGate());
 });
 
-test('S17 · the read log of a design review is checked for the version', { skip: 'red-test-AC-1' }, () => {
+test('S17 · the read log of a design review is checked for the version', () => {
   says(designReview(), 'the read log takes the version', 'For a plan, the read log takes its version in place of the path.',
     [[/\bversion\b/i, /\bread log\b|\bwhere it takes the path\b/i]],
     [not('take|takes|checked|taken'), /\bnot the version\b|\bpath in place of\b/i]);
@@ -534,7 +534,7 @@ test('S17 · the read log of a design review is checked for the version', { skip
 // ---------------------------------------------------------------------------------------------------------------
 // S15, S18, S19.
 
-test("S15a · step 5.2's write of the project's plan goes the one way, version check and read-back included", { skip: 'red-test-TC-3' }, () => {
+test("S15a · step 5.2's write of the project's plan goes the one way, version check and read-back included", () => {
   says(way(), "the project's plan goes the same way, with `plan edit`", 'The project\'s plan is written with `plan edit`.', [[/\bproject\b/i, /`plan edit`/]]);
   const example = 'The version it answers and the read-back are held by the one way of "A write of a plan".';
   says(step5(), 'step 5.2 writes by the one way', example,
@@ -543,7 +543,7 @@ test("S15a · step 5.2's write of the project's plan goes the one way, version c
   refuse(step5(), 'the comparison stands once', example, [/\bbuild again from the read-back and write once more\b/i, /\bsecond read-back differs too\b/i]);
 });
 
-test("S15b · so does every write of a story's plan", { skip: 'red-test-TC-3' }, () => {
+test("S15b · so does every write of a story's plan", () => {
   const example = `Every write of a plan goes one way: ${WRITE}, the first text included. It is the same for a design review's BLOCKERs, an answer, the hazard table, the compound rules, the sweeps and a re-plan.`;
   // A list stays with the line that leads it in.
   const joined = way().replace(/:\n\n?(?=\s*- )/g, ': ').replace(/\n\s*- /g, '; ');
@@ -554,14 +554,14 @@ test("S15b · so does every write of a story's plan", { skip: 'red-test-TC-3' },
   says(way(), 'the first text too', example, [[/`plan write <story> --stdin body`/, /\bfirst (text|write|one|time)\b/i]], [not('included')]);
 });
 
-test("S18 · a task cites `<ref>'s plan, \"<heading>\"`, or the file", { skip: 'red-test-AC-1' }, () => {
+test("S18 · a task cites `<ref>'s plan, \"<heading>\"`, or the file", () => {
   says(section(skill, '## 6. What a task description contains'), 'how a task cites the design',
     'A task cites the design as `<ref>\'s plan, "<heading>"`, or the file where the design is a file.',
     [[/\bcites?\b/i, /`<ref>'s plan, "<heading>"`/, /\bfile\b/i]], [not('cite|cites|a file'), /\bwhichever\b/i]);
 });
 
 // S19: PROCESS says a design is in Leeway or a file, and where the rule is, at three places.
-test('S19 · PROCESS\'s table of kinds, its cast and "The plan gate" say "in Leeway or a file" and point at the section', { skip: 'red-test-AC-3' }, () => {
+test('S19 · PROCESS\'s table of kinds, its cast and "The plan gate" say "in Leeway or a file" and point at the section', () => {
   const example = 'A design is written in Leeway or a file ("Where a design is kept").';
   const kind = section(processDoc, '## The process, read at runtime').split('\n').find((l) => l.startsWith('| `plan` |'));
   assert.ok(kind, `no \`plan\` row in the table of kinds; for example: "${example}"`);

@@ -62,7 +62,7 @@ red('AC-6', 'plan-implementation step 4 has "The three sweeps" naming read paths
 
 red('TC-7', 'the sweeps are recorded under `## Sweeps` in the design doc, or in a story comment opening `# Sweeps`', () => {
   has(sweeps(), 'recorded under `## Sweeps` in the design doc', 'the location rule');
-  has(sweeps(), "where the type's plan step writes no design doc, in a story comment opening `# Sweeps`", 'the location rule');
+  has(sweeps(), 'where the story has no written design, in a story comment opening `# Sweeps`', 'the location rule');
 });
 
 red('AC-6', 'read paths: every op and surface that returns the affected data, each with a criterion and a test', () => {

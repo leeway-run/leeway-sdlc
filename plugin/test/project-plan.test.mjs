@@ -623,9 +623,10 @@ test('P36i: the line form of each section', () => {
   );
   says(
     owned('Design docs'),
-    '`## Design docs`: `- <ref>: <path>`, or `- <ref>: not written yet`, one per story, then `- Shared contract: ' +
-      '<path>` or `- Shared contract: none`.',
+    '`## Design docs`: one line per story, `- <ref>: in its Plan tab` where its design is its plan, `- <ref>: no ' +
+      'written plan` where it needs none, `- <ref>: <path>` for a file, or `- <ref>: not written yet`.',
   );
+  says(owned('Design docs'), 'Then `- Shared contract: <path>` or `- Shared contract: none`.');
   says(owned('Plan branch'), '`## Plan branch`: `- Branch: <name> in <owner/repo>`, one per repository, or `- Branch: none`.');
 });
 
@@ -677,17 +678,18 @@ test('P36r: nothing comes between the read and the write', () => {
   );
 });
 
-test('P36s: a read-back that differs is built from and written once more', () => {
+test('P36s: a read-back is held by the one way to write', () => {
   says(step52(), 'Then read it back.');
-  says(step52(), 'A read-back that is not the body sent means someone wrote meanwhile: build again from the read-back and write once more.');
+  says(step52(), 'The version it answers and the read-back are held by "A write of a plan" (step 3).');
 });
 
 test('P36t: there is no third write', () => {
-  says(step52(), 'If the second read-back differs too, say so and go on: the next planning brings it up to date.');
+  says(skill, 'A write is sent again once at most, for either reason.');
+  says(skill, 'A second difference is said and left to the next planning.');
 });
 
 test('P36u: nothing of a person is cut to fit', () => {
-  says(step52(), 'A body over 20,000 characters is refused by Leeway.');
+  says(step52(), 'A body over `PLAN_MAX` characters is refused by Leeway.');
   says(step52(), "Nothing of a person's is cut to make it fit: it is a failed write.");
 });
 
