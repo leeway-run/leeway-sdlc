@@ -86,13 +86,22 @@ const A_SECTION = /`## Shared contract`|\b(that|the|this|no such) section\b|\bco
 test('C1 · the contract is the section with `### Names` and `### Changes`, and no file is made', { skip: 'red-test-AC-1' }, () => {
   const is = "Where the contract is in Leeway it is the section `## Shared contract` of the project's plan, and no file is made.";
   for (const form of ['`## Shared contract`', '`### Names`', '`### Changes`']) writes(shared(), form, is);
+  const shape = 'Its table is under `### Names`, its changes under `### Changes`, and any other part under a `###` heading.';
+  const shapes = blocks(shared()).flatMap(units);
+  assert.ok(shapes.some((u) => u.includes('`### Names`') && !/\bplanning order\b/i.test(u)), `the section's table is not under \`### Names\`; for example: "${shape}"`);
+  assert.ok(shapes.some((u) => u.includes('`###`') && /\b(other|else|further|more|extra|rest)\b/i.test(u)), `no other part goes under a \`###\` heading; for example: "${shape}"`);
   says(shared(), "it is a section of the project's plan", is, [[SECTION, /\bproject's plan\b/i, /\bsection\b/i]], [not('the section|a section')]);
   says(shared(), 'no file is made', is,
-    [[/\bno (contract )?file is (made|written|created)\b|\b(makes?|writes?|creates?) no (contract )?file\b/i]],
+    [[/\bno ((contract|Markdown|new) )?file is (ever )?(made|written|created)\b|\b(make[sd]?|write[sn]?|create[sd]?) no ((contract|Markdown|new) )?file\b|\bnever a file\b|\bnothing of it is a file\b/i]],
     [/\b(file|copy) is (also |still )(made|written|created|kept)\b|\balso (make|write|create|keep)s? (a |the )?(file|copy)\b/i]);
   const lines = 'None of its own lines opens `# ` or `## `, in a code block either.';
   says(shared(), 'none of its lines opens `# ` or `## `', lines,
-    [[/`# ?`/, /`## ?`/, /\b(no|none|never|not)\b/i, /\b(open|start|begin)(s|ing)?\b/i]], [/\bmay (open|start|begin)\b|\bnot none\b/i]);
+    [[/`# ?`/, /`## ?`/, /\b(no|none|never|not)\b/i, /\b(open|start|begin)(s|ing)?\b/i],
+      [/\b(no|none|never|not)\b/i, /\b(open|start|begin)(s|ing)?\b/i, /\b(that way|like (that|this))\b/i]], [/(?<!\b(no|none|never|not)\b[^.]*)\bmay (open|start|begin)\b|\bnot none\b/i]);
+  const inFence = where(shared(), /`# ?`/, /`## ?`/);
+  assert.match(inFence, /\bcode block|\bfence/i, `the line rule does not hold in a code block; for example: "${lines}"`);
+  refuse(inFence, 'in a code block too', lines,
+    [/\b(outside|except|other than|apart from)\b[^.]{0,20}(code block|fence)|(code block|fence\w*)[^.]{0,30}\b(is fine|is allowed|(does|do) not count)\b/i]);
   const names = "In a section the planning order reads `### Names` inside it.";
   const order = [section(skill, '### Find what each story builds on'), where(shared(), /\bplanning order\b/i)].join('\n\n');
   says(order, "the planning order reads the section's names", names,
@@ -237,12 +246,14 @@ test("C5 · a change is made in the contract first, and a review holds while its
   says(shared(), "a review holds only while its fingerprint is the section's", holds,
     [[/\b(PASS|review\w*)\b/i, /\bfingerprint\b/i, /\bsection('s)?\b/i, /\b(only|while|unless|whose|again|no longer|stops)\b/i]],
     [/\b(still|also) (holds|counts)\b|\bholds (even|also|after|whatever|although)\b|\bregardless\b|\bneed not\b|\bfingerprint is not the section's, (it|the review) holds\b/i,
-      /\beven (where|when|if|though|after)\b|\bor (the|its) file's\b/i], [CONDITIONAL]);
+      /\beven (where|when|if|though|after)\b|\bor (the|its) file's\b|\bwhatever\b|\bor no\b|\bfingerprint (is|matches) (still )?(that of )?the (plan('s)?(?! section)|body)\b/i],
+    [CONDITIONAL]);
 });
 
 test('C6a · step 5.2 carries the section over as it stands and never builds it again', { skip: 'red-test-TC-3' }, () => {
   const example = 'Step 5.2 carries `## Shared contract` over as it stands and never builds it again.';
-  const no = [not('carr\\w+|keeps?|kept|copy|copied'), /\bmay (be )?(re)?(build|built|writ\w+)\b|\b(built|rebuilt|written) again (when|where|if)\b/i];
+  const no = [not('carr\\w+|keeps?|kept|copy|copied'), /\bmay (be )?(re)?(build|built|writ\w+)\b|\b(built|rebuilt|written) again (when|where|if)\b/i,
+    /\b(though|but|then|and) (it )?(drops|removes|sorts|adds|updates|reorders)\b[^.]*\b(rows?|names?|lines?)\b/i];
   says(step5(), 'the section is carried over as it stands', example,
     [[A_SECTION, /\b(carr\w+|keeps?|kept|cop(y|ies|ied))\b/i, /\b(as it stands|unchanged|as it is|as is|character for character)\b/i, /\bcontract\b/i]], no);
   says(step5(), 'it is never built again', example,
@@ -252,7 +263,7 @@ test('C6a · step 5.2 carries the section over as it stands and never builds it 
 test('C6b · it is the fifth section, after `## Design docs`, whose line reads `in this plan`', { skip: 'red-test-AC-1' }, () => {
   const example = "`## Shared contract` is the planner's fifth section, after `## Design docs`.";
   says(step5(), 'it is the fifth section, after `## Design docs`', example,
-    [[/\bfifth\b/i, A_SECTION, /\b(after|follows) `## Design docs`/i]], [not('the fifth|a fifth|fifth'), /\bbefore `## Design docs`/i]);
+    [[/\bfifth\b/i, A_SECTION, /\b(after|follows) `## Design docs`/i]], [not('the fifth|a fifth|fifth'), /\bbefore `## Design docs`|\bwherever\b/i]);
   const lines = 'Then `- Shared contract: in this plan`, `- Shared contract: <path>` or `- Shared contract: none`.';
   for (const form of ['`- Shared contract: in this plan`', '`- Shared contract: <path>`', '`- Shared contract: none`']) writes(step5(), form, lines);
   refuse(step5(), 'the line reads `in this plan`', lines, [/\bnever `- Shared contract: in this plan`|`- Shared contract: <the (section|address)/i]);
@@ -261,20 +272,22 @@ test('C6b · it is the fifth section, after `## Design docs`, whose line reads `
 const ASK = "Where the review returns on a line a person wrote there, planning does not change it: it asks that person by an escalation, with the line, the finding and the wording it proposes.";
 
 test('C7a · a review that returns on a line a person wrote is asked, not changed', { skip: 'red-test-TC-3' }, () => {
-  const no = [not('asks?|asked|raised?'), /\bmay (change|reword|fix|correct)\b|\bis (fixed|reworded|changed) (first|anyway)\b/i];
-  says(shared(), 'the person is asked by an escalation', ASK, [[/\bperson\b/i, /\bline\b/i, /\b(escalation|asks|asked)\b/i]], no);
+  const no = [not('asks?|asked|raised?'), /\bmay (change|reword|fix|correct)\b|\bis (fixed|reworded|changed) (first|anyway)\b/i,
+    /\b(where|if|when) (it|that|the (line|finding|change|wording)) (is|concerns|changes|touches|matters)\b|\bonly (where|if|when|for)\b|\bproduct (decision|question|choice)\b/i];
+  says(shared(), 'the person is asked by an escalation', ASK, [[/\b(person|its (writer|author))\b/i, /\bline\b/i, /\b(escalation|asks|asked)\b/i]], no);
   says(shared(), 'with the line, the finding and the proposed wording', ASK,
     [[/\bline\b/i, /\b(finding|found)\b/i, /\b(wording|it proposes|proposed)\b/i]], no);
   says(shared(), 'planning does not change it', ASK,
     [[/\bperson\b/i, /\b(not|never)\b/i, /\b(chang|reword|fix|correct)(e|es|ed)?\b/i],
-      [/\bleaves? (the |that )?(line|it) (as it is|as it stands|unchanged)\b/i, /\bescalation\b/i]], no);
+      [/\bleaves? (the |that )?(line|it) (as it is|as it stands|unchanged)\b/i, /\bescalation\b/i],
+      [/\b(do not|never) (reword|change|fix|correct) (it|the line)\b/i, /\bescalation\b/i]], no);
 });
 
 test("C7b · the planner's own line is corrected as today", { skip: 'red-test-TC-3' }, () => {
   const example = "The planner's own line is corrected as today.";
   says(shared(), "the planner's own line is corrected", example,
-    [[/\b(planner's own line|lines? (that )?(the )?planner wrote|planner's line)/i, /\b(fix(es|ed)?|correct(s|ed)?|chang(es|ed))\b/i]],
-    [/\bplanner[^.]*\b(line|wrote)\b[^.]*\b(asked|escalation)\b/i], [...EXCEPTION, not('fix|fixed|corrects?|corrected|changed?')]);
+    [[/\b(planner's own line|lines? (that )?((the )?planner|you) wrote|planner's line|your own lines?\b|the ones (the planner|you) wrote\b)/i, /\b(fix(es|ed)?|correct(s|ed)?|chang(es|ed))\b/i]],
+    [/\b(planner|you wrote)\b[^.]*?(?<!\b(no|not|without|without an) )\b(asked|escalation)\b/i], [...EXCEPTION, not('fix|fixed|corrects?|corrected|changed?')]);
 });
 
 const KEEPS = "A project with a Plan record keeps the file, unless a person put that section in the project's plan: then planning edits that section alone, writes nothing else of that plan, and posts the review on the Plan record as today.";
@@ -282,15 +295,20 @@ const recordOf = (text) => where(text, /\bPlan record\b/, A_SECTION);
 
 test('C8a · in a project with a Plan record and no such section the contract is the file', { skip: 'red-test-TC-6' }, () => {
   // The condition may stand in the next sentence of the paragraph.
-  const held = where(shared(), /\bPlan record\b/, A_SECTION, /\b(unless|no|without|until|only|apart|exception)\b/i);
+  const held = where(shared(), /\bPlan record\b/, A_SECTION, /\b(unless|no|without|until|only|apart|exception)\b|\b(should|if|where|when|once) (a person|someone)\b/i);
   says(held, 'the contract stays a file there', KEEPS, [[/\bPlan record\b/, /\bfile\b/i, /\b(keeps?|stays?|remains?|is)\b/i]],
-    [not('keeps?|stays?|a file|the file'), /\b(also|even) (where|when|if|with)\b|\balways\b|\bkeeps? no file\b|\bmay (keep|use|move|write)\b/i], [CONDITIONAL]);
+    [not('keeps?|stays?|a file|the file'), /\b(also|even) (where|when|if|with)\b|\balways\b|\bkeeps? no file\b|\bmay (keep|use|move|write)\b/i,
+      // The way out is a section that a person put there, not one that planning adds or a plan that lacks one.
+      /\b(unless|until)\b(?![^.:;]{0,60}\b(a person|someone|already)\b)|\bunless\b[^.:;]{0,60}\b(person (asks|wants)|wanted)\b|\bfile or (the|a|that) section\b/i],
+    [CONDITIONAL]);
 });
 
 test('C8b · with the section there only that section is written, and PROCESS names that one exception twice', { skip: 'red-test-TC-6' }, () => {
-  const more = [/\b(also|as well)\b[^.]*\b(writes?|edits?|brings?)\b|\b(writes?|edits?|brings?)\b[^.]*\b(as well|too)\b|\bwhole (plan|body)\b/i, not('alone')];
+  const more = [/\b(also|as well)\b[^.]*\b(writes?|edits?|brings?)\b|\b(writes?|edits?|brings?)\b[^.]*\b(as well|too)\b|\bwhole (plan|body)\b/i, not('alone'),
+    /(\b(and|with|plus|along with|together with|as well as) (also )?(the |its )?)(`- Shared contract|`## Design docs`|design docs? line|`?Shared contract:?`? line|status line)/i,
+    /\b(sets?|writes?|updates?|edits?) (the |its )?(`- Shared contract|`## Design docs`)/i];
   says(recordOf(shared()), 'only that section is written', KEEPS,
-    [[/\b(only|alone)\b/i, /\bsection\b/i, /\b(edit|writ)(e|es|ed|ten)?s?\b/i], [/\bnothing else\b/i, /\bplan\b/i, /\b(edit|writ)\w*/i]], more, [HEDGE]);
+    [[/\b(only|alone|is all)\b/i, /\bsection\b/i, /\b(edit|writ)(e|es|ed|ten)?s?\b/i], [/\bnothing else\b/i, /\bplan\b/i, /\b(edit|writ)\w*/i]], more, [HEDGE]);
   const exception = "The one exception is the section `## Shared contract` that a project's plan already has.";
   for (const sentence of ['no plan command is run for the project.', 'write to the plan of a project that has a Plan record.']) {
     const block = blocks(section(processDoc, "## A project's plan, or its Plan record")).find((b) => b.includes(sentence));
@@ -308,8 +326,8 @@ test('C8b · with the section there only that section is written, and PROCESS na
 
 test('C8c · its review goes on the Plan record', { skip: 'red-test-TC-6' }, () => {
   says(recordOf(shared()), 'the review is posted on the Plan record', KEEPS,
-    [[/\breview\b/i, /\bPlan record\b/, /\b(post(s|ed)?|goes|stays?)\b/i]],
-    [not('posts?|posted|goes|go|stays?'), /\bplan post\b|\bon the (project's )?plan\b(?! record)|\bnot (on|to) the Plan record\b/i], [HEDGE]);
+    [[/\breview\b/i, /\bPlan record\b/, /\b(post(s|ed)?|goes|stays?|keeps|is a comment)\b/i]],
+    [not('posts?|posted|goes|go|stays?|keeps?|a comment'), /\bplan post\b|\bon the (project's )?plan\b(?! record)|\b(not|no longer) (on|to) the Plan record\b/i], [HEDGE]);
 });
 
 test("C9 · with the section in the body, no number is named for the body's limit", { skip: 'red-test-AC-5' }, () => {
@@ -321,11 +339,21 @@ test("C9 · with the section in the body, no number is named for the body's limi
   refuse(shared(), 'the section is never split', example, [/(?<!\b(not|never) )\bsplit (it|the section|the contract) (over|across|into)\b/i]);
 });
 
+// "An issue's plan never holds a contract", said with the plan or the contract first.
+const ITS_PLAN = String.raw`(\b(issue|story)'s plan|\bplan of an? (issue|story))\b`;
+const NEVER_THERE = new RegExp([
+  String.raw`${ITS_PLAN}[^.]{0,30}\b(never|not)\b[^.]{0,20}\b(holds?|has|have|carry|carries|contains?|keeps?|gets?)\b[^.]{0,20}\bcontract\b`,
+  String.raw`${ITS_PLAN}[^.]{0,20}\b(holds?|has|carries|contains|keeps|gets) no (shared )?contract\b`,
+  String.raw`\bno (issue|story)('s)? plan\b[^.]{0,30}\bcontract\b|\bno plan of an? (issue|story)\b[^.]{0,30}\bcontract\b`,
+  String.raw`\b(no (shared )?contract|never (put|write|keep) (a|the) (shared )?contract)\b[^.]{0,30}${ITS_PLAN}`,
+  String.raw`\bcontract (is )?never\b[^.]{0,20}\b(in|into) (an? |the )?(issue|story)'s plan\b`,
+  String.raw`\bonly (a|the) project's plan (holds|has|carries) (a|the) (shared )?contract\b`,
+].join('|'), 'i');
+
 test("C10 · an issue's plan never holds a contract", { skip: 'red-test-TC-6' }, () => {
   const example = "An issue's plan never holds a contract.";
   says(skill, "an issue's plan never holds a contract", example,
-    [[/\b(issue|story)'s plan\b[^.]{0,30}\b(never|not)\b[^.]{0,20}\b(holds?|has|carries|contains|keeps?)\b[^.]{0,20}\bcontract\b|\bno (issue|story)('s)? plan\b[^.]{0,30}\bcontract\b/i]],
-    [/\b(may|can) (also )?(hold|have|carry)\b[^.]*\bcontract\b/i]);
+    [[NEVER_THERE]], [/\b(may|can) (also )?(hold|have|carry)\b[^.]*\bcontract\b/i]);
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -342,7 +370,16 @@ const firstCheck = () => {
 test('C11a · "The section is there" passes on `### Names` in the section, with the same header', { skip: 'red-test-TC-4' }, () => {
   for (const form of ['`### Names`', '`## Shared contract`', HEADER]) writes(firstCheck(), form, IN_BOTH);
   refuse(firstCheck(), 'the section needs `### Names` with the header', IN_BOTH,
-    [/\b(optional|need not|may (be )?(missing|left out)|any header|no header)\b/i, not('needs?|has|have'), ...EXCEPTION]);
+    [/\b(optional|need not|may (be )?(missing|left out)|any header|no header)\b/i, not('needs?|has|have'), ...EXCEPTION,
+      /\b(where|when|if) (the planner|one|it) (wrote|has|is)\b|\b(where|if) (there is (one|any)|present)\b|\bheader\b[^.]*\bits own\b/i]);
+  const headerForBoth = /\b(same|that) header\b|\bheader is the same\b|\bboth\b[^.]*\bheader\b/i.test(firstCheck());
+  for (const s of headerForBoth ? [] : sentences(firstCheck()).filter((u) => u.includes(HEADER))) {
+    assert.ok(!/\bfile\b/i.test(s) || /\b(plan|section|either|both)\b|`### Names`/i.test(s), `the header is not a file's alone: "${s}"; for example: "${IN_BOTH}"`);
+  }
+  const changes = 'In a plan the changes of the section `## Shared contract` are under `### Changes`.';
+  const read = where(reviewer, /`### Changes`/, A_SECTION);
+  assert.ok(read, `the reviewer does not read \`### Changes\` inside the section; for example: "${changes}"`);
+  refuse(read, 'the changes are read too', changes, [/\b(not|never) (read|take)s?\b[^.]*`### Changes`|`### Changes`[^.]*\b(not read|skipped|ignored)\b/i]);
 });
 
 test('C11b · the seam review reads the names there', { skip: 'red-test-TC-4' }, () => {
@@ -356,7 +393,8 @@ test('C11b · the seam review reads the names there', { skip: 'red-test-TC-4' },
 });
 
 test('C11c · a file still needs `## Names`', { skip: 'red-test-TC-6' }, () => {
-  says(firstCheck(), 'a file needs `## Names`', IN_BOTH, [[/`## Names`/, /\bfile\b/i], [/\bthat is (a|the) file('s)?\b/i]], [/\bno file\b|\bfile\b[^.]*\b(need not|optional)\b/i]);
+  says(firstCheck(), 'a file needs `## Names`', IN_BOTH, [[/`## Names`/, /\bfile\b/i], [/\bthat is (a|the) file('s)?\b/i]], 
+    [/\bno file\b|\bfile\b[^.]*\b(need not|optional)\b|\bfile\b[^.;:]{0,30}`## Names`,? or `### Names`/i]);
   for (const clause of firstCheck().split(/[.;:]|,? (?:and|or) /)) {
     assert.ok(!(/\bfile\b/i.test(clause) && /`### Names`/.test(clause) && !/`## Names`/.test(clause)), `a file passes on \`### Names\`: "${clause}"; for example: "${IN_BOTH}"`);
   }
@@ -380,8 +418,8 @@ for (const [letter, [name, place, mode]] of Object.entries(PLACES)) {
     // One rule of the plan gate's section, whose "every delegation" sentence names this one's mode.
     const everywhere = blocks(planGate()).filter((b) => /`contract: /.test(b) &&
       sentences(b).some((s) => EVERY.test(s) && mode.test(s) && !CANNOT.test(s))).join('\n\n');
-    says([place(), everywhere].join('\n\n'), `${name} passes the contract's line`, PASS_IT, [[/`contract: (…|<path>|the plan of <address>)`/]],
-      [not('pass|passes|passed|give|send'), /\bonly (for|where it is) a file\b/i],
+    says([place(), everywhere].join('\n\n'), `${name} passes the contract's line`, PASS_IT, [[/`contract: (…|the plan of <address>)`/]],
+      [not('pass|passes|passed|give|send'), /\bonly (for|where it is) a file\b|`contract: none`,? (only )?(where|if|when) (there is|it is) a file\b/i],
       // A seam review's list of inputs is one long sentence, so an exception counts within its own part of it.
       [HEDGE, /`contract: [^;]*\b(unless|except)\b|\b(unless|except)\b[^;]*`contract: /i]);
     if (!everywhere) refuse(place(), 'a line and not a path', PASS_IT, [/\b(shared )?contract's path\b/i]);
@@ -397,7 +435,9 @@ for (const [letter, [name, , mode]] of Object.entries(PLACES)) {
       /\b(whole|entire|word for word|verbatim)\b|(?<!`)\bfull\b(?!`)/i];
     const every = sentences(plain(planGate())).filter((s) => EVERY.test(s) && mode.test(s) && CANNOT.test(s));
     says([...blocks(where(text, CANNOT)).flatMap(sentences), ...every].join('\n\n'), `${name} pastes the contract's section whole`, PASTE, [paste],
-      [not('paste[sd]?|includes?'), /\b(where|if|when) it fits\b|\btoo long\b|\bin part\b|\ba summary of (it|the section)\b/i]);
+      [not('paste[sd]?|includes?'), /\b(where|if|when) (it|the section) (fits|is (short|small))\b|\btoo long\b|\bin part\b|\ba summary of (it|the section)\b/i,
+        // A part of the section, in place of the whole of it.
+        /(\b(rows?|table|names|lines|part|address|link|heading|fingerprint)|`### (Names|Changes)`)( table)? (of|from|in|to) (the |its )?(contract('s)? )?(section\b|`## Shared contract`)|\bsection\b[^.;]{0,20}\b(without|but not|minus)\b/i]);
   });
 }
 
@@ -409,7 +449,7 @@ const ONE_WAY = /"A write of a plan"|\bone way\b|\bevery write of a plan\b/i;
 test('C14 · a write of the section goes the one way, also in a project with a Plan record', { skip: 'red-test-TC-3' }, () => {
   const example = 'In every project, one with a Plan record too, the section is written by the one way of "A write of a plan".';
   const text = [shared(), section(skill, '### A write of a plan')].join('\n\n');
-  const no = [/\b(without|skips?|no)\b[^.]{0,30}\b(version check|read-back|reading it back)\b|\bwithout reading\b/i, not('goes|go|written|held'), /\bnot (by|in) (the )?(one way|"A write)/i];
+  const no = [/\b(without|skips?|no)\b[^.]{0,30}\b(version check|read-back|reading it back)\b|\bwithout reading\b/i, not('goes|go|written|held'), /\b(not (by|in)|outside|apart from|other than|instead of|rather than) (the )?(one way|"A write)/i];
   says(text, 'the section is written the one way', example, [[A_SECTION, ONE_WAY]], no, [HEDGE]);
   says(where(text, /\bPlan record\b/, A_SECTION), 'in a project with a Plan record too', example, [[ONE_WAY]], no, [HEDGE]);
 });
@@ -418,7 +458,7 @@ test('C15 · a cited design file of a story with a plan is read in the plan', { 
   const example = 'Where it cites a design file of a story for which that command answers a plan, read the heading in the plan and not in the file.';
   says(where(reviewer, /\bseams\b/, /plan get <ref> --json/), 'the heading is read in the plan and not in the file', example,
     [[/\bdesign file\b|\bfile of (a|the) design\b/i, /\b(answers? a plan|has a plan|with a plan)\b/i, /\bheading\b|\bwhat (it|is) cite[sd]\b/i,
-      /\b(not|never) (in )?(the|that) file\b|\b(instead of|rather than) (in |from )?(the|that) file\b/i]],
+      /\b(not|never) (in |from )?(the|that) file\b|\b(instead of|rather than) (in |from )?(the|that) file\b|\bfile is no longer used\b|\bleave the file\b/i]],
     [/\b(or|also) (in )?the file\b|\bin the file and not\b|\bmay read\b|(\bnot|n't)( be)? read\b[^.:;,]{0,30}\bplan\b/i]);
 });
 
@@ -431,7 +471,7 @@ const OLD = [
   /shared contract in the \*?Plans directory/i,
   /^\| shared contract \| the file /,
 ];
-const ALTERNATIVE = /\bin the plan of\b|\bLeeway\b(?!\.md)|`## Shared contract`|\bproject's plan or\b|\bcontract that is a file\b|\bwhere (it|the contract) is a file\b/;
+const ALTERNATIVE = /\bin the plan of\b|\bLeeway\b(?!\.md)|`## Shared contract`|\bproject's plan or\b|\bcontract that is a file\b|\b[Ww]here (it|the contract) is a file\b|\bkeeps (files|the file)\b/;
 
 test('C16 · no sentence still says the contract is always a file or cited by its file name', { skip: 'red-test-TC-6' }, () => {
   const found = [skill, reviewer, processDoc].flatMap(blocks).flatMap((b) => (/^\|/.test(b) ? [b] : sentences(b).map((s, i, all) =>
