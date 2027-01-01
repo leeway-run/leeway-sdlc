@@ -1236,3 +1236,12 @@ test('K10: a type with no plan gate is refused for a reopened line before the st
   const preconditions = section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start');
   assert.equal(blockStarting(preconditions, 'A type without a plan gate'), NO_GATE);
 });
+
+const NO_GATE_REVIEWED = 'Where its type asks for a design (`params.designDoc: true` on the `plan` step) and the story ' +
+  'has a `# No written plan` comment and no design, it also needs such a coverage report, the latest one not reading ' +
+  'RETURN for the story, with its QUESTIONs answered and applied as above.';
+
+test('K10a: with no plan gate, a story with no written plan also needs a review that did not return it', () => {
+  const preconditions = section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start');
+  assert.equal(blockStarting(preconditions, 'Where its type asks for a design'), NO_GATE_REVIEWED);
+});

@@ -118,12 +118,14 @@ whatever happened.
    than RETURN is not counted: the title line of a report posted on a story is that story's own verdict (step 8), and
    a report from before the reports were divided by story has only the one verdict, read the same way. Two reports in
    the window, neither with a `# BLOCKERs fixed` reply, one titled RETURN and one titled PASS WITH DECISIONS, count as
-   one. Where the window holds reports and none is counted, do not plan it afresh: read the latest report and the
-   comments since it, and gate it again (step 8). The next case is a window
-   with no report of any verdict. None in the window: plan it afresh; the latest report before the
-   window, if there is one, says what the last plan missed. One or two: it was returned from the gate. Read the latest report
-   and the comments since it, fix what its BLOCKERs name, and gate it again (step 8). Three or more: do not re-plan;
-   step 8, "Three RETURNs".
+   one. On a type with no plan gate, a story at its plan step whose latest report in the window reads PASS or PASS WITH
+   DECISIONS is not gated again, whatever is counted: on a PASS it is moved to `ready`; on PASS WITH DECISIONS its
+   QUESTIONs are sorted, waited on and applied (step 8, "The QUESTIONs"), and then it is moved. Where the window holds
+   reports and none is counted, do not plan it afresh: read the latest report and the comments since it, and gate it
+   again (step 8). The next case is a window with no report of any verdict. None in the window: plan it afresh; the
+   latest report before the window, if there is one, says what the last plan missed. One or two: it was returned from
+   the gate. Read the latest report and the comments since it, fix what its BLOCKERs name, and gate it again (step 8).
+   Three or more: do not re-plan; step 8, "Three RETURNs".
 
    **A seam BLOCKER returns its story too.** Where the window holds a coverage report and an open seam BLOCKER
    names the story (step 8, "The seam review"), the story was returned from the gate, whatever the title line of
@@ -267,10 +269,10 @@ question are never in one round: the gap's escalation is for the PO, and this ro
 `shape` gets here, checked in `process get` before anything is created; with `shape` it is a step 1 gap. First look in
 `project list` and that project's `issue list` for what a crash left. Before that, where the story's project is one
 this skill creates or one with no Plan record, run the server check (`PROCESS.md`, "A project's plan, or its Plan
-record"): on a server with no project plan nothing is created. Then step 5.1, since `issue update` has no project
-field, and step 5.3's command, with its body and type and no tasks. Take it through step 0 and interview it like any
-other: step 5 adopts both. One found only at step 4 or 5 is the same: nothing is written for it until a `# Interview
-closed` names it.
+record"): on a server with no project plan nothing is created. Run step 0's server check for a story's plan there too,
+as its one run of the invocation. Then step 5.1, since `issue update` has no project field, and step 5.3's command,
+with its body and type and no tasks. Take it through step 0 and interview it like any other: step 5 adopts both. One
+found only at step 4 or 5 is the same: nothing is written for it until a `# Interview closed` names it.
 
 ### Where it stands, from Leeway alone
 
@@ -863,8 +865,9 @@ before the first task.
 
 A story past its plan step is not asked again. A design written later for a story that has the comment takes over:
 the comment holds only while there is no design. It also stops holding when a later coverage report of the story
-has the BLOCKER "needs a written design" (step 8): the story is then "not decided yet", at the plan gate too, and
-its design is written and reviewed before its tasks are touched.
+has the BLOCKER "needs a written design" (step 8): the story is then "not decided yet", at the plan gate too: a story
+that has not started and waits on it does not start, although it is past its plan step. Once it is back at its plan
+step, its design is written and reviewed before its tasks are touched.
 
 **For a story that gets a design.** Where it is in Leeway it is the story's plan, written as "A write of a plan"
 says, and no Markdown file is made. A design file is in the repo, versioned with the code, at *Plans directory* in
@@ -1076,7 +1079,7 @@ into, the invariant this change could violate. Each entry names:
 | schema mode falls through the isolation check reporting ok | `<task>` | two credentials, two verdicts, live | R4 |
 
 **A hazard that no task owns is the planning bug.** Say so where the register is rather than folding it into
-whichever task is nearest. With no written design the register is in the `# Sweeps` comment ("The three sweeps").
+whichever task is nearest.
 
 **A rule made of conditions gets one row per condition.** When a criterion depends on a rule built from N
 conditions — an access gate, a status filter, an eligibility check — list the conditions from the code, not from
@@ -1344,8 +1347,9 @@ step), story by story. A round trip still in flight decides when the session sto
 with a `# No written plan` comment is reviewed in mode `full` before it moves to `ready`, and moves on a PASS.
 Delegate, gate and post the report as below. On PASS WITH DECISIONS its QUESTIONs are handled as at the plan gate
 ("The QUESTIONs"), by a resumed session too, and the story moves once they are applied. On a RETURN it is still at
-its plan step, and planning goes on: its BLOCKERs are fixed as for a story returned from the gate. A type that
-asks for no design gets no such review.
+its plan step, and planning goes on: its BLOCKERs are fixed as for a story returned from the gate, and for "needs a
+written design" the design is written and reviewed in this same planning: no person moves it first. A type that asks
+for no design gets no such review. What follows is for a type that has a plan gate.
 
 **A type with one**: `issue update <story> --step <the plan gate's id>`. You wrote the plan, so you are the one
 reader who cannot check it: an artifact cannot audit itself. So a fresh context does, and its verdict decides

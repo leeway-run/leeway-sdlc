@@ -1319,6 +1319,10 @@ A refusal here writes nothing: say in the session which precondition failed and 
 
    A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned, and that no line
    reopened on it is open or not applied ("Run a sub-issue", step 0, item 3, says how that is read).
+
+   Where its type asks for a design (`params.designDoc: true` on the `plan` step) and the story has a
+   `# No written plan` comment and no design, it also needs such a coverage report, the latest one not reading
+   RETURN for the story, with its QUESTIONs answered and applied as above.
 3. **The story is not blocked** (`issue.blockedBy`). A blocker is cleared when its `status` is `done` or `cancelled`; a blocker that is a story is also cleared at a step after its `build` step (never at `planned`, `ready` or `build` itself), and a blocker that is a sub-issue is cleared only when `done` or `cancelled`, never at a step short of that, `in_review` included.
 4. **Leeway answers.** Read the story and its children; a failed call, or an empty result where something must
    exist, is stop 10 below, not an empty story.
