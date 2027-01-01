@@ -143,7 +143,7 @@ const WHO_TEXT = [
     'project. A story has passed when its design has passed, as step 3, "The design review", reads it ' +
     'from that story\'s comments opening `# Design review:` ("Where it stands, from Leeway alone", there), ' +
     'or when it is past the plan step: at its plan gate or later, or at `ready` or later on a type that ' +
-    'has no plan gate. The second is how a story whose type writes no design doc passes, with technical ' +
+    'has no plan gate. The second is how a story that is "none needed" passes, with technical ' +
     'criteria or without, and a story that reached its plan gate before design reviews were made. A story ' +
     'has left the project when it is `cancelled` or is no longer an issue of this project. A story that ' +
     'waits on nothing meets this at once;',
@@ -171,7 +171,7 @@ const WHO_TEXT = [
   '- **A story held at step 1 still holds the stories that wait on it.** What it defines is read from ' +
     'its body as it stands, and it has no design to pass until it is back from shaping. Say so.',
   '- A story that has passed its design review goes on to its tasks and its plan gate, and so does one ' +
-    'whose type writes no design doc: each story that still waits is named to the reviewer there as held. ' +
+    'that is "none needed": each story that still waits is named to the reviewer there as held. ' +
     'It does not wait for the stories that wait on it.',
   '- **The order holds a story only before it starts step 3.** A story that already has a design doc or ' +
     'technical criteria is not held again, whatever happens later to the story it waited on: a RETURN at ' +
@@ -402,8 +402,8 @@ test('S17: every story it waits on has passed, by its design review', () => {
 test('S18: or is past the plan step', () => {
   assert.deepEqual(missing(sub(WHO), 'or when it is past the plan step: at its plan gate or later, or at `ready` or later on a type that has no plan gate'), []);
 });
-test('S18b: as a story with no design doc is', () => {
-  assert.deepEqual(missing(sub(WHO), 'The second is how a story whose type writes no design doc passes, with technical criteria or without'), []);
+test('S18b: as a story that needs no design is', () => {
+  assert.deepEqual(missing(sub(WHO), 'The second is how a story that is "none needed" passes, with technical criteria or without'), []);
 });
 test('S18c: and a story at its gate from before design reviews', () => {
   assert.deepEqual(missing(sub(WHO), 'and a story that reached its plan gate before design reviews were made'), []);
@@ -448,8 +448,8 @@ test('S21: the released stories start together in the next pass', () => {
 test('S22: a passed story does not wait for its dependents', () => {
   assert.deepEqual(missing(sub(WHO), 'It does not wait for the stories that wait on it.'), []);
 });
-test('S22b: nor does its plan gate, with a design doc or without', () => {
-  assert.deepEqual(missing(sub(WHO), 'and so does one whose type writes no design doc: each story that still waits is named to the reviewer there as held'), []);
+test('S22b: nor does its plan gate, with a written design or without', () => {
+  assert.deepEqual(missing(sub(WHO), 'and so does one that is "none needed": each story that still waits is named to the reviewer there as held'), []);
 });
 test('S37: a story held at step 1 still holds', () => {
   assert.deepEqual(missing(sub(WHO), '**A story held at step 1 still holds the stories that wait on it.**',
@@ -624,8 +624,8 @@ const HALT_TEXT = [
     'design doc, its technical criteria and its tasks again against the shared contract as it stands, ' +
     'and bring them in line: every shared name spelled as its row does, and the file cited. Then it ' +
     'carries on from where step 3, "The design review", finds it: with no design review yet, its ' +
-    'design is reviewed; with one that passed, its tasks follow. Where its type writes no design doc ' +
-    'there is none to review, and its tasks follow.',
+    'design is reviewed; with one that passed, its tasks follow. Where it is "none needed" ' +
+    'there is none to review, and its tasks follow. One "not decided yet" is decided first (step 3).',
 ];
 // Where the three paragraphs on a halted story begin in "Who may start".
 const haltAt = () => held(WHO).findIndex((b) => b.startsWith('**A story halted'));
@@ -806,8 +806,8 @@ test('H10: it is read against the whole contract and brought in line', () => {
 test('H11: it carries on at its design review or its tasks', () => {
   assert.deepEqual(missing(sub(WHO), 'with no design review yet, its design is reviewed; with one that passed, its tasks follow'), []);
 });
-test('H11b: with no design doc, at its tasks', () => {
-  assert.deepEqual(missing(sub(WHO), 'Where its type writes no design doc there is none to review, and its tasks follow.'), []);
+test('H11b: with no written design, at its tasks', () => {
+  assert.deepEqual(missing(sub(WHO), 'Where it is "none needed" there is none to review, and its tasks follow.'), []);
 });
 test('H12: a review already out is posted, and nothing done with it', () => {
   assert.deepEqual(missing(sub(WHO), 'A design review of it that was already delegated is posted when it comes back, and nothing of it is sorted, asked, replied to or applied until the story goes on.'), []);

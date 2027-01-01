@@ -431,7 +431,7 @@ test('S27: the guard of step 3 holds until the contract passed', () => {
 });
 
 test('S28: the design doc cites the contract and restates none of it', () => {
-  follows(block(step(STEP3), '**The design doc, when the type'), 'Nothing in it is left open.',
+  follows(block(step(STEP3), '**For a story that gets a design.**'), 'Nothing in it is left open.',
     'Where the plan has a shared contract, the doc cites it by file name for every shared name it uses, and restates none of it.',
     "step 3's design doc paragraph");
 });
@@ -457,11 +457,11 @@ test('S31: the planner traces every shared name to a writing task', () => {
 
 const delegate = () => blocks(step('### Delegate to the divergence reviewer with ids, not a story'));
 const item = (passes, what) => pick(delegate(), passes, what);
-test("S32: the contract's path, or none, follows the design doc's in the list", () => {
+test("S32: the contract's path, or none, follows the design's in the list", () => {
   const all = delegate();
-  const doc = indexIn(all, (b) => b.startsWith('- The **path to the design doc**'), "the design doc's item");
+  const doc = indexIn(all, (b) => b.startsWith('- The **design\'s line**'), "the design's item");
   const path = indexIn(all, (b) => b === "- The **shared contract's path**, or `none` for a plan of one story.", "the contract's item");
-  assert.ok(path > doc, "it is not after the design doc's item");
+  assert.ok(path > doc, "it is not after the design's item");
 });
 test('S32a: the mode is passed as mode: <name>', () => {
   const mode = item((b) => b.includes("that story's previous report `cN` and the mode"), 'the mode item');
@@ -486,7 +486,7 @@ test("S33: the Shared contract line is in every story's comment", () => {
 });
 
 test('S34: done means the contract passed for the file as it is', () => {
-  holds(step('## Done when'), "its design doc linked from it where the type asks for one, its shared contract in the *Plans directory* with the latest `# Shared contract review:` on the Plan record a PASS whose fingerprint is the file's, where the plan has more than one story and its plan branch named where", '"Done when"');
+  holds(step('## Done when'), "each design file linked from it, its shared contract in the *Plans directory* with the latest `# Shared contract review:` on the Plan record a PASS whose fingerprint is the file's, where the plan has more than one story and its plan branch named where", '"Done when"');
 });
 
 // ---------------------------------------------------------------------------------------------------------------

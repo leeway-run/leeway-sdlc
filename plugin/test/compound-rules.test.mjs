@@ -141,8 +141,8 @@ test('C18: the design doc has ## Compound rules after the hazard table and befor
   says(rules(), 'The design doc has a section `## Compound rules`, after the hazard table and before `## Sweeps`.', 'PI "Compound rules"');
 });
 
-test('C6: a type with no design doc has the section in the # Sweeps comment', () => {
-  says(rules(), "Where the type's plan step writes no design doc, it is a section of the story comment opening `# Sweeps`.", 'PI "Compound rules"');
+test('C6: a story with no written design has the section in the # Sweeps comment', () => {
+  says(rules(), 'Where the story has no written design, it is a section of the story comment opening `# Sweeps`.', 'PI "Compound rules"');
 });
 
 test('C13a: the table has one row per condition, never one row per rule', () => {

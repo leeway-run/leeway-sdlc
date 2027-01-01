@@ -67,14 +67,14 @@ test('T1: step 0 lists a design review among the reviewer\'s writes', () => {
   holds(item2(), "and a story's design review) are the only writes made `--as <alias>/reviewer`.", 'step 0, item 2');
 });
 
-test('T2: the designDoc row has the design reviewed before any task', () => {
-  const row = item3().split('\n').map(norm).find((l) => l.startsWith('| a `plan` step with `params.designDoc: true` |'));
-  assert.equal(row, '| a `plan` step with `params.designDoc: true` | step 3 writes the design doc, and has it reviewed before any task is created ("The design review") |');
+test('T2: the plan step row has the design reviewed before any task', () => {
+  const row = item3().split('\n').map(norm).find((l) => l.startsWith('| a `plan` step | step 3'));
+  assert.equal(row, '| a `plan` step | step 3 decides whether the story gets a design, and a written one is reviewed before any task is created ("The design review") |');
 });
 
 const replan = () => block(item4(), 'A story at the plan step that already has tasks or technical criteria is a re-plan');
 test('T3a: a story whose design has not passed gets no task yet', () => {
-  says(replan(), 'Where its type writes a design doc, read where its design review stands as well (step 3, "The design review"): a story with criteria and a design that has not passed gets no task yet.', 'step 0, item 4');
+  says(replan(), 'Where the story\'s design is written, read where its design review stands as well (step 3, "The design review"): a story with criteria and a design that has not passed gets no task yet.', 'step 0, item 4');
 });
 test('T3b: a gate return fixes the design before the review and the tasks after', () => {
   says(replan(), 'On a return from the plan gate, the fixes its report names in the design doc and the technical criteria come before the design review, and the fixes it names in tasks come after the pass.', 'step 0, item 4');
@@ -91,13 +91,13 @@ test('the subsection stands after the criteria in a comment and before step 4', 
   assert.ok(between(skill, '### A story whose criteria are in a comment', '## 4.').includes(`\n${HEADING}\n`), `${HEADING} is not the end of step 3`);
 });
 
-const WHEN = "**Only where the type's `plan` step has `params.designDoc: true`.**";
-pinSentences('AC-3', 'a type with no design doc gets no design review', WHEN, [
+const WHEN = '**A written design is reviewed before any task, whatever its type.**';
+pinSentences('AC-3', 'a story that needs no design gets no design review', WHEN, [
   ['T4a', WHEN],
-  ['T4b', 'A type whose plan step writes no design doc gets no design review: its tasks are written from the technical criteria, as before.'],
+  ['T4b', 'A story that needs none gets no design review: its tasks are written from the technical criteria.'],
 ]);
-test('T5: its tasks are written as before', () => {
-  holds(para(WHEN), 'its tasks are written from the technical criteria, as before.', 'the condition');
+test('T5: its tasks are written from the technical criteria', () => {
+  holds(para(WHEN), 'its tasks are written from the technical criteria.', 'the condition');
 });
 
 const HOLD = '**At the plan step, no task is created';
@@ -135,7 +135,7 @@ pinSentences('AC-1', 'a decided floor question reads as decided', FLOOR, [
 
 const PASSED = 'Pass: `mode: design`;';
 pinSentences('AC-1', 'what the reviewer is given', PASSED, [
-  ['T9', 'Pass: `mode: design`; the story ref; the path to the design doc; the `cN` of the story\'s `# Departures` comment; the shared contract\'s path, or "none"; the doc map with each doc\'s state; how it reads Leeway, as step 8 says; and, on a later round, the `cN` of the previous design review.'],
+  ['T9', 'Pass: `mode: design`; the story ref; the design\'s line, `design: <path>` for a file or `design: the plan of <ref>, version <n>` for a plan, `<n>` the newest (the third form, `design: none`, is for the plan gate, on a story with no written design); the `cN` of the story\'s `# Departures` comment; the shared contract\'s path, or "none"; the doc map with each doc\'s state; how it reads Leeway, as step 8 says; and, on a later round, the `cN` of the previous design review.'],
   ['T10', '**Never your summary**, as in step 8: not why the design is right, not what you fixed.'],
   ['T11', "The task-size guidance, the sweeps' location and step 8's `## Compound rules` precondition are not part of this delegation: those are written in step 4, after the design has passed."],
 ]);
@@ -325,7 +325,7 @@ pinSentences('AC-2', 'each story has its own review', 'Each story has its own de
   ['T26', "Each story has its own design review: one story's review neither holds nor moves another."],
 ]);
 pinSentences('AC-3', 'a story whose design has not passed is not gated', 'Each story has its own design review', [
-  ['T43a', 'A story of the plan at the plan step, whose type writes a design doc and whose design has not passed, has no finished task list: this skill does not move it to the plan gate or to `ready`.'],
+  ['T43a', 'A story of the plan at the plan step, whose design is written and has not passed, or is not decided yet, has no finished task list: this skill does not move it to the plan gate or to `ready`.'],
   ['T43b', 'The other stories do not wait for it: step 8 runs for those that have their tasks and are still to be gated, with this one named to the reviewer as held, and where there is none, step 8 does not run.'],
   ['T43c', 'Once its design has passed, its tasks are written and it goes through step 8 as any story does.'],
 ]);
@@ -339,7 +339,7 @@ pinSentences('AC-2', 'a design question does not hold the other stories', 'Each 
 
 test('T27: step 5 creates no task before the design has passed', () => {
   const item = block(between(skill, '5. **The tasks**', '6. **Order is the blocking relation**'), '5. **The tasks**');
-  says(item, 'Where the type writes a design doc, not before the story\'s design has passed (step 3, "The design review").', 'step 5, item 5');
+  says(item, 'Where the story\'s design is written, not before it has passed (step 3, "The design review").', 'step 5, item 5');
 });
 
 const QUESTIONS = "**A design review's QUESTIONs**";
@@ -358,7 +358,7 @@ for (const [id, criterion, sentence] of [
 
 test('T29: done when every such story has a passed design review', () => {
   const done = between(`${skill}\n## end`, '## Done when', '## end');
-  assert.ok(blocks(done).flatMap(sentences).includes('Every planned story whose type writes a design doc has a design review that passed, posted before its first task.'), '"Done when" does not name the passed review');
+  assert.ok(blocks(done).flatMap(sentences).includes('Every planned story with a written design has a design review that passed, posted before its first task.'), '"Done when" does not name the passed review');
 });
 
 test('T34: run does not name the design review', () => {
@@ -378,7 +378,7 @@ test('T30: the reviewer owns the design review', () => {
 
 test('T31: the plan step has the design reviewed', () => {
   holds(tableRow(between(processDoc, '## The process, read at runtime', '## Before the plan: shaping'), '| `plan` |'),
-    'Where the step writes a design doc, the divergence reviewer reviews it against the story before any task is created, and its verdict decides inside this step ("The plan gate").', 'the plan row');
+    'Where the story\'s design is written, the divergence reviewer reviews it against the story before any task is created, and its verdict decides inside this step ("The plan gate").', 'the plan row');
 });
 
 const gatePara = () => {
@@ -387,7 +387,7 @@ const gatePara = () => {
 };
 for (const [id, criterion, sentence] of [
   ['T32a', 'AC-1', '**The design review comes first, inside the plan step.**'],
-  ['T32b', 'AC-1', 'For a type whose plan step writes a design doc, the divergence reviewer reads the story, the design doc and the technical criteria in mode `design` before any task is created.'],
+  ['T32b', 'AC-1', 'For a story whose design is written, in Leeway or a file ("Where a design is kept"), the divergence reviewer reads the story, the design doc and the technical criteria in mode `design` before any task is created.'],
   ['T32c', 'AC-1', 'Its report is a comment on the story opening `# Design review:`, posted as the reviewer.'],
   ['T32d', 'AC-2', 'On a PASS the planner writes the tasks at once.'],
   ['T32e', 'AC-2', 'On a RETURN it fixes the design, replies `# Design BLOCKERs fixed` and has it reviewed again, at most 2 times, and no task is written meanwhile.'],
