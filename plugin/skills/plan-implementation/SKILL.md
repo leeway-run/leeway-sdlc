@@ -779,7 +779,8 @@ read Leeway as step 8, "Delegate to the divergence reviewer", says, and pass onl
 id and the refs of the plan's stories, the held ones named as held; the contract's line, `contract: …`; whether it can
 read Leeway. Where it cannot, paste the verbatim description of every story of the plan, each with its repository, and
 the latest `# Technical criteria` comment of every story whose body points to one. Paste too, for a contract in a plan,
-the contract's section, whole and word for word. No design doc, no sweeps, no
+the contract's section, whole and word for word. Paste too each escalation `### Changes` cites: its question, options
+and answer, with its `by.actor` and its note. No design doc, no sweeps, no
 `# Departures` `cN`, no previous report and no task-size guidance: none belongs to this review, and step 8's
 preconditions for a coverage review, its `## Compound rules` section among them, are not this mode's.
 
@@ -835,9 +836,16 @@ ran, and it runs again.
 
 **A person's line in the plan's section.** Where the review returns on a line a person wrote there, planning does not
 change it: it asks that person by an escalation on the Plan record, with the line, the finding and the wording it
-proposes. A change that would reword or drop such a line is asked the same way. The planner's own line is corrected as
-today. A line there is the planner's own where the first version that holds it was saved as a planner (`plan list
-<address>`, then `plan get <address> --number <n>`), and a person's otherwise.
+proposes. A change that would reword or drop such a line is asked the same way. That question is a shared question
+("The developer interview") that names the stories that use the name, and holds them as one does. Where the person takes
+the wording shown or gives another, it is written, by the one way of "A write of a plan". Where the person keeps the
+line, it stays as it stands, and what the finding names is brought in line with it: the planner's own lines of the
+contract, and the stories' criteria, designs and tasks as "A change is made in the contract first" says. Either way
+`### Changes` gets a line that cites the answer as `<ref> eN`, and the contract is reviewed again. The same finding
+brings no second question. The planner's own line is corrected as today. A line there is the planner's own where the
+first version that holds it was saved as a planner (`plan list <address>`, read to its last page with
+`--before <next>`, then `plan get <address> --number <n>`) and no person's answer worded or kept it, and a person's
+otherwise.
 
 **After the pass the contract is cited, never restated.** A design doc (step 3) and a task (step 6) that use a
 shared name cite the shared contract, by its file name or, in Leeway, as
@@ -1447,7 +1455,8 @@ however it returns. Pass:
 - Whether it can read Leeway, and how: the real `<cli>`, `--server <server>`, read verbs only. **If it cannot,
   paste the verbatim description of every project, story and task, and the latest `# Technical criteria` comment
   of every story whose body points to one.** Paste too, for a contract in a plan, the contract's section, whole and
-  word for word. Paste too each story's design, whole and word for word, and, where it
+  word for word. For a project served by its plan, paste too the project's plan, whole and word for word: a contract's
+  section in it is pasted once, there. Paste too each story's design, whole and word for word, and, where it
   has none, its `# No written plan` and `# Sweeps` comments.
   Paste too each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and
   the answer of each escalation those name, and the story's `thread` entries of kind `step`. Each such answer is pasted

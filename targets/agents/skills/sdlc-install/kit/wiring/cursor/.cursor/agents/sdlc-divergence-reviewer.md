@@ -145,7 +145,8 @@ bodies are ("Read Leeway through the `leeway` CLI", above).
 
 A contract in a plan has its table under `### Names` and its changes under `### Changes`, inside the section
 `## Shared contract`: where this file says `## Names` or `## Changes`, those are meant there, in every mode, `seams`
-included. Where the path of a contract goes in the report, this one goes as `the plan of <address>`.
+included. Where the path of a contract goes in the report, this one goes as
+`the plan of <address>`, but for the `**Contract:**` line.
 
 The fingerprint of a contract in a plan is printed by this command, and the report's line reads
 `**Contract:** <address>, "## Shared contract" · **Fingerprint:** <12 hex>`.
@@ -273,6 +274,10 @@ says a decision is needed.
    criterion, is a BLOCKER. So is any sentence of the file, in the table or in a section after it, that says
    what the user sees or gets (a cap, a default, a hidden state, a dropped behaviour, who may do it) when no
    `AC-n` of a story of the plan says it.
+
+Where a line under `### Changes` cites an answer as `<ref> eN`, and that escalation asked the point of your finding
+and a person answered it ("When an answer is a person's"), a finding that would change the line that answer kept or
+worded is a NOTE, never a BLOCKER. You may read that one escalation, and nothing else of that issue.
 
 A row whose `Read by` is empty is a NOTE: the name is not shared. A name written in one repository and read
 in another is a NOTE naming both. **RETURN** on any BLOCKER, **PASS** otherwise.
