@@ -76,6 +76,28 @@ git -C <worktree> status --short && echo "---PROOF---" && pwd
 The implementer's brief is pasted into your prompt. There is no file to open: if the brief is
 missing from your prompt, say so and stop rather than reviewing blind.
 
+## The design and the shared contract
+
+Your prompt names where each is, never what it says, in a `design:` line and a `contract:` line. Open what the
+`design:` and `contract:` lines name:
+
+| In your prompt | What you open |
+|---|---|
+| `design: <path>`, `contract: <path>` | the file, in the worktree |
+| `design: the plan of <ref>, version <n>` | `<cli> --server <server> plan get <ref> --number <n> --json`: the text is `plan.body` |
+| `contract: the plan of <address>` | `<cli> --server <server> plan get <address> --json`: the section `## Shared contract` of `plan.body`, from its heading to the next line that opens `# ` or `## ` |
+| `design: none`, `contract: none` | nothing: there is none |
+
+A heading of the design or of the contract that the task cites is read there, in what the line names, also where the
+task still names a file that is no longer used.
+
+**Read in part is not read.** Read the design and the contract to their end, and take a text your harness cuts in
+pieces, as "Your own task" above does for an answer cut short. Where you cannot read the design or the contract to its
+end, say so, stop there and give no verdict.
+
+Where you cannot reach Leeway, your prompt is what you have, as "Read Leeway if you can reach it" above says. The text of
+each is pasted in it, whole.
+
 ## Review depth
 
 Where your prompt says `review: text check`, your review is the section *The text check* below, at none of

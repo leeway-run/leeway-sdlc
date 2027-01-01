@@ -80,15 +80,15 @@ function takesDesign(mode) {
   unsaid(planReviewer, /`seams`[^.]*(?<!\bno )(?<!\bnot )\b(takes?|gets?|holds?|with) (a |the |one )?`design:/i);
 }
 
-test('R1a · the plan reviewer takes the `design:` line in mode `design`', { skip: 'red-test-TC-5' }, () => {
+test('R1a · the plan reviewer takes the `design:` line in mode `design`', () => {
   takesDesign('design');
 });
 
-test('R1b · and in mode `full`', { skip: 'red-test-TC-5' }, () => {
+test('R1b · and in mode `full`', () => {
   takesDesign('full');
 });
 
-test('R1c · and in mode `re-review`, where the text is read whole again', { skip: 'red-test-TC-5' }, () => {
+test('R1c · and in mode `re-review`, where the text is read whole again', () => {
   takesDesign('re-review');
   const again = [...blocks(planReviewer), ...blocks(section(planReviewer, '## Re-review')).map((x) => `re-review: ${x}`)];
   assert.ok(
@@ -101,7 +101,7 @@ test('R1c · and in mode `re-review`, where the text is read whole again', { ski
   );
 });
 
-test('R1d · the plan reviewer takes the `contract:` line in its three forms, in every mode', { skip: 'red-test-TC-5' }, () => {
+test('R1d · the plan reviewer takes the `contract:` line in its three forms, in every mode', () => {
   written(planReviewer, ...CONTRACT_FORMS);
   assert.match(plain(planReviewer), /`## Shared contract`/, 'does not say which section of the plan');
   stated(
@@ -114,7 +114,7 @@ test('R1d · the plan reviewer takes the `contract:` line in its three forms, in
 });
 
 // R2: both lines in both prompts, found by PROCESS, "Where a design is kept".
-test('R2 · `run` puts both lines in the prompt of the implementer and of the reviewer', { skip: 'red-test-TC-5' }, () => {
+test('R2 · `run` puts both lines in the prompt of the implementer and of the reviewer', () => {
   const sub = section(run, '## Run a sub-issue');
   written(sub, ...DESIGN_FORMS, ...CONTRACT_FORMS);
   assert.match(plain(sub), /"Where a design is kept"/, 'does not say how the place is found');
@@ -141,11 +141,11 @@ function opens(text) {
   assert.match(plain(text), /\bfile\b[^.]*\bworktree\b|\bworktree\b[^.]*\bfile\b/i, 'does not say where a file is opened');
 }
 
-test('R3a · the implementer opens the place the lines name', { skip: 'red-test-TC-5' }, () => {
+test('R3a · the implementer opens the place the lines name', () => {
   opens(implementer);
 });
 
-test('R3b · the reviewer of code opens the place the lines name', { skip: 'red-test-TC-5' }, () => {
+test('R3b · the reviewer of code opens the place the lines name', () => {
   opens(reviewer);
 });
 
@@ -170,11 +170,11 @@ function overTheFile(text) {
   );
 }
 
-test('R4a · the implementer reads a cited heading in Leeway, not in the old file the task names', { skip: 'red-test-AC-4' }, () => {
+test('R4a · the implementer reads a cited heading in Leeway, not in the old file the task names', () => {
   overTheFile(implementer);
 });
 
-test('R4b · and so does the reviewer of code', { skip: 'red-test-AC-4' }, () => {
+test('R4b · and so does the reviewer of code', () => {
   overTheFile(reviewer);
 });
 
@@ -191,7 +191,7 @@ function needsDesign() {
   return rule;
 }
 
-test('R5a · "needs a written design" is for a story with a `# No written plan` comment', { skip: 'red-test-AC-2' }, () => {
+test('R5a · "needs a written design" is for a story with a `# No written plan` comment', () => {
   stated(
     needsDesign(),
     'the story has the comment',
@@ -200,7 +200,7 @@ test('R5a · "needs a written design" is for a story with a `# No written plan` 
   );
 });
 
-test('R5b · tasks rest on a choice that is stated nowhere', { skip: 'red-test-AC-2' }, () => {
+test('R5b · tasks rest on a choice that is stated nowhere', () => {
   stated(
     needsDesign(),
     'the choice is stated nowhere: story, criteria, project plan, tasks',
@@ -215,7 +215,7 @@ test('R5b · tasks rest on a choice that is stated nowhere', { skip: 'red-test-A
   );
 });
 
-test('R5c · or two tasks state it differently', { skip: 'red-test-AC-2' }, () => {
+test('R5c · or two tasks state it differently', () => {
   stated(
     needsDesign(),
     'or two tasks differ',
@@ -223,12 +223,12 @@ test('R5c · or two tasks state it differently', { skip: 'red-test-AC-2' }, () =
   );
 });
 
-test('R5d · in the modes `full` and `re-review`', { skip: 'red-test-AC-2' }, () => {
+test('R5d · in the modes `full` and `re-review`', () => {
   const rule = needsDesign();
   stated(rule, 'both modes', [/`full`/, /`re-review`/], [/`(design|seams|contract)`/]);
 });
 
-test("R6 · `run` breaks a tie by the breakdown in the story's design, else by `position`, and writes no plan", { skip: 'red-test-TC-5' }, () => {
+test("R6 · `run` breaks a tie by the breakdown in the story's design, else by `position`, and writes no plan", () => {
   for (const heading of ['### The task order', '## Run a project']) {
     const text = section(run, heading);
     stated(
@@ -260,19 +260,19 @@ function readInPart(text, what, outcome) {
 }
 const NO_VERDICT = /\bno verdict\b/i;
 
-test('R7a · the plan reviewer gives no verdict on a design or contract read in part', { skip: 'red-test-TC-5' }, () => {
+test('R7a · the plan reviewer gives no verdict on a design or contract read in part', () => {
   readInPart(planReviewer, 'read in part, no verdict', NO_VERDICT);
 });
 
-test('R7b · nor does the reviewer of code', { skip: 'red-test-TC-5' }, () => {
+test('R7b · nor does the reviewer of code', () => {
   readInPart(reviewer, 'read in part, no verdict', NO_VERDICT);
 });
 
-test('R7c · and the implementer returns BLOCKED', { skip: 'red-test-TC-5' }, () => {
+test('R7c · and the implementer returns BLOCKED', () => {
   readInPart(implementer, 'read in part, BLOCKED', /\b(returns?|reports?|is) (`Status: )?`?BLOCKED\b/i);
 });
 
-test('R8 · an agent that cannot reach Leeway gets the text whole, word for word, never an account of it', { skip: 'red-test-TC-5' }, () => {
+test('R8 · an agent that cannot reach Leeway gets the text whole, word for word, never an account of it', () => {
   ruled(
     run,
     'the text is pasted whole and word for word',
@@ -288,7 +288,7 @@ test('R8 · an agent that cannot reach Leeway gets the text whole, word for word
   );
 });
 
-test('R9 · the report of the plan reviewer names the version it read', { skip: 'red-test-TC-5' }, () => {
+test('R9 · the report of the plan reviewer names the version it read', () => {
   stated(
     planReviewer,
     'the report names the version read',
@@ -297,7 +297,7 @@ test('R9 · the report of the plan reviewer names the version it read', { skip: 
   );
 });
 
-test('R10 · with `design: none` the story is traced from its tasks and `# Sweeps`, `## Hazards` included', { skip: 'red-test-AC-2' }, () => {
+test('R10 · with `design: none` the story is traced from its tasks and `# Sweeps`, `## Hazards` included', () => {
   ruled(
     planReviewer,
     'how a story with `design: none` is traced',

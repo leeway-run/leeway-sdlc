@@ -126,6 +126,28 @@ is empty where you needed it, say so in the brief — that is a gap worth closin
 **Cite by quoting the heading you read, never by section number.** Numbers differ between repos and
 go stale inside one. Quoting the heading is stable, and it proves you opened the file.
 
+### The design and the shared contract
+
+Your prompt names where each is, never what it says, in a `design:` line and a `contract:` line. Open what the
+`design:` and `contract:` lines name:
+
+| In your prompt | What you open |
+|---|---|
+| `design: <path>`, `contract: <path>` | the file, in the worktree |
+| `design: the plan of <ref>, version <n>` | `<cli> --server <server> plan get <ref> --number <n> --json`: the text is `plan.body` |
+| `contract: the plan of <address>` | `<cli> --server <server> plan get <address> --json`: the section `## Shared contract` of `plan.body`, from its heading to the next line that opens `# ` or `## ` |
+| `design: none`, `contract: none` | nothing: there is none |
+
+A heading of the design or of the contract that the task cites is read there, in what the line names, also where the
+task still names a file that is no longer used.
+
+**Read in part is not read.** Read the design and the contract to their end, and take a text your harness cuts in
+pieces, as "Your own task" above does for an answer cut short. Where you cannot read the design or the contract to its
+end, say so, stop there and return `BLOCKED`. That is no question, so the brief has no `## Question`.
+
+Where you cannot reach Leeway, your prompt is what you have, as "Read Leeway freely if you can reach it" above says. The
+text of each is pasted in it, whole.
+
 ## How you work
 
 The craft rules — think before coding, simplicity first, surgical changes, goal-driven — are in this

@@ -714,9 +714,9 @@ shared contract, the first row that fits decides:
 
 - **A design is a file already** when the story's description, the project's description or a line under
   `## Design docs` of the project's plan names a path that ends `/<ref lower>-<slug>.md` for that story, or when
-  the *Plans directory* holds such a file on the plan branch. For the shared contract the name is
-  `<first 8 hex of the project id>-shared-contract.md`. Any other `.md` path is an archived plan or a discussion
-  and decides nothing.
+  the *Plans directory* holds such a file on the plan branch, or on the integration branch where the repo has no plan
+  branch. For the shared contract the name is `<first 8 hex of the project id>-shared-contract.md`. Any other `.md`
+  path is an archived plan or a discussion and decides nothing.
 - **The repo planning runs in decides**, for every story of the project: it is the one whose `.sdlc/` planning
   reads.
 - In a project with no Plan record, any other value of the line is a stop before the first write:

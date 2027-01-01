@@ -123,6 +123,32 @@ escalation a section lets you read on the Plan record is in `plan.questions[]` o
 `ref` is `<address>` and whose `number` is N. `issue get` answers `not_found` to that address. `<record ref>` is
 `<address>`. The line is given in every mode. With no such line, nothing changes.
 
+**The `design:` and `contract:` lines.** Your prompt names where the design and the shared contract are, never
+what they say. Wherever this file speaks of the path of the design doc or of the shared contract, or of the file
+there, it means what the line names, a file or a plan. Each line has one of three forms:
+
+- `design: <path>`: a file.
+- `design: the plan of <ref>, version <n>`: that version of the story's plan. Read it with
+  `<cli> --server <server> plan get <ref> --number <n> --json`. The text is `plan.body`.
+- `design: none`: the story has no written design.
+- `contract: <path>`: a file.
+- `contract: the plan of <address>`: the section `## Shared contract` of the project's plan at that address. Read it
+  with `<cli> --server <server> plan get <address> --json`. The section is in `plan.body`, from its heading to the next
+  line that opens `# ` or `## `.
+- `contract: none`: there is no shared contract.
+
+You read the design in modes `design`, `full` and `re-review`. In `seams` you get no `design:` line, as today. You
+read the shared contract in every mode. The version you read goes in the report where the path goes, as
+`the plan of <ref>, version <n>`. Where you cannot read Leeway, the text is pasted into your prompt, as the items'
+bodies are ("Read Leeway through the `leeway` CLI", above).
+
+**Read in part is not read.** Read the design and the shared contract to their end, and take a text your harness cuts
+in pieces, as "Read by part" above does for a long item. Where you cannot read the design or the contract to its end,
+say so, stop there and give no verdict.
+
+**`design: none`.** Trace such a story as one of a type with no design doc is traced, from its tasks and its
+`# Sweeps` comment, the comment's `## Hazards` included.
+
 ## Proof of life
 
 **Open your response with the verbatim output of:**
@@ -144,6 +170,7 @@ The fingerprint is the first 12 hex characters of the SHA-256 of the item's desc
 that comment's body. A plan's row is read with `leeway --server <server> project get <KEY> <project> --json`, and its
 text is `project.description`. Leeway keeps no history of a description, so this is how a later round knows what changed.
 The design doc is a file and has no row or fingerprint: see "Re-review".
+A design kept in a plan has none either.
 
 **Fingerprint command**, with the text passed as `$1`:
 
@@ -172,6 +199,8 @@ not tracing the plan again from nothing. In the order of the process below, with
 
 - Recompute every item's fingerprint and compare it with the previous report's read log. An item whose fingerprint changed, or that is missing from the previous read log, is read in full and traced as in a full review.
 - The design doc carries no fingerprint, so it is always reread in full and traced, hazard register included, whatever the previous round says of it.
+  A design kept in a plan is read the same way: on a re-review the design is read whole again, at the version the
+  line names.
 - On an unchanged item, check only the earlier findings that concern it. Anything new you still see there is reported as a finding marked `missed earlier`: it keeps its tag, and is neither hidden nor downgraded.
 - Add `## Earlier findings` to the report, which lists every finding of the previous report, closed or not closed, each with why: what on the item now closes it, or what leaves it open.
 - Each row of `## Earlier findings` names, in its `Story` column, the story whose previous report (`cN`) the
@@ -452,6 +481,10 @@ BLOCKER, as a missing sweep is.
   and no other measure: no layer count and no line estimate of your own. Review finds least in the largest
   tasks. A task the guidance suggests splitting is a NOTE naming the point it strains. With no task-size
   guidance in your prompt, raise no size finding.
+- **A story with no written plan.** This rule is for a story with a `# No written plan` comment, in the modes
+  `full` and `re-review`. Where its tasks rest on a choice that the story, its criteria, the project's plan and the
+  tasks themselves state nowhere, or two tasks state it differently, that is a BLOCKER *"needs a written design"*.
+  Name the choice and the tasks.
 - **Sweeps.** The plan records three sweeps: read paths, blast radius and completeness. A missing read-paths sweep, a missing blast-radius sweep or a missing completeness sweep is a BLOCKER; a read-path item with no criterion or test is a BLOCKER; a blast-radius item with no owner or reason is a BLOCKER; never a NOTE or a QUESTION.
 - **Departures.** A story with no `cN` given for its `# Departures` comment is a BLOCKER. A story with no
   comment opening `# Departures` at the `cN` given is a BLOCKER. A `cN` that is not the story's latest
