@@ -323,8 +323,9 @@ Those three ship as stubs. The others are filled from detection:
 - `.sdlc/CONFIG.md` from `scaffold/CONFIG.md.tmpl`, trimmed to repo facts. No `{{...}}` survives; a row that
   does not apply says `n/a` and why.
 - `.sdlc/leeway.md` from `scaffold/leeway.md.tmpl`: `server:`, `product:`, `cli:`, `friction-project:`
-  (question 12), `filing-work:` (question 11) and an empty nit-collector table, which holds a row only for a project that has a Plan record issue. **Never a token, a password or a credential
-  file path.**
+  (question 12), `filing-work:` (question 11), `design-docs:` and an empty nit-collector table, which holds a row only for a project that has a Plan record issue. **Never a token, a password or a credential
+  file path.** The install writes `design-docs: leeway` and asks nothing about it. Run again, it keeps the line
+  that is there. A team that wants files writes `design-docs: files` (`PROCESS.md`, "Where a design is kept").
 - `ENGINEERING.md` from `scaffold/ENGINEERING.md.tmpl` (the floor), unless one exists: then map it.
 - The managed block from `scaffold/AGENT-BLOCK.md.tmpl` into the instructions file, between `leeway-sdlc:begin`
   and `leeway-sdlc:end`, `{{FILING_WORK_RULE}}` filled from the `filing-work:` just written. If the block is already there, show the diff and replace only the text between the

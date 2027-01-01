@@ -102,13 +102,13 @@ const NEVERS =
   "reword a line of the body that is not the planner's own, and write to the plan of a project that has a Plan " +
   'record.';
 
-test('P1: the section stands once, between the escalations and the Records', () => {
+test('P1: the section stands once, between the escalations and where a design is kept', () => {
   const headings = processDoc.split('\n').filter((line) => line.startsWith('## '));
   const at = headings.indexOf(HEADING);
   assert.ok(at >= 0, `heading not found: ${HEADING}`);
   assert.equal(headings.filter((h) => h === HEADING).length, 1);
   assert.equal(headings[at - 1], '## Questions to the human are escalations');
-  assert.equal(headings[at + 1], '## Records');
+  assert.equal(headings[at + 1], '## Where a design is kept');
 });
 
 test('P2: a project is served one way only', () => {
@@ -589,8 +589,8 @@ test('P36d: no issue, no description line and no table edit', () => {
   says(step52(), 'No issue is created, the description gets no `Plan record:` line, and `.sdlc/leeway.md` is not edited.');
 });
 
-test('P36e: the planner owns four sections by their headings', () => {
-  says(step52(), 'The planner owns four sections, by their headings: `## Stories`, `## Build order`, `## Design docs` and `## Plan branch`.');
+test('P36e: the planner owns five sections by their headings', () => {
+  says(step52(), "The planner owns five sections, by their headings: four of lines, `## Stories`, `## Build order`, `## Design docs` and `## Plan branch`, and `## Shared contract`, where the contract is in Leeway.");
 });
 
 test('P36f: a section ends at the next heading', () => {
@@ -604,7 +604,7 @@ test('P36g: a second heading of the same name is a person\'s', () => {
 test('P36h: the planner lines are told by four openings', () => {
   says(
     step52(),
-    "In those sections the planner's lines are the ones that open `- <KEY>-<number>`, `- Shared contract:`, " +
+    "In the four sections of lines the planner's lines are the ones that open `- <KEY>-<number>`, `- Shared contract:`, " +
       '`- No story waits on another.` or `- Branch:`.',
   );
   says(step52(), "Every other line of the body is a person's.");
@@ -623,9 +623,10 @@ test('P36i: the line form of each section', () => {
   );
   says(
     owned('Design docs'),
-    '`## Design docs`: `- <ref>: <path>`, or `- <ref>: not written yet`, one per story, then `- Shared contract: ' +
-      '<path>` or `- Shared contract: none`.',
+    '`## Design docs`: one line per story, `- <ref>: in its Plan tab` where its design is its plan, `- <ref>: no ' +
+      'written plan` where it needs none, `- <ref>: <path>` for a file, or `- <ref>: not written yet`.',
   );
+  says(owned('Design docs'), 'Then `- Shared contract: <path>` or `- Shared contract: none`.');
   says(owned('Plan branch'), '`## Plan branch`: `- Branch: <name> in <owner/repo>`, one per repository, or `- Branch: none`.');
 });
 
@@ -677,17 +678,18 @@ test('P36r: nothing comes between the read and the write', () => {
   );
 });
 
-test('P36s: a read-back that differs is built from and written once more', () => {
+test('P36s: a read-back is held by the one way to write', () => {
   says(step52(), 'Then read it back.');
-  says(step52(), 'A read-back that is not the body sent means someone wrote meanwhile: build again from the read-back and write once more.');
+  says(step52(), 'The version it answers and the read-back are held by "A write of a plan" (step 3).');
 });
 
 test('P36t: there is no third write', () => {
-  says(step52(), 'If the second read-back differs too, say so and go on: the next planning brings it up to date.');
+  says(skill, 'A write is sent again once at most, for either reason.');
+  says(skill, 'A second difference is said and left to the next planning.');
 });
 
 test('P36u: nothing of a person is cut to fit', () => {
-  says(step52(), 'A body over 20,000 characters is refused by Leeway.');
+  says(step52(), 'A body over `PLAN_MAX` characters is refused by Leeway.');
   says(step52(), "Nothing of a person's is cut to make it fit: it is a failed write.");
 });
 

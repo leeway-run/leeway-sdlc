@@ -658,7 +658,7 @@ test('D22b: saying more about a name than its row holds is not a finding', () =>
 });
 
 test('D23: a use with no citation is a BLOCKER', () => {
-  inShared('A design doc or a task that uses a name of the contract and does not cite the file is a BLOCKER.');
+  inShared('A design doc or a task that uses a name of the contract and does not cite the contract, by its file name or, in Leeway, as `the shared contract in the plan of <address>, "## Shared contract"`, is a BLOCKER.');
 });
 
 const NOT_A_ROW = "A name two stories' tasks both use that is not a row is a BLOCKER on each of the two, unless the " +
@@ -772,7 +772,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const CASES = [
   ['D30a', 'AC-3', 'a contract name a task reads that no task writes'],
   ['D30b', 'AC-3', 'a contract name spelled otherwise than its row, or described in a way that contradicts it'],
-  ['D30c', 'AC-2', 'a contract name used with no citation of the file'],
+  ['D30c', 'AC-2', 'a contract name used with no citation of the contract'],
   ['D30d', 'AC-1', 'a shared name the contract lacks'],
   ['D30e', 'AC-2', 'a story that uses a contract name and is not in its row'],
   ['D30f', 'TC-2', 'a plan of more than one story with no shared contract whose latest review passed the file as it is'],

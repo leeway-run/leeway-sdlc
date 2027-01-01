@@ -293,6 +293,19 @@ test('escalation get passes for each governed agent in every form (guard)', () =
   }
 })
 
+// LWY-506.2: a subagent reads a design that is a plan, and never writes one.
+test('the plan verbs: each governed agent reads with get and list, and is refused write and edit (guard)', () => {
+  for (const agent of GOVERNED_THREE) {
+    for (const form of Object.values(FORMS)) {
+      expectExit(form('plan get LWY-1 --number 2'), 0, agent)
+      expectExit(form('plan list LWY-1'), 0, agent)
+    }
+  }
+  for (const write of ['plan write', 'plan edit']) {
+    for (const form of Object.values(FORMS)) refusesFor(form(argsOf(write)), write)
+  }
+})
+
 test('every write stays refused in every form (guard)', () => {
   for (const write of WRITES) {
     for (const form of Object.values(FORMS)) refusesFor(form(argsOf(write)), write)

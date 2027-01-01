@@ -25,7 +25,7 @@ Six roles, four of them subagents:
 | Role | Who | Owns | Never does |
 |---|---|---|---|
 | Orchestrator | the main session | Leeway writes, branches and worktrees, commits, merges and pushes, delegation, the verification gate; after a review that fails only on the docs, correcting a document, only this way (`run`, "A text correction") | writes feature code inline; skips the review; writes without `--as` |
-| Planner | the orchestrator, before work starts | the design doc and the task breakdown | starts coding before the breakdown exists and the plan gate (if the type has one) has passed |
+| Planner | the orchestrator, before work starts | the design, in Leeway or a file ("Where a design is kept"), and the task breakdown | starts coding before the breakdown exists and the plan gate (if the type has one) has passed |
 | Divergence reviewer | `sdlc-divergence-reviewer` subagent | the coverage report: each acceptance and technical criterion to the task that delivers it and the check that proves it, and a recommended verdict; for a plan of more than one story, the review of its shared contract before any story is designed; and, before a story's tasks exist, the design review of its design doc; and, where a project has more than one story at the plan gate, the seam review | edit anything, write to Leeway, approve its own gate |
 | Implementer | `sdlc-implementer` subagent | code, tests, `git -C <worktree> add <paths>`, the handoff brief | commit, merge, push, write to Leeway |
 | Reviewer | `sdlc-reviewer` subagent | running the tests the change can affect (all of them where the full run was not checked), the diff review at the depth the process sets, the verdict; in a text check, the corrected sentences alone, with no lanes | fix code, commit, write to Leeway |
@@ -145,8 +145,8 @@ nothing else:
 | Step kind | What the plugin does for it |
 |---|---|
 | `shape` | The product owner shapes the story: scope, acceptance criteria (`AC-n`), design link, out of scope, the questions left for a developer. `shape-feature` writes the body into the issue description. Nothing is coded. A type without `shape` skips this and `plan-implementation` takes the issue as written |
-| `plan` | The planner works the issue into tasks (sub-issues) with `dependency add` between them, writes the design doc when the step's `designDoc` param is true, and adds technical criteria (`TC-n`) to the story. When the type also has `shape`, a product check comes first: it reads the product owner's part, writes nothing to it and sends any gap back as one comment. A clause the plan would not deliver as worded is a departure: it is listed on the story in a comment opening `# Departures` and asked before the design doc, or written with no question where a person's earlier answer already decided it (`plan-implementation`, "The departures"). Before the design doc it interviews the developer in rounds of escalations on the technical decisions the code leaves open (`plan-implementation`, "The developer interview"). A plan of more than one story first writes one shared contract of the names its stories share, and has it reviewed, before any design doc (`plan-implementation`, "The shared contract"). Where the step writes a design doc, the divergence reviewer reviews it against the story before any task is created, and its verdict decides inside this step ("The plan gate"). With more than one story it first posts the planning order on the Plan record, and plans the stories the others build on before the rest (`plan-implementation`, "Planning order"). |
-| `gate` | One of two, told apart by position, never by id. The **shaped step**, a `gate` between `shape` and `plan`: shaping ends there ("Before the plan: shaping"). The **plan gate**, the type's first `gate` after its `plan` step: planning ends there (below). A type without a plan gate goes from plan to ready with no gate |
+| `plan` | The planner works the issue into tasks (sub-issues) with `dependency add` between them, writes the design, in Leeway or a file ("Where a design is kept"), where the story needs one, and adds technical criteria (`TC-n`) to the story. When the type also has `shape`, a product check comes first: it reads the product owner's part, writes nothing to it and sends any gap back as one comment. A clause the plan would not deliver as worded is a departure: it is listed on the story in a comment opening `# Departures` and asked before the design doc, or written with no question where a person's earlier answer already decided it (`plan-implementation`, "The departures"). Before the design doc it interviews the developer in rounds of escalations on the technical decisions the code leaves open (`plan-implementation`, "The developer interview"). A plan of more than one story first writes one shared contract of the names its stories share, and has it reviewed, before any design doc (`plan-implementation`, "The shared contract"). Where the story's design is written, the divergence reviewer reviews it against the story before any task is created, and its verdict decides inside this step ("The plan gate"). With more than one story it first posts the planning order on the Plan record, and plans the stories the others build on before the rest (`plan-implementation`, "Planning order"). |
+| `gate` | One of two, told apart by position, never by id. The **shaped step**, a `gate` between `shape` and `plan`: shaping ends there ("Before the plan: shaping"). The **plan gate**, the type's first `gate` after its `plan` step: planning ends there (below). A type without a plan gate goes from plan to ready with no gate, after one review of a story with no written plan where its type asks for a design (`plan-implementation`, "The plan gate") |
 | `build` | The loop (below), run by `run` for each sub-issue, for a whole story and for a project. Its params set the rest: `redTests`, `round0Cap`, `roundCap`, `review`, `blockingRungs`, `unattended`, and the optional per-story `budget` |
 | `manual` | A human step: "try it", "verify on dev", "keep or drop". The plugin sets the step, says what it is waiting for and stops. It never does the work, and it moves the issue past it only when a person asks ("The cast") |
 
@@ -210,7 +210,7 @@ planned task on, the orchestrator is the one writer.
 For a type that has a plan gate (a `gate` step after `plan`), planned work passes one gate before any code
 exists.
 
-**A plan of more than one story passes one review before that.** Its shared contract, a file of every name two stories
+**A plan of more than one story passes one review before that.** Its shared contract, a list of every name two stories
 share with the story that writes each and the stories that read it, is reviewed alone by the divergence reviewer in the
 mode `contract`, before any design doc or task. The report is a comment on the Plan record opening
 `# Shared contract review:`, and the latest one decides. At the plan gate a task that reads a shared name no task
@@ -245,9 +245,10 @@ writes, and a name spelled otherwise than the contract spells it, are BLOCKERs.
    or answered and not applied. A reopened line is a QUESTION open again: `run` refuses the story, and a task of it run
    on its own, until it is answered and applied.
 
-**The design review comes first, inside the plan step.** For a type whose plan step writes a design doc, the
-divergence reviewer reads the story, the design doc and the technical criteria in mode `design` before any task
-is created. Its report is a comment on the story opening `# Design review:`, posted as the reviewer. On a PASS
+**The design review comes first, inside the plan step.** For a story whose design is written, in Leeway or a file
+("Where a design is kept"), the divergence reviewer reads the story, the design doc and the technical criteria in
+mode `design` before any task is created. Its report is a comment on the story opening `# Design review:`, posted as the reviewer.
+On a PASS
 the planner writes the tasks at once. On a RETURN it fixes the design, replies `# Design BLOCKERs fixed` and has
 it reviewed again, at most 2 times, and no task is written meanwhile. A design still returned after that is put
 to the person as one escalation on the story, typed `blocker`, tied to the latest design review. Its QUESTIONs, on either verdict that has
@@ -652,7 +653,8 @@ it. A project is served one way only.
   whatever the other two places say: a stale row beside a good description line is still a project with a Plan
   record. Where two refs count and differ, the description's wins, then the table's, then the titled issue's.
   Everything the skills say about the Plan record then holds as written, the collector is that ref, and no plan
-  command is run for the project.
+  command is run for the project. The one exception is a section `## Shared contract` that the project's plan already
+  has: it is read with `plan get` and `plan list`, and planning edits that section alone.
 - **By its plan**, only when none of the three names a ref that counts: a project this session creates, a
   project nobody gave a Plan record, and a project whose every named ref answers `not_found` or names an issue of
   another project. No issue titled `Plan record` is created for it, no `Plan record:` line is written, and no row
@@ -696,7 +698,50 @@ questions), `project_archived` or any other refusal is a failed Leeway call: say
 skill handles any failed write. Never fall back to a comment on an issue, and never create a Plan record for it.
 
 **Three things the plugin never does on a plan:** post an update tagged `question` without its escalation, drop or
-reword a line of the body that is not the planner's own, and write to the plan of a project that has a Plan record.
+reword a line of the body that is not the planner's own, and write to the plan of a project that has a Plan record. The
+one exception to the third is a section `## Shared contract` that the plan already has: planning edits that section alone.
+
+## Where a design is kept
+
+A design is kept in Leeway or as a file in the repo. This is read at the start of every invocation, right after
+the way the project is served, and again for a design just before it is written. For each design, and for the
+shared contract, the first row that fits decides:
+
+| The design | It is |
+|---|---|
+| has a text in Leeway: the story has a plan, or, for the shared contract, the project's plan has a `## Shared contract` section | that text, in any project and whatever the repo's setting |
+| is a file already | that file, revised there |
+| is of a project that has a Plan record issue, as "A project's plan, or its Plan record" tells it | a file, until the project is done |
+| is of any other project, where the repo's `.sdlc/leeway.md` holds `design-docs: files` | a file |
+| is of any other project: the line is absent or is `design-docs: leeway`. A project not created yet follows the same line | in Leeway |
+
+- **A design is a file already** when the story's description, the project's description or a line under
+  `## Design docs` of the project's plan names a path that ends `/<ref lower>-<slug>.md` for that story, or when
+  the *Plans directory* holds such a file on the plan branch, or on the integration branch where the repo has no plan
+  branch. For the shared contract the name is `<first 8 hex of the project id>-shared-contract.md`. Any other `.md`
+  path is an archived plan or a discussion and decides nothing.
+- **The repo planning runs in decides**, for every story of the project: it is the one whose `.sdlc/` planning
+  reads.
+- In a project with no Plan record, any other value of the line is a stop before the first write:
+  *"`.sdlc/leeway.md` has `design-docs: <value>`. It takes `leeway` or `files`."* In a project with a Plan record
+  the line decides nothing, so it is not read there.
+- **The *Plans directory* row of `.sdlc/CONFIG.md` is read only for files.** It says where a design file goes,
+  never whether a design is a file.
+- No file that exists is moved, changed or deleted because of this rule.
+
+**A story's plan is not the project's.** Where "A project's plan, or its Plan record" says that no plan command
+is run for a project with a Plan record, that is about the project's plan. `plan get` and `plan write` on a story
+that has a plan are run there too.
+
+**Leeway wins where there is both.** A person can copy a file into a story's Plan tab, or a team can choose files
+after planning began in Leeway. From then on the text in Leeway is the design: planning, the reviewers and the
+builder read it, and every revision is written to that text. A Markdown file of the same design is left as it is,
+and nobody reads or updates it. Nothing is compared or carried over from it. The session says once, when it first
+finds both: *"The design of `<ref>` is its plan in Leeway. The file `<path>` is no longer used."* This holds in a
+project with a Plan record too. The shared contract of such a project is in Leeway only where a person put that
+section in the project's plan. Planning never makes such a copy itself. A copy made after the design review
+passed does not undo the pass, and a task that cites the file by a heading is read against the same heading in
+Leeway.
 
 ## Records
 
@@ -721,7 +766,7 @@ saying what the issue is and why, in plain words. An issue a skill adopts with a
 | shaped step to plan step | `plan-implementation`'s move of the story from the shaped step to the plan step, with a comment opening `# Planning started` saying running it was the approval of the body |
 | technical criteria a story body points to | the comment opening `# Technical criteria`, latest wins |
 | departures | the list as a comment on the story by `<alias>/planner` opening `# Departures`, latest wins; one comment per departure opening `# Departure question <n>: <ref>` with one escalation on it; an accepted wording written into the criterion with `issue update <story> --stdin description` as `<alias>/agent`, then a comment opening `# Departure written`; one a person's earlier answer already decided gets no question: its wording is written the same way, then a comment opening `# Departure decided` that quotes the answer |
-| shared contract | the file `<plans directory>/<first 8 hex of the project id>-shared-contract.md`, for a plan of more than one story; its review a comment on the Plan record by `<div>/reviewer` opening `# Shared contract review:`, carrying the file's fingerprint, latest wins |
+| shared contract | the section `## Shared contract` of the project's plan, or the file `<plans directory>/<first 8 hex of the project id>-shared-contract.md`, for a plan of more than one story; its review a comment on the Plan record by `<div>/reviewer` opening `# Shared contract review:`, carrying the fingerprint of the section or of the file, latest wins |
 | planning order | a comment on the Plan record by `<alias>/planner` opening `# Planning order`: which story waits on which and for what thing, which waits on an open answer and which is halted; the latest is in force, in every session that plans a story it names |
 | nits / friction | comments on the project's nit collector, or nit updates on the project's plan where it has no Plan record ("A project's plan, or its Plan record") / one issue of type chore per item in the product's friction project (`friction-project:` in `.sdlc/leeway.md`) |
 | status | always `issue update --step` or `--status`; never by iteration or escalation; a move the person asks for as `<alias>/agent`, named in the session ("The cast") |

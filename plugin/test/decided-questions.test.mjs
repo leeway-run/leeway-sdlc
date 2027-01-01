@@ -1236,3 +1236,20 @@ test('K10: a type with no plan gate is refused for a reopened line before the st
   const preconditions = section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start');
   assert.equal(blockStarting(preconditions, 'A type without a plan gate'), NO_GATE);
 });
+
+const NO_GATE_REVIEWED = 'With no plan gate, where its type asks for a design (`params.designDoc: true` on the `plan` ' +
+  'step), two more hold. A story with a `# No written plan` comment and no design needs such a coverage report. A story ' +
+  'that has such a report, with a design or without, needs the latest one not reading RETURN for the story, with its ' +
+  'QUESTIONs answered and applied as above.';
+
+test('K10a: with no plan gate, a story with no written plan also needs a review that did not return it', () => {
+  const preconditions = section(read('skills/run/SKILL.md'), '### Preconditions: all of them, or do not start');
+  assert.equal(blockStarting(preconditions, 'With no plan gate, where its type asks'), NO_GATE_REVIEWED);
+});
+
+test('K10b: with no plan gate, a story whose review passed is moved, and neither it nor its design is reviewed again', () => {
+  says(read('skills/plan-implementation/SKILL.md'), 'On a type with no plan gate, a story at its plan step whose ' +
+    'latest report in the window reads PASS or PASS WITH DECISIONS is not gated again, whatever is counted, and its ' +
+    'design is not reviewed again: on a PASS it is moved to `ready`; on PASS WITH DECISIONS its QUESTIONs are sorted, ' +
+    'waited on and applied (step 8, "The QUESTIONs"), and then it is moved.');
+});

@@ -541,6 +541,16 @@ the marker on if it is required. Pass, in the prompt:
 - The **full user instruction**, the task ref, and the **absolute task-worktree path**.
 - The **verbatim descriptions of the task and the story**, and the *Technical criteria* comment if there is one.
 - The **doc map** from `.sdlc/CONFIG.md`, with each doc's state.
+- **The `design:` and `contract:` lines**, one of each, in both prompts, the implementer's and the reviewer's, in every
+  round. Each names a place, never what it says. Find the place by `PROCESS.md`, "Where a design is kept":
+  `design: <path>`, `design: the plan of <ref>, version <n>` or `design: none`, and `contract: <path>`,
+  `contract: the plan of <address>` or `contract: none`. For a design in Leeway, `<ref>` is the story and `<n>` is
+  `plan.version` of `leeway plan get <story> --json`. `<address>` is the address of the project's plan, `<KEY>-<project key>`.
+  A story with no plan and no design file gets `design: none`, whatever the table says of where a new design goes: there
+  `plan get` answers `"plan":null`. A project with no `## Shared contract` section in its plan and no contract file gets
+  `contract: none`.
+- **An agent that cannot reach Leeway** gets the text pasted whole and word for word, as the descriptions are: the
+  design, and the shared contract's section. It is the text itself and never an account of it.
 - The **brief template**: `templates/BRIEF.md` in this skill's directory, from its `# Handoff brief` heading down
   to the `---` rule above `## Worked example`, and not one line more. The worked example is your reference, not
   part of the template.
@@ -605,7 +615,8 @@ happened. Where `.sdlc/CONFIG.md` has *Required reading* rows owed by the staged
 
 Each `## Decided and continued` block of the brief is raised through "Stop, or decide and continue"; one on the stop list is a gate failure (the implementer should have returned `BLOCKED`) and is not raised as continued.
 
-If the brief is `Status: BLOCKED`, go to "A BLOCKED brief" instead of the rest of this section. Otherwise, in order;
+If the brief is `Status: BLOCKED`, go to "A BLOCKED brief" instead of the rest of this section (for a design or a
+contract read in part, see "The verification gate"). Otherwise, in order;
 a step that fails stops the round.
 
 1. **Commit the round on the task branch**, one commit per round, squashed away on PASS. The message follows the
@@ -790,7 +801,8 @@ all the answers pasted into the prompt.
 ### 3. Delegate to the reviewer
 
 Immediately. Delegate to the **sdlc-reviewer** agent, fresh, as `HARNESS.md` describes (marker on if required),
-with the same doc map, the Required reading rows, the **verdict template** (`templates/VERDICT.md`,
+with the same doc map, the same `design:` and `contract:` lines, the Required reading rows, the **verdict
+template** (`templates/VERDICT.md`,
 from its `# Review verdict` heading down to the `---` rule above `## Worked example`), the implementer's full brief,
 the lane commands and the known-red list, and:
 
@@ -1233,6 +1245,12 @@ verbatim output opens their response. **You verify independently.**
 **Nothing reaches Leeway before the gate passes**: a hallucinated round is permanent, wrongly attributed and
 indistinguishable from a real one. The final message *is* the brief; it is never handed over through a file.
 
+**A design or a contract read in part.** A reviewer that could not read one to its end gives no verdict, and an
+implementer returns `BLOCKED`. Handle either as a truncated handoff: ask that agent to read the rest, finish its work
+and send what is missing. The `BLOCKED` is no question for the human. Write no verdict or brief for the agent. Where it
+still cannot read the text to its end, record what that agent cost, as "Recording spend" says, leave the status as it
+is, stop and say so.
+
 ### The writes of one round, in order
 
 `X` is the iteration number. Every status in this table is set by an explicit `--step` or `--status`; no other row
@@ -1307,6 +1325,11 @@ A refusal here writes nothing: say in the session which precondition failed and 
 
    A type without a plan gate needs only that the story has tasks (`subIssues`) and is planned, and that no line
    reopened on it is open or not applied ("Run a sub-issue", step 0, item 3, says how that is read).
+
+   With no plan gate, where its type asks for a design (`params.designDoc: true` on the `plan` step), two more hold.
+   A story with a `# No written plan` comment and no design needs such a coverage report. A story that has such a
+   report, with a design or without, needs the latest one not reading RETURN for the story, with its QUESTIONs answered
+   and applied as above.
 3. **The story is not blocked** (`issue.blockedBy`). A blocker is cleared when its `status` is `done` or `cancelled`; a blocker that is a story is also cleared at a step after its `build` step (never at `planned`, `ready` or `build` itself), and a blocker that is a sub-issue is cleared only when `done` or `cancelled`, never at a step short of that, `in_review` included.
 4. **Leeway answers.** Read the story and its children; a failed call, or an empty result where something must
    exist, is stop 10 below, not an empty story.
@@ -1347,7 +1370,8 @@ Read the story's children (`subIssues`, then `issue get` on each) and order them
 1. **Skip every task `done` or `cancelled`.** That is how a continuation run picks up where the last stopped.
 2. **Never run the nit collector.** It is an issue of the project, a container for comments, not work.
 3. **Order by the blocking relation** (`blockedBy`): every blocker before what it blocks.
-4. **Break ties by plan order**: the order of the breakdown in the design doc, else the sub-issues' `position`.
+4. **Break ties by plan order**: the order of the breakdown in the story's design, else the sub-issues' `position`.
+   A run never writes a plan: planning does.
 5. **Refuse a task whose blockers are not cleared**, including a blocker outside this story. A blocker is cleared when its `status` is `done` or `cancelled`; a blocker that is a story is also cleared at a step after its `build` step (never at `planned`, `ready` or `build` itself), and a blocker that is a sub-issue is cleared only when `done` or `cancelled`, never at a step short of that, `in_review` included. Skip it and take the next
    runnable one. If tasks remain and none is runnable, stop: the remaining work is blocked, and that is the human's
    to unblock. Post a `# Run status` comment and raise one escalation on the story naming the blockers ("On a stop"). A cycle
@@ -1588,7 +1612,7 @@ relaxes it.
      and waits for a person: skip it too.
    - **Never run the Plan record**, the project's nit collector (*Nit collectors* in `.sdlc/leeway.md`).
    - **Order by the blocking relation** (`blockedBy`), every blocker before what it blocks, and break ties by the
-     order of the breakdown in the design doc, else `position`.
+     order of the breakdown in the story's design, else `position`.
    - **Refuse an issue whose blockers are not cleared**, including a blocker outside the project. A blocker is cleared when its `status` is `done` or `cancelled`; a blocker that is a story is also cleared at a step after its `build` step (never at `planned`, `ready` or `build` itself), and a blocker that is a sub-issue is cleared only when `done` or `cancelled`, never at a step short of that, `in_review` included. An issue with a blocker not cleared: skip it and take the
      next runnable one.
    - **Skip an issue its issue run refuses**: one that a precondition of "Run an issue" refuses, which writes nothing
