@@ -269,8 +269,10 @@ no attachments). That is a real finding and the user has to decide it.
 ls -d docs/plans docs/design docs/designs docs/rfcs plans 2>/dev/null
 ```
 
-An existing directory of design docs is the *Plans directory*; map it. None → propose `docs/plans/`.
-`plan-implementation` writes each design doc as `<dir>/<ref lower>-<slug>.md`.
+An existing directory of design docs is the *Plans directory*; map it. None → propose `docs/plans/`. The
+directory is for a team that keeps files, and for any other design that is a file: `plan-implementation` writes
+each one as `<dir>/<ref lower>-<slug>.md`. What is found here says where, never whether a team keeps files: the
+install writes `design-docs: leeway` whatever it finds (`SKILL.md`, "Then write the wiring").
 
 ## Local instructions file
 

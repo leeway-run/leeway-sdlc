@@ -698,6 +698,48 @@ skill handles any failed write. Never fall back to a comment on an issue, and ne
 **Three things the plugin never does on a plan:** post an update tagged `question` without its escalation, drop or
 reword a line of the body that is not the planner's own, and write to the plan of a project that has a Plan record.
 
+## Where a design is kept
+
+A design is kept in Leeway or as a file in the repo. This is read at the start of every invocation, right after
+the way the project is served, and again for a design just before it is written. For each design, and for the
+shared contract, the first row that fits decides:
+
+| The design | It is |
+|---|---|
+| has a text in Leeway: the story has a plan, or, for the shared contract, the project's plan has a `## Shared contract` section | that text, in any project and whatever the repo's setting |
+| is a file already | that file, revised there |
+| is of a project that has a Plan record issue, as "A project's plan, or its Plan record" tells it | a file, until the project is done |
+| is of any other project, where the repo's `.sdlc/leeway.md` holds `design-docs: files` | a file |
+| is of any other project: the line is absent or is `design-docs: leeway`. A project not created yet follows the same line | in Leeway |
+
+- **A design is a file already** when the story's description, the project's description or a line under
+  `## Design docs` of the project's plan names a path that ends `/<ref lower>-<slug>.md` for that story, or when
+  the *Plans directory* holds such a file on the plan branch. For the shared contract the name is
+  `<first 8 hex of the project id>-shared-contract.md`. Any other `.md` path is an archived plan or a discussion
+  and decides nothing.
+- **The repo planning runs in decides**, for every story of the project: it is the one whose `.sdlc/` planning
+  reads.
+- In a project with no Plan record, any other value of the line is a stop before the first write:
+  *"`.sdlc/leeway.md` has `design-docs: <value>`. It takes `leeway` or `files`."* In a project with a Plan record
+  the line decides nothing, so it is not read there.
+- **The *Plans directory* row of `.sdlc/CONFIG.md` is read only for files.** It says where a design file goes,
+  never whether a design is a file.
+- No file that exists is moved, changed or deleted because of this rule.
+
+**A story's plan is not the project's.** Where "A project's plan, or its Plan record" says that no plan command
+is run for a project with a Plan record, that is about the project's plan. `plan get` and `plan write` on a story
+that has a plan are run there too.
+
+**Leeway wins where there is both.** A person can copy a file into a story's Plan tab, or a team can choose files
+after planning began in Leeway. From then on the text in Leeway is the design: planning, the reviewers and the
+builder read it, and every revision is written to that text. A Markdown file of the same design is left as it is,
+and nobody reads or updates it. Nothing is compared or carried over from it. The session says once, when it first
+finds both: *"The design of `<ref>` is its plan in Leeway. The file `<path>` is no longer used."* This holds in a
+project with a Plan record too. The shared contract of such a project is in Leeway only where a person put that
+section in the project's plan. Planning never makes such a copy itself. A copy made after the design review
+passed does not undo the pass, and a task that cites the file by a heading is read against the same heading in
+Leeway.
+
 ## Records
 
 Every artifact of the loop is a Leeway record. The orchestrator writes each one.
