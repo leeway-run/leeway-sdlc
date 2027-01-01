@@ -119,8 +119,9 @@ whatever happened.
    a report from before the reports were divided by story has only the one verdict, read the same way. Two reports in
    the window, neither with a `# BLOCKERs fixed` reply, one titled RETURN and one titled PASS WITH DECISIONS, count as
    one. On a type with no plan gate, a story at its plan step whose latest report in the window reads PASS or PASS WITH
-   DECISIONS is not gated again, whatever is counted: on a PASS it is moved to `ready`; on PASS WITH DECISIONS its
-   QUESTIONs are sorted, waited on and applied (step 8, "The QUESTIONs"), and then it is moved. Where the window holds
+   DECISIONS is not gated again, whatever is counted, and its design is not reviewed again: on a PASS it is moved to
+   `ready`; on PASS WITH DECISIONS its QUESTIONs are sorted, waited on and applied (step 8, "The QUESTIONs"), and then it
+   is moved. Where the window holds
    reports and none is counted, do not plan it afresh: read the latest report and the comments since it, and gate it
    again (step 8). The next case is a window with no report of any verdict. None in the window: plan it afresh; the
    latest report before the window, if there is one, says what the last plan missed. One or two: it was returned from
@@ -1348,8 +1349,9 @@ with a `# No written plan` comment is reviewed in mode `full` before it moves to
 Delegate, gate and post the report as below. On PASS WITH DECISIONS its QUESTIONs are handled as at the plan gate
 ("The QUESTIONs"), by a resumed session too, and the story moves once they are applied. On a RETURN it is still at
 its plan step, and planning goes on: its BLOCKERs are fixed as for a story returned from the gate, and for "needs a
-written design" the design is written and reviewed in this same planning: no person moves it first. A type that asks
-for no design gets no such review. What follows is for a type that has a plan gate.
+written design" the design is written and reviewed in this same planning: no person moves it first. It is then reviewed
+again in mode `full`, though its comment no longer holds. A type that asks for no design gets no such review. The next
+paragraph is for a type that has a plan gate.
 
 **A type with one**: `issue update <story> --step <the plan gate's id>`. You wrote the plan, so you are the one
 reader who cannot check it: an artifact cannot audit itself. So a fresh context does, and its verdict decides
