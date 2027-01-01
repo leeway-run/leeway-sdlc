@@ -546,6 +546,9 @@ the marker on if it is required. Pass, in the prompt:
   `design: <path>`, `design: the plan of <ref>, version <n>` or `design: none`, and `contract: <path>`,
   `contract: the plan of <address>` or `contract: none`. For a design in Leeway, `<ref>` is the story and `<n>` is
   `plan.version` of `leeway plan get <story> --json`. `<address>` is the address of the project's plan, `<KEY>-<project key>`.
+  A story with no plan and no design file gets `design: none`, whatever the table says of where a new design goes: there
+  `plan get` answers `"plan":null`. A project with no `## Shared contract` section in its plan and no contract file gets
+  `contract: none`.
 - **An agent that cannot reach Leeway** gets the text pasted whole and word for word, as the descriptions are: the
   design, and the shared contract's section. It is the text itself and never an account of it.
 - The **brief template**: `templates/BRIEF.md` in this skill's directory, from its `# Handoff brief` heading down
@@ -1243,9 +1246,10 @@ verbatim output opens their response. **You verify independently.**
 indistinguishable from a real one. The final message *is* the brief; it is never handed over through a file.
 
 **A design or a contract read in part.** A reviewer that could not read one to its end gives no verdict, and an
-implementer returns `BLOCKED`. Handle either as a truncated handoff: ask that agent to read the rest and send what is
-missing. The `BLOCKED` is no question for the human. Write no verdict or brief for the agent. Where it still cannot
-read the text to its end, stop and say so.
+implementer returns `BLOCKED`. Handle either as a truncated handoff: ask that agent to read the rest, finish its work
+and send what is missing. The `BLOCKED` is no question for the human. Write no verdict or brief for the agent. Where it
+still cannot read the text to its end, record what that agent cost, as "Recording spend" says, leave the status as it
+is, stop and say so.
 
 ### The writes of one round, in order
 

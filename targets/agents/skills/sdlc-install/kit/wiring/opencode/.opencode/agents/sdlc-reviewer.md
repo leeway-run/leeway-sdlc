@@ -93,7 +93,7 @@ Your prompt names where each is, never what it says, in a `design:` line and a `
 | `design: none`, `contract: none` | nothing: there is none |
 
 A heading of the design or of the contract that the task cites is read there, in what the line names, also where the
-task still names a file that is no longer used.
+task still names a file that is no longer used. With a plan named in a line, no file of that design or contract is read.
 
 **Read in part is not read.** Read the design and the contract to their end, and take a text your harness cuts in
 pieces, as "Your own task" above does for an answer cut short. Where you cannot read the design or the contract to its

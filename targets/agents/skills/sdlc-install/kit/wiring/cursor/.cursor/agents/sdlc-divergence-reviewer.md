@@ -136,10 +136,11 @@ there, it means what the line names, a file or a plan. Each line has one of thre
   line that opens `# ` or `## `.
 - `contract: none`: there is no shared contract.
 
-You read the design in modes `design`, `full` and `re-review`. In `seams` you get no `design:` line, as today. You
-read the shared contract in every mode. The version you read goes in the report where the path goes, as
-`the plan of <ref>, version <n>`. Where you cannot read Leeway, the text is pasted into your prompt, as the items'
-bodies are ("Read Leeway through the `leeway` CLI", above).
+You read the design in modes `design`, `full` and `re-review`. In `seams` you get no `design:` line: where a task there
+cites a story's plan, read what it cites with `<cli> --server <server> plan get <ref> --json`. You read the shared
+contract in every mode. The version you read goes in the report where the path goes, as `the plan of <ref>, version <n>`.
+Where you cannot read Leeway, the text is pasted into your prompt, as the items' bodies are ("Read Leeway through the
+`leeway` CLI", above).
 
 **Read in part is not read.** Read the design and the shared contract to their end, and take a text your harness cuts
 in pieces, as "Read by part" above does for a long item. Where you cannot read the design or the contract to its end,
@@ -168,8 +169,7 @@ The fingerprint is the first 12 hex characters of the SHA-256 of the item's desc
 `leeway --json issue get <ref>` returns it (`issue.description`), or, for a `# Technical criteria` comment's row, of
 that comment's body. A plan's row is read with `leeway --server <server> project get <KEY> <project> --json`, and its
 text is `project.description`. Leeway keeps no history of a description, so this is how a later round knows what changed.
-The design doc is a file and has no row or fingerprint: see "Re-review".
-A design kept in a plan has none either.
+The design doc has no row or fingerprint, as a file or as a plan: see "Re-review".
 
 **Fingerprint command**, with the text passed as `$1`:
 
