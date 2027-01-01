@@ -102,7 +102,7 @@ pinSentences('AC-1', 'which plans get one and which issues count', MAIN, [
   ['S2', "The plan's stories are the project's issues that this session plans or that are planned already: one with a `# Interview closed` comment, or with tasks."],
   ['S2b', 'A `cancelled` issue is not counted; a `done` story is.'],
   ['S2c', 'The Plan record is not counted.'],
-  ['S2d', 'A story of the project that nobody has started to plan is not counted yet: its names come into the contract when it is planned ("A change is made in the file first").'],
+  ['S2d', 'A story of the project that nobody has started to plan is not counted yet: its names come into the contract when it is planned ("A change is made in the contract first").'],
   ['S1', 'With one story there is none: this section is skipped, and nothing else in this skill changes.'],
 ]);
 pinPhrases('AC-1', 'which issues count', MAIN, [
@@ -123,13 +123,13 @@ pinSentences('AC-2', 'when the contract is written', WHEN, [
   ['S3a', 'Once every story this session plans that step 1 does not hold has its `# Interview closed`, or has its `# Departures` list posted and every question of its first round asked, but for the ones it holds for a later round.'],
   ['S3b', 'A story this session does not plan is not waited for and is not interviewed here.'],
   ['S3c', 'Until then no design doc is written for any story this session plans.'],
-  ['S3d', 'Where the project has a contract already, read each story this session plans against it first and make the changes it needs ("A change is made in the file first").'],
+  ['S3d', 'Where the project has a contract already, read each story this session plans against it first and make the changes it needs ("A change is made in the contract first").'],
 ]);
 
 const WHAT = '**What it is.**';
 const PATH = '`<dir>/<first 8 hex of the project id>-shared-contract.md`';
 pinSentences('TC-1', 'the file', WHAT, [
-  ['S4a', `A file in the repo, versioned with the code, beside the design docs: ${PATH}, \`<dir>\` being the *Plans directory*, whatever the plan step's \`designDoc\` says.`],
+  ['S4a', `Where the contract is a file, it is a file in the repo, versioned with the code, beside the design docs: ${PATH}, \`<dir>\` being the *Plans directory*, whatever the plan step's \`designDoc\` says.`],
   ['S4b', 'With no project yet, run step 5.1 and step 5.2 now: the path needs the project id, and the review is posted on the Plan record.'],
   ['S42', 'In a project that has no Plan record, run step 5.2 now.'],
   ['S4c', 'Its required section is `## Names`:'],
@@ -194,7 +194,7 @@ pinSentences('AC-3', 'no product decision in a free section', FREE, [
 ]);
 
 const REVIEW = '**Have it reviewed, alone.**';
-const DELEGATE = "Delegate to the **sdlc-divergence-reviewer**, fresh, with the marker and the way to read Leeway as step 8, \"Delegate to the divergence reviewer\", says, and pass only: `mode: contract`; the project id and the refs of the plan's stories, the held ones named as held; the contract's path; whether it can read Leeway.";
+const DELEGATE = "Delegate to the **sdlc-divergence-reviewer**, fresh, with the marker and the way to read Leeway as step 8, \"Delegate to the divergence reviewer\", says, and pass only: `mode: contract`; the project id and the refs of the plan's stories, the held ones named as held; the contract's line, `contract: …`; whether it can read Leeway.";
 const PASTE = 'Where it cannot, paste the verbatim description of every story of the plan, each with its repository, and the latest `# Technical criteria` comment of every story whose body points to one.';
 const NOT_PASSED = "No design doc, no sweeps, no `# Departures` `cN`, no previous report and no task-size guidance: none belongs to this review, and step 8's preconditions for a coverage review, its `## Compound rules` section among them, are not this mode's.";
 pinSentences('TC-1', 'the delegation', REVIEW, [['S11', DELEGATE], ['S11a', PASTE], ['S11b', NOT_PASSED]]);
@@ -202,7 +202,7 @@ pinPhrases('TC-1', 'the delegation', REVIEW, [
   ['S11c', 'fresh', '**sdlc-divergence-reviewer**, fresh,'],
   ['S11d', 'the mode', 'pass only: `mode: contract`;'],
   ['S11e', 'the project id and refs, the held named', " the project id and the refs of the plan's stories, the held ones named as held;"],
-  ['S11f', "the contract's path", " the contract's path;"],
+  ['S11f', "the contract's line", " the contract's line, `contract: …`;"],
   ['S11g', 'whether it can read Leeway', ' whether it can read Leeway.'],
   ['S11h', 'every description with its repository is pasted', 'paste the verbatim description of every story of the plan, each with its repository,'],
   ['S11i', 'the technical criteria comments are pasted', ' and the latest `# Technical criteria` comment of every story whose body points to one.'],
@@ -333,15 +333,15 @@ pinSentences('TC-2', 'a lost report', LOST, [
 const AFTER = '**After the pass the contract is cited, never restated.**';
 pinSentences('AC-2', 'cited, never restated', AFTER, [
   ['S22', AFTER],
-  ['S22a', 'A design doc (step 3) and a task (step 6) that use a shared name cite the file by its name and spell the name exactly as its row does.'],
+  ['S22a', 'A design doc (step 3) and a task (step 6) that use a shared name cite the shared contract, by its file name or, in Leeway, as `the shared contract in the plan of <address>, "## Shared contract"`, and spell the name exactly as its row does.'],
   ['S22b', 'Neither repeats what the row says.'],
   ['S22c', 'A story of another repository cites it as `<owner/repo>: <path>`.'],
-  ['S22d', 'Before it carries on at step 3 on a PASS, a session reads the design doc and the tasks that a story of the plan already has against the file and brings them in line: each shared name spelled as its row does, and the file cited.'],
+  ['S22d', 'Before it carries on at step 3 on a PASS, a session reads the design doc and the tasks that a story of the plan already has against the file and brings them in line: each shared name spelled as its row does, and the contract cited.'],
   ['S22e', 'No name in a `done` task, or in the design doc or the tasks of a `done` story, is respelled, here, after a correction or on a change: they record what was built.'],
   ['S22f', "Where a row spells a name otherwise than a `done` story or task built it, the row takes the built spelling, or a task still to be built renames it and the row's `Written by` holds that task's story."],
 ]);
 
-const CHANGE = '**A change is made in the file first.**';
+const CHANGE = '**A change is made in the contract first.**';
 pinSentences('AC-2', 'a change is made in the file', CHANGE, [
   ['S23', CHANGE],
   ['S23a', 'Change the row, and add a line under `## Changes`: the date, the name, what changed, and the stories of its `Read by`.'],
@@ -432,7 +432,7 @@ test('S27: the guard of step 3 holds until the contract passed', () => {
 
 test('S28: the design doc cites the contract and restates none of it', () => {
   follows(block(step(STEP3), '**For a story that gets a design.**'), 'Nothing in it is left open.',
-    'Where the plan has a shared contract, the doc cites it by file name for every shared name it uses, and restates none of it.',
+    'Where the plan has a shared contract, the doc cites the shared contract, by its file name or, in Leeway, as `the shared contract in the plan of <address>, "## Shared contract"`, for every shared name it uses, and restates none of it.',
     "step 3's design doc paragraph");
 });
 
@@ -443,7 +443,7 @@ test('S29: no task before the contract passed', () => {
 
 test('S30: a task cites the contract and spells the name as it does', () => {
   follows(block(step('## 6. What a task description contains'), 'Four of those headings'), 'by number and story.',
-    'A task that uses a shared name cites the shared contract by file name under *What to build*, and spells the name as the contract does.',
+    'A task that uses a shared name cites the shared contract, by its file name or, in Leeway, as `the shared contract in the plan of <address>, "## Shared contract"`, under *What to build*, and spells the name as the contract does.',
     'step 6');
 });
 
@@ -457,10 +457,10 @@ test('S31: the planner traces every shared name to a writing task', () => {
 
 const delegate = () => blocks(step('### Delegate to the divergence reviewer with ids, not a story'));
 const item = (passes, what) => pick(delegate(), passes, what);
-test("S32: the contract's path, or none, follows the design's in the list", () => {
+test("S32: the contract's line follows the design's in the list", () => {
   const all = delegate();
   const doc = indexIn(all, (b) => b.startsWith('- The **design\'s line**'), "the design's item");
-  const path = indexIn(all, (b) => b === "- The **shared contract's path**, or `none` for a plan of one story.", "the contract's item");
+  const path = indexIn(all, (b) => b === '- The **contract\'s line**, `contract: …` ("The shared contract"): `contract: none` for a plan of one story.', "the contract's item");
   assert.ok(path > doc, "it is not after the design's item");
 });
 test('S32a: the mode is passed as mode: <name>', () => {
@@ -486,7 +486,7 @@ test("S33: the Shared contract line is in every story's comment", () => {
 });
 
 test('S34: done means the contract passed for the file as it is', () => {
-  holds(step('## Done when'), "each design file linked from it, its shared contract in the *Plans directory* with the latest `# Shared contract review:` on the Plan record a PASS whose fingerprint is the file's, where the plan has more than one story and its plan branch named where", '"Done when"');
+  holds(step('## Done when'), "each design file linked from it, its shared contract in the project's plan or the *Plans directory* with the latest `# Shared contract review:` on the Plan record a PASS whose fingerprint is the contract's, where the plan has more than one story and its plan branch named where", '"Done when"');
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -521,7 +521,7 @@ test('S39: the gate paragraph stands before the numbered list', () => {
 });
 for (const [id, sentence] of [
   ['S39a', GATE_HEAD],
-  ['S39b', 'Its shared contract, a file of every name two stories share with the story that writes each and the stories that read it, is reviewed alone by the divergence reviewer in the mode `contract`, before any design doc or task.'],
+  ['S39b', 'Its shared contract, a list of every name two stories share with the story that writes each and the stories that read it, is reviewed alone by the divergence reviewer in the mode `contract`, before any design doc or task.'],
   ['S39c', 'The report is a comment on the Plan record opening `# Shared contract review:`, and the latest one decides.'],
   ['S39d', 'At the plan gate a task that reads a shared name no task writes, and a name spelled otherwise than the contract spells it, are BLOCKERs.'],
 ]) {
@@ -532,5 +532,5 @@ for (const [id, sentence] of [
 
 test('S40: the record of the shared contract', () => {
   assert.equal(tableRow('## Records', 'shared contract')[1],
-    "the file `<plans directory>/<first 8 hex of the project id>-shared-contract.md`, for a plan of more than one story; its review a comment on the Plan record by `<div>/reviewer` opening `# Shared contract review:`, carrying the file's fingerprint, latest wins");
+    "the section `## Shared contract` of the project's plan, or the file `<plans directory>/<first 8 hex of the project id>-shared-contract.md`, for a plan of more than one story; its review a comment on the Plan record by `<div>/reviewer` opening `# Shared contract review:`, carrying the fingerprint of the section or of the file, latest wins");
 });

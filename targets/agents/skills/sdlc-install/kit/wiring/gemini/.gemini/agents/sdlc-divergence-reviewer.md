@@ -136,10 +136,25 @@ there, it means what the line names, a file or a plan. Each line has one of thre
 - `contract: none`: there is no shared contract.
 
 You read the design in modes `design`, `full` and `re-review`. In `seams` you get no `design:` line: where a task there
-cites a story's plan, read what it cites with `<cli> --server <server> plan get <ref> --json`. You read the shared
-contract in every mode. The version you read goes in the report where the path goes, as `the plan of <ref>, version <n>`.
-Where you cannot read Leeway, the text is pasted into your prompt, as the items' bodies are ("Read Leeway through the
-`leeway` CLI", above).
+cites a story's plan, read what it cites with `<cli> --server <server> plan get <ref> --json`. Where it cites a design
+file of a story for which that command answers a plan, read the heading in the plan and not in the file. You read the
+shared contract in every mode. The version you read goes in the report where the path goes, as
+`the plan of <ref>, version <n>`. Where you cannot read Leeway, the text is pasted into your prompt, as the items'
+bodies are ("Read Leeway through the `leeway` CLI", above).
+
+A contract in a plan has its table under `### Names` and its changes under `### Changes`, inside the section
+`## Shared contract`: where this file says `## Names` or `## Changes`, those are meant there, in every mode, `seams`
+included. Where the path of a contract goes in the report, this one goes as
+`the plan of <address>`, but for the `**Contract:**` line.
+
+The fingerprint of a contract in a plan is printed by this command, and the report's line reads
+`**Contract:** <address>, "## Shared contract" · **Fingerprint:** <12 hex>`.
+Where the section was pasted into your prompt, hash the pasted section the same way: from its heading, line ends as `\n`
+and white space at its end left out.
+
+```bash
+<cli> --server <server> plan get <address> --json | node -e 'const b=(JSON.parse(require("fs").readFileSync(0,"utf8")).plan||{body:""}).body.split(/\r?\n/),s=b.findIndex(l=>l.trimEnd()==="## Shared contract");if(s<0)console.log("none");else{let e=b.findIndex((l,i)=>i>s&&/^##? /.test(l));if(e<0)e=b.length;console.log(require("crypto").createHash("sha256").update(b.slice(s,e).join("\n").trimEnd()).digest("hex").slice(0,12))}'
+```
 
 **Read in part is not read.** Read the design and the shared contract to their end, and take a text your harness cuts
 in pieces, as "Read by part" above does for a long item. Where you cannot read the design or the contract to its end,
@@ -242,7 +257,8 @@ The file passes when all six hold. Each one that fails is a BLOCKER, and a findi
 BLOCKER and NOTE: the contract holds nothing a person decides, so what would be a QUESTION is a BLOCKER that
 says a decision is needed.
 
-1. **The section is there.** `## Names`, with the header `Name | Kind | Written by | Read by`.
+1. **The section is there.** `## Names`, with the header `Name | Kind | Written by | Read by`. That is a file's
+   heading; in a plan it is `### Names` inside `## Shared contract`, with the same header.
 2. **Every name has one writer.** `Written by` holds exactly one ref.
 3. **Every ref is a story of the plan,** in `Written by` and in `Read by`. A `done` story of the project is one
    of them: its tasks are built. A `cancelled` issue, the Plan record and an issue of another project are not.
@@ -258,6 +274,11 @@ says a decision is needed.
    what the user sees or gets (a cap, a default, a hidden state, a dropped behaviour, who may do it) when no
    `AC-n` of a story of the plan says it.
 
+Where a line under `### Changes` cites an answer as `<ref> eN`, and that escalation asked the point of your finding
+and a person answered it ("When an answer is a person's"), a finding of check 6 that would change the line that answer
+kept or worded is a NOTE, never a BLOCKER. A finding of checks 1 to 5 stays a BLOCKER, whatever was answered. You may
+read that one escalation, and nothing else of that issue.
+
 A row whose `Read by` is empty is a NOTE: the name is not shared. A name written in one repository and read
 in another is a NOTE naming both. **RETURN** on any BLOCKER, **PASS** otherwise.
 
@@ -270,6 +291,9 @@ file's fingerprint from its bytes, with the command below, and put it in the rep
 ```sh
 node -e 'console.log(require("crypto").createHash("sha256").update(require("fs").readFileSync(process.argv[1])).digest("hex").slice(0,12))' <path>
 ```
+
+For a contract in a plan, the read log's `Item` is `the plan of <address>`, and the fingerprint and the report's line are
+the ones "The `design:` and `contract:` lines" gives for a plan.
 
 ## Mode design: one story's design, before its tasks
 
@@ -503,14 +527,16 @@ BLOCKER, as a missing sweep is.
   design doc or a task that spells a name of the contract another way, or says of it something that
   contradicts its row or the file, is a BLOCKER: a finding, never a variant. Saying more about a name than its
   row holds is not a finding. A design doc or a task that uses a name of the contract and
-  does not cite the file is a BLOCKER. A name two stories' tasks both use that is not a row is a BLOCKER on
+  does not cite the contract, by its file name or, in Leeway, as
+  `the shared contract in the plan of <address>, "## Shared contract"`, is a BLOCKER. A name two stories' tasks both use that is not a row is a BLOCKER on
   each of the two, unless the code already has it and no story of the plan changes it: check the code. A story whose tasks use a row's name when it is neither the row's `Written by` nor in its
   `Read by` is a BLOCKER on that story. A plan of more than one story with `none` for the path is a BLOCKER on
   every story traced. So is one whose latest comment on the Plan record opening `# Shared contract review:`
   is not a PASS: an earlier PASS under a later RETURN does not count. So is one whose latest review carries a
   fingerprint that is not the file's now. The file's fingerprint is what the command under "Mode contract" prints
-  for it. Count the plan's stories as the planner does: the issues of the
-  project with a `# Interview closed` comment or tasks. A `cancelled` issue is not counted; a `done` story is.
+  for it. For a contract in a plan it is the section's that counts, printed by the command "The `design:` and
+  `contract:` lines" gives. Count the plan's stories as the planner does: the issues of the project with a
+  `# Interview closed` comment or tasks. A `cancelled` issue is not counted; a `done` story is.
   The Plan record is not counted. Where the items were pasted, count the stories you were given. A restatement that agrees with its row word for word is a NOTE. To judge the
   first case, read the tasks of the writing story in Leeway even when it is not a story you were asked to
   trace, and log them in the read log; where the items were pasted, they come pasted, and a writing story
@@ -551,7 +577,7 @@ held at the product check is one of these.
 
 | Tag | Means | Typical |
 |---|---|---|
-| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason; a missing `## Compound rules` section; a departure (an acceptance clause the plan would not deliver as worded), on the `# Departures` list or not; a story with no `# Departures` list in force; a `# Departure written` that no accepted answer backs; a `# Departure decided` that the answer it names does not back; a contract name a task reads that no task writes; a contract name spelled otherwise than its row, or described in a way that contradicts it; a contract name used with no citation of the file; a shared name the contract lacks; a story that uses a contract name and is not in its row; a plan of more than one story with no shared contract whose latest review passed the file as it is |
+| **BLOCKER** | The plan cannot be executed as written without a criterion going undelivered or a hazard going unclosed | orphan AC or TC; a criterion delivered but proven by nothing; story with no numbered ACs; hazard with no owner or no closing check; a condition of a compound rule with no isolating check; ordering gap; missing negative case on a data-scope, role or isolation criterion; hidden scope no task builds; a missing sweep (read paths, blast radius or completeness); a read-path item with no criterion or test; a blast-radius item with no owner or reason; a missing `## Compound rules` section; a departure (an acceptance clause the plan would not deliver as worded), on the `# Departures` list or not; a story with no `# Departures` list in force; a `# Departure written` that no accepted answer backs; a `# Departure decided` that the answer it names does not back; a contract name a task reads that no task writes; a contract name spelled otherwise than its row, or described in a way that contradicts it; a contract name used with no citation of the contract; a shared name the contract lacks; a story that uses a contract name and is not in its row; a plan of more than one story with no shared contract whose latest review passed the file as it is |
 | **QUESTION** | The plan cannot settle it, and the answer changes the plan. A person answers it, unless you mark it as not changing what the user gets and give a pick ("Questions for the human") | scope drift; an untestable AC or TC whose intent you cannot pin down; a TC that changes what the user gets; any other missing negative case; a same-job *Parity* source with no extract-or-copy decision |
 | **NOTE** | Worth knowing, changes nothing unless someone chooses to | wording, a check that could be cheaper, a sibling worth citing under *Parity*; a story held at the product check; a task the guidance suggests splitting, naming the point it strains |
 

@@ -99,11 +99,12 @@ const SUBSECTION_TEXT = [
     'reviewer" says, and pass: `mode: seams`; the project id; the refs of the project\'s stories at the plan gate ' +
     'that have a coverage report; listed apart as stories to read beside them, each other story that an open seam ' +
     'BLOCKER on one of those names in its row, unless `cancelled`, as a ref with nothing of what was found; the ' +
-    'shared contract\'s path, or "none"; the doc map; whether it can read Leeway, and how. If it cannot read ' +
+    'contract\'s line, `contract: …`; the doc map; whether it can read Leeway, and how. If it cannot read ' +
     'Leeway, paste the title and the verbatim description of each of those stories and of every task of each, the ' +
     'latest `# Technical criteria` comment of each story whose body points to one, their blocking relations, and ' +
     'the same for each story they cite and for each story listed beside them, and each story\'s step and status ' +
-    'and each task\'s status. **Never your summary**, and here that includes which value you think comes from ' +
+    'and each task\'s status. Paste too, for a contract in a plan, the contract\'s section, whole and word for ' +
+    'word. **Never your summary**, and here that includes which value you think comes from ' +
     'where: what "Trace it yourself first" mapped stays written nowhere. It gets no design doc path, no task-size ' +
     'guidance, no sweeps\' location, no `# Departures` `cN` and no earlier report. The `## Compound rules` ' +
     'precondition of a plan\'s delegation is not part of this one: no plan is traced. Neither are the two ' +
@@ -320,14 +321,14 @@ pins('TC-2', 'PI does not say which story is waited for', 'A story held at step 
 const DELEGATE = '**Delegate** to a fresh';
 const NO_DELEGATION = 'PI delegates no seam review';
 pins('AC-1', NO_DELEGATION, DELEGATE, [
-  ['G9', '**Delegate** to a fresh **sdlc-divergence-reviewer**, with the marker as "Delegate to the divergence reviewer" says, and pass: `mode: seams`; the project id; the refs of the project\'s stories at the plan gate that have a coverage report; listed apart as stories to read beside them, each other story that an open seam BLOCKER on one of those names in its row, unless `cancelled`, as a ref with nothing of what was found; the shared contract\'s path, or "none"; the doc map; whether it can read Leeway, and how.'],
+  ['G9', '**Delegate** to a fresh **sdlc-divergence-reviewer**, with the marker as "Delegate to the divergence reviewer" says, and pass: `mode: seams`; the project id; the refs of the project\'s stories at the plan gate that have a coverage report; listed apart as stories to read beside them, each other story that an open seam BLOCKER on one of those names in its row, unless `cancelled`, as a ref with nothing of what was found; the contract\'s line, `contract: …`; the doc map; whether it can read Leeway, and how.'],
 ]);
 phrases('AC-1', NO_DELEGATION, DELEGATE, '**Delegate**', [
   ['G9-reviewer', 'a fresh **sdlc-divergence-reviewer**, with the marker as "Delegate to the divergence reviewer" says'],
   ['G9-mode', '`mode: seams`'],
   ['G9-project', 'the project id'],
   ['G9-stories', "the refs of the project's stories at the plan gate that have a coverage report"],
-  ['G9-contract', 'the shared contract\'s path, or "none"'],
+  ['G9-contract', 'the contract\'s line, `contract: …`'],
   ['G9-docs', 'the doc map'],
   ['G9-leeway', 'whether it can read Leeway, and how'],
   ['G9c1', 'listed apart as stories to read beside them, each other story that an open seam BLOCKER on one of those names in its row'],

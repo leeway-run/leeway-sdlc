@@ -135,14 +135,14 @@ pinSentences('AC-1', 'a decided floor question reads as decided', FLOOR, [
 
 const PASSED = 'Pass: `mode: design`;';
 pinSentences('AC-1', 'what the reviewer is given', PASSED, [
-  ['T9', 'Pass: `mode: design`; the story ref; the design\'s line, `design: <path>` for a file or `design: the plan of <ref>, version <n>` for a plan, `<n>` the newest (the third form, `design: none`, is for the plan gate, on a story with no written design); the `cN` of the story\'s `# Departures` comment; the shared contract\'s path, or "none"; the doc map with each doc\'s state; how it reads Leeway, as step 8 says; and, on a later round, the `cN` of the previous design review.'],
+  ['T9', 'Pass: `mode: design`; the story ref; the design\'s line, `design: <path>` for a file or `design: the plan of <ref>, version <n>` for a plan, `<n>` the newest (the third form, `design: none`, is for the plan gate, on a story with no written design); the `cN` of the story\'s `# Departures` comment; the contract\'s line, `contract: …`; the doc map with each doc\'s state; how it reads Leeway, as step 8 says; and, on a later round, the `cN` of the previous design review.'],
   ['T10', '**Never your summary**, as in step 8: not why the design is right, not what you fixed.'],
   ['T11', "The task-size guidance, the sweeps' location and step 8's `## Compound rules` precondition are not part of this delegation: those are written in step 4, after the design has passed."],
 ]);
 for (const [id, what, phrase] of [
   ['T9a', 'the mode', 'Pass: `mode: design`;'],
   ['T9b', 'the departures comment', "the `cN` of the story's `# Departures` comment;"],
-  ['T9c', 'the shared contract', 'the shared contract\'s path, or "none";'],
+  ['T9c', 'the shared contract', 'the contract\'s line, `contract: …`;'],
   ['T9d', 'the previous review', 'on a later round, the `cN` of the previous design review.'],
 ]) {
   test(`${id}: the delegation passes ${what}`, () => holds(para(PASSED), phrase, 'the delegation'));
