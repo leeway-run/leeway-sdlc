@@ -589,8 +589,8 @@ test('P36d: no issue, no description line and no table edit', () => {
   says(step52(), 'No issue is created, the description gets no `Plan record:` line, and `.sdlc/leeway.md` is not edited.');
 });
 
-test('P36e: the planner owns four sections by their headings', () => {
-  says(step52(), 'The planner owns four sections, by their headings: `## Stories`, `## Build order`, `## Design docs` and `## Plan branch`.');
+test('P36e: the planner owns five sections by their headings', () => {
+  says(step52(), "The planner owns five sections, by their headings: four of lines, `## Stories`, `## Build order`, `## Design docs` and `## Plan branch`, and `## Shared contract`, where the contract is in Leeway.");
 });
 
 test('P36f: a section ends at the next heading', () => {
@@ -604,7 +604,7 @@ test('P36g: a second heading of the same name is a person\'s', () => {
 test('P36h: the planner lines are told by four openings', () => {
   says(
     step52(),
-    "In those sections the planner's lines are the ones that open `- <KEY>-<number>`, `- Shared contract:`, " +
+    "In the four sections of lines the planner's lines are the ones that open `- <KEY>-<number>`, `- Shared contract:`, " +
       '`- No story waits on another.` or `- Branch:`.',
   );
   says(step52(), "Every other line of the body is a person's.");

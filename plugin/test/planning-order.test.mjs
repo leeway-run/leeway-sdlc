@@ -203,8 +203,8 @@ const WHEN_TEXT =
     'interviewed here. Until then no design doc is written for any story this session plans. The file is ' +
     'written from what the stories\' bodies, the answers so far and the code fix. A name only an open ' +
     'answer would add or change is not waited for: it comes into the file as a change ("A change is made ' +
-    'in the file first"). Where the project has a contract already, read each story this session plans ' +
-    'against it first and make the changes it needs ("A change is made in the file first").';
+    'in the contract first"). Where the project has a contract already, read each story this session plans ' +
+    'against it first and make the changes it needs ("A change is made in the contract first").';
 
 
 // Where the section stands, and its subsections.
@@ -600,7 +600,7 @@ const HALT_TEXT = [
     'builds on", the started story is halted: post a new `# Planning order` comment with its line, ' +
     'and say so in the session. A story at its plan gate or past it is not halted: for it the new ' +
     'name is a change to the shared contract and nothing more ("The shared contract", "A change is ' +
-    'made in the file first").',
+    'made in the contract first").',
   '**Nothing more is written for a halted story, and nothing written for it is taken back.** Its ' +
     'design doc, its technical criteria, its design reviews and its tasks stay as they are: none is ' +
     'deleted, and none is rewritten while it is halted. No design review of it is delegated, no task ' +
@@ -622,7 +622,7 @@ const HALT_TEXT = [
     'holds the line ends the halt for good, whatever happens to that story later: a new comment does ' +
     'not repeat the line, and only a halt posted after that pass holds the story again. Read its ' +
     'design doc, its technical criteria and its tasks again against the shared contract as it stands, ' +
-    'and bring them in line: every shared name spelled as its row does, and the file cited. Then it ' +
+    'and bring them in line: every shared name spelled as its row does, and the contract cited. Then it ' +
     'carries on from where step 3, "The design review", finds it: with no design review yet, its ' +
     'design is reviewed; with one that passed, its tasks follow. Where it is "none needed" ' +
     'there is none to review, and its tasks follow. One "not decided yet" is decided first (step 3).',
@@ -801,7 +801,7 @@ test('H9c: a pass ends the halt for good', () => {
 test('H10: it is read against the whole contract and brought in line', () => {
   assert.deepEqual(missing(sub(WHO),
     'Read its design doc, its technical criteria and its tasks again against the shared contract as it stands, and bring them in line',
-    'every shared name spelled as its row does, and the file cited'), []);
+    'every shared name spelled as its row does, and the contract cited'), []);
 });
 test('H11: it carries on at its design review or its tasks', () => {
   assert.deepEqual(missing(sub(WHO), 'with no design review yet, its design is reviewed; with one that passed, its tasks follow'), []);

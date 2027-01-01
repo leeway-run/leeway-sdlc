@@ -210,7 +210,7 @@ planned task on, the orchestrator is the one writer.
 For a type that has a plan gate (a `gate` step after `plan`), planned work passes one gate before any code
 exists.
 
-**A plan of more than one story passes one review before that.** Its shared contract, a file of every name two stories
+**A plan of more than one story passes one review before that.** Its shared contract, a list of every name two stories
 share with the story that writes each and the stories that read it, is reviewed alone by the divergence reviewer in the
 mode `contract`, before any design doc or task. The report is a comment on the Plan record opening
 `# Shared contract review:`, and the latest one decides. At the plan gate a task that reads a shared name no task
@@ -653,7 +653,8 @@ it. A project is served one way only.
   whatever the other two places say: a stale row beside a good description line is still a project with a Plan
   record. Where two refs count and differ, the description's wins, then the table's, then the titled issue's.
   Everything the skills say about the Plan record then holds as written, the collector is that ref, and no plan
-  command is run for the project.
+  command is run for the project. The one exception is a section `## Shared contract` that the project's plan already
+  has: it is read with `plan get` and `plan list`, and planning edits that section alone.
 - **By its plan**, only when none of the three names a ref that counts: a project this session creates, a
   project nobody gave a Plan record, and a project whose every named ref answers `not_found` or names an issue of
   another project. No issue titled `Plan record` is created for it, no `Plan record:` line is written, and no row
@@ -697,7 +698,8 @@ questions), `project_archived` or any other refusal is a failed Leeway call: say
 skill handles any failed write. Never fall back to a comment on an issue, and never create a Plan record for it.
 
 **Three things the plugin never does on a plan:** post an update tagged `question` without its escalation, drop or
-reword a line of the body that is not the planner's own, and write to the plan of a project that has a Plan record.
+reword a line of the body that is not the planner's own, and write to the plan of a project that has a Plan record. The
+one exception to the third is a section `## Shared contract` that the plan already has: planning edits that section alone.
 
 ## Where a design is kept
 
@@ -764,7 +766,7 @@ saying what the issue is and why, in plain words. An issue a skill adopts with a
 | shaped step to plan step | `plan-implementation`'s move of the story from the shaped step to the plan step, with a comment opening `# Planning started` saying running it was the approval of the body |
 | technical criteria a story body points to | the comment opening `# Technical criteria`, latest wins |
 | departures | the list as a comment on the story by `<alias>/planner` opening `# Departures`, latest wins; one comment per departure opening `# Departure question <n>: <ref>` with one escalation on it; an accepted wording written into the criterion with `issue update <story> --stdin description` as `<alias>/agent`, then a comment opening `# Departure written`; one a person's earlier answer already decided gets no question: its wording is written the same way, then a comment opening `# Departure decided` that quotes the answer |
-| shared contract | the file `<plans directory>/<first 8 hex of the project id>-shared-contract.md`, for a plan of more than one story; its review a comment on the Plan record by `<div>/reviewer` opening `# Shared contract review:`, carrying the file's fingerprint, latest wins |
+| shared contract | the section `## Shared contract` of the project's plan, or the file `<plans directory>/<first 8 hex of the project id>-shared-contract.md`, for a plan of more than one story; its review a comment on the Plan record by `<div>/reviewer` opening `# Shared contract review:`, carrying the fingerprint of the section or of the file, latest wins |
 | planning order | a comment on the Plan record by `<alias>/planner` opening `# Planning order`: which story waits on which and for what thing, which waits on an open answer and which is halted; the latest is in force, in every session that plans a story it names |
 | nits / friction | comments on the project's nit collector, or nit updates on the project's plan where it has no Plan record ("A project's plan, or its Plan record") / one issue of type chore per item in the product's friction project (`friction-project:` in `.sdlc/leeway.md`) |
 | status | always `issue update --step` or `--status`; never by iteration or escalation; a move the person asks for as `<alias>/agent`, named in the session ("The cast") |

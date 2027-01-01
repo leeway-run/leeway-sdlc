@@ -668,7 +668,7 @@ answer of the interview, in any round, shows that a story that has started reads
 defines, by the four conditions of "Find what each story builds on", the started story is halted: post a new
 `# Planning order` comment with its line, and say so in the session. A story at its plan gate or past it is not
 halted: for it the new name is a change to the shared contract and nothing more ("The shared contract", "A change
-is made in the file first").
+is made in the contract first").
 
 **Nothing more is written for a halted story, and nothing written for it is taken back.** Its design doc, its
 technical criteria, its design reviews and its tasks stay as they are: none is deleted, and none is rewritten while it
@@ -689,7 +689,7 @@ gone from the latest `# Planning order` comment, read from that comment and that
 A pass of that story after the latest comment that holds the line ends the halt for good, whatever happens to that
 story later: a new comment does not repeat the line, and only a halt posted after that pass holds the story again.
 Read its design doc, its technical criteria and its tasks again against the shared contract as it stands, and bring
-them in line: every shared name spelled as its row does, and the file cited. Then it carries on from where step 3,
+them in line: every shared name spelled as its row does, and the contract cited. Then it carries on from where step 3,
 "The design review", finds it: with no design review yet, its design is reviewed; with one that passed, its tasks
 follow. Where it is "none needed" there is none to review, and its tasks follow. One "not decided yet" is decided
 first (step 3).
@@ -731,7 +731,7 @@ comment. It is the one comment a session of one story posts, and there it adds n
 designed.** The plan's stories are the project's issues that this session plans or that are planned already: one
 with a `# Interview closed` comment, or with tasks. A `cancelled` issue is not counted; a `done` story is. The Plan
 record is not counted. A story of the project that nobody has started to plan is not counted yet: its names come into
-the contract when it is planned ("A change is made in the file first"). With one story there is none: this
+the contract when it is planned ("A change is made in the contract first"). With one story there is none: this
 section is skipped, and nothing else in this skill changes.
 
 **When.** Once every story this session plans that step 1 does not hold has its `# Interview closed`, or has its
@@ -740,10 +740,27 @@ In a session of more than one story the planning order is posted first ("Plannin
 not plan is not waited for and is not interviewed here. Until then no design doc is written for any story this
 session plans. The file is written from what the stories' bodies, the answers so far and the code fix. A name only
 an open answer would add or change is not waited for: it comes into the file as a change ("A change is made in the
-file first"). Where the project has a contract already, read each story this session plans against it first and make
-the changes it needs ("A change is made in the file first").
+contract first"). Where the project has a contract already, read each story this session plans against it first and make
+the changes it needs ("A change is made in the contract first").
 
-**What it is.** A file in the repo, versioned with the code, beside the design docs: `<dir>/<first 8 hex of the
+**Where it is.** `PROCESS.md`, "Where a design is kept", decides it. Where the contract is in Leeway it is the section
+`## Shared contract` of the project's plan, and no file is made. Its table is under `### Names`, its changes under
+`### Changes`, and any other part under a `###` heading. It runs from its heading to the next line that opens `# ` or
+`## `, so none of its own lines opens that way, in a code block either. What this skill says of the contract's file, its
+`## Names` and its `## Changes`, in the planning order too, holds there for the section, its `### Names` and its
+`### Changes`, and the file's fingerprint is the section's. The section is first written with step 5.2, run now, after
+step 5.1 where there is no project yet. Every write of the section goes the one way of "A write of a plan". An issue's
+plan never holds a contract.
+
+A project with a Plan record keeps the file, unless a person put that section in the project's plan: then planning
+edits that section alone, by the one way of "A write of a plan", writes nothing else of that plan, and posts the review
+on the Plan record as today.
+
+**Its line in a prompt** is `contract: <path>` for a file, `contract: the plan of <address>` for the section, or
+`contract: none` where there is no contract. `<address>` is the plan's (`PROCESS.md`, "A project's plan, or its Plan
+record").
+
+**What it is.** Where the contract is a file, it is a file in the repo, versioned with the code, beside the design docs: `<dir>/<first 8 hex of the
 project id>-shared-contract.md`, `<dir>` being the *Plans directory*, whatever the plan step's `designDoc` says.
 With no project yet, run step 5.1 and step 5.2 now: the path needs the project id, and the review is posted on the
 Plan record. In a project that has no Plan record, run step 5.2 now. Its required section is `## Names`:
@@ -765,9 +782,10 @@ Plan record. In a project that has no Plan record, run step 5.2 now. Its require
 
 **Have it reviewed, alone.** Delegate to the **sdlc-divergence-reviewer**, fresh, with the marker and the way to
 read Leeway as step 8, "Delegate to the divergence reviewer", says, and pass only: `mode: contract`; the project
-id and the refs of the plan's stories, the held ones named as held; the contract's path; whether it can read
-Leeway. Where it cannot, paste the verbatim description of every story of the plan, each with its repository, and
-the latest `# Technical criteria` comment of every story whose body points to one. No design doc, no sweeps, no
+id and the refs of the plan's stories, the held ones named as held; the contract's line, `contract: …`; whether it can
+read Leeway. Where it cannot, paste the verbatim description of every story of the plan, each with its repository, and
+the latest `# Technical criteria` comment of every story whose body points to one. Paste too, for a contract in a plan,
+the contract's section, whole and word for word. No design doc, no sweeps, no
 `# Departures` `cN`, no previous report and no task-size guidance: none belongs to this review, and step 8's
 preconditions for a coverage review, its `## Compound rules` section among them, are not this mode's.
 
@@ -781,7 +799,9 @@ verdict** are the coverage report's and are not applied: this report has one ver
 Post the report whole on the Plan record, `--as <alias>/reviewer` (`comment add <Plan record> --stdin body`). One
 over the 20,000-character comment cap goes across the comment and a reply (`comment add <Plan record> --parent cN
 --stdin body`), never cut. It opens `# Shared contract review: PASS — <project id>` or
-`# Shared contract review: RETURN — <project id>`, and carries the file's fingerprint.
+`# Shared contract review: RETURN — <project id>`, and carries the file's fingerprint. For a contract in a plan it
+carries in its place the line
+`**Contract:** <address>, "## Shared contract" · **Fingerprint:** <12 hex>`.
 
 **The verdict decides.** No story's design doc, technical criteria or task is written unless the latest comment
 on the Plan record opening `# Shared contract review:` is a PASS whose fingerprint is the file's now. An earlier
@@ -793,6 +813,16 @@ SHA-256 of the file's bytes:
 ```sh
 node -e 'console.log(require("crypto").createHash("sha256").update(require("fs").readFileSync(process.argv[1])).digest("hex").slice(0,12))' <path>
 ```
+
+For a contract in a plan it is the first 12 hex characters of the SHA-256 of the section, line ends as `\n` and white
+space at its end left out. This prints it, or `none` where the plan has no such section:
+
+```bash
+<cli> --server <server> plan get <address> --json | node -e 'const b=(JSON.parse(require("fs").readFileSync(0,"utf8")).plan||{body:""}).body.split(/\r?\n/),s=b.findIndex(l=>l.trimEnd()==="## Shared contract");if(s<0)console.log("none");else{let e=b.findIndex((l,i)=>i>s&&/^##? /.test(l));if(e<0)e=b.length;console.log(require("crypto").createHash("sha256").update(b.slice(s,e).join("\n").trimEnd()).digest("hex").slice(0,12))}'
+```
+
+A review holds only while its fingerprint is the section's where the contract is in Leeway, and the file's where it is
+a file.
 
 The latest comment on the Plan record opening `# Shared contract review:` is the review in force. The first row
 that fits decides:
@@ -809,16 +839,25 @@ that fits decides:
 A report that came back and was not posted is lost with its session. The table then reads as if the review never
 ran, and it runs again.
 
-**After the pass the contract is cited, never restated.** A design doc (step 3) and a task (step 6) that use a
-shared name cite the file by its name and spell the name exactly as its row does. Neither repeats what the row says.
-A story of another repository cites it as `<owner/repo>: <path>`. Before it carries on at step 3 on a PASS, a
-session reads the design doc and the tasks that a story of the plan already has against the file and brings them in
-line: each shared name spelled as its row does, and the file cited. No name in a `done` task, or in the design doc
-or the tasks of a `done` story, is respelled, here, after a correction or on a change: they record what was built.
-Where a row spells a name otherwise than a `done` story or task built it, the row takes the built spelling, or a
-task still to be built renames it and the row's `Written by` holds that task's story.
+**A person's line in the plan's section.** Where the review returns on a line a person wrote there, planning does not
+change it: it asks that person by an escalation on the Plan record, with the line, the finding and the wording it
+proposes. A change that would reword or drop such a line is asked the same way. The planner's own line is corrected as
+today. A line there is the planner's own where the first version that holds it was saved as a planner (`plan list
+<address>`, then `plan get <address> --number <n>`), and a person's otherwise.
 
-**A change is made in the file first.** Change the row, and add a line under `## Changes`: the date, the name,
+**After the pass the contract is cited, never restated.** A design doc (step 3) and a task (step 6) that use a
+shared name cite the shared contract, by its file name or, in Leeway, as
+`the shared contract in the plan of <address>, "## Shared contract"`,
+and spell the name exactly as its row does. Neither repeats what the row says.
+A story of another repository cites it as `<owner/repo>: <path>`. That form is a file's: a contract in a plan is cited
+by the same words in a design, in a task and from another repository. Before it carries on at step 3 on a PASS, a
+session reads the design doc and the tasks that a story of the plan already has against the file and brings them in
+line: each shared name spelled as its row does, and the contract cited. No name in a `done` task, or in the design doc
+or the tasks of a `done` story, is respelled, here, after a correction or on a change: they record what was built. Where
+a row spells a name otherwise than a `done` story or task built it, the row takes the built spelling, or a task still to
+be built renames it and the row's `Written by` holds that task's story.
+
+**A change is made in the contract first.** Change the row, and add a line under `## Changes`: the date, the name,
 what changed, and the stories of its `Read by`. Then read the design doc, the technical criteria and the tasks of
 each story named again and bring them in line. The design doc, the technical criteria and the tasks of the story in
 the row's `Written by` are read again and brought in line too. The
@@ -875,7 +914,8 @@ says, and no Markdown file is made. A design file is in the repo, versioned with
 `.sdlc/CONFIG.md`: `<dir>/<story ref lower>-<slug>.md`. Everywhere in this skill "the design doc" means the
 story's design, plan or file. Cover: data model, layer boundaries, sequencing, tradeoffs, and the interview's
 decisions: **it links their escalations (`<ref> eN`) rather than restating them**, with a line on what each means
-for the design. Nothing in it is left open. Where the plan has a shared contract, the doc cites it by file name
+for the design. Nothing in it is left open. Where the plan has a shared contract, the doc cites the shared contract, by
+its file name or, in Leeway, as `the shared contract in the plan of <address>, "## Shared contract"`,
 for every shared name it uses, and restates none of it. A design file is linked from the project description
 (step 5). **Write it, or record why you did not**: without it no task can see the constraints of its siblings.
 Where none is written, the story and task descriptions are the source of truth, each carrying the interview's
@@ -971,8 +1011,8 @@ decided only through that link.
 
 Pass: `mode: design`; the story ref; the design's line, `design: <path>` for a file or
 `design: the plan of <ref>, version <n>` for a plan, `<n>` the newest (the third form, `design: none`, is for the
-plan gate, on a story with no written design); the `cN` of the story's `# Departures` comment; the shared
-contract's path, or "none"; the doc map with each doc's state; how it reads Leeway, as step 8 says; and,
+plan gate, on a story with no written design); the `cN` of the story's `# Departures` comment; the contract's
+line, `contract: …`; the doc map with each doc's state; how it reads Leeway, as step 8 says; and,
 on a later round, the `cN` of the previous design review. **Never your summary**, as in step 8: not why the design
 is right, not what you fixed. The task-size guidance, the sweeps' location and step 8's `## Compound rules`
 precondition are not part of this delegation: those are written in step 4, after the design has passed.
@@ -980,7 +1020,8 @@ precondition are not part of this delegation: those are written in step 4, after
 **Where it cannot read Leeway**, step 8's list of what to paste is not used. Paste instead the story's title and
 body, its latest `# Technical criteria` comment where the body points to one, its `# Departures` comment, each
 escalation the design doc links (its question, options, answer and who answered) and, on a later round, the
-previous design review. Paste too the design, whole and word for word. No task is pasted. Paste each of those
+previous design review. Paste too the design, whole and word for word. Paste too, for a contract in a plan, the
+contract's section, whole and word for word. No task is pasted. Paste each of those
 answers as read, with its `by.actor` and its note, never
 a name alone.
 
@@ -1154,19 +1195,26 @@ outside the repo, or a quoted heredoc; one `--stdin` per call. Read each new id 
    before any story moves**, whoever wrote it last. Here the project may be minutes old: the body says what
    exists now, and step 8 says the rest. Read `project get` now: `plan.body`, or nothing while `plan` is `null`.
 
-   **The planner owns four sections, by their headings:** `## Stories`, `## Build order`, `## Design docs` and
-   `## Plan branch`. A section runs from its heading to the next line that opens `# ` or `## `, or to the end
-   of the body. Where a heading stands twice, the first is the planner's and the others are a person's.
+   **The planner owns five sections, by their headings:** four of lines, `## Stories`, `## Build order`,
+   `## Design docs` and `## Plan branch`, and `## Shared contract`, where the contract is in Leeway. A section runs from
+   its heading to the next line that opens `# ` or `## `, or to the end of the body. Where a heading stands twice, the
+   first is the planner's and the others are a person's.
 
-   **In those sections the planner's lines are the ones that open** `- <KEY>-<number>`, `- Shared contract:`,
-   `- No story waits on another.` or `- Branch:`. Every other line of the body is a person's.
+   **In the four sections of lines the planner's lines are the ones that open** `- <KEY>-<number>`,
+   `- Shared contract:`, `- No story waits on another.` or `- Branch:`. Every other line of the body is a person's.
+   Whose a line of the contract's section is, "The shared contract" says.
    - `## Stories`: `- <ref> <title>: <what it delivers, in one line>`, one per story of the project that is
      planned or being planned, a `cancelled` one left out.
    - `## Build order`: `- <B> waits on <A>`, one per pair of stories of the project where B, or a task of B,
      is blocked by A or by a task of A, as Leeway holds it, or the one line `- No story waits on another.`
    - `## Design docs`: one line per story, `- <ref>: in its Plan tab` where its design is its plan,
      `- <ref>: no written plan` where it needs none, `- <ref>: <path>` for a file, or `- <ref>: not written yet`.
-     Then `- Shared contract: <path>` or `- Shared contract: none`.
+     Then `- Shared contract: <path>` or `- Shared contract: none`. For the section below the line is
+     `- Shared contract: in this plan`.
+   - `## Shared contract`, where the contract is in Leeway: the planner's fifth section, after `## Design docs`, also
+     when it is added to a body that has `## Plan branch` already. Every write carries the contract over as it stands,
+     and never builds it again: it changes only as "The shared contract" says. A person's edit in it is kept, and is
+     reviewed, since the fingerprint no longer matches.
    - `## Plan branch`: `- Branch: <name> in <owner/repo>`, one per repository, or `- Branch: none`.
 
    **Build the new body from the old one.** In each of the four sections, put today's lines in place of the
@@ -1306,7 +1354,8 @@ comment. "Nothing unbounded here" is an answer; a missing *Bounds* is not.
 Four of those headings each name something review otherwise has to supply from scratch: **Bounds**,
 **Parity**, **Negative case** and **Out of scope**. *Serves* names the `AC-n` and `TC-n` the task delivers, by
 number and story. A task cites the design as `<ref>'s plan, "<heading>"`, or the file where the design is a file.
-A task that uses a shared name cites the shared contract by file name under *What to build*, and spells the name
+A task that uses a shared name cites the shared contract, by its file name or, in Leeway, as
+`the shared contract in the plan of <address>, "## Shared contract"`, under *What to build*, and spells the name
 as the contract does. **A *Parity* source that does the same job gets an extract-or-copy decision**, made here,
 not in review; an extraction widens the task's files, so the human decides it at the gate when it changes the
 scope.
@@ -1386,7 +1435,7 @@ however it returns. Pass:
 - The refs of any stories **held at step 1**, named as held, so it lists them rather than tracing them.
 - The **design's line**, per story: `design: …` in the forms of "The design review", with the newest version for a
   plan, or `design: none`.
-- The **shared contract's path**, or `none` for a plan of one story.
+- The **contract's line**, `contract: …` ("The shared contract"): `contract: none` for a plan of one story.
 - For a project served by its plan, the line `plan: <KEY> <projectId> (<address>)`. It is passed in every delegation
   to the reviewer, in every mode (`contract`, `design`, `seams`, `full`, `re-review`), also where a section says to
   pass only what it lists. A delegation without it is of a project with a Plan record.
@@ -1403,7 +1452,8 @@ however it returns. Pass:
   story's own.
 - Whether it can read Leeway, and how: the real `<cli>`, `--server <server>`, read verbs only. **If it cannot,
   paste the verbatim description of every project, story and task, and the latest `# Technical criteria` comment
-  of every story whose body points to one.** Paste too each story's design, whole and word for word, and, where it
+  of every story whose body points to one.** Paste too, for a contract in a plan, the contract's section, whole and
+  word for word. Paste too each story's design, whole and word for word, and, where it
   has none, its `# No written plan` and `# Sweeps` comments.
   Paste too each story's `# Departures` comment in force, its `# Departure written` comments, the question comment and
   the answer of each escalation those name, and the story's `thread` entries of kind `step`. Each such answer is pasted
@@ -1473,11 +1523,12 @@ open seam BLOCKER naming it, gets no seam review.
 **Delegate** to a fresh **sdlc-divergence-reviewer**, with the marker as "Delegate to the divergence reviewer"
 says, and pass: `mode: seams`; the project id; the refs of the project's stories at the plan gate that have a
 coverage report; listed apart as stories to read beside them, each other story that an open seam BLOCKER on one of
-those names in its row, unless `cancelled`, as a ref with nothing of what was found; the shared contract's path, or
-"none"; the doc map; whether it can read Leeway, and how. If it cannot read Leeway, paste the title and the
+those names in its row, unless `cancelled`, as a ref with nothing of what was found; the contract's line,
+`contract: …`; the doc map; whether it can read Leeway, and how. If it cannot read Leeway, paste the title and the
 verbatim description of each of those stories and of every task of each, the latest `# Technical criteria` comment
 of each story whose body points to one, their blocking relations, and the same for each story they cite and for
-each story listed beside them, and each story's step and status and each task's status. **Never your summary**, and
+each story listed beside them, and each story's step and status and each task's status. Paste too, for a contract in
+a plan, the contract's section, whole and word for word. **Never your summary**, and
 here that includes which value you think comes from where: what "Trace it yourself first" mapped stays written
 nowhere. It gets no design doc path, no task-size guidance, no sweeps' location, no `# Departures` `cN` and no
 earlier report. The `## Compound rules` precondition of a plan's delegation is not part of this one: no plan is
@@ -1802,10 +1853,10 @@ good. A criterion nobody wrote down cannot be found missing.
 ## Done when
 
 There is a project (adopted or created) with each design file linked from it, its shared
-contract in the *Plans directory* with the latest `# Shared contract review:` on the Plan record a PASS whose
-fingerprint is the file's, where the plan has more than one story and its plan branch named where `CONFIG.md` asks for
-one, and cut and linked on the project in each repository the plan changes (read back under `project.links`) or named in
-the ending as left to `run`, a hierarchy in dependency order under it, the Plan record with
+contract in the project's plan or the *Plans directory* with the latest `# Shared contract review:` on the Plan record a
+PASS whose fingerprint is the contract's, where the plan has more than one story and its plan branch named where
+`CONFIG.md` asks for one, and cut and linked on the project in each repository the plan changes (read back under
+`project.links`) or named in the ending as left to `run`, a hierarchy in dependency order under it, the Plan record with
 its ref in the project description and a row in `.sdlc/leeway.md`, or, for a project served by its plan, the plan's
 body written and its first status update posted, with no issue titled `Plan record` in the project and no row for
 it, branch names read back, and a first task someone could pick up from its description alone.
