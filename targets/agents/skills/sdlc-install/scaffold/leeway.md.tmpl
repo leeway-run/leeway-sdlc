@@ -8,6 +8,7 @@ product: {{PRODUCT_KEY}}
 cli: {{CLI_COMMAND}}
 friction-project: {{FRICTION_PROJECT}}
 filing-work: {{FILING_WORK}}
+design-docs: leeway
 
 `cli:` is the command every skill runs in place of `leeway`: `leeway` when it is on the PATH, else a
 path such as `node /path/to/leeway.js`. No credential belongs in this file or anywhere else in the
@@ -19,6 +20,10 @@ repo: `leeway login` keeps the sign-in on the machine.
 `filing-work:` is `plan-implementation` when filing work in Leeway counts as planning, so the managed block tells the
 agent to invoke `plan-implementation` for it even while pairing, or `manual` when `plan-implementation` stays an opt-in;
 `sync-repo` asks for it when this line is absent.
+
+`design-docs:` is where a new story design or shared contract is kept, in a project with no Plan record issue:
+`leeway`, in Leeway, or `files`, as Markdown files in the repo; absent means `leeway`. A team that wants files
+writes `design-docs: files`. The whole rule is the plugin's `PROCESS.md`, "Where a design is kept".
 
 ## Nit collectors
 

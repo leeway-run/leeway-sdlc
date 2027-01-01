@@ -102,13 +102,13 @@ const NEVERS =
   "reword a line of the body that is not the planner's own, and write to the plan of a project that has a Plan " +
   'record.';
 
-test('P1: the section stands once, between the escalations and the Records', () => {
+test('P1: the section stands once, between the escalations and where a design is kept', () => {
   const headings = processDoc.split('\n').filter((line) => line.startsWith('## '));
   const at = headings.indexOf(HEADING);
   assert.ok(at >= 0, `heading not found: ${HEADING}`);
   assert.equal(headings.filter((h) => h === HEADING).length, 1);
   assert.equal(headings[at - 1], '## Questions to the human are escalations');
-  assert.equal(headings[at + 1], '## Records');
+  assert.equal(headings[at + 1], '## Where a design is kept');
 });
 
 test('P2: a project is served one way only', () => {

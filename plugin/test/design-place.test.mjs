@@ -113,7 +113,7 @@ function leewayText() {
 
 // ---------------------------------------------------------------------------------------------------------------
 
-test('D0 · the section stands once after the plan section, is read at every invocation, and alone states the rule', { skip: 'red-test-TC-1' }, () => {
+test('D0 · the section stands once after the plan section, is read at every invocation, and alone states the rule', () => {
   const headings = processDoc.split('\n').filter((line) => line.startsWith('## '));
   const at = headings.indexOf(HEADING);
   assert.ok(at >= 0, `heading not found: ${HEADING}`);
@@ -150,7 +150,7 @@ test('D0 · the section stands once after the plan section, is read at every inv
   }
 });
 
-test('D1a · a story with a plan in Leeway is in Leeway, in a project with a Plan record too', { skip: 'red-test-TC-6' }, () => {
+test('D1a · a story with a plan in Leeway is in Leeway, in a project with a Plan record too', () => {
   const { condition, outcome } = leewayText();
   assert.match(condition, /\bstory has a plan\b/i);
   assert.doesNotMatch(condition, /Plan record|design-docs|keeps files|comment\b|\b(no file|without|older|newer|that (passed|was))\b/i);
@@ -160,7 +160,7 @@ test('D1a · a story with a plan in Leeway is in Leeway, in a project with a Pla
   unsaid(rule(), /\bproject (with|that has) a Plan record\b.*\b(the file (wins|is the design|stays the design)|stays? files? even)\b/i);
 });
 
-test('D1b · and in a repo set to files', { skip: 'red-test-AC-4' }, () => {
+test('D1b · and in a repo set to files', () => {
   const { outcome } = leewayText();
   assert.match(
     outcome,
@@ -169,13 +169,13 @@ test('D1b · and in a repo set to files', { skip: 'red-test-AC-4' }, () => {
   unsaid(rule(), /\b(keeps files|design-docs: files)\b.*\bthe file (wins|is the design|stays the design)\b/i);
 });
 
-test("D1c · a project's plan with the section `## Shared contract` makes that section the contract", { skip: 'red-test-TC-6' }, () => {
+test("D1c · a project's plan with the section `## Shared contract` makes that section the contract", () => {
   const { condition } = leewayText();
   assert.match(condition, /shared contract\b.*\bproject's plan has a `## Shared contract` section/i);
   assert.doesNotMatch(condition, /\b(no|not|without) [^,]*`## Shared contract`/i);
 });
 
-test('D2 · the file of such a design is left as it is, unread, and the session says so once', { skip: 'red-test-AC-3' }, () => {
+test('D2 · the file of such a design is left as it is, unread, and the session says so once', () => {
   const text = rule();
   const no = [HEDGE, EXCEPT];
   stated(text, 'the file is left as it is', [/\bfile\b/i, /\bleft as it is\b/i], [/\bnot left\b/i, ...no]);
@@ -199,7 +199,7 @@ test('D2 · the file of such a design is left as it is, unread, and the session 
   );
 });
 
-test('D3 · with no text in Leeway, a design that is a file already stays that file and is revised there', { skip: 'red-test-AC-4' }, () => {
+test('D3 · with no text in Leeway, a design that is a file already stays that file and is revised there', () => {
   const { condition, outcome } = row('file');
   assert.doesNotMatch(condition, /Plan record|design-docs|keeps files|director|\b(and|where|in (a|an|the)|with|for|whose|that)\b/i);
   assert.doesNotMatch(condition, NARROW);
@@ -210,7 +210,7 @@ test('D3 · with no text in Leeway, a design that is a file already stays that f
   stated(rule(), 'no existing file is moved, changed or deleted', [/\bno (existing file|file that exists) is (ever )?moved, changed,? or deleted\b/i], [HEDGE, EXCEPT]);
 });
 
-test('D4 · with neither, a project with a Plan record gets a file', { skip: 'red-test-TC-6' }, () => {
+test('D4 · with neither, a project with a Plan record gets a file', () => {
   const { condition, outcome } = row('record');
   assert.match(condition, /\bproject that has a Plan record\b|\bproject with a Plan record\b/i);
   assert.match(outcome, /^a file\b/i);
@@ -221,7 +221,7 @@ test('D4 · with neither, a project with a Plan record gets a file', { skip: 're
   assert.doesNotMatch(condition, NARROW);
 });
 
-test('D5a · with neither and no Plan record, `design-docs: files` gets a file', { skip: 'red-test-AC-3' }, () => {
+test('D5a · with neither and no Plan record, `design-docs: files` gets a file', () => {
   const { condition, outcome } = row('files');
   assert.match(condition, /`\.sdlc\/leeway\.md`|\brepo\b/i);
   const rest = condition.replace(NO_RECORD, '').replace(/\bnot (yet )?created( yet)?\b/i, '');
@@ -241,19 +241,19 @@ function inLeeway() {
   return found;
 }
 
-test('D5b · the line absent means Leeway, a project not created yet included', { skip: 'red-test-AC-3' }, () => {
+test('D5b · the line absent means Leeway, a project not created yet included', () => {
   const { condition } = inLeeway();
   assert.match(condition, /\bline is (absent|missing)\b|\b(absent|missing) line\b|\bno `design-docs:` line\b|\bhas no (such )?line\b/i);
   assert.match(condition, /\bnot (yet )?created\b/i);
   unsaid(rule(), /\babsent\b(?:(?!\b(not|no|never)\b).)*\b(a file|files)\b(?!.*\bLeeway\b)/i);
 });
 
-test('D5c · `design-docs: leeway` means Leeway', { skip: 'red-test-AC-3' }, () => {
+test('D5c · `design-docs: leeway` means Leeway', () => {
   const { condition } = inLeeway();
   assert.match(condition, /`design-docs: leeway`/);
 });
 
-test('D5d · any other value stops before the first write, in a project with no Plan record', { skip: 'red-test-TC-1' }, () => {
+test('D5d · any other value stops before the first write, in a project with no Plan record', () => {
   const text = rule();
   stated(
     text,
@@ -281,19 +281,19 @@ function already() {
   return found;
 }
 
-test("D6a · a file named in the story's description", { skip: 'red-test-AC-4' }, () => {
+test("D6a · a file named in the story's description", () => {
   assert.match(already(), /\bstory's description\b|\bdescription of (the|that) story\b/i);
 });
 
-test("D6b · a file named in the project's description", { skip: 'red-test-AC-4' }, () => {
+test("D6b · a file named in the project's description", () => {
   assert.match(already(), /\bproject's description\b|\bdescription of (the|that) project\b/i);
 });
 
-test('D6c · a file named on a line under `## Design docs`', { skip: 'red-test-AC-4' }, () => {
+test('D6c · a file named on a line under `## Design docs`', () => {
   assert.match(already(), /\bline (under|in|of) `## Design docs`/i);
 });
 
-test('D6d · a file that lies in the *Plans directory* on the plan branch', { skip: 'red-test-AC-4' }, () => {
+test('D6d · a file that lies in the *Plans directory* on the plan branch', () => {
   assert.doesNotMatch(already(), /(\band|,) (only )?when\b/i);
   assert.doesNotMatch(already(), /(?<!\bno )\b(story|other|any|another|task) branch\b|\bor (on )?`?main\b/i);
   assert.match(already(), /\bPlans directory\b[^.;]*\bplan branch\b|\bplan branch\b[^.;]*\bPlans directory\b/i);
@@ -304,7 +304,7 @@ test('D6d · a file that lies in the *Plans directory* on the plan branch', { sk
   );
 });
 
-test('D6e · the name is that of the story or of the contract, and any other `.md` path decides nothing', { skip: 'red-test-AC-4' }, () => {
+test('D6e · the name is that of the story or of the contract, and any other `.md` path decides nothing', () => {
   const text = rule();
   assert.match(already(), /`\/<ref lower>-<slug>\.md` for (that|the) story/);
   stated(
@@ -320,7 +320,7 @@ test('D6e · the name is that of the story or of the contract, and any other `.m
   );
 });
 
-test('D7 · the scaffold has the line, and the install asks nothing about it and keeps the one that is there', { skip: 'red-test-AC-3' }, () => {
+test('D7 · the scaffold has the line, and the install asks nothing about it and keeps the one that is there', () => {
   assert.ok(binding.includes('\nfiling-work: {{FILING_WORK}}\ndesign-docs: leeway\n'), 'no line after filing-work:');
   const about = blocks(binding).filter((b) => b.startsWith('`design-docs:`'));
   assert.equal(about.length, 1, 'one paragraph on the line');
@@ -362,7 +362,7 @@ test('D7 · the scaffold has the line, and the install asks nothing about it and
   assert.ok(!section(install, '## Step 4 — the interview').includes('design-docs'), 'the interview asks about it');
 });
 
-test('D8 · the *Plans directory* row alone never makes a design a file', { skip: 'red-test-TC-1' }, () => {
+test('D8 · the *Plans directory* row alone never makes a design a file', () => {
   const text = rule();
   stated(text, 'the row is read only for files', [/\*Plans directory\* row\b/, /\bread only for files\b/i], [HEDGE, EXCEPT]);
   stated(text, 'it says where, never whether', [/\bwhere\b.*\b(never|not) whether\b/i], [HEDGE, EXCEPT]);
@@ -381,7 +381,7 @@ test('D8 · the *Plans directory* row alone never makes a design a file', { skip
   }
 });
 
-test('D9 · `design-docs` is in none of sync-repo, shape-feature, sdlc-tune and update', { skip: 'red-test-AC-3' }, () => {
+test('D9 · `design-docs` is in none of sync-repo, shape-feature, sdlc-tune and update', () => {
   // Red until the setting exists; the rest guards that no other skill takes it up.
   assert.match(binding, /^design-docs: leeway$/m);
   for (const skill of ['sync-repo', 'shape-feature', 'sdlc-tune', 'update']) {
@@ -392,7 +392,7 @@ test('D9 · `design-docs` is in none of sync-repo, shape-feature, sdlc-tune and 
   }
 });
 
-test("D10 · running no plan command for a project with a Plan record is about the project's plan, not a story's", { skip: 'red-test-TC-6' }, () => {
+test("D10 · running no plan command for a project with a Plan record is about the project's plan, not a story's", () => {
   const text = rule();
   stated(text, "a story's plan is not the project's", [/\bstory's plan is not the project's\b/i], [HEDGE, EXCEPT]);
   stated(
@@ -409,7 +409,7 @@ test("D10 · running no plan command for a project with a Plan record is about t
   );
 });
 
-test('D11 · the repo planning runs in decides, for every story of the project', { skip: 'red-test-TC-1' }, () => {
+test('D11 · the repo planning runs in decides, for every story of the project', () => {
   stated(
     rule(),
     'the repo planning runs in decides for every story',
