@@ -22,14 +22,20 @@ test('reviewer: the copy edits no code and the worktree stays', () => {
   holds(REVIEWER, 'The copy is not the work, so a change there edits no code. Change no file of the worktree for the list.');
 });
 
-// Catches: a missing copy passed over, raised once per row, or a folder with no .git, where git acts on the main checkout.
-test('reviewer: with no copy the rows with a wrong version are one finding', () => {
-  holds(REVIEWER, 'Where there is no copy at that path (no <copy>/.git), no row that names a wrong version has its patch: that is one finding for all of them.');
+// Catches: a missing copy raised as a finding or failing the round, or a folder with no .git, where git acts on the main
+// checkout.
+test('reviewer: with no copy there is no finding and no FAIL', () => {
+  holds(REVIEWER, 'Where there is no copy at that path (no <copy>/.git), that is no finding and no reason to FAIL.');
 });
 
-// Catches: the review ending at a missing copy, or a row or a wrong version tried without one.
+// Catches: a missing copy passed over without a word, or the review ending at it.
+test('reviewer: with no copy it says so and finishes the review', () => {
+  holds(REVIEWER, "Say under Not examined that the copy was missing and the builder's list was not checked, and finish the review:");
+});
+
+// Catches: a row or a wrong version tried without a copy, or the search beyond the list dropped with it.
 test('reviewer: with no copy it reruns nothing and still looks beyond the list', () => {
-  holds(REVIEWER, 'Say so under Not examined too, rerun no row, and still look for what the list misses, with no wrong version of your own.');
+  holds(REVIEWER, 'finish the review: rerun no row, and still look for what the list misses, with no wrong version of your own.');
 });
 
 // Catches: the checks of the list made with no copy too.
