@@ -852,14 +852,15 @@ The answer excuses no finding of the contract's review: each stays a BLOCKER unt
 point on a kept line is mended once an `AC-n` of the story it concerns says the same. Where an `AC-n` says it otherwise,
 that is the departure above. Where no `AC-n` says it, it goes the way "It holds no product decision" gives, as a product
 gap (step 1) on that story. A type without `shape` has no PO to word it: nothing more is asked, and the session names the
-missing criterion and the stories that wait until a person writes it. Once the criterion says it, the contract is reviewed
-again, though the section is unchanged.
+missing criterion and the stories that wait until a person writes it. A gap answered *Accept the gaps as written* or
+*Split the story as proposed* writes no `AC-n` and ends the same way: that gap is not asked again. Once the criterion says
+it, the contract is reviewed again, though the section is unchanged.
 
-Once a person answered, the same finding brings no second question. Where only a change to that line would mend it (two
-writers, a wrong ref, a reader the row does not hold, an `AC-n` whose wording the person keeps), the contract, or at the
-plan gate the story, stays returned. The session names the line, the rule it breaks and the stories that wait, and they
-wait until a person changes the line. No review runs again for it while the section and the stories' bodies are
-unchanged.
+Once a person answered, the same finding brings no second question about the line. Where only a change to that line would
+mend it (two writers, a wrong ref, a reader the row does not hold, an `AC-n` whose wording the person keeps), the
+contract, or at the plan gate the story, stays returned. The session names the line, the rule it breaks and the stories
+that wait, and they wait until a person changes the line. No review runs again for it while the section and the stories'
+bodies are unchanged.
 
 **After the pass the contract is cited, never restated.** A design doc (step 3) and a task (step 6) that use a
 shared name cite the shared contract, by its file name or, in Leeway, as

@@ -20,7 +20,7 @@ const rules = {
     [SKILL, 'Where the person takes the wording shown or gives another, it is written, by the one way of "A write of a plan".'],
     [SKILL, 'Where the person keeps the line, it stays as it stands, and what the finding names is brought in line with it: the planner\'s own lines of the contract, and the stories\' `TC-n`, designs and tasks as "A change is made in the contract first" says.'],
     [SKILL, 'Either way `### Changes` gets a line that cites the answer as `<ref> eN`, and the contract is reviewed again.'],
-    [SKILL, 'Once a person answered, the same finding brings no second question.'],
+    [SKILL, 'Once a person answered, the same finding brings no second question about the line.'],
   ],
   "a person's line, an answer that is not a person's": [
     [SKILL, 'Only a person\'s answer settles such a line, as for a departure ("The departures"): any other decides nothing, and the question is put again.'],
@@ -37,6 +37,7 @@ const rules = {
     [SKILL, 'Where an `AC-n` says it otherwise, that is the departure above.'],
     [SKILL, 'Where no `AC-n` says it, it goes the way "It holds no product decision" gives, as a product gap (step 1) on that story.'],
     [SKILL, 'A type without `shape` has no PO to word it: nothing more is asked, and the session names the missing criterion and the stories that wait until a person writes it.'],
+    [SKILL, 'A gap answered *Accept the gaps as written* or *Split the story as proposed* writes no `AC-n` and ends the same way: that gap is not asked again.'],
     [SKILL, 'Once the criterion says it, the contract is reviewed again, though the section is unchanged.'],
   ],
   'a kept line that nothing else can mend': [

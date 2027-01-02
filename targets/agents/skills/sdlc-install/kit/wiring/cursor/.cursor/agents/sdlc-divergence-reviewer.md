@@ -273,7 +273,8 @@ says a decision is needed.
    criterion the row names. One that no criterion words, or that the file words differently from the
    criterion, is a BLOCKER. So is any sentence of the file, in the table or in a section after it, that says
    what the user sees or gets (a cap, a default, a hidden state, a dropped behaviour, who may do it) when no
-   `AC-n` of a story of the plan says it.
+   `AC-n` of a story of the plan says it. A row that does not name the criterion, while an `AC-n` of a story of the
+   plan words the name the same way, is a NOTE that names that `AC-n`, not a BLOCKER.
 
 An answer a person gave on a line, which `### Changes` may cite, excuses no finding of checks 1 to 6, whether it kept
 the line or worded it: each stays a BLOCKER until what it names is mended.
