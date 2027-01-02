@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execSync, spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -313,4 +313,125 @@ test('red-test-TC-1: every HARNESS.md names its skills-dir, and none where the s
     }
   }
   assert.equal(skillsDirLine(readFileSync(join(ROOT, 'plugin', 'HARNESS.md'), 'utf8')), 'none (the skills are installed outside the repo).')
+})
+
+// LWY-537.1: the OpenCode slash commands. The build derives one command file per skill directory of
+// plugin/skills/ that holds a SKILL.md, and writes them under .opencode/commands/leeway-sdlc/ in the kit's
+// opencode wiring (design: docs/archive/lwy-537-give-opencode-a-slash-command-per-skill.md, sections 1 and 5).
+// The skill list is derived here the same way the build derives it, never a constant, so a skill added,
+// renamed or dropped moves the pins with it.
+const SKILLS_DIR = join(ROOT, 'plugin', 'skills')
+const skillDirs = () =>
+  readdirSync(SKILLS_DIR)
+    .filter((n) => statSync(join(SKILLS_DIR, n)).isDirectory() && existsSync(join(SKILLS_DIR, n, 'SKILL.md')))
+    .sort()
+// The description parse skill-descriptions.test.mjs uses: the value of the single-line frontmatter `description:`.
+const descriptionAt = (path) => /^---\r?\n[\s\S]*?^description: (.*)$/m.exec(readFileSync(path, 'utf8'))?.[1]
+const COMMANDS_ROOT = join(KIT, 'wiring', 'opencode', '.opencode', 'commands')
+const NAMESPACE = join(COMMANDS_ROOT, 'leeway-sdlc')
+const relFiles = (dir) =>
+  existsSync(dir)
+    ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? relFiles(join(dir, e.name)).map((r) => `${e.name}/${r}`) : [e.name]))
+    : []
+
+test('red-test-AC-1: every skill directory with a SKILL.md gets exactly one command file, and the namespace holds nothing else', { skip: 'red-test-AC-1: the build does not write the command files yet, so the namespace holds none' }, () => {
+  assert.ok(existsSync(NAMESPACE), `${NAMESPACE}: no command files are built yet`)
+  // Set equality: a stray file inside the namespace — a directory without a SKILL.md, a doubled file — fails it.
+  assert.deepEqual(relFiles(NAMESPACE).sort(), skillDirs().map((n) => `${n}.md`), 'one .md per skill directory that holds a SKILL.md, nothing more: no skill left out, none doubled, no stray file, no recursion below leeway-sdlc/')
+  assert.deepEqual(readdirSync(COMMANDS_ROOT), ['leeway-sdlc'], 'nothing is written outside leeway-sdlc/')
+})
+
+test('red-test-TC-2: each command file carries the skill own description, character for character', { skip: 'red-test-TC-2: the command files do not exist yet, so nothing carries the skill description' }, () => {
+  for (const name of skillDirs()) {
+    const file = join(NAMESPACE, `${name}.md`)
+    assert.ok(existsSync(file), `${file}: no command file for the ${name} skill`)
+    assert.equal(descriptionAt(file), descriptionAt(join(SKILLS_DIR, name, 'SKILL.md')), `${file}: the menu description is not the skill own, verbatim`)
+  }
+})
+
+test('red-test-TC-1: the opencode wiring holds a command path per skill, and nothing outside the plugin, the agents and the namespace', { skip: 'red-test-TC-1: the wiring does not hold the command paths yet' }, () => {
+  const rels = relFiles(join(KIT, 'wiring', 'opencode')).sort()
+  const allowed = (p) =>
+    p === '.opencode/plugins/leeway-sdlc.js' ||
+    /^\.opencode\/agents\/[^/]+\.md$/.test(p) ||
+    /^\.opencode\/commands\/leeway-sdlc\/[^/]+\.md$/.test(p)
+  assert.deepEqual(rels.filter((p) => !allowed(p)), [], 'a generated path outside the guard plugin, the agents and the leeway-sdlc namespace')
+  const missing = skillDirs().filter((n) => !rels.includes(`.opencode/commands/leeway-sdlc/${n}.md`))
+  assert.deepEqual(missing, [], 'the wiring does not hold a command path for every skill')
+})
+
+test('red-test-TC-3: each command file body is the design template, byte for byte', { skip: 'red-test-TC-3: the command files do not exist yet, so no body carries the template' }, () => {
+  for (const name of skillDirs()) {
+    const file = join(NAMESPACE, `${name}.md`)
+    assert.ok(existsSync(file), `${file}: no command file for the ${name} skill`)
+    const text = readFileSync(file, 'utf8')
+    const end = text.indexOf('\n---\n', 4)
+    assert.ok(end >= 0, `${file}: no frontmatter closing the description block`)
+    assert.equal(
+      text.slice(end + 5),
+      `Load the \`${name}\` skill with the skill tool, and carry on as it says for the task at hand. Its argument, unchanged:\n$ARGUMENTS\n`,
+      `${file}: the body is not section 1 of the design, byte for byte`,
+    )
+  }
+})
+
+test('red-test-TC-4: the five other generated rows are byte for byte what they were, with or without the skills argument', { skip: 'red-test-TC-4: the build change is not in yet; this guard pins the bytes the change must not alter' }, () => {
+  // The real agents, parsed as build-targets.mjs parses them: the committed wiring files are built from them.
+  const agents = readdirSync(join(ROOT, 'plugin', 'agents'))
+    .filter((n) => n.endsWith('.md'))
+    .sort()
+    .map((n) => {
+      const text = readFileSync(join(ROOT, 'plugin', 'agents', n), 'utf8').replace(/\r\n/g, '\n')
+      const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text)
+      assert.ok(m, `${n}: no frontmatter`)
+      const front = Object.fromEntries(
+        m[1].split('\n').map((l) => {
+          const i = l.indexOf(':')
+          return [l.slice(0, i).trim(), l.slice(i + 1).trim()]
+        }),
+      )
+      const tools = (front.tools ?? '').split(',').map((t) => t.trim())
+      return { name: front.name, description: front.description, readOnly: !tools.includes('Edit') && !tools.includes('Write'), body: m[2] }
+    })
+  const stubSkills = [{ name: 'run', description: 'Run a Leeway ref through the implement-review loop.' }]
+  const version = JSON.parse(readFileSync(join(ROOT, 'plugin', '.claude-plugin', 'plugin.json'), 'utf8')).version
+  // The preview notice every non-OpenCode harness carries, byte for byte as build-targets.mjs writes it.
+  const notice =
+    '> **Tested with Claude Code only.** Support for other agents is built in but has not been verified yet. ' +
+    'Verified support will come later. If you run into an issue, let us know: https://github.com/leeway-run/leeway-sdlc/issues'
+  for (const t of TARGETS.filter((t) => t.id !== 'opencode')) {
+    assert.equal(
+      harness(t, version, notice, stubSkills),
+      readFileSync(join(KIT, 'harness', `${t.id}.md`), 'utf8'),
+      `${t.id}: the generated harness is not the bytes it was before the skills argument`,
+    )
+    const wired = t.wiring(agents, stubSkills)
+    assert.deepEqual(Object.keys(wired).sort(), Object.keys(t.wiring(agents)).sort(), `${t.id}: the wiring keys changed with the skills argument`)
+    for (const [path, content] of Object.entries(wired)) {
+      assert.equal(content, readFileSync(join(KIT, 'wiring', t.id, path), 'utf8'), `${t.id} ${path}: the generated wiring is not the bytes it was before the skills argument`)
+    }
+  }
+})
+
+// The generator check on a command file, the way it does for every generated file (TC-6): a hand edit fails
+// --check and is named, and the restored file checks clean again.
+test('red-test-TC-6: build-targets --check fails on a hand edit of a generated command file, and names it', { skip: 'red-test-TC-6: the build does not write the command files yet, so there is none to hand edit' }, () => {
+  const copy = mkdtempSync(join(tmpdir(), 'leeway-handedit-cmd-'))
+  try {
+    for (const d of ['scripts', 'plugin', 'targets', 'agent-setup']) cpSync(join(ROOT, d), join(copy, d), { recursive: true })
+    const script = join(copy, 'scripts', 'build-targets.mjs')
+    const run = (...a) => spawnSync(process.execPath, [script, ...a], { cwd: copy, encoding: 'utf8' })
+    assert.equal(run().status, 0, 'the copy builds')
+    const file = join(copy, 'targets', 'agents', 'skills', 'sdlc-install', 'kit', 'wiring', 'opencode', '.opencode', 'commands', 'leeway-sdlc', 'run.md')
+    assert.ok(existsSync(file), 'the build does not write the command files, so there is no command file to hand edit')
+    const original = readFileSync(file, 'utf8')
+    writeFileSync(file, original + '\nhand edit\n')
+    const r = run('--check')
+    assert.equal(r.status, 1)
+    assert.match(r.stderr, /commands\/leeway-sdlc\/run\.md/)
+    writeFileSync(file, original)
+    assert.equal(run('--check').status, 0, 'restored: a fresh build checks clean')
+  } finally {
+    rmSync(copy, { recursive: true, force: true })
+  }
 })

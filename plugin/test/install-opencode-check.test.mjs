@@ -55,15 +55,24 @@ test('where it cannot verify through the agent, it says what it could not verify
   assert.match(step7, /Confirm at least that the file at `\.opencode\/plugins\/leeway-sdlc\.js` is the V2 shape \(`Plugin\.define` with a `setup`, not a function returning `tool\.execute\.before`\)/);
 });
 
-test('the wiring list keeps the two OpenCode paths the build writes', () => {
+// LWY-537.1: the pin grows with the build — the agents' path, the guard plugin's, and the command paths
+// derived from the stub (design section 2), so it keeps proving what the build writes. The stub is a real
+// plugin skill, so its derived command path is one the build writes too; the harness's wiring list is built
+// from the wiring keys, so the committed harness carries it.
+test('red-test-TC-1: the wiring list keeps the OpenCode paths the build writes', { skip: 'red-test-TC-1: the wiring does not hold the command paths yet' }, () => {
   const wiring = /^## Wiring\n([\s\S]*?)(?=^## )/m.exec(harness)?.[1];
   assert.ok(wiring, 'the OpenCode harness has no "## Wiring" section');
   assert.match(wiring, /sdlc-install writes these from `kit\/wiring\/opencode\/`, and sync-repo keeps them current:/);
   assert.match(wiring, /`\.opencode\/plugins\/leeway-sdlc\.js`/);
   assert.match(wiring, /`\.opencode\/agents\/<agent>\.md`/);
+  const stubSkills = [{ name: 'run', description: 'Run a Leeway ref through the implement-review loop.' }];
   assert.deepEqual(
-    Object.keys(opencode.wiring([{ name: '<agent>', description: '', body: '', readOnly: false }])).sort(),
-    ['.opencode/agents/<agent>.md', '.opencode/plugins/leeway-sdlc.js'],
+    Object.keys(opencode.wiring([{ name: '<agent>', description: '', body: '', readOnly: false }], stubSkills)).sort(),
+    ['.opencode/agents/<agent>.md', '.opencode/commands/leeway-sdlc/run.md', '.opencode/plugins/leeway-sdlc.js'],
+  );
+  assert.ok(
+    wiring.includes('`.opencode/commands/leeway-sdlc/run.md`'),
+    'the generated harness wiring list does not carry the command paths',
   );
 });
 

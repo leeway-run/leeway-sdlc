@@ -166,3 +166,17 @@ test('no second wait script exists: the OpenCode harness runs the kit\'s wait-an
   assert.match(harness(opencode, 'x', ''), /wait-answer:\*\* `node \.sdlc\/kit\/scripts\/wait-answer\.mjs`/);
   assert.doesNotMatch(openHarness, /opencode-wait|wait-answer-opencode/i);
 });
+
+// LWY-537.1, TC-5: the claim waits for the probe. Until docs/targets/opencode.md records the listing and the
+// run, the row's commands text states the slash commands as UNVERIFIED (B7). LWY-537.2 changes this pin in the
+// same commit as the record, and the mark comes off with it (B8, design sections 4 and 5).
+test('red-test-TC-5: the row states the slash commands UNVERIFIED until the page records them', { skip: 'red-test-TC-5: the row does not state the slash commands yet, and the page holds no record' }, () => {
+  // The page holds no slash-command record today, so the claim must wait: no verified claim outruns its probe.
+  assert.doesNotMatch(page, /slash commands?/i);
+  assert.match(opencode.commands, /invoked by name/);
+  assert.match(opencode.commands, /\/leeway-sdlc\//);
+  assert.match(opencode.commands, /UNVERIFIED/);
+  // The generated harness carries the row text, mark and all, as it carries every other field of the row.
+  assert.ok(flat(openHarness).includes(flat(opencode.commands)), "the generated harness does not carry the row's commands text");
+  assert.match(openHarness, /^- \*\*commands:\*\*/m);
+});
