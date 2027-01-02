@@ -4,7 +4,7 @@ Every name two stories of this release share, written once. A story's design doc
 name and do not restate it. A change is made here first, naming the stories that read the changed name.
 
 Stories: LWY-265 (report per story, compound rules), LWY-416 (shared contract), LWY-417 (seam review), LWY-418
-(departures), LWY-419 (checklist rows), LWY-420 (design review), LWY-421 (planning order), LWY-422 (decided QUESTIONs), LWY-440 (the project's plan in place of a Plan record), LWY-473 (escalations for a person who hasn't seen the code), LWY-508 (an issue's own plan and the versions of every plan, built in `leeway-run/leeway`), LWY-506 (design docs are written to Leeway), LWY-437 (the small reads, built in `leeway-run/leeway`), LWY-478 (the plugin uses them), LWY-491 (wrong versions a test lets through), LWY-493 (the tests a change can affect), LWY-494 (a review that fails only on the docs), LWY-507 (a departure a person already decided). Plan record: LWY-424.
+(departures), LWY-419 (checklist rows), LWY-420 (design review), LWY-421 (planning order), LWY-422 (decided QUESTIONs), LWY-440 (the project's plan in place of a Plan record), LWY-473 (escalations for a person who hasn't seen the code), LWY-508 (an issue's own plan and the versions of every plan, built in `leeway-run/leeway`), LWY-506 (design docs are written to Leeway), LWY-437 (the small reads, built in `leeway-run/leeway`), LWY-478 (the plugin uses them), LWY-491 (wrong versions a test lets through), LWY-493 (the tests a change can affect), LWY-494 (a review that fails only on the docs), LWY-507 (a departure a person already decided), LWY-537 (a slash command per skill in OpenCode). Plan record: LWY-424.
 
 Abbreviations: **PI** `plugin/skills/plan-implementation/SKILL.md`, **SF** `plugin/skills/shape-feature/SKILL.md`,
 **GC** `plugin/skills/shape-feature/references/gap-checklist.md`, **DR** `plugin/agents/sdlc-divergence-reviewer.md`,
@@ -169,7 +169,7 @@ not an account of coverage.
 Most stories edit PI or DR, and each edit regenerates `targets/agents/`. So the stories are built one
 after another, each story blocked by the one before it:
 
-LWY-265 → LWY-418 → LWY-416 → LWY-420 → LWY-417 → LWY-422 → LWY-421 → LWY-440 → LWY-473 → LWY-478 → LWY-493 → LWY-494 → LWY-491 → LWY-508 → LWY-506 → the release chore (LWY-439). LWY-437 is built in `leeway-run/leeway` before LWY-478. LWY-507 was a fix of its own, merged on 2026-12-31. LWY-508 is built in `leeway-run/leeway` and is on the server before LWY-506 is tested.
+LWY-265 → LWY-418 → LWY-416 → LWY-420 → LWY-417 → LWY-422 → LWY-421 → LWY-440 → LWY-473 → LWY-478 → LWY-493 → LWY-494 → LWY-491 → LWY-508 → LWY-506 → LWY-537 → the release chore (LWY-439). LWY-437 is built in `leeway-run/leeway` before LWY-478. LWY-507 was a fix of its own, merged on 2026-12-31. LWY-508 is built in `leeway-run/leeway` and is on the server before LWY-506 is tested.
 
 LWY-419 edits only GC and its generated copies and is blocked by nothing; the release chore waits on it too.
 
@@ -224,6 +224,7 @@ The names above, in the table form LWY-416 requires of every shared contract.
 | error `invalid_plan` | error code: the text is over the limit; nothing is written | LWY-508 | LWY-506 |
 | the section `## Shared contract` of a plan, with `### Names` and `### Changes`, and the fingerprint of that section | section, value | LWY-506 | LWY-416, LWY-417, LWY-421 |
 | the prompt lines `design: …` and `contract: …` | input lines | LWY-506 | LWY-417, LWY-420 |
+| the generated command files `.opencode/commands/leeway-sdlc/<skill>.md` and the command names `/leeway-sdlc/<skill>` | generated file paths, command names | LWY-537 | none in this release |
 
 ## Changes
 
@@ -265,3 +266,4 @@ The names above, in the table form LWY-416 requires of every shared contract.
 - 2026-12-31, after the review LWY-424 c155: LWY-507's decided line and `# Departure decided` were added to the departure rules; what the planner does with a design out of rounds, what it may change in a plan's body and which stories get a contract are pointed to and no longer said here; `"reader"`, the fingerprint of `issue.read`, six stories and the build order were brought up to date. Nothing built changes. Read by LWY-416, LWY-417, LWY-420, LWY-421, LWY-422, LWY-440, LWY-478, LWY-506, LWY-507, LWY-508.
 - 2026-12-31, after the review LWY-424 c156: a row for the `version` that `plan.edit` and `project.get` gain; which projects keep the contract as a file is no longer said here; LWY-416 and LWY-421 read the section `## Shared contract`; LWY-473 is in the list of stories. Read by LWY-416, LWY-417, LWY-421, LWY-440, LWY-506.
 - 2026-12-31, after LWY-506's plan-gate review (c24): LWY-506 reads the mode `seams` and the word `mode` in the delegation. No name changes and nothing built changes. Read by LWY-417, LWY-420, LWY-422, LWY-506.
+- 2027-01-02: LWY-537 was added to the release after LWY-506, with its names: the command files the kit's `wiring/opencode/` generates under `.opencode/commands/leeway-sdlc/`, and the command names they register. Read by no other story.
