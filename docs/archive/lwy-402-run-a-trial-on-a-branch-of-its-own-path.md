@@ -100,7 +100,8 @@ applies to it.
 - **Before the process is written**, the stored definition (`process get`) goes whole into a comment on the setup issue opening
   `# Process before the trial`, naming `M`. Where a version between `M` and `N` is a trial that was not kept and its issue has
   that comment, this trial's comment repeats that one's definition, so it is always the process of the setup in use.
-- The five first steps of the setup issue are moved as on any trial; no step is added. The story, its branch and the question are
+- The five first steps of the setup issue are moved as on any trial; no step is added, and the setup issue is not marked `done`
+  while `.6` and `.7` are open. The story, its branch and the question are
   a first trial's.
 
 **While it runs** the product has one process, the trial's, for everybody: Leeway holds one per product. The closing summary
