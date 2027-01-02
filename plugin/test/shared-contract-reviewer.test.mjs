@@ -408,6 +408,11 @@ test('D50: rule 6, a name the user sees is quoted from a criterion', () => {
   inRule(6, 'A name the user sees is quoted from an acceptance criterion the row names.');
 });
 
+test('D50a: rule 6, only the reference missing is a NOTE that names the criterion', () => {
+  inRule(6, 'A row that does not name the criterion, while an `AC-n` of a story of the plan words the name the same ' +
+    'way, is a NOTE that names that `AC-n`, not a BLOCKER.');
+});
+
 const UNWORDED = 'One that no criterion words, or that the file words differently from the criterion, is a BLOCKER.';
 
 test('D13a: rule 6, a name no criterion words that way is a BLOCKER, whole', () => {
