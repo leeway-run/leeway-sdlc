@@ -199,9 +199,9 @@ With `no`, or no line, review as today. With `Checked for gaps: yes` in your pro
 brief's *Checked for gaps*. Its wrong versions are in the copy, at the path your prompt gives. The copy is not the work,
 so a change there edits no code. Change no file of the worktree for the list.
 
-Where there is no copy at that path (no `<copy>/.git`), no row that names a wrong version has its patch: that is one
-finding for all of them. Say so under *Not examined* too, rerun no row, and still look for what the list misses, with no
-wrong version of your own. With the copy there:
+Where there is no copy at that path (no `<copy>/.git`), that is no finding and no reason to FAIL. Say under *Not
+examined* that the copy was missing and the builder's list was not checked, and finish the review: rerun no row, and
+still look for what the list misses, with no wrong version of your own. With the copy there:
 
 - Compare the tests in the copy with those of the commit: only skip markers may differ. A test that differs in more
   than that is a finding.
