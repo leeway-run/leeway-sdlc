@@ -57,13 +57,17 @@ one list: for each skill directory, the name and the single-line frontmatter `de
 
 - `scripts/targets.mjs`: `wiring(agents)` becomes `wiring(agents, skills)`, and `harness(t, version, notice)` becomes
   `harness(t, version, notice, skills)`. Only the opencode row's body uses `skills`: it maps each skill to
-  `.opencode/commands/leeway-sdlc/<skill>.md` with the content of section 1. The other six rows take the extra argument
-  and ignore it; their wiring and harnesses stay byte for byte what they are.
+  `.opencode/commands/leeway-sdlc/<skill>.md` with the content of section 1. The other five rows take the extra
+  argument and ignore it; their wiring and harnesses stay byte for byte what they are. Claude Code has no row — its
+  harness and wiring are the plugin itself — and is untouched.
 - The harness's "## Wiring" list is built from the wiring keys (`Object.keys(t.wiring(...))` in `harness()`), so the
   seven command paths join the agents and the guard plugin there without a second source.
-- The call sites of `harness()` — `scripts/build-targets.mjs` and the tests that import it
-  (`plugin/test/bin-wrappers.test.mjs`, `plugin/test/harness-opencode.test.mjs`) — pass the list, the real one in the
-  build, a stub in a test that needs no commands.
+- The call sites of `wiring()` and `harness()` — `scripts/build-targets.mjs`, the tests that import it
+  (`plugin/test/bin-wrappers.test.mjs`, `plugin/test/harness-opencode.test.mjs`) and
+  `plugin/test/install-opencode-check.test.mjs`, whose "the wiring list keeps the two OpenCode paths the build writes"
+  calls `opencode.wiring(...)` with one argument and deep-equals the keys — pass the list, the real one in the build, a
+  stub in a test that needs no commands. The wiring pin's expectation grows with the build: the agents' path, the guard
+  plugin's, and the command paths derived from the stub, so it keeps proving what the build writes.
 - The opencode row's `commands` field gains the slash names beside "invoked by name", marked UNVERIFIED the way every
   mechanism no probe has shown is (the row's own comment at the head of `targets.mjs`, and
   `plugin/test/harness-opencode.test.mjs`, which holds the line: every mechanism a harness states is one
@@ -104,10 +108,14 @@ harness states the commands as UNVERIFIED, so no claim outruns its probe.
 
 ## 5. Tests
 
-- `scripts/build-targets.test.mjs` gains the pins of section 1: the built kit's `wiring/opencode/.opencode/commands/leeway-sdlc/`
-  holds exactly one `.md` per skill directory of `plugin/skills/`, no file outside the `leeway-sdlc/` directory; each
-  file's frontmatter description equals the skill's own; each body names the skill ID and `$ARGUMENTS`. The existing
-  "the committed package is what the build produces" pin covers regeneration.
+- `scripts/build-targets.test.mjs` gains the pins of section 1, as set equality: the built kit's
+  `wiring/opencode/.opencode/commands/leeway-sdlc/` contents deep-equal exactly the skill directories' `.md` files —
+  one per directory of `plugin/skills/` that holds a `SKILL.md`, nothing more, so a stray file inside the namespace for
+  a directory without a `SKILL.md` fails the pin (B2) and none is doubled (AC-1); each file's frontmatter description
+  equals the skill's own; each body equals the template of section 1 byte for byte. The existing "the committed package
+  is what the build produces" pin covers regeneration.
+- `plugin/test/install-opencode-check.test.mjs`'s wiring pin passes the stub skills list and expects the keys the build
+  writes — the agents' path, the guard plugin's, and the derived command paths (section 2's call-sites bullet).
 - `plugin/test/harness-opencode.test.mjs`: the row's `commands` claim is on the probe page, or UNVERIFIED; the pin
   changes with LWY-537.2's commit, in the same commit, the way the contract's "Pins that bite" requires.
 - Every task keeps the lanes green (the contract, "Tests every task must keep green"): the test lane,
@@ -138,8 +146,9 @@ LWY-439 (the release chore) waits on LWY-537, so it cannot ship without both.
   skills slash commands natively, if it ever does, the wrappers drop and this story's files go with them (the story's
   out of scope).
 - **The signature change touches every row's call site, one row's body.** `wiring(agents, skills)` is passed the list
-  the build already computes; the six other rows ignore it. The alternative — a command list constant inside the
-  opencode row — would drift from `plugin/skills/` the first skill is added.
+  the build already computes; the five other generated rows ignore it, and Claude Code, which has no row, is untouched.
+  The alternative — a command list constant inside the opencode row — would drift from `plugin/skills/` the first skill
+  is added.
 
 ## Hazards
 
@@ -159,10 +168,10 @@ LWY-439 (the release chore) waits on LWY-537, so it cannot ship without both.
 | Rule | Where in the code | Condition | The check in which only it fails | Task |
 |---|---|---|---|---|
 | a command file exists | built here, targets.mjs opencode row | a directory of `plugin/skills/` holds a `SKILL.md` | B1 | LWY-537.1 |
-| | | the directory is not a skill directory | B2 (no file) | LWY-537.1 |
+| | | the directory is not a skill directory | B2: the set equality — a stray file inside the namespace fails it | LWY-537.1 |
 | the description shown | built here, targets.mjs opencode row | the skill's frontmatter description is the file's, verbatim | B3 | LWY-537.1 |
 | the namespace | built here, targets.mjs opencode row | every path is under `.opencode/commands/leeway-sdlc/` | B4 | LWY-537.1 |
-| the body | built here, targets.mjs opencode row | it names the skill ID and `$ARGUMENTS`, and adds no behaviour | B5 | LWY-537.1 |
+| the body | built here, targets.mjs opencode row | it names the skill ID and `$ARGUMENTS`, and adds no behaviour | B5: the body equals section 1's template byte for byte | LWY-537.1 |
 | the other agents' wiring | built here, targets.mjs | their rows ignore the skills argument | B6: byte for byte what they are | LWY-537.1 |
 | the claim on the page | built here, harness text | before LWY-537.2's record: UNVERIFIED | B7 | LWY-537.1 |
 | | | after the record: the page holds the listing and the run | B8 | LWY-537.2 |
@@ -184,8 +193,8 @@ LWY-439 (the release chore) waits on LWY-537, so it cannot ship without both.
 
 | Item | Owner, or why it is unaffected |
 |---|---|
-| the six other agent rows in `scripts/targets.mjs` | they ignore the skills argument; their generated files are byte for byte what they are (B6) |
-| the `harness()` signature's call sites | `build-targets.mjs`, `bin-wrappers.test.mjs`, `harness-opencode.test.mjs` pass the list or a stub, in LWY-537.1's commit |
+| the five other generated rows in `scripts/targets.mjs`, and Claude Code's own files | they ignore the skills argument; their generated files are byte for byte what they are (B6), and Claude Code has no row |
+| the `wiring()` and `harness()` call sites | `build-targets.mjs`, `bin-wrappers.test.mjs`, `harness-opencode.test.mjs`, `install-opencode-check.test.mjs` pass the list or a stub, in LWY-537.1's commit |
 | the generated kit wiring tree, `targets/agents/` | LWY-537.1 regenerates and commits; `--check` holds it |
 | the opencode row's `commands` field, in the harness and the package docs | LWY-537.1 adds the UNVERIFIED text; LWY-537.2 takes the mark off with the record |
 | `docs/targets/opencode.md` | LWY-537.2 adds the probe section; the page's other records are untouched |
