@@ -28,9 +28,16 @@ const rules = {
   'a kept line: an acceptance criterion that differs': [
     [SKILL, 'An `AC-n` that differs from it goes out as a departure on that story ("The departures").'],
   ],
-  'a kept line is excused the product point alone': [
-    [SKILL, "The answer excuses a finding of check 6 of the contract's review, the product point, and no other: a finding of checks 1 to 5 on a kept line stays a BLOCKER."],
-    [REVIEWER, 'A finding of checks 1 to 5 stays a BLOCKER, whatever was answered.'],
+  'a kept line excuses no finding': [
+    [SKILL, "The answer excuses no finding of the contract's review: each stays a BLOCKER until what it names is mended."],
+    [REVIEWER, 'An answer a person gave on a line, which `### Changes` may cite, excuses no finding of checks 1 to 6, whether it kept the line or worded it: each stays a BLOCKER until what it names is mended.'],
+  ],
+  'a kept line with a product point waits for the criterion': [
+    [SKILL, 'A product point on a kept line is mended once an `AC-n` of the story it concerns says the same.'],
+    [SKILL, 'Where an `AC-n` says it otherwise, that is the departure above.'],
+    [SKILL, 'Where no `AC-n` says it, it goes the way "It holds no product decision" gives, as a product gap (step 1) on that story.'],
+    [SKILL, 'A type without `shape` has no PO to word it: nothing more is asked, and the session names the missing criterion and the stories that wait until a person writes it.'],
+    [SKILL, 'Once the criterion says it, the contract is reviewed again, though the section is unchanged.'],
   ],
   'a kept line that nothing else can mend': [
     [SKILL, 'Where only a change to that line would mend it (two writers, a wrong ref, a reader the row does not hold, an `AC-n` whose wording the person keeps), the contract, or at the plan gate the story, stays returned.'],
@@ -38,11 +45,6 @@ const rules = {
   ],
   'no review of what nobody changed': [
     [SKILL, "No review runs again for it while the section and the stories' bodies are unchanged."],
-  ],
-  "a person's answer is read by the contract's review": [
-    [REVIEWER, 'Where a line under `### Changes` cites an answer as `<ref> eN`, and that escalation asked the point of your finding and a person answered it ("When an answer is a person\'s"), a finding of check 6 that would change the line that answer kept or worded is a NOTE, never a BLOCKER.'],
-    [REVIEWER, 'You may read that one escalation, and nothing else of that issue.'],
-    [SKILL, 'Paste too each escalation `### Changes` cites: its question, options and answer, with its `by.actor` and its note.'],
   ],
   'a later change that would reword such a line': [
     [SKILL, 'A change that would reword or drop such a line is asked the same way.'],
@@ -85,3 +87,11 @@ for (const [name, pins] of Object.entries(rules)) {
     for (const [text, words] of pins) assert.ok(text.includes(words), `does not say: ${words}`);
   });
 }
+
+test("no answer turns a finding of the contract's review into a NOTE", () => {
+  const mode = REVIEWER.slice(REVIEWER.indexOf('## Mode contract:'), REVIEWER.indexOf('## Mode design:'));
+  assert.doesNotMatch(mode, /a finding[^.]* is a NOTE/);
+  assert.doesNotMatch(mode, /read that one escalation/);
+  assert.doesNotMatch(SKILL, /answer excuses a finding/);
+  assert.doesNotMatch(SKILL, /Paste too each escalation `### Changes` cites/);
+});
