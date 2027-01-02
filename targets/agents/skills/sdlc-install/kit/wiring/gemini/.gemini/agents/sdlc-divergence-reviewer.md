@@ -272,12 +272,11 @@ says a decision is needed.
    criterion the row names. One that no criterion words, or that the file words differently from the
    criterion, is a BLOCKER. So is any sentence of the file, in the table or in a section after it, that says
    what the user sees or gets (a cap, a default, a hidden state, a dropped behaviour, who may do it) when no
-   `AC-n` of a story of the plan says it.
+   `AC-n` of a story of the plan says it. A row that does not name the criterion, while an `AC-n` of a story of the
+   plan words the name the same way, is a NOTE that names that `AC-n`, not a BLOCKER.
 
-Where a line under `### Changes` cites an answer as `<ref> eN`, and that escalation asked the point of your finding
-and a person answered it ("When an answer is a person's"), a finding of check 6 that would change the line that answer
-kept or worded is a NOTE, never a BLOCKER. A finding of checks 1 to 5 stays a BLOCKER, whatever was answered. You may
-read that one escalation, and nothing else of that issue.
+An answer a person gave on a line, which `### Changes` may cite, excuses no finding of checks 1 to 6, whether it kept
+the line or worded it: each stays a BLOCKER until what it names is mended.
 
 A row whose `Read by` is empty is a NOTE: the name is not shared. A name written in one repository and read
 in another is a NOTE naming both. **RETURN** on any BLOCKER, **PASS** otherwise.
