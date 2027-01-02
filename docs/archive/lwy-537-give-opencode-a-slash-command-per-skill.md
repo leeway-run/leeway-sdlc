@@ -63,10 +63,11 @@ one list: for each skill directory, the name and the single-line frontmatter `de
 - The harness's "## Wiring" list is built from the wiring keys (`Object.keys(t.wiring(...))` in `harness()`), so the
   seven command paths join the agents and the guard plugin there without a second source.
 - The call sites of `wiring()` and `harness()` — `scripts/build-targets.mjs`, the tests that import it
-  (`plugin/test/bin-wrappers.test.mjs`, `plugin/test/harness-opencode.test.mjs`) and
-  `plugin/test/install-opencode-check.test.mjs`, whose "the wiring list keeps the two OpenCode paths the build writes"
-  calls `opencode.wiring(...)` with one argument and deep-equals the keys — pass the list, the real one in the build, a
-  stub in a test that needs no commands. The wiring pin's expectation grows with the build: the agents' path, the guard
+  (`plugin/test/bin-wrappers.test.mjs`, `plugin/test/harness-opencode.test.mjs`, and
+  `scripts/build-targets.test.mjs`, whose two existing `harness(t, 'x', '')` calls iterate every row including
+  opencode), and `plugin/test/install-opencode-check.test.mjs`, whose "the wiring list keeps the two OpenCode paths the
+  build writes" calls `opencode.wiring(...)` with one argument and deep-equals the keys — pass the list, the real one in
+  the build, a stub in a test that needs no commands, as their calls require. The wiring pin's expectation grows with the build: the agents' path, the guard
   plugin's, and the command paths derived from the stub, so it keeps proving what the build writes.
 - The opencode row's `commands` field gains the slash names beside "invoked by name", marked UNVERIFIED the way every
   mechanism no probe has shown is (the row's own comment at the head of `targets.mjs`, and
@@ -194,7 +195,7 @@ LWY-439 (the release chore) waits on LWY-537, so it cannot ship without both.
 | Item | Owner, or why it is unaffected |
 |---|---|
 | the five other generated rows in `scripts/targets.mjs`, and Claude Code's own files | they ignore the skills argument; their generated files are byte for byte what they are (B6), and Claude Code has no row |
-| the `wiring()` and `harness()` call sites | `build-targets.mjs`, `bin-wrappers.test.mjs`, `harness-opencode.test.mjs`, `install-opencode-check.test.mjs` pass the list or a stub, in LWY-537.1's commit |
+| the `wiring()` and `harness()` call sites | `build-targets.mjs`, `bin-wrappers.test.mjs`, `harness-opencode.test.mjs`, `build-targets.test.mjs` (its two existing `harness()` calls), `install-opencode-check.test.mjs` pass the list or a stub, in LWY-537.1's commit |
 | the generated kit wiring tree, `targets/agents/` | LWY-537.1 regenerates and commits; `--check` holds it |
 | the opencode row's `commands` field, in the harness and the package docs | LWY-537.1 adds the UNVERIFIED text; LWY-537.2 takes the mark off with the record |
 | `docs/targets/opencode.md` | LWY-537.2 adds the probe section; the page's other records are untouched |
