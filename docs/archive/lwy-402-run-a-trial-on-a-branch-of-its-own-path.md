@@ -21,6 +21,8 @@ repo's `docs/archive/lwy-393-a-product-s-setup-is-saved-in-leeway-and.md`).
 - **LWY-393 e8**: a `setup.update` call moves the state or settles values, never both. Settled values are accepted
   on a version that is `applying` or `applied`.
 - **LWY-398 e1**: Keep opens a pull request and a person merges it.
+- **LWY-398 e11**: a trial can also be started on a product whose setup is finished. The agent runs it in a repo that is already
+  set up, and Drop brings back the setup the product had. "A trial over a setup in use", below.
 - **LWY-408 e2**: the binding's `setup-version:` line and the server's state say which run a paste is.
 
 ## What a trial is, to the plugin
@@ -40,8 +42,9 @@ In `plugin/skills/sdlc-install/SKILL.md`, read from a new file `plugin/skills/sd
 that the skill points to when the setup's start is `trial`:
 
 - **The branch.** "Commit the setup" uses `answers.trial.branch` in place of `chore/leeway-sdlc-setup`, made with
-  `git switch -c` from the integration branch's head. A branch of that name that already exists and was not made by
-  this install (it has no `.sdlc/leeway.md` naming this product) stops the install with a question on the setup
+  `git switch -c` from the integration branch's head. A branch of that name that already exists is this
+  install's only when its `.sdlc/leeway.md` names this product and this version. One left by an earlier trial whose head is in
+  the integration branch is deleted (`git branch -d`) and cut anew. Any other stops the install with a question on the setup
   issue; nothing is overwritten.
 - **Never the integration branch.** No commit, no `git switch` back and no push to it. The install pushes nothing,
   as today (`SKILL.md:480`).
@@ -83,12 +86,52 @@ In `plugin/skills/run/SKILL.md`, one rule under "Worktrees" and one at the story
   escalation on the setup issue (`"type": "clarification"`, options *Keep* and *Drop*, no pick), then waits on it
   as "Wait, then carry on" says. The setup issue's ref is `setup.issue` from `setup get`.
 
+## A trial over a setup in use
+
+The product's latest version `N` is a trial, and the integration branch's `.sdlc/leeway.md` has `setup-version: M`, a lower
+number: `setup-mode` says `changed` with `start` `trial` (LWY-171). `SKILL.md` then reads `trial.md`, not
+`changed-setup.md` alone. A first trial, with no `setup-version:` on the integration branch, is as above and none of this
+applies to it.
+
+**The install** is the run of `references/changed-setup.md` (LWY-405) from `M` to `N`, with these differences:
+- It commits on the trial's branch, as "The install on a trial" says, not on `chore/leeway-sdlc-setup-v<N>`, and adds the
+  `trial-branch:` line. The floor and the docs are not written again: the repo has them.
+- `start` and `trial` are not listed as not applied: the trial is what this run does.
+- **Before the process is written**, the stored definition (`process get`) goes whole into a comment on the setup issue opening
+  `# Process before the trial`, naming `M`. Where a version between `M` and `N` is a trial that was not kept and its issue has
+  that comment, this trial's comment repeats that one's definition, so it is always the process of the setup in use.
+- The five first steps of the setup issue are moved as on any trial; no step is added. The story, its branch and the question are
+  a first trial's.
+
+**While it runs** the product has one process, the trial's, for everybody: Leeway holds one per product. The closing summary
+says so. A teammate on the integration branch gets `teammate` from `setup-mode`, not `changed`.
+
+**Keep** is a first trial's. The pull request brings `setup-version: N` and the changed files into the integration branch.
+
+**Drop** brings back the setup in use, after the local branches are gone:
+1. The hook `.git/hooks/pre-push` stays when version `M`'s `unattended` is true: it is that setup's, not the trial's.
+2. The process: when the stored definition differs from the one under `# Process before the trial`, the stored one is first put
+   in a comment opening `# Process of the trial`, so a change a person made meanwhile is not lost, and then the earlier one is
+   written and read back. On `process_in_use` nothing more is written in Leeway: one question on the setup issue names the refs,
+   with the options *I have moved them: try again* and *Keep the trial's process*.
+3. `settled.trial.kept: false`, the comment, step `.7` and the setup issue `done`, as for a first trial.
+4. `setup save` with version `M`'s answers, `start` written as `existing-repo` when it is `trial` or `new-project`, and without
+   `trial` and `vision`. This is the next version, `N+1`. Then `setup update` to `applying`, `settled.mix` copied from `M` when it
+   has one, and `applied`; a comment on its issue says version `M` is back and that the repo needs no change; and that issue
+   `done`. Nothing is committed: the integration branch still says `M`, and `setup-mode` reads the two as the same setup.
+   When the latest version is no longer the trial, somebody saved a setup meanwhile: step 4 is left out, and the comment says so.
+
+Each step reads before it writes, so a paste after a stop goes on with what is missing: a comment that is there is not posted
+twice, and a latest version above `N` means the save is done.
+
 ## Acting on the answer
 
 One section in `references/trial.md`, "Keep or Drop", read by `run` (the agent that waited) and by `sdlc-install`
 (the paste after a stop). The install reaches it when the setup's start is `trial`, the binding's `setup-version:`
 is the applied version, and the escalation on the `# Trial: keep or drop` comment is answered while
-`settled.trial.kept` is still null. Each step reads before it writes, so a second pass writes only what is missing.
+`settled.trial.kept` is still null. It reads the binding from the trial's local branch when the checkout is on another branch,
+and does so before it acts on `setup-mode`'s `teammate`. A Drop that stopped after storing `kept` goes on the same way while
+the latest version is still the trial and a setup was in use. Each step reads before it writes, so a second pass writes only what is missing.
 
 **Keep**
 1. Push the trial branch if its head is not on the remote.
@@ -105,11 +148,12 @@ is the applied version, and the escalation on the `# Trial: keep or drop` commen
 2. `git switch <integration branch>` in the primary checkout, remove the story's worktrees
    (`git worktree remove`), then `git branch -D` the trial branch and each story branch cut from it.
 3. Remove `.git/hooks/pre-push` only when it is byte for byte the template filled with this repo's integration
-   branch. A hook that differs is left, and named.
+   branch, and no setup in use wrote it ("A trial over a setup in use", Drop 1). A hook that differs is left, and named.
 4. List what is left for the person, each with its command: every branch of the trial that is on the remote
    (`git push origin --delete <branch>`) and an open pull request (`gh pr close <n>`). Run none of them.
 5. `setup update` with `settled.trial.kept: false`, and a comment on the setup issue.
-6. Touch nothing in Leeway beyond that: the story, the "Trial" project and the product's process stay.
+6. Touch nothing in Leeway beyond that: the story, the "Trial" project and, after a first trial, the product's process stay.
+   After a trial over a setup in use, that section's Drop runs in place of step 5.
 
 **Nothing in either list runs before the escalation is answered**, and nothing in Drop's list runs on any answer
 but Drop.
@@ -133,8 +177,11 @@ but Drop.
   lists what is on the remote.
 - **Drop deletes with `-D`.** The branches are unmerged by definition. It runs only on the answer Drop, after the
   uncommitted-changes check.
-- **The Leeway side of a dropped trial stays.** The process the install wrote remains the product's (e2). The
+- **The Leeway side of a dropped first trial stays.** The process the install wrote remains the product's (e2). The
   closing comment says so.
+- **The setup in use comes back as a new version.** Every screen and every paste reads the latest version, so saving the old
+  answers again brings them all back with no second rule in the app for "latest, unless it was dropped". The cost is one more
+  version and one more closed issue, and a binding that says `M` while Leeway says `N+1`.
 
 ## Sequence
 
@@ -142,7 +189,8 @@ but Drop.
 2. LWY-402.2: `run` on a live trial: the base, the reported story branch, the one question.
 3. LWY-402.3: Keep and Drop, from `run` and from a re-pasted install. Blocked by 1 and 2.
 
-LWY-402.1 is blocked by LWY-171's task that makes the install read the setup, and LWY-402.3 by LWY-184's resume.
+LWY-402.1 is blocked by LWY-171's task that makes the install read the setup and by LWY-405.3, whose run a trial over a setup in
+use is, and LWY-402.3 by LWY-184's resume.
 
 ## Hazards
 
@@ -161,6 +209,12 @@ LWY-402.1 is blocked by LWY-171's task that makes the install read the setup, an
 | Drop discards a person's uncommitted work | LWY-402.3 | scratch repo with a dirty file: Drop stops, the file is unchanged | R3 |
 | Drop removes a hook the install did not write | LWY-402.3 | scratch repo with a different `pre-push`: it is still there after Drop | R3 |
 | Drop deletes on the remote | LWY-402.3 | text pin: the remote commands are printed, never run; scratch repo with a bare remote, its refs unchanged | R1, R3 |
+| A trial over a setup in use is never run | LWY-402.1 | text pin: `SKILL.md` sends `changed` with `start` `trial` to `trial.md`; a real run in a scratch repo set up at version 1: one commit on the trial branch, `main` unchanged, the version `applied` | R1, R3 |
+| The process of the setup in use is lost | LWY-402.1 | text pin: the `# Process before the trial` comment stands before the process write; a second trial after an unkept one repeats the first one's definition | R1 |
+| A branch left by a kept trial is taken for this one's | LWY-402.1 | text pin: this install's only with this version's number; a merged one is cut anew | R1 |
+| Drop leaves the product on the trial's setup | LWY-402.3 | scratch run over a version 1: after Drop `process get` equals the definition before the trial, and the latest version is `applied` with version 1's answers | R1, R3 |
+| Drop removes the guard of the setup in use | LWY-402.3 | version 1 with `unattended` true: the hook is still there | R1, R3 |
+| Drop overwrites a newer setup | LWY-402.3 | text pin: no save when the latest version is not the trial | R1 |
 | A stopped agent never acts | LWY-402.3 | text pin: the install's "which run this is" has the row for an answered Keep or Drop with `kept` null | R1 |
 
 ## Sweeps

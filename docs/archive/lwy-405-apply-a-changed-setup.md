@@ -22,8 +22,9 @@ It reuses LWY-171's mapping from answers to the process, LWY-401's step reportin
 ## What is compared
 
 `M` is the binding's `setup-version:`, `N` the latest version. The run reads both rows
-(`setup get <KEY> --version <M>` and `--version <N>`) and compares their `answers`. Versions between them are
-never applied and never read.
+(`setup get <KEY> --version=<M>` and `--version=<N>`) and compares their `answers`. Versions between them are
+never applied. They are read for one thing: a trial that was not kept, which left its own process ("After a trial that was not
+kept", below). A bare `--version` is the CLI's own flag and sends nothing, so the number is always written `--version=<N>`.
 
 The comparison is a script, `plugin/scripts/setup-diff.mjs`, with a wrapper `plugin/bin/leeway-sdlc-setup-diff`
 and a copy in the kit, as `raise.mjs` has. `<setup-diff> <answers-M.json> <answers-N.json>` prints one JSON line
@@ -48,7 +49,7 @@ person tuned with `sdlc-tune` since is kept wherever the answers did not change.
 
 In a new file `plugin/skills/sdlc-install/references/changed-setup.md`, read on `mode: "changed"`:
 
-1. **The admin check, which is also the start.** `<cli> setup update <KEY> --version <N> --state applying`.
+1. **The admin check, which is also the start.** `<cli> setup update <KEY> --version=<N> --state applying`.
    `not_found` after a `setup get` that worked means this person may read the setup and not save it: say that
    version N waits for an admin of the product to apply it, write nothing, and carry on as a teammate's run
    against what the repo holds (LWY-404), which writes nothing either (AC-3).
@@ -68,7 +69,14 @@ In a new file `plugin/skills/sdlc-install/references/changed-setup.md`, read on 
    an empty difference included, so the next person's paste is a teammate's.
 7. **The commit and the end.** The changed paths are committed on `chore/leeway-sdlc-setup-v<N>`, by the lines of
    "Commit the setup" (`SKILL.md:467-486`): staged by path, nothing pushed. Then
-   `<cli> setup update <KEY> --version <N> --state applied`, the closing comment on the issue, and the issue done.
+   `<cli> setup update <KEY> --version=<N> --state applied`, the closing comment on the issue, and the issue done.
+
+**After a trial that was not kept.** A setup saved while a trial over a setup in use still waited (LWY-398 e11, LWY-395 e13) finds
+the trial's process on the product, and the answers of `M` and `N` may be equal. So when a version between `M` and `N` is a trial
+whose `kept` is not true and its issue has a comment opening `# Process before the trial` (LWY-402), the process is owed: that
+definition is written back first, in step 4, and what `N` changes is applied on top, as one write.
+
+**A new version that is a trial** is run by LWY-402, which uses this run on the trial's branch.
 
 **Questions.** Only the ones a changed answer reopens: the in-between round when `building` became `between`, and
 a wiring merge that needs a person. Each goes where version N's `questions` answer says.
@@ -88,7 +96,8 @@ a wiring merge that needs a person. Each goes where version N's `questions` answ
 - Filing "Apply setup version N", and what the page shows: LWY-395, LWY-397.
 - `setup-mode.mjs`, the mapping from answers to the process, the in-between round, the questions marker: LWY-171.
 - Step reporting and marking applied: LWY-401. Resume: LWY-184.
-- A changed `start` (a trial becoming a full setup, say) is not a changed setup's job; it is named and left.
+- A changed `start` (a trial becoming a full setup, say) is not a changed setup's job; it is named and left. A start that
+  becomes `trial` is LWY-402's (LWY-398 e11).
 
 ## Tradeoffs
 
@@ -121,6 +130,7 @@ LWY-184's resume task; LWY-405.1 by none.
 | A dropped agent is treated as added | LWY-405.1 | a fixture that drops one agent and adds another: each in its own list | R1 |
 | The floor or a doc is rewritten | LWY-405.2 | `plugin/test/changed-setup.test.mjs`: the file names no write to the floor, a contract doc, the templates or `.sdlc/CONFIG.md`'s lanes; and a real run, `git diff --stat` of the commit lists only owed paths | R1, R3 |
 | A person who may not save applies it | LWY-405.2 | text pin: the first write is the `applying` call and `not_found` there ends every write | R1 |
+| A trial's process stays after a newer setup replaced the trial | LWY-405.2 | text pin: an unkept trial between the two versions makes the process owed, its `# Process before the trial` written back first, also when `owes` is empty | R1 |
 | A refused process leaves the repo half changed | LWY-405.2 | text pin: the process write precedes every file write, and `process_in_use` writes nothing else; real run against a product with a stranded issue, `git status --porcelain` empty | R1, R3 |
 | An empty difference leaves the binding behind | LWY-405.2 | text pin: the number is written when `owes` is empty | R1 |
 | The state and a settled value go in one call | LWY-405.2 | text pin: no `setup update` line carries both `--state` and `--settled` | R1 |

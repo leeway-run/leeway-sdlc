@@ -45,7 +45,8 @@ wrapper `plugin/bin/leeway-sdlc-setup-mode` and a copy in the kit, as `raise.mjs
 | 4 | a binding exists and its `product:` is another key | `other-product` | says which product the repo is bound to, stops |
 | 5 | the latest version's `issue` is not `<ref>` | `stale` | names the latest version's issue and says to paste the prompt from the hand-off step again, stops |
 | 6 | the binding has `setup-version:` above the latest version | `invalid` | says so, stops |
-| 7 | the binding has `setup-version:` below the latest version | `changed` | LWY-405 |
+| 7a | the binding has `setup-version:` below the latest version, whose state is `applied`, and the latest is a trial whose `kept` is not true, or its answers equal the binding's version's | `teammate` | LWY-404 |
+| 7 | the binding has `setup-version:` below the latest version, and 7a does not fit | `changed` | LWY-405, or LWY-402 when `start` is `trial` |
 | 8 | the binding has `setup-version:` equal to the latest, and the state is `applied` | `teammate` | LWY-404 |
 | 9 | no `setup-version:` line, and the state is `applied` | `applied-elsewhere` | says the setup was applied in another checkout and to merge or pull its commit, then paste again; stops |
 | 10 | anything else: no line or an equal one, the state `saved` or `applying` | `first` | this story |
@@ -54,6 +55,10 @@ wrapper `plugin/bin/leeway-sdlc-setup-mode` and a copy in the kit, as `raise.mjs
 - `start` is the setup's starting point. This story builds `existing-repo`. On `trial` and `new-project` the skill
   says which story builds it (LWY-402, LWY-403) and stops; on `tracker` it says a tracker-only setup installs no
   loop, and stops.
+- **Row 7a** is LWY-398 e11's: a trial over a setup in use runs on its own branch while the integration branch stays at its
+  version, and a dropped one is followed by a new version with that version's answers (LWY-402, "A trial over a setup in use").
+  The binding's version is read with `<cli> setup get <KEY> --version=<M> --json` (a bare `--version` is the CLI's own flag), and
+  only when the latest is `applied` and no trial. `start`, `trial` and `vision` are left out of the comparison.
 - The script makes no write. Exit codes as `wait-answer.mjs`: 0 with the line, 4 sign-in, 3 Leeway did not answer,
   1 a wrong call.
 
